@@ -19,6 +19,7 @@ export type Route =
       treats: number;
       newCat?: string | null;
       newBadges?: string[];
+      newStories?: string[];
     }
   | { name: 'path' }
   | { name: 'settings' }
@@ -33,7 +34,9 @@ export type Route =
   | { name: 'reader'; id: string }
   | { name: 'study'; stage: number }
   | { name: 'cats' }
-  | { name: 'achievements' };
+  | { name: 'achievements' }
+  | { name: 'stories' }
+  | { name: 'story'; id: string };
 
 export type Go = (r: Route) => void;
 /** missed = lesson step indexes answered wrong on the first try. */

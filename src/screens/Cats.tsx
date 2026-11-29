@@ -4,6 +4,8 @@ import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { BigButton, Card, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
 import { CATS, currentCat, isUnlocked } from '../cats';
+import { STORIES } from '../content/stories';
+import { storiesOn } from '../storyLogic';
 import { buzz } from '../haptics';
 import { Go } from '../nav';
 import { playSfx } from '../sfx';
@@ -17,13 +19,13 @@ export function CatsScreen({ go }: { go: Go }) {
     <Screen>
       <TopBar onBack={() => go({ name: 'meng' })} backLabel={`${currentCat(state).name}'s home`} />
       <Txt v="h1">Cats</Txt>
-      <CatPicker />
+      <CatPicker onStory={(id) => go({ name: 'story', id })} />
     </Screen>
   );
 }
 
 /** The list of cats with unlock progress and a Choose button (used in the cat's home and the Cats screen). */
-export function CatPicker({ onChosen }: { onChosen?: () => void }) {
+export function CatPicker({ onChosen, onStory }: { onChosen?: () => void; onStory?: (id: string) => void }) {
   const { state, setState, colors } = useApp();
   const chosen = currentCat(state).id;
   const open = CATS.filter((c) => isUnlocked(state, c)).length;
@@ -74,6 +76,9 @@ export function CatPicker({ onChosen }: { onChosen?: () => void }) {
                 </Txt>
               </View>
             )}
+            {unlocked && onStory && storiesOn(state) && STORIES.some((x) => x.kind === 'tale' && x.cat === c.id) ? (
+              <BigButton label={`Read ${c.name}'s story`} icon="book" onPress={() => onStory(STORIES.find((x) => x.kind === 'tale' && x.cat === c.id)!.id)} />
+            ) : null}
           </Card>
         );
       })}

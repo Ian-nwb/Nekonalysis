@@ -238,6 +238,14 @@ function Markings() {
         {L.stripe ? <Path d="M80 56 q3 8 1 15 M120 56 q-3 8 -1 15 M68 64 q4 6 3 12 M132 64 q-4 6 -3 12" stroke={L.stripe} strokeWidth={4} fill="none" strokeLinecap="round" /> : null}
       </>
     );
+  if (L.patches === 'points')
+    // Siamese points: a soft dark mask over the muzzle and around the eyes
+    return (
+      <>
+        <Ellipse cx={100} cy={126} rx={34} ry={27} fill={L.cap ?? L.earL} opacity={0.9} />
+        <Ellipse cx={100} cy={118} rx={46} ry={22} fill={L.cap ?? L.earL} opacity={0.35} />
+      </>
+    );
   if (L.patches === 'blackcap')
     // a black cap: bigger on her left side (down to the eye), a smaller patch on the right, white parting
     return (

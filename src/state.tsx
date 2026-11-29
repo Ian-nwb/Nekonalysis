@@ -29,6 +29,7 @@ export type Settings = {
   reminderMinute: number;
   voiceId: string; // 'auto' = male voice if available, 'auto-female', or a voice id
   speechPitch: number; // voice tone: 0.85 lower, 1 normal, 1.15 higher
+  stories: boolean; // cat stories on or off (off = just learning)
   floatingListen: boolean; // a round Listen button that floats on every screen
   listenPos?: { side: 'left' | 'right'; y: number }; // where she dragged it (y = fraction of screen height)
   sounds: boolean;
@@ -71,6 +72,8 @@ export type AppState = {
   settings: Settings;
   /** opened the project page from Settings (unlocks a secret cat) */
   visitedRepo?: boolean;
+  /** cat stories: story id → furthest page read (0-based) */
+  storiesRead?: Record<string, number>;
 };
 
 export const defaultState: AppState = {
@@ -116,6 +119,7 @@ export const defaultState: AppState = {
     voiceId: 'auto',
     speechPitch: 1,
     floatingListen: true,
+    stories: true,
     sounds: true,
   },
 };

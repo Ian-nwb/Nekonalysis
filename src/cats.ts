@@ -3,7 +3,7 @@ import { stageBeaten } from './engine';
 import { AppState } from './state';
 
 // Unlockable cats. Meng is the original; the others unlock by learning.
-export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro';
+export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro' | 'lily';
 
 export type CatLook = {
   fur: string; // head + body base
@@ -13,7 +13,7 @@ export type CatLook = {
   innerEar: string;
   tail: string;
   feet: string; // paws and arms
-  patches: 'calico' | 'tuxedo' | 'orange' | 'cap' | 'band' | 'blackcap' | 'tabby' | 'tortie' | 'none';
+  patches: 'calico' | 'tuxedo' | 'orange' | 'cap' | 'band' | 'blackcap' | 'tabby' | 'tortie' | 'points' | 'none';
   collar: string | null;
   iris: string;
   nose: string;
@@ -111,7 +111,7 @@ export const CATS: Cat[] = [
   {
     id: 'chubbs',
     name: 'Chubbs',
-    blurb: 'A big, round, all-orange tomcat with chunky cheeks and a notched ear. Very relaxed.',
+    blurb: 'The alpha tomcat of the street: big, round, all orange, with chunky cheeks and a notched ear from his adventures.',
     unlock: { label: 'Reach a 14-day streak', progress: (s) => [s.bestStreak, 14] },
     look: { fur: ORANGE, shade: '#E4924C', earL: ORANGE, earR: ORANGE, innerEar: '#F0A08A', tail: ORANGE, feet: ORANGE, patches: 'none', collar: null, iris: '#E8C14A', nose: '#E98A8A', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, tom: true },
   },
@@ -164,6 +164,13 @@ export const CATS: Cat[] = [
     blurb: "Renji's brother: a black cat with copper eyes and a big grin that shows off his chipped front tooth. No collar, all charm.",
     unlock: { label: 'Finish 75 lessons', progress: (s) => [lessonsDone(s), 75] },
     look: { fur: '#231E27', shade: '#18141B', earL: '#231E27', earR: '#231E27', innerEar: '#6B4A5E', tail: '#231E27', feet: '#231E27', patches: 'none', collar: null, iris: '#E39A4B', nose: '#3A2F3F', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, tooth: 'grin' },
+  },
+  {
+    id: 'lily',
+    name: 'Lily',
+    blurb: 'A Siamese with blue eyes, a dark mask and a talent for escaping. Somehow she always finds her way back.',
+    unlock: { label: 'Reach a 21-day streak', progress: (s) => [s.bestStreak, 21] },
+    look: { fur: '#F4E8D6', shade: '#E2D1BA', earL: '#4A3A33', earR: '#4A3A33', innerEar: '#8A6A60', tail: '#4A3A33', feet: '#4A3A33', patches: 'points', collar: null, iris: '#7FB7FF', nose: '#3E302B', line: PLUM, ink: SOFT, lid: PLUM, whisker: PLUM, cap: '#4A3A33' },
   },
   {
     id: 'octocat',

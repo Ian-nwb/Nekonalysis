@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 import { Mascot, MascotSays } from '../components/Mascot';
 import { catById, CatId, currentCat } from '../cats';
 import { achievementById } from '../achievements';
+import { storyById } from '../content/stories';
 import { BigButton, Card, Screen, Stagger, Txt } from '../components/ui';
 import { STAGES } from '../content';
 import { useReducedMotion } from '../motion';
@@ -41,6 +42,7 @@ export function RewardScreen({
   treats,
   newCat = null,
   newBadges = [],
+  newStories = [],
   go,
 }: {
   xp: number;
@@ -54,6 +56,7 @@ export function RewardScreen({
   treats: number;
   newCat?: string | null;
   newBadges?: string[];
+  newStories?: string[];
   go: Go;
 }) {
   const { colors, state } = useApp();
@@ -105,6 +108,16 @@ export function RewardScreen({
             <Icon name="trophy" size={40} color={colors.accent} />
             <Txt v="h2" center>Level up!</Txt>
             <Txt center>You're now a <Txt bold>{levelUp}</Txt></Txt>
+          </Card>
+        ) : null}
+        {newStories.length ? (
+          <Card tone="hero" style={{ alignItems: 'center' }}>
+            <Icon name="book" size={40} color={colors.accent} />
+            <Txt v="h2" center>{newStories.length === 1 ? 'A new story opened!' : `${newStories.length} new stories opened!`}</Txt>
+            {newStories.map((id) => (
+              <Txt key={id} bold center>{storyById(id)?.title}</Txt>
+            ))}
+            <BigButton label={newStories.length === 1 ? 'Read it' : 'See stories'} icon="book" variant="primary" onPress={() => go(newStories.length === 1 ? { name: 'story', id: newStories[0] } : { name: 'stories' })} />
           </Card>
         ) : null}
         {newBadges.length ? (

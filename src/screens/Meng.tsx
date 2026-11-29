@@ -5,6 +5,7 @@ import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 import { Icon, IconName } from '../components/Icon';
 import { Mascot, Mood } from '../components/Mascot';
 import { catById, CatId, currentCat, unlockedCats } from '../cats';
+import { foodLine, greetLine, petLine } from '../catLines';
 import { CatPicker } from './Cats';
 import { BigButton, Card, Kicker, ListenButton, ProgressBar, Txt } from '../components/ui';
 import { buzz } from '../haptics';
@@ -28,7 +29,6 @@ const ROOMS: { id: Room; name: string }[] = [
 type FxKind = 'float' | 'drop' | 'fly';
 type Particle = { id: number; x: number; y: number; icon: IconName; color: string; kind: FxKind; size?: number; travel?: number; img?: string };
 type Rect4 = { x: number; y: number; w: number; h: number };
-const PURR_LINES = ['Purrrr…', 'Right behind the ears, please.', 'You are my favorite human.', 'Mrrp! ♡', 'More scritches!', 'Ahh, the best spot.'];
 const IDLE_ACTS = ['look', 'look', 'yawn', 'stretch', 'hop', 'peek', 'butterfly', 'wave', 'look', 'love'] as const;
 
 // ---------- room art (drawn only inside the room area, never under the controls) ----------
@@ -539,7 +539,7 @@ export function MengScreen({ go }: { go: Go }) {
     if (now - lastPurr.current > 1600) {
       playSfx('purr');
       lastPurr.current = now;
-      setLine(PURR_LINES[Math.floor(Math.random() * PURR_LINES.length)]);
+      setLine(petLine(currentCat(state).id));
     }
     spawn(x, y, 'heart', '#E0457B');
   };
@@ -591,7 +591,7 @@ export function MengScreen({ go }: { go: Go }) {
       startPlay(it.id);
       return;
     }
-    setLine(it.line);
+    setLine(foodLine(currentCat(state).id, it.line));
   };
 
   // ---------- toy play ----------
@@ -972,7 +972,7 @@ export function MengScreen({ go }: { go: Go }) {
       setLine(
         BROTHERS[homeCat] === pick
           ? `${catById(pick).name} came over! The brothers are playing together 💕`
-          : `${catById(pick).name} dropped by to say hi! Tap them to say hi back.`,
+          : `${greetLine(pick)} Tap them to say hi back.`,
       );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room, homeCat]);
@@ -996,7 +996,7 @@ export function MengScreen({ go }: { go: Go }) {
     const name = catById(visitor).name;
     const lines = brothers
       ? [`${name} and ${MASCOT_NAME} wrestle, then cuddle. Brothers!`, `${name} tags ${MASCOT_NAME}. You're it!`, `The brothers chase each other's tails 🐾`]
-      : [`${name}: "Mrrp! Thanks for the scritches."`, `${name} rubs against ${MASCOT_NAME}. Best friends!`, `${name} purrs hello 💕`];
+      : [`${name}: "${petLine(visitor)}"`, `${name} rubs against ${MASCOT_NAME}. Best friends!`];
     setLine(lines[Math.floor(Math.random() * lines.length)]);
     setTimeout(() => {
       doHop(0.8);

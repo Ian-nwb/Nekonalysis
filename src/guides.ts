@@ -42,6 +42,7 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
     icon: 'speaker',
     title: 'Listen mode and charts',
     body: [
+      'Stories: read Meng\'s story and a tale for each cat from the Stories tile on Today. New chapters open as you learn. Turn stories off in Me if you just want to learn.',
       'Your other cats sometimes visit the living room. Tap a visitor to say hi. Renji and Daro are brothers and play together.',
       'Tap Listen on any screen to hear it read aloud. Charts have their own Listen button that reads every value.',
       'The round Listen button on the side of the screen reads the whole page, wherever you have scrolled. Drag it to move it; it remembers the spot. Turn it off in Me, then Reading and voice.',

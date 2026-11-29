@@ -2,6 +2,7 @@ import { IconName } from './components/Icon';
 import { bossesBeaten, CATS, isUnlocked, lessonsDone } from './cats';
 import { LESSONS, STAGES } from './content';
 import { PET_ITEMS } from './pet';
+import { STORIES } from './content/stories';
 import { AppState } from './state';
 
 // Achievements are worked out from progress that's already saved, so nothing can be lost.
@@ -33,6 +34,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'feed10', title: 'Snack chef', desc: 'Feed your cat 10 times', icon: 'bowl', progress: (s) => [s.pet.fedTotal, 10] },
   { id: 'feed50', title: 'Five-star kitchen', desc: 'Feed your cat 50 times', icon: 'fish', progress: (s) => [s.pet.fedTotal, 50] },
   { id: 'toysAll', title: 'Toy box full', desc: 'Buy every toy in the shop', icon: 'yarn', progress: (s) => [(s.pet.toys ?? []).length, ALL_TOYS] },
+  { id: 'stories', title: 'Bookworm', desc: 'Read every cat story to the end', icon: 'book', progress: (s) => [STORIES.filter((x) => (s.storiesRead?.[x.id] ?? -1) >= x.pages.length - 1).length, STORIES.length] },
   { id: 'tour', title: 'Tour guide', desc: 'Finish the tour', icon: 'map', progress: (s) => [s.onboarded ? 1 : 0, 1], secret: true },
   { id: 'repo', title: 'Open source', desc: 'Visit the place where ToriKit is built', icon: 'code', progress: (s) => [s.visitedRepo ? 1 : 0, 1], secret: true },
 ];

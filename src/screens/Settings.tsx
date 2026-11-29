@@ -239,6 +239,9 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'ToriKit 4.0: cat stories! Meng\'s story with Trisha in 8 chapters, plus a tale for every cat. Turn them off in Me if you just want to learn',
+  'Meet Lily, a Siamese escape artist, and every cat now talks in their own personality when you pet them',
+  '17 new lessons (385 in total): regression, sampling, SQL dates, Pareto, pandas plots and more',
   "ToriKit 3.0.3: meet Daro, Renji's brother: a black cat with a big grin and a chipped front tooth",
   'Visiting cats: your other cats drop by the living room to say hi, and Renji and Daro play together as brothers',
   'Shortcuts trainer on Today: quick rounds of real Sheets and Excel shortcuts and menu paths',
@@ -472,6 +475,8 @@ export function SettingsScreen({ go }: { go: Go }) {
       <GroupTitle>Your cat</GroupTitle>
       <RowGroup>
         <NavRow icon="paw" title="Cats" value={`${currentCat(state).name}, ${unlockedCats(state).length} of ${CATS.length} unlocked`} onPress={() => go({ name: 'cats' })} />
+        {st.stories ?? true ? <NavRow icon="book" title="Stories" value="The tales of Meng and friends" onPress={() => go({ name: 'stories' })} /> : null}
+        <ToggleRow title="Cat stories" sub="Turn off to keep ToriKit just for learning" value={st.stories ?? true} onChange={(v) => set('stories', v)} />
         <NavRow icon="trophy" title="Achievements" value={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} onPress={() => go({ name: 'achievements' })} />
       </RowGroup>
 
@@ -511,6 +516,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         <ToggleRow title="Floating Listen button" sub="A round Listen button on every page. Drag it to move it" value={st.floatingListen ?? true} onChange={(v) => set('floatingListen', v)} />
         <NavRow icon="clock" title="Reading speed" value={speedName} onPress={() => setPanel('speed')} />
         <ToggleRow title="Read lessons aloud automatically" value={st.autoRead} onChange={(v) => set('autoRead', v)} />
+
       </RowGroup>
 
       <GroupTitle>Display</GroupTitle>

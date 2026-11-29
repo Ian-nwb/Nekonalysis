@@ -24,6 +24,7 @@ import {
 } from '../engine';
 import { CATS, currentCat, unlockedCats } from '../cats';
 import { ACHIEVEMENTS, earnedIds } from '../achievements';
+import { storiesOn, unreadOpen } from '../storyLogic';
 import { Go } from '../nav';
 import { useApp } from '../state';
 import { radii, space } from '../theme';
@@ -209,6 +210,9 @@ export function HomeScreen({ go }: { go: Go }) {
           <Tile icon="star" title="Game arcade" sub="Quick games from your lessons" tint={TINTS.lavender} onPress={() => go({ name: 'review', items: arcadeItems(state), then: null, mode: 'arcade' })} />
           <Tile icon="bug" title="Bug Book" sub={bugCount ? `${bugCount} to squash` : 'Nothing to squash'} tint={TINTS.peach} onPress={() => go({ name: 'bugbook' })} />
           <Tile icon="paw" title="Cats" sub={`${unlockedCats(state).length} of ${CATS.length} unlocked`} tint={TINTS.pink} onPress={() => go({ name: 'cats' })} />
+          {storiesOn(state) ? (
+            <Tile icon="book" title="Stories" sub={unreadOpen(state) ? `${unreadOpen(state)} to read` : 'The tales of Meng and friends'} tint={TINTS.pink} onPress={() => go({ name: 'stories' })} />
+          ) : null}
           <Tile icon="bolt" title="Shortcuts trainer" sub="Sheets and Excel speed tricks" tint={TINTS.sky} onPress={() => go({ name: 'review', items: shortcutItems(), then: null, mode: 'shortcuts' })} />
           <Tile icon="trophy" title="Achievements" sub={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} tint={TINTS.butter} onPress={() => go({ name: 'achievements' })} />
           <Tile icon="sheet" title="Cheat sheets" sub={`${sheets} of ${STAGES.length} unlocked`} tint={TINTS.butter} onPress={() => go({ name: 'vault' })} />
