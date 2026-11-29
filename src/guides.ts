@@ -8,7 +8,7 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
     title: 'How daily doses work',
     body: [
       'Each day, tap Start on Home. You get a quick warm-up from earlier lessons, then one new lesson.',
-      'You can do up to 2 new lessons a day. After that, Practice rounds keep things fresh while the next lesson waits for tomorrow.',
+      'Your daily goal is just a target. There is no limit: keep starting new lessons for as long as you like, or mix in Practice rounds.',
       'If you miss too many questions in a lesson, we practice the tricky ones again before moving on. That way everything sticks.',
     ],
   },
@@ -43,6 +43,8 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
     title: 'Listen mode and charts',
     body: [
       'Tap Listen on any screen to hear it read aloud. Charts have their own Listen button that reads every value.',
+      'The big Listen button at the bottom of the screen reads the whole page, wherever you have scrolled. Turn it off in Me, then Reading and voice.',
+      'Pick a male or female voice, change the voice tone, or download more voices from Me, then Voice.',
       'In Settings you can turn on auto-reading, change the voice, and change the reading speed.',
     ],
   },

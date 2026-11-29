@@ -14,6 +14,8 @@ import { MengScreen } from './screens/Meng';
 import { LibraryScreen, ReaderScreen, StudyScreen } from './screens/Library';
 import { CatsScreen } from './screens/Cats';
 import { CATS, unlockedCats } from './cats';
+import { earnedIds } from './achievements';
+import { AchievementsScreen } from './screens/Achievements';
 import { Finish, Route } from './nav';
 import * as Notifications from 'expo-notifications';
 import { syncReminders } from './reminders';
@@ -33,7 +35,7 @@ import { setMusic } from './music';
 import { preloadSfx, setMeowsEnabled, setSfxEnabled } from './sfx';
 import { runQuery } from './sql/db';
 import { ErrorBoundary, LoadingScreen } from './screens/Loading';
-import { englishVoices, setVoiceSetting, stopSpeaking } from './voice';
+import { englishVoices, setPitchSetting, setVoiceSetting, stopSpeaking } from './voice';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -72,6 +74,7 @@ function Root() {
   }, []);
 
   useEffect(() => setVoiceSetting(state.settings.voiceId), [state.settings.voiceId]);
+  useEffect(() => setPitchSetting(state.settings.speechPitch ?? 1), [state.settings.speechPitch]);
   useEffect(() => setSfxEnabled(state.settings.sounds), [state.settings.sounds]);
   useEffect(() => setMeowsEnabled(state.settings.meows), [state.settings.meows]);
   useEffect(() => setHapticsEnabled(state.settings.haptics), [state.settings.haptics]);
@@ -99,6 +102,7 @@ function Root() {
   const finish: Finish = (lessonId, xp, missed = [], retried = false) => {
     let s = refreshFreezes(state);
     const catsBefore = unlockedCats(s);
+    const badgesBefore = earnedIds(s);
     const before = levelFor(s.xp).title;
     const lesson = lessonId ? lessonById(lessonId) : undefined;
     const firstTime = !!lesson && !s.completed.includes(lesson.id);
@@ -135,6 +139,7 @@ function Root() {
       retried,
       treats,
       newCat: newCat ? CATS.find((c) => c.id === newCat)!.id : null,
+      newBadges: earnedIds(s).filter((id) => !badgesBefore.includes(id)),
     });
   };
 
@@ -185,6 +190,9 @@ function Root() {
         break;
       case 'cats':
         screen = <CatsScreen go={go} />;
+        break;
+      case 'achievements':
+        screen = <AchievementsScreen go={go} />;
         break;
       case 'playground':
         screen = (

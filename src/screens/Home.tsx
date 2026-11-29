@@ -22,6 +22,7 @@ import {
   weekStart,
 } from '../engine';
 import { CATS, currentCat, unlockedCats } from '../cats';
+import { ACHIEVEMENTS, earnedIds } from '../achievements';
 import { Go } from '../nav';
 import { useApp } from '../state';
 import { radii, space } from '../theme';
@@ -207,6 +208,7 @@ export function HomeScreen({ go }: { go: Go }) {
           <Tile icon="star" title="Game arcade" sub="Quick games from your lessons" tint={TINTS.lavender} onPress={() => go({ name: 'review', items: arcadeItems(state), then: null, mode: 'arcade' })} />
           <Tile icon="bug" title="Bug Book" sub={bugCount ? `${bugCount} to squash` : 'Nothing to squash'} tint={TINTS.peach} onPress={() => go({ name: 'bugbook' })} />
           <Tile icon="paw" title="Cats" sub={`${unlockedCats(state).length} of ${CATS.length} unlocked`} tint={TINTS.pink} onPress={() => go({ name: 'cats' })} />
+          <Tile icon="trophy" title="Achievements" sub={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} tint={TINTS.butter} onPress={() => go({ name: 'achievements' })} />
           <Tile icon="sheet" title="Cheat sheets" sub={`${sheets} of ${STAGES.length} unlocked`} tint={TINTS.butter} onPress={() => go({ name: 'vault' })} />
           {state.completed.includes('s4l2') ? (
             <Tile icon="flask" title="SQL playground" sub="Write any query" tint={TINTS.sky} onPress={() => go({ name: 'playground' })} />

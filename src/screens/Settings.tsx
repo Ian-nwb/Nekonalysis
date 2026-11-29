@@ -1,20 +1,23 @@
 import Constants from 'expo-constants';
 import type { Voice } from 'expo-speech';
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, Share, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, Share, TextInput, View } from 'react-native';
 import { Icon, IconName } from '../components/Icon';
 import { GroupTitle, NavRow, RowGroup, Sheet, ToggleRow } from '../components/kit';
 import { Mascot } from '../components/Mascot';
 import { BigButton, Card, Kicker, ProgressBar, Screen, Txt } from '../components/ui';
 import { levelFor } from '../engine';
 import { CATS, currentCat, unlockedCats } from '../cats';
+import { ACHIEVEMENTS, earnedIds } from '../achievements';
+
+const REPO_URL = 'https://github.com/Ian-nwb/Mengnalysis';
 import { GUIDES } from '../guides';
 import { Go } from '../nav';
 import { TRACKS } from '../music';
 import { REMINDER_TIMES, testNotification } from '../reminders';
 import { AppState, defaultState, Settings, useApp } from '../state';
 import { radius, space, TEXT_SCALES, type } from '../theme';
-import { isMale, setVoiceSetting, speak, voiceChoices } from '../voice';
+import { accentOf, needsInternet, setVoiceSetting, speak, voicesByKind } from '../voice';
 
 const fmtTime = (h: number, m: number) => `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -194,9 +197,9 @@ function DaysOff() {
 function VoicePicker() {
   const { state, colors } = useApp();
   const set = useSetting();
-  const [voices, setVoices] = useState<Voice[]>([]);
+  const [groups, setGroups] = useState<{ female: Voice[]; male: Voice[]; other: Voice[] } | null>(null);
   useEffect(() => {
-    voiceChoices(6).then(setVoices);
+    voicesByKind().then(setGroups);
   }, []);
   const pick = (id: string) => {
     set('voiceId', id);
@@ -204,27 +207,45 @@ function VoicePicker() {
     speak(`Hi ${state.settings.name || 'Tori'}! Ready to learn some data today?`, { rate: state.settings.speechRate });
   };
   const cur = state.settings.voiceId;
+  const option = (id: string, label: string, sub: string) => (
+    <BigButton key={id} label={label} sub={sub} icon={cur === id ? 'check' : 'speaker'} state={cur === id ? 'selected' : 'normal'} onPress={() => pick(id)} />
+  );
+  const list = (title: string, word: string, vs: Voice[]) =>
+    vs.length ? (
+      <>
+        <Kicker icon="speaker">{title}</Kicker>
+        {vs.slice(0, 8).map((v, i) => option(v.identifier, `${word} ${i + 1}`, `${accentOf(v)} accent${needsInternet(v) ? ', needs internet' : ''}`))}
+      </>
+    ) : null;
   return (
     <Card>
-      <Kicker icon="speaker">Voice</Kicker>
       <Txt v="small" color={colors.textMuted}>Tap a voice to hear it.</Txt>
-      <BigButton label="Automatic" sub="A male voice when your phone has one" icon={cur === 'auto' ? 'check' : undefined} state={cur === 'auto' ? 'selected' : 'normal'} onPress={() => pick('auto')} />
-      {voices.map((v, i) => (
-        <BigButton
-          key={v.identifier}
-          label={`Voice ${i + 1}${isMale(v) ? ' (male)' : ''}`}
-          sub={`${v.language}${v.identifier.includes('network') ? ' (needs internet)' : ''}`}
-          icon={cur === v.identifier ? 'check' : undefined}
-          state={cur === v.identifier ? 'selected' : 'normal'}
-          onPress={() => pick(v.identifier)}
-        />
-      ))}
-      {voices.length === 0 ? <Txt v="small" color={colors.textMuted}>Loading voices…</Txt> : null}
+      <Kicker icon="sparkle">Quick picks</Kicker>
+      {option('auto', 'Automatic: male voice', 'The best male voice on this phone')}
+      {option('auto-female', 'Automatic: female voice', 'The best female voice on this phone')}
+      {groups ? (
+        <>
+          {list('Female voices', 'Female voice', groups.female)}
+          {list('Male voices', 'Male voice', groups.male)}
+          {list('More voices', 'Voice', groups.other)}
+        </>
+      ) : (
+        <Txt v="small" color={colors.textMuted}>Loading voices…</Txt>
+      )}
+      <Txt v="small" color={colors.textMuted}>Want more voices? Download extra English voices in your phone's text-to-speech settings, then come back here.</Txt>
+      <BigButton label="Open text-to-speech settings" icon="gear" onPress={() => Linking.sendIntent('com.android.settings.TTS_SETTINGS').catch(() => Linking.openSettings())} />
     </Card>
   );
 }
 
 const WHATS_NEW = [
+  'Tori 3.0: ten new cats: Expen the Maine Coon, Lori, Chubbs, Renji, Sushi, Tilapia, Intra the tortoiseshell, Bella, and two secret friends',
+  'Achievements: badges for lessons, streaks, boss levels, cats and snacks, with a few secrets to discover',
+  'Real pictures for every snack and toy, plus new ones: egg, shrimp, beef, a bouncy ball, ribbon, fish on a stick, butterfly and a teddy bear',
+  'Choose a male or female voice, change the voice tone, and use the big Listen button that floats at the bottom of every page',
+  'No daily limit: keep learning as long as you like, with a gentle nudge when you are close to your goal',
+  '59 new lessons (368 in total), every lesson double-checked, and new free certificate links in Learn',
+  'Real cat paws on the Today card and a new app icon with all the cats',
   'A cozier look: your cat peeks over Today\'s dose, warm apricot for treats and streaks, calmer labels',
   'Tori 2.0: all the cats got a cuter makeover, with big shiny eyes, blushing cheeks, toe-bean paws and soft shading',
   'A matching new app icon and splash screen',
@@ -383,7 +404,7 @@ function BackupPanel() {
   );
 }
 
-type Panel = 'name' | 'goal' | 'mastery' | 'reminders' | 'track' | 'volume' | 'voice' | 'speed' | 'text' | 'theme' | 'backup' | 'guides' | 'news';
+type Panel = 'name' | 'goal' | 'mastery' | 'reminders' | 'track' | 'volume' | 'voice' | 'pitch' | 'speed' | 'text' | 'theme' | 'backup' | 'guides' | 'news';
 const PANEL_TITLES: Record<Panel, string> = {
   name: 'Your name',
   goal: 'Daily goal',
@@ -393,6 +414,7 @@ const PANEL_TITLES: Record<Panel, string> = {
   volume: 'Music volume',
   voice: 'Voice',
   speed: 'Reading speed',
+  pitch: 'Voice tone',
   text: 'Text size',
   theme: 'Theme',
   backup: 'Back up or restore',
@@ -444,6 +466,7 @@ export function SettingsScreen({ go }: { go: Go }) {
       <GroupTitle>Your cat</GroupTitle>
       <RowGroup>
         <NavRow icon="paw" title="Cats" value={`${currentCat(state).name}, ${unlockedCats(state).length} of ${CATS.length} unlocked`} onPress={() => go({ name: 'cats' })} />
+        <NavRow icon="trophy" title="Achievements" value={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} onPress={() => go({ name: 'achievements' })} />
       </RowGroup>
 
       <GroupTitle>Learning</GroupTitle>
@@ -477,7 +500,9 @@ export function SettingsScreen({ go }: { go: Go }) {
 
       <GroupTitle>Reading and voice</GroupTitle>
       <RowGroup>
-        <NavRow icon="speaker" title="Voice" value={st.voiceId === 'auto' ? 'Automatic (male when available)' : 'Chosen voice'} onPress={() => setPanel('voice')} />
+        <NavRow icon="speaker" title="Voice" value={st.voiceId === 'auto' ? 'Automatic, male' : st.voiceId === 'auto-female' ? 'Automatic, female' : 'Chosen voice'} onPress={() => setPanel('voice')} />
+        <NavRow icon="music" title="Voice tone" value={(st.speechPitch ?? 1) < 0.95 ? 'Lower' : (st.speechPitch ?? 1) > 1.05 ? 'Higher' : 'Normal'} onPress={() => setPanel('pitch')} />
+        <ToggleRow title="Floating Listen button" sub="A Listen button that stays at the bottom of the screen" value={st.floatingListen ?? true} onChange={(v) => set('floatingListen', v)} />
         <NavRow icon="clock" title="Reading speed" value={speedName} onPress={() => setPanel('speed')} />
         <ToggleRow title="Read lessons aloud automatically" value={st.autoRead} onChange={(v) => set('autoRead', v)} />
       </RowGroup>
@@ -503,7 +528,23 @@ export function SettingsScreen({ go }: { go: Go }) {
         <NavRow icon="play" title="Replay the tour" value="Meng shows you around again" onPress={() => go({ name: 'tour' })} />
         <NavRow icon="help" title="How-to guides" value={`${GUIDES.length} topics`} onPress={() => setPanel('guides')} />
         <NavRow icon="sparkle" title="What's new" value={`Version ${version}`} onPress={() => setPanel('news')} />
+        <NavRow
+          icon="code"
+          title="Visit Tori on GitHub"
+          value="See where the app is built"
+          onPress={() => {
+            setState((s) => ({ ...s, visitedRepo: true }));
+            Linking.openURL(REPO_URL).catch(() => {});
+          }}
+        />
       </RowGroup>
+      {state.visitedRepo ? (
+        <Card tone="hero" style={{ alignItems: 'center', gap: space.sm }}>
+          <Mascot cat="octocat" mood="wave" size={130} />
+          <Txt bold center>A secret friend found you: Octocat!</Txt>
+          <BigButton label="Meet the cats" icon="paw" onPress={() => go({ name: 'cats' })} />
+        </Card>
+      ) : null}
 
       <View style={{ alignItems: 'center', gap: 2, paddingVertical: space.md }}>
         <Txt bold center>Tori, version {version}</Txt>
@@ -515,7 +556,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         {panel === 'name' ? <NamePanel /> : null}
         {panel === 'goal' ? (
           <Choice
-            title="New lessons per day"
+            title="Daily goal (no limit, keep going anytime)"
             icon="star"
             k="dailyGoal"
             options={[
@@ -540,6 +581,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         {panel === 'track' ? <Choice title="Pick a track" icon="music" k="musicTrack" options={TRACKS.map((t) => ({ label: t.name, value: t.id, sub: t.sub }))} /> : null}
         {panel === 'volume' ? <MusicVolume /> : null}
         {panel === 'voice' ? <VoicePicker /> : null}
+        {panel === 'pitch' ? <Choice title="How the voice sounds" icon="music" k="speechPitch" options={[{ label: 'Lower', value: 0.85 }, { label: 'Normal', value: 1 }, { label: 'Higher', value: 1.15 }]} /> : null}
         {panel === 'speed' ? <Choice title="How fast Listen reads" icon="clock" k="speechRate" options={[{ label: 'Relaxed', value: 0.8 }, { label: 'Normal', value: 0.95 }, { label: 'Quick', value: 1.15 }]} /> : null}
         {panel === 'text' ? <TextSizePicker /> : null}
         {panel === 'theme' ? (

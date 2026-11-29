@@ -130,7 +130,8 @@ export function practiceCards(s: AppState, limit = 5): ReviewCard[] {
 export const DAILY_NEW_LIMIT = 2;
 export const newLessonsToday = (s: AppState) => (s.newToday.day === dayStr() ? s.newToday.count : 0);
 export const dailyLimit = (s: AppState) => s.settings.dailyGoal || DAILY_NEW_LIMIT;
-export const canStartNew = (s: AppState) => newLessonsToday(s) < dailyLimit(s);
+/** No daily cap: the daily goal is only a target, she can keep going as long as she likes. */
+export const canStartNew = (_s: AppState) => true;
 
 export const nextLesson = (s: AppState) => LESSONS.find((l) => !s.completed.includes(l.id)) ?? null;
 

@@ -44,9 +44,9 @@ export const stage0 = [
 
   L('s0l5', 0, 'What is one row? (granularity)', 6, [
     ex('The most important question', 'Granularity means what ONE row represents. In an orders table, one row = one order. In an order_items table, one row = one item inside an order. Mixing them breaks your math.', rec('Order #55 as items', [
-      ['Row 1', 'Order 55 · Latte · $4.50'],
-      ['Row 2', 'Order 55 · Muffin · $3.00'],
-      ['Row 3', 'Order 55 · Tea · $2.50'],
+      ['Row 1', 'Order 55, Latte, $4.50'],
+      ['Row 2', 'Order 55, Muffin, $3.00'],
+      ['Row 3', 'Order 55, Tea, $2.50'],
     ])),
     mc('Using the item table above, COUNT(*) gives 3. How many ORDERS is that?', ['1', '3', '0'], 'Three rows, but all from order 55. Count distinct order IDs instead.'),
     mc('The order total is copied onto every item row ($10 each). SUM gives $30. What happened?', ['Double counting from mixed granularity', 'Correct total', 'A formula typo'], 'The real total is $10. Always ask "what is one row?" before summing.'),

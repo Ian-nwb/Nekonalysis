@@ -22,7 +22,7 @@ export const GAMES: Record<string, Step[]> = {
   s3l1: [tf('Mean vs. median: true or false?', [['One huge value pulls the mean up', true], ['The median is pulled by outliers', false], ['For salaries, the median is often fairer', true]], 'Skewed data → median.')],
   s3l6: [match('Match the correlation to its meaning.', [['+1', 'Move perfectly together'], ['0', 'No relationship'], ['−1', 'Move perfectly opposite'], ['0.82', 'Strong positive']], 'Correlation runs from −1 to +1.')],
   s3l7: [tf('Correlation and causation:', [['Ice cream and sunburns rise together, so ice cream causes sunburns', false], ['A hidden factor can drive both things', true], ['Experiments can show cause and effect', true]], 'Correlation ≠ causation. Look for confounders.')],
-  s3l8: [match('A/B test words: match them up.', [['Random groups', 'Make the test fair'], ['p-value', 'Chance it is just luck'], ['Bigger sample', 'More confidence'], ['Group B', 'Sees the new version']], 'Fair split + enough data = trustworthy test.')],
+  s3l8: [match('A/B test words: match them up.', [['Random groups', 'Make the test fair'], ['p-value', 'How surprising the result is if it were just luck'], ['Bigger sample', 'More confidence'], ['Group B', 'Sees the new version']], 'Fair split + enough data = trustworthy test.')],
   // Stage 4
   s4l2: [build('Build a query that shows every column of the sales table.', ['SELECT', '*', 'FROM', 'sales'], ['WHERE', 'DELETE', 'songs'], 'SELECT * FROM table: the "show me everything" query.')],
   s4l3: [build("Build: sales where the drink is 'Latte'.", ['SELECT', '*', 'FROM', 'sales', 'WHERE', "drink = 'Latte'"], ['HAVING', 'ORDER BY'], 'WHERE filters rows. Text goes in single quotes.')],

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Icon, IconName } from '../components/Icon';
-import { MascotSays, MASCOT_NAME, Mood } from '../components/Mascot';
+import { Mascot, MascotSays, MASCOT_NAME, Mood } from '../components/Mascot';
 import { ChoiceQuestion } from '../components/questions';
 import { BigButton, Card, ListenButton, ProgressBar, Screen, Txt } from '../components/ui';
 import { STAGES } from '../content';
@@ -168,6 +168,11 @@ export function OnboardingScreen({ first = false, onDone }: { first?: boolean; o
     <>
       <Txt v="h1" center>{first ? 'Your adventure begins!' : "That's the tour!"}</Txt>
       <Txt center>{first ? "Your first lesson is waiting on your path. I'm so excited for you!" : 'You can replay it any time from Settings.'}</Txt>
+      <Card style={{ alignItems: 'center', gap: 6 }}>
+        <Mascot cat="mengv1" mood="purr" size={120} />
+        <Txt bold center>Psst… a secret friend joined you!</Txt>
+        <Txt center>The very first Meng is now in Cats. Thanks for taking the tour.</Txt>
+      </Card>
     </>,
     <BigButton
       label={first ? "Let's go!" : 'Done'}

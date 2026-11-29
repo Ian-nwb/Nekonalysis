@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Mascot, MascotSays } from '../components/Mascot';
 import { catById, CatId, currentCat } from '../cats';
+import { achievementById } from '../achievements';
 import { BigButton, Card, Screen, Stagger, Txt } from '../components/ui';
 import { STAGES } from '../content';
 import { useReducedMotion } from '../motion';
@@ -39,6 +40,7 @@ export function RewardScreen({
   retried,
   treats,
   newCat = null,
+  newBadges = [],
   go,
 }: {
   xp: number;
@@ -51,6 +53,7 @@ export function RewardScreen({
   retried: boolean;
   treats: number;
   newCat?: string | null;
+  newBadges?: string[];
   go: Go;
 }) {
   const { colors, state } = useApp();
@@ -102,6 +105,22 @@ export function RewardScreen({
             <Icon name="trophy" size={40} color={colors.accent} />
             <Txt v="h2" center>Level up!</Txt>
             <Txt center>You're now a <Txt bold>{levelUp}</Txt></Txt>
+          </Card>
+        ) : null}
+        {newBadges.length ? (
+          <Card tone="hero" style={{ alignItems: 'center' }}>
+            <Icon name="trophy" size={40} color={colors.accent} />
+            <Txt v="h2" center>{newBadges.length === 1 ? 'New achievement!' : `${newBadges.length} new achievements!`}</Txt>
+            {newBadges.map((id) => {
+              const a = achievementById(id);
+              return a ? (
+                <View key={id} style={{ alignItems: 'center' }}>
+                  <Txt bold center>{a.title}</Txt>
+                  <Txt v="small" center>{a.desc}</Txt>
+                </View>
+              ) : null;
+            })}
+            <BigButton label="See all achievements" icon="trophy" onPress={() => go({ name: 'achievements' })} />
           </Card>
         ) : null}
         {newCat ? (

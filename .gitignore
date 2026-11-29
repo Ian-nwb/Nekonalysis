@@ -50,3 +50,6 @@ android/
 ios/
 *.apk
 *.aab
+
+video/node_modules/
+video/out/

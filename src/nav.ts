@@ -18,6 +18,7 @@ export type Route =
       retried: boolean;
       treats: number;
       newCat?: string | null;
+      newBadges?: string[];
     }
   | { name: 'path' }
   | { name: 'settings' }
@@ -31,7 +32,8 @@ export type Route =
   | { name: 'library' }
   | { name: 'reader'; id: string }
   | { name: 'study'; stage: number }
-  | { name: 'cats' };
+  | { name: 'cats' }
+  | { name: 'achievements' };
 
 export type Go = (r: Route) => void;
 /** missed = lesson step indexes answered wrong on the first try. */

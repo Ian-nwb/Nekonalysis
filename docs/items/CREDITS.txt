@@ -1,0 +1,3 @@
+Item pictures: Fluent Emoji (3D) by Microsoft, MIT License.
+https://github.com/microsoft/fluentui-emoji
+The tuna can picture was edited (fish label).

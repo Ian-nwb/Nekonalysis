@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tori: learn data analysis, one cozy lesson a day</title>
+<meta name="description" content="Tori is an Android app that teaches data analysis from zero to job-ready in 5 to 10 minutes a day, with real SQL, spreadsheet formulas, games and a cat named Meng.">
+<meta property="og:title" content="Tori: learn data analysis, one cozy lesson a day">
+<meta property="og:description" content="368 bite-size lessons, real SQL and formulas, games, and fifteen cats to unlock.">
+<meta property="og:image" content="icon.png">
+<meta name="theme-color" content="#1B1420">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1B1420; --surface: #2A2030; --surface-hi: #3A2C42; --soft: #3A2646;
+    --text: #FBF6FF; --muted: #E6DCEB; --brand: #E5A2F2; --on-brand: #1B1420;
+    --warm: #F6AE68; --border: #7A6584;
+    --r-hero: 32px; --r-card: 22px; --r-chip: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 400 1.25rem/1.6 "Atkinson Hyperlegible", system-ui, sans-serif;
+  }
+  h1, h2, h3 { font-family: Nunito, system-ui, sans-serif; line-height: 1.15; margin: 0 0 .5em; }
+  h1 { font-size: clamp(2.6rem, 7vw, 4.2rem); font-weight: 900; letter-spacing: -.01em; }
+  h2 { font-size: clamp(2rem, 4.5vw, 2.8rem); font-weight: 900; }
+  h3 { font-size: 1.5rem; font-weight: 800; }
+  p { margin: 0 0 1em; }
+  a { color: var(--brand); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 72px 0; }
+  .center { text-align: center; }
+  .lead { font-size: 1.4rem; color: var(--muted); max-width: 40rem; margin-left: auto; margin-right: auto; }
+  .kicker { display: inline-block; font: 800 1.05rem Nunito, sans-serif; color: var(--brand); margin-bottom: .6em; }
+
+  /* hero */
+  .hero { padding: 56px 0 40px; background: radial-gradient(120% 80% at 50% 0%, #3A2646 0%, var(--bg) 70%); }
+  .hero-icon { width: 128px; height: 128px; border-radius: 30px; box-shadow: 0 10px 40px #0008; }
+  .hero h1 { margin-top: 20px; }
+  .hero h1 span { color: var(--brand); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px; min-height: 64px; padding: 14px 30px;
+    border-radius: 999px; font: 900 1.35rem Nunito, sans-serif; text-decoration: none;
+    background: var(--brand); color: var(--on-brand); box-shadow: 0 6px 24px #E5A2F240;
+    transition: transform .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:focus-visible { outline: 4px solid var(--text); outline-offset: 4px; }
+  .btn svg { width: 28px; height: 28px; }
+  .btn.ghost { background: transparent; color: var(--text); border: 3px solid var(--border); box-shadow: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 28px 0 12px; }
+  .version { color: var(--muted); font-size: 1.05rem; }
+  .cat-parade { display: flex; justify-content: center; flex-wrap: wrap; gap: 0; margin-top: 36px; }
+  .cat-parade img { width: 96px; height: 96px; margin: 0 -6px; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 8px; }
+  .stat { background: var(--surface); border-radius: var(--r-card); padding: 22px; text-align: center; border: 2px solid var(--surface-hi); }
+  .stat b { display: block; font: 900 2.6rem Nunito, sans-serif; color: var(--brand); line-height: 1.1; }
+  .stat.warm b { color: var(--warm); }
+
+  /* day flow */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; counter-reset: s; }
+  .step { background: var(--surface); border-radius: var(--r-card); padding: 26px; position: relative; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font: 900 1.5rem Nunito, sans-serif; margin-bottom: 14px; }
+
+  /* features */
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .feature { background: var(--surface); border-radius: var(--r-card); padding: 26px; border: 2px solid var(--surface-hi); }
+  .feature .ico { width: 56px; height: 56px; border-radius: var(--r-chip); background: var(--soft); display: grid; place-items: center; margin-bottom: 14px; }
+  .feature .ico svg { width: 30px; height: 30px; stroke: var(--brand); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .feature p { color: var(--muted); margin: 0; }
+  pre.code { background: var(--bg); border-radius: 14px; padding: 14px 16px; margin: 14px 0 0; overflow-x: auto; font: 1rem/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--text); white-space: pre-wrap; }
+  pre.code .k { color: var(--brand); font-weight: 700; }
+
+  /* path */
+  .path { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .path li { background: var(--surface); border-radius: var(--r-chip); padding: 14px 18px; display: flex; gap: 14px; align-items: baseline; }
+  .path li b { font: 900 1.2rem Nunito, sans-serif; color: var(--brand); min-width: 2ch; }
+
+  /* home */
+  .home { background: var(--soft); border-radius: var(--r-hero); padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  @media (max-width: 760px) { .home { grid-template-columns: 1fr; padding: 28px; } }
+  .items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .items figure { margin: 0; text-align: center; font-size: .95rem; color: var(--muted); }
+  .items img { width: 100%; max-width: 76px; aspect-ratio: 1; object-fit: contain; }
+  .home ul { padding-left: 1.2em; margin: 0; }
+  .home li { margin-bottom: .4em; }
+
+  /* cats */
+  .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+  .cat { background: var(--surface); border-radius: var(--r-card); padding: 16px 12px 18px; text-align: center; }
+  .cat img { width: 130px; height: 130px; }
+  .cat h3 { margin: 4px 0 2px; font-size: 1.35rem; }
+  .cat small { color: var(--muted); font-size: 1rem; }
+
+  /* install */
+  .install { background: var(--surface); border-radius: var(--r-hero); padding: 40px; border: 3px solid var(--brand); }
+  .install ol { font-size: 1.3rem; padding-left: 1.4em; margin: 0 0 1.4em; }
+  .install li { margin-bottom: .7em; }
+  .promo { width: 100%; max-width: 960px; border-radius: var(--r-card); border: 3px solid var(--surface-hi); background: #000; display: block; margin: 8px auto 0; aspect-ratio: 16 / 9; }
+  footer { padding: 48px 0 64px; text-align: center; color: var(--muted); font-size: 1.05rem; }
+  footer img { width: 72px; height: 72px; }
+</style>
+</head>
+<body>
+
+<header class="hero center">
+  <div class="wrap">
+    <img class="hero-icon" src="icon.png" alt="The Tori app icon: Meng the calico cat on a sunset background">
+    <h1>Learn data analysis,<br><span>one cozy lesson a day</span></h1>
+    <p class="lead">Tori takes you from "what is a row?" to job-ready data analyst in 5 to 10 minutes a day. Real SQL, real spreadsheet formulas, little games, and a cat named Meng cheering you on.</p>
+    <div class="actions">
+      <a class="btn" id="download" href="https://github.com/Ian-nwb/Mengnalysis/releases/latest/download/Tori.apk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>
+        Download for Android
+      </a>
+      <a class="btn ghost" href="#features">See what's inside</a>
+    </div>
+    <p class="version" id="version">Latest release, free, no account needed</p>
+    <div class="cat-parade" aria-hidden="true">
+      <img src="cats/lori.svg" alt=""><img src="cats/tuxedo.svg" alt=""><img src="cats/orangina.svg" alt=""><img src="cats/meng.svg" alt=""><img src="cats/renji.svg" alt=""><img src="cats/intra.svg" alt=""><img src="cats/expen.svg" alt=""><img src="cats/sushi.svg" alt="">
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><b>368</b>bite-size lessons</div>
+        <div class="stat"><b>15</b>stages, zero to job-ready</div>
+        <div class="stat"><b>91</b>real SQL challenges</div>
+        <div class="stat warm"><b>15</b>cats to unlock</div>
+      </div>
+    </div>
+  </section>
+
+<!-- video section: add back once tori-promo.mp4 is rendered
+  <section style="padding-top:0" id="video">
+    <div class="wrap center">
+      <span class="kicker">See it in action</span>
+      <h2>Fifty seconds with Tori</h2>
+      <video class="promo" controls playsinline preload="metadata" poster="promo-poster.jpg">
+        <source src="tori-promo.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="tori-promo.mp4">Download it instead</a>.
+      </video>
+    </div>
+  </section>
+-->
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <span class="kicker">Your daily dose</span>
+      <h2>Five calm minutes, every day</h2>
+      <p class="lead" style="margin-left:0">No timers and no pressure. Tori rewards showing up, not speed, and you never lose progress for missing a day.</p>
+      <div class="steps">
+        <div class="step"><h3>Warm up</h3><p>A few quick cards from earlier lessons, timed with spaced review so things stick.</p></div>
+        <div class="step"><h3>Learn one thing</h3><p>One concept per lesson, with friendly examples and a mix of question types.</p></div>
+        <div class="step"><h3>Get treats</h3><p>Earn XP, keep your streak and collect treats to spend on Meng's food and toys.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <span class="kicker">What's inside</span>
+      <h2>Practice the real thing</h2>
+      <div class="features">
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
+          <h3>A real SQL sandbox</h3>
+          <p>Write queries against fun datasets (a coffee shop, a plant store, a music library, a study app). Answers are checked by their results, so any correct query counts.</p>
+          <pre class="code"><span class="k">SELECT</span> drink, <span class="k">SUM</span>(price)
+<span class="k">FROM</span> sales <span class="k">GROUP BY</span> drink</pre>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></div>
+          <h3>Formula lab</h3>
+          <p>Type spreadsheet formulas into a live mini sheet: SUMIFS, XLOOKUP, IFERROR, SUMPRODUCT and more. Works the same way in Google Sheets and Excel.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4M15 12h.01M18 14h.01"/></svg></div>
+          <h3>Games in every lesson</h3>
+          <p>Match pairs, build queries from tiles, true or false, sort into buckets, find the bug, odd one out and tap-the-chart. Plus an arcade mode for quick rounds.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M8 6a4 4 0 0 1 8 0M6 10h12v4a6 6 0 0 1-12 0zM12 10v10M3 13h3M18 13h3M4 7l3 3M20 7l-3 3"/></svg></div>
+          <h3>The Bug Book</h3>
+          <p>Missed questions get saved and come back a week later, so tricky topics turn into easy ones. A focus card points to your weakest lesson.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg></div>
+          <h3>Cheat sheets and notes</h3>
+          <p>Beat a stage's boss level to unlock its cheat sheet. Finished lessons become notes, with study guides, a glossary and free resources in the Learn tab.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></div>
+          <h3>Listen mode</h3>
+          <p>Every lesson, question and chart summary can be read aloud with a big Listen button that floats at the bottom of the page. Pick a male or female voice and the tone you like.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/></svg></div>
+          <h3>Achievements</h3>
+          <p>Badges for lessons, streaks, boss levels, cats and Meng's snacks, plus a couple of secret ones to discover.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/></svg></div>
+          <h3>Streaks that forgive</h3>
+          <p>Streak freezes and lite days keep your streak warm on busy days. No guilt, no lost progress, ever.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></div>
+          <h3>Notes from Meng</h3>
+          <p>Gentle daily reminders in Meng's voice, a nudge if you're close to your goal, and days off whenever you want them.</p>
+        </div>
+        <div class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+          <h3>Offline and private</h3>
+          <p>No account, no ads, no tracking. Your progress lives on your phone and everything works without internet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">The path</span>
+      <h2>15 stages, from zero to hired</h2>
+      <p class="lead" style="margin-left:0">Every stage ends with a boss level where you explain your findings like you would to a real manager.</p>
+      <ol class="path">
+        <li><b>0</b>Data foundations</li>
+        <li><b>1</b>Thinking in data</li>
+        <li><b>2</b>Google Sheets and Excel</li>
+        <li><b>3</b>Statistics</li>
+        <li><b>4</b>SQL</li>
+        <li><b>5</b>Charts and stories</li>
+        <li><b>6</b>Python and pandas</li>
+        <li><b>7</b>The modern data stack</li>
+        <li><b>8</b>Dashboards and BI</li>
+        <li><b>9</b>AI-assisted analytics</li>
+        <li><b>10</b>Business analytics</li>
+        <li><b>11</b>Industry workflows</li>
+        <li><b>12</b>Industry packs</li>
+        <li><b>13</b>Real-world projects</li>
+        <li><b>14</b>Career and interviews</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="home">
+        <div>
+          <span class="kicker">Meng's home</span>
+          <h2>A cat to come home to</h2>
+          <ul>
+            <li>Three cozy rooms: living room, kitchen and bedroom</li>
+            <li>Spend treats on real snacks: tuna, salmon, shrimp and more</li>
+            <li>Play with toys: fling the yarn, wave the feather, chase the butterfly, hug the teddy</li>
+            <li>Pet her, feed her, turn the lights off for a nap</li>
+          </ul>
+        </div>
+        <div>
+          <img src="cats/meng.svg" alt="Meng, a calico cat with a white blaze, orange cheeks and golden eyes" style="width:200px;height:200px;display:block;margin:0 auto 12px">
+          <div class="items">
+            <figure><img src="items/yarn.png" alt="">Yarn</figure>
+            <figure><img src="items/feather.png" alt="">Feather</figure>
+            <figure><img src="items/butterfly.png" alt="">Butterfly</figure>
+            <figure><img src="items/teddy.png" alt="">Teddy</figure>
+            <figure><img src="items/box.png" alt="">Box</figure>
+            <figure><img src="items/tuna.png" alt="">Tuna</figure>
+            <figure><img src="items/salmon.png" alt="">Salmon</figure>
+            <figure><img src="items/shrimp.png" alt="">Shrimp</figure>
+            <figure><img src="items/chicken.png" alt="">Chicken</figure>
+            <figure><img src="items/mouse.png" alt="">Mouse</figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">Meet the cats</span>
+      <h2>Fifteen friends to unlock</h2>
+      <p class="lead" style="margin-left:0">New cats join as you learn. Pick your favorite and they'll keep you company everywhere in the app.</p>
+      <div class="cats">
+        <div class="cat"><img src="cats/meng.svg" alt="Meng the calico cat"><h3>Meng</h3><small>The original</small></div>
+        <div class="cat"><img src="cats/lori.svg" alt="Lori, a white cat with a ginger cap"><h3>Lori</h3><small>Finish 5 lessons</small></div>
+        <div class="cat"><img src="cats/tuxedo.svg" alt="Tuxedo, a black and white cat"><h3>Tuxedo</h3><small>Finish 10 lessons</small></div>
+        <div class="cat"><img src="cats/orangina.svg" alt="Orangina, an orange and white cat"><h3>Orangina</h3><small>7-day streak</small></div>
+        <div class="cat"><img src="cats/renji.svg" alt="Renji, a pure orange cat"><h3>Renji</h3><small>Finish 20 lessons</small></div>
+        <div class="cat"><img src="cats/whitey.svg" alt="Whitey, a fluffy white cat"><h3>Whitey</h3><small>Beat 2 boss levels</small></div>
+        <div class="cat"><img src="cats/dost.svg" alt="Dost, a sleek black cat"><h3>Dost</h3><small>Finish 30 lessons</small></div>
+        <div class="cat"><img src="cats/expen.svg" alt="Expen, a fluffy black Maine Coon"><h3>Expen</h3><small>Beat 3 boss levels</small></div>
+        <div class="cat"><img src="cats/chubbs.svg" alt="Chubbs, a big orange tomcat"><h3>Chubbs</h3><small>14-day streak</small></div>
+        <div class="cat"><img src="cats/sushi.svg" alt="Sushi, a white cat with a black cap and a black tail"><h3>Sushi</h3><small>Finish 40 lessons</small></div>
+        <div class="cat"><img src="cats/tilapia.svg" alt="Tilapia, a grey-brown tabby"><h3>Tilapia</h3><small>Beat 4 boss levels</small></div>
+        <div class="cat"><img src="cats/bella.svg" alt="Bella, a fluffy grey cat with golden eyes"><h3>Bella</h3><small>Finish 50 lessons</small></div>
+        <div class="cat"><img src="cats/intra.svg" alt="Intra, a tortoiseshell cat with a split face"><h3>Intra</h3><small>Finish 60 lessons</small></div>
+        <div class="cat"><img src="cats/secret.svg" alt="A dark silhouette of a mystery cat"><h3>???</h3><small>A secret cat. Can you find them?</small></div>
+        <div class="cat"><img src="cats/secret2.svg" alt="Another dark silhouette of a mystery cat"><h3>???</h3><small>Another secret. Look around!</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="install">
+        <span class="kicker">Install</span>
+        <h2>Get Tori on your phone</h2>
+        <ol>
+          <li>Tap <b>Download for Android</b> below to get the latest <code>Tori.apk</code>.</li>
+          <li>Open the file. If Android asks, allow installs from your browser or Files app.</li>
+          <li>Tap <b>Install</b>, open Tori, and say hi to Meng.</li>
+        </ol>
+        <p style="color:var(--muted)">Updating? Just install the new version over the old one. Your progress stays on your phone.</p>
+        <a class="btn" href="https://github.com/Ian-nwb/Mengnalysis/releases/latest/download/Tori.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>
+          Download for Android
+        </a>
+        <p style="margin-top:18px"><a href="https://github.com/Ian-nwb/Mengnalysis/releases">All releases and what's new</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="cats/meng.svg" alt="">
+    <p>Made with love for Tori 💜🐾</p>
+    <p style="font-size:.95rem">Toy and food pictures: <a href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji</a> by Microsoft (MIT).</p>
+  </div>
+</footer>
+
+<script>
+  // Show the latest release version (the download link always points at the newest APK).
+  fetch('https://api.github.com/repos/Ian-nwb/Mengnalysis/releases/latest')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((rel) => {
+      if (!rel) return;
+      const apk = (rel.assets || []).find((a) => a.name.endsWith('.apk'));
+      const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      const mb = apk ? `, ${(apk.size / 1048576).toFixed(0)} MB` : '';
+      document.getElementById('version').textContent = `${rel.name || rel.tag_name}, released ${date}${mb}. Free, no account needed.`;
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>

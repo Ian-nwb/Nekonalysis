@@ -6,8 +6,8 @@ import { useApp } from '../state';
 import { radius, space } from '../theme';
 import { Icon, IconName } from './Icon';
 import { Card, Txt } from './ui';
-import { Mascot, Mood } from './Mascot';
-import Svg, { Ellipse, Path } from 'react-native-svg';
+import { Mascot, Mood, pawPath, toeLines } from './Mascot';
+import Svg, { Path } from 'react-native-svg';
 import { currentCat } from '../cats';
 
 // Shared building blocks for list-style screens (Me & settings, Learn, Meng's home sheets).
@@ -199,22 +199,23 @@ export const TINTS = { lavender: '#E5A2F2', peach: '#F7C08A', mint: '#A6E8BC', s
 export function PeekCard({ mood = 'happy', size = 150, children }: { mood?: Mood; size?: number; children: React.ReactNode }) {
   const { state } = useApp();
   const look = currentCat(state).look;
-  const paw = size * 0.16;
+  // Her two front paws rest on the card's top edge, toes hanging over it.
+  const paw = size * (look.fluff ? 0.24 : 0.21);
   return (
     <View>
       <View pointerEvents="box-none" style={{ alignItems: 'center', height: size * 0.76, overflow: 'hidden' }}>
-        <Mascot mood={mood} size={size} />
+        <Mascot mood={mood} size={size} paws={false} />
       </View>
       <Card tone="hero" style={{ marginTop: -size * 0.06 }}>
         <View
           pointerEvents="none"
           importantForAccessibility="no-hide-descendants"
-          style={{ position: 'absolute', top: -paw * 0.55, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: size * 0.1 }}
+          style={{ position: 'absolute', top: -paw * 0.42, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: size * 0.18 }}
         >
           {[0, 1].map((i) => (
-            <Svg key={i} width={paw} height={paw * 0.66} viewBox="0 0 30 20">
-              <Ellipse cx={15} cy={10} rx={13} ry={8.5} fill={look.feet} stroke={look.line} strokeWidth={2.5} />
-              <Path d="M11 5 v5 M19 5 v5" stroke={look.line} strokeWidth={1.8} strokeLinecap="round" />
+            <Svg key={i} width={paw} height={paw * 0.66} viewBox="-2 -2 34 22">
+              <Path d={pawPath(15, 0)} fill={look.feet} stroke={look.line} strokeWidth={2.6} strokeLinejoin="round" />
+              <Path d={toeLines(15, 0)} stroke={look.line} strokeWidth={1.8} strokeLinecap="round" />
             </Svg>
           ))}
         </View>

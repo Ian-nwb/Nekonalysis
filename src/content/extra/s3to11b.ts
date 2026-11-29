@@ -26,9 +26,9 @@ export const stage4y = [
   ], [rc('COUNT(column) ignores...', ['NULL values', 'Duplicates', 'Text']), rc('Replace NULL with a default using...', ['COALESCE', 'IFNULLIFY', 'TRIM'])]),
 
   L('s4y2', 4, 'Messy SQL: dates', 6, [
-    ex('Grouping by month', 'Real tables store full dates. To group by month, cut the date down. Big warehouses use DATE_TRUNC(\'month\', date). SQLite (this app) uses strftime.', fx("SELECT strftime('%Y-%m', signup_date) AS month, COUNT(*) FROM users GROUP BY month", '2026-01: 3 · 2026-02: 3 · 2026-03: 2')),
+    ex('Grouping by month', 'Real tables store full dates. To group by month, cut the date down. Big warehouses use DATE_TRUNC(\'month\', date). SQLite (this app) uses strftime.', fx("SELECT strftime('%Y-%m', signup_date) AS month, COUNT(*) FROM users GROUP BY month", '2026-01: 3, 2026-02: 3, 2026-03: 2')),
     sql('Count signups per month (call the month column month).', 'app', "SELECT strftime('%Y-%m', signup_date) AS month, COUNT(*) FROM users GROUP BY month", "strftime('%Y-%m', signup_date) AS month ... GROUP BY month", 'Same idea as DATE_TRUNC in BigQuery or Snowflake.'),
-    ex('Days between dates', 'DATEDIFF in most warehouses; in SQLite, subtract julianday() values.', fx("SELECT name, julianday('2026-03-31') - julianday(signup_date) AS days FROM users", 'How many days each user has been signed up')),
+    ex('Days between dates', 'DATEDIFF (or DATE_DIFF) in many warehouses; in SQLite, subtract julianday() values.', fx("SELECT name, julianday('2026-03-31') - julianday(signup_date) AS days FROM users", 'How many days each user has been signed up')),
     mc('Times are stored in UTC, but the business is in New York. Risk?', ['Late-night sales land on the wrong day', 'None', 'Dates get deleted'], 'Always convert to the business\'s time zone before grouping by day.'),
   ], [rc('Group dates by month in most warehouses with...', ['DATE_TRUNC', 'MONTHIFY', 'ROUND'])]),
 
@@ -45,7 +45,7 @@ export const stage4y = [
   ], [rc('7-day moving average frame:', ['6 PRECEDING AND CURRENT ROW', '7 FOLLOWING', 'LIMIT 7'])]),
 
   L('s4y5', 4, 'Messy SQL: CASE buckets', 5, [
-    ex('Label users on the fly', 'CASE WHEN turns raw values into business categories, then you can group by them.', fx("SELECT CASE WHEN plan = 'pro' THEN 'Paying' ELSE 'Free' END AS segment, COUNT(*) FROM users GROUP BY segment", 'Paying: 4 · Free: 4')),
+    ex('Label users on the fly', 'CASE WHEN turns raw values into business categories, then you can group by them.', fx("SELECT CASE WHEN plan = 'pro' THEN 'Paying' ELSE 'Free' END AS segment, COUNT(*) FROM users GROUP BY segment", 'Paying: 4, Free: 4')),
     sql("Count users per segment: 'Paying' for pro, 'Free' otherwise (name it segment).", 'app', "SELECT CASE WHEN plan = 'pro' THEN 'Paying' ELSE 'Free' END AS segment, COUNT(*) FROM users GROUP BY segment", "CASE WHEN plan = 'pro' THEN 'Paying' ELSE 'Free' END AS segment ... GROUP BY segment", 'Buckets like New / Active / Churned work the same way.'),
   ], [rc('Turn values into categories with...', ['CASE WHEN', 'GROUP ONLY', 'LIKE'])]),
 
@@ -115,7 +115,7 @@ export const stage6y = [
 
   L('s6y3', 6, 'Time series: resample', 4, [
     ex('Roll up timestamps', 'With dates as the index, resample groups by time periods.', code('daily = df.set_index("date")\nweekly = daily["sales"].resample("W").sum()', 'Total sales per week')),
-    mc('Monthly totals from daily data?', ['.resample("M").sum()', '.groupby("M")', '.melt("M")'], '"W" = weekly, "M" = monthly.'),
+    mc('Monthly totals from daily data?', ['.resample("ME").sum()', '.groupby("ME")', '.melt("ME")'], '"W" = weekly, "ME" = month end (older pandas used "M").'),
   ], [rc('Weekly totals from daily data:', ['resample("W").sum()', 'explode("W")', 'melt("W")'])]),
 
   L('s6y4', 6, 'APIs and JSON', 5, [

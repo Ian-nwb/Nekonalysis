@@ -27,7 +27,9 @@ export type Settings = {
   speechRate: number;
   reminderHour: number;
   reminderMinute: number;
-  voiceId: string; // 'auto' = male voice if available
+  voiceId: string; // 'auto' = male voice if available, 'auto-female', or a voice id
+  speechPitch: number; // voice tone: 0.85 lower, 1 normal, 1.15 higher
+  floatingListen: boolean; // a Listen button that floats at the bottom of every screen
   sounds: boolean;
 };
 
@@ -66,6 +68,8 @@ export type AppState = {
   stats: Record<string, { seen: number; right: number }>;
   pet: Pet;
   settings: Settings;
+  /** opened the project page from Settings (unlocks a secret cat) */
+  visitedRepo?: boolean;
 };
 
 export const defaultState: AppState = {
@@ -109,6 +113,8 @@ export const defaultState: AppState = {
     reminderHour: 19,
     reminderMinute: 0,
     voiceId: 'auto',
+    speechPitch: 1,
+    floatingListen: true,
     sounds: true,
   },
 };

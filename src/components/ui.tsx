@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, ScrollViewInstance, StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { Animated, Easing, Image, ImageSourcePropType, Pressable, ScrollView, ScrollViewInstance, StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
 import { Example } from '../content/types';
@@ -8,7 +8,7 @@ import { useApp } from '../state';
 import { fonts, maxWidth, radius, space, type, radii } from '../theme';
 import { buzz } from '../haptics';
 import { playSfx } from '../sfx';
-import { speak, stopSpeaking } from '../voice';
+import { isSpeaking, onSpeakingChange, speak, stopSpeaking } from '../voice';
 import { Icon, IconName, isIconName } from './Icon';
 import { Mascot } from './Mascot';
 
@@ -66,22 +66,90 @@ export function Screen({
   scrollRef?: React.RefObject<ScrollViewInstance | null>;
   contentRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 }) {
-  const { colors } = useApp();
+  const { colors, state } = useApp();
   const tabs = useContext(TabsContext);
   const v = useAppear(240);
+  // Every Listen button on the page registers its text here, so one floating button can read the page.
+  const reg = useRef(new Map<string, string>());
+  const [, bump] = useState(0);
+  const listen = useRef({
+    add: (id: string, text: string) => {
+      if (reg.current.get(id) === text) return;
+      reg.current.set(id, text);
+      bump((n) => n + 1);
+    },
+    remove: (id: string) => {
+      if (reg.current.delete(id)) bump((n) => n + 1);
+    },
+  }).current;
+  const texts = Array.from(new Set(reg.current.values()));
+  const floating = (state.settings.floatingListen ?? true) && texts.length > 0;
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={tabs ? ['top'] : ['top', 'bottom']}>
-      <ScrollView
-        ref={scrollRef}
-        scrollEnabled={scrollEnabled}
-        contentContainerStyle={{ padding: 20, paddingBottom: 56, alignItems: 'center' }}
-        keyboardShouldPersistTaps="handled"
+    <ListenCtx.Provider value={listen}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={tabs ? ['top'] : ['top', 'bottom']}>
+        <ScrollView
+          ref={scrollRef}
+          scrollEnabled={scrollEnabled}
+          contentContainerStyle={{ padding: 20, paddingBottom: floating ? 140 : 56, alignItems: 'center' }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Animated.View ref={contentRef} style={[{ width: '100%', maxWidth, gap: space.md }, appearStyle(v)]}>
+            {children}
+          </Animated.View>
+        </ScrollView>
+        {floating ? <FloatingListen text={texts.join('. ')} /> : null}
+      </SafeAreaView>
+    </ListenCtx.Provider>
+  );
+}
+
+const ListenCtx = createContext<{ add: (id: string, text: string) => void; remove: (id: string) => void } | null>(null);
+
+/** true while anything is being read aloud (shared by every Listen button). */
+function useSpeaking() {
+  const [on, setOn] = useState(isSpeaking());
+  useEffect(() => onSpeakingChange(setOn), []);
+  return on;
+}
+
+/** Big Listen pill that stays at the bottom middle of the screen and reads the whole page. */
+function FloatingListen({ text }: { text: string }) {
+  const { colors, state } = useApp();
+  const speaking = useSpeaking();
+  const toggle = () => (speaking ? stopSpeaking() : speak(text, { rate: state.settings.speechRate }));
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 18, alignItems: 'center' }}>
+      <Pressable
+        onPress={toggle}
+        accessibilityRole="button"
+        accessibilityLabel={speaking ? 'Stop reading' : 'Listen to this page'}
+        style={({ pressed }) => ({
+          minHeight: 68,
+          minWidth: 180,
+          paddingHorizontal: 28,
+          paddingVertical: 12,
+          borderRadius: 999,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 12,
+          backgroundColor: speaking ? colors.surface : colors.brand,
+          borderWidth: 3,
+          borderColor: speaking ? colors.brand : colors.bg,
+          opacity: pressed ? 0.85 : 1,
+          elevation: 6,
+          shadowColor: '#000',
+          shadowOpacity: 0.35,
+          shadowRadius: 10,
+          shadowOffset: { width: 0, height: 4 },
+        })}
       >
-        <Animated.View ref={contentRef} style={[{ width: '100%', maxWidth, gap: space.md }, appearStyle(v)]}>
-          {children}
-        </Animated.View>
-      </ScrollView>
-    </SafeAreaView>
+        <Icon name={speaking ? 'stop' : 'speaker'} size={30} color={speaking ? colors.accent : colors.onBrand} />
+        <Txt bold color={speaking ? colors.text : colors.onBrand}>
+          {speaking ? 'Stop' : 'Listen'}
+        </Txt>
+      </Pressable>
+    </View>
   );
 }
 
@@ -112,11 +180,14 @@ export function BigButton({
   variant = 'secondary',
   state = 'normal',
   icon,
+  image,
   disabled,
   a11y,
   style,
 }: {
   label: string;
+  /** a picture shown on the left instead of an icon */
+  image?: ImageSourcePropType;
   sub?: string;
   onPress?: () => void;
   variant?: 'primary' | 'secondary' | 'ghost';
@@ -187,7 +258,11 @@ export function BigButton({
           shadowOffset: { width: 0, height: 3 },
         })}
       >
-        {iconName ? <Icon name={iconName} size={iconSize} color={fg} /> : null}
+        {image && state !== 'correct' && state !== 'wrong' ? (
+          <Image source={image} style={{ width: iconSize * 2, height: iconSize * 2 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+        ) : iconName ? (
+          <Icon name={iconName} size={iconSize} color={fg} />
+        ) : null}
         <View style={{ flexShrink: 1 }}>
           <Txt bold color={fg} center={primary}>
             {emoji ? `${emoji}  ` : ''}
@@ -302,22 +377,15 @@ export function ProgressBar({ value, label, height = 16 }: { value: number; labe
 // ---------- Listen (text to speech) ----------
 export function ListenButton({ text }: { text: string }) {
   const { state } = useApp();
-  const [speaking, setSpeaking] = useState(false);
+  const speaking = useSpeaking();
+  const listen = useContext(ListenCtx);
+  const id = React.useId();
+  useEffect(() => {
+    listen?.add(id, text);
+  }, [listen, id, text]);
+  useEffect(() => () => listen?.remove(id), [listen, id]);
   useEffect(() => () => stopSpeaking(), []);
-  const toggle = () => {
-    if (speaking) {
-      stopSpeaking();
-      setSpeaking(false);
-      return;
-    }
-    setSpeaking(true);
-    speak(text, {
-      rate: state.settings.speechRate,
-      onDone: () => setSpeaking(false),
-      onStopped: () => setSpeaking(false),
-      onError: () => setSpeaking(false),
-    });
-  };
+  const toggle = () => (speaking ? stopSpeaking() : speak(text, { rate: state.settings.speechRate }));
   return <BigButton label={speaking ? 'Stop' : 'Listen'} icon={speaking ? 'stop' : 'speaker'} variant="ghost" onPress={toggle} />;
 }
 

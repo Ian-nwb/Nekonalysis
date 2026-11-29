@@ -1,0 +1,321 @@
+import React from 'react';
+import { AbsoluteFill, Audio, Img, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig, Easing } from 'remotion';
+import { loadFont as loadNunito } from '@remotion/google-fonts/Nunito';
+import { loadFont as loadAtkinson } from '@remotion/google-fonts/AtkinsonHyperlegible';
+
+// Tori promo: real app footage in a phone, big friendly titles, the cats and the app's own music.
+const { fontFamily: HEAD } = loadNunito('normal', { weights: ['800', '900'] });
+const { fontFamily: BODY } = loadAtkinson('normal', { weights: ['400', '700'] });
+
+const C = { bg: '#1B1420', soft: '#3A2646', surface: '#2A2030', text: '#FBF6FF', muted: '#E6DCEB', brand: '#E5A2F2', warm: '#F6AE68', onBrand: '#1B1420' };
+const FPS = 30;
+const s = (sec: number) => Math.round(sec * FPS);
+
+// [name, start (s), length (s)]
+const SCENES: [string, number, number][] = [
+  ['intro', 0, 4.5],
+  ['dose', 4.5, 5.5],
+  ['sql', 10, 6.5],
+  ['games', 16.5, 5.5],
+  ['meng', 22, 7.5],
+  ['cats', 29.5, 6],
+  ['listen', 35.5, 5.5],
+  ['stats', 41, 4.5],
+  ['outro', 45.5, 5],
+];
+export const PROMO_FRAMES = s(50.5);
+
+const ease = Easing.bezier(0.22, 1, 0.36, 1);
+/** 0→1 over the first `inF` frames, 1→0 over the last `outF` frames of a scene. */
+function useFade(len: number, inF = 12, outF = 10) {
+  const f = useCurrentFrame();
+  return interpolate(f, [0, inF, len - outF, len], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+}
+function useRise(delay = 0, dist = 40) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = spring({ frame: f - delay, fps, config: { damping: 18, stiffness: 120 } });
+  return { opacity: interpolate(f - delay, [0, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }), transform: `translateY(${(1 - p) * dist}px)` };
+}
+
+const Bg = () => (
+  <AbsoluteFill style={{ background: `radial-gradient(120% 90% at 30% 10%, ${C.soft} 0%, ${C.bg} 65%)` }} />
+);
+
+function Kicker({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  return <div style={{ ...useRise(delay, 20), fontFamily: HEAD, fontWeight: 800, fontSize: 34, color: C.brand, marginBottom: 14 }}>{children}</div>;
+}
+function Title({ children, delay = 4, size = 92 }: { children: React.ReactNode; delay?: number; size?: number }) {
+  return <div style={{ ...useRise(delay), fontFamily: HEAD, fontWeight: 900, fontSize: size, lineHeight: 1.05, color: C.text, letterSpacing: -1 }}>{children}</div>;
+}
+function Line({ children, delay = 12 }: { children: React.ReactNode; delay?: number }) {
+  return <div style={{ ...useRise(delay, 24), fontFamily: BODY, fontSize: 38, lineHeight: 1.4, color: C.muted, marginTop: 22, maxWidth: 820 }}>{children}</div>;
+}
+
+/** A phone with real app footage (a screenshot or a clip). */
+function Phone({ src, video, delay = 0, tilt = -4 }: { src?: string; video?: string; delay?: number; tilt?: number }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = spring({ frame: f - delay, fps, config: { damping: 16, stiffness: 90 } });
+  const drift = interpolate(f, [0, 300], [0, -18]);
+  const W = 470;
+  const H = W * (1280 / 720);
+  return (
+    <div
+      style={{
+        width: W + 28,
+        height: H + 28,
+        borderRadius: 64,
+        background: '#0E0A12',
+        padding: 14,
+        boxShadow: `0 40px 120px #000a, 0 0 0 3px ${C.brand}55`,
+        transform: `translateY(${(1 - p) * 160 + drift}px) rotate(${tilt * (1 - p) + tilt * 0.25}deg)`,
+        opacity: interpolate(f - delay, [0, 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
+      }}
+    >
+      <div style={{ width: W, height: H, borderRadius: 50, overflow: 'hidden', background: C.bg }}>
+        {video ? (
+          <OffthreadVideo src={staticFile(video)} muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : src ? (
+          <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function Split({ len, left, phone }: { len: number; left: React.ReactNode; phone: React.ReactNode }) {
+  const o = useFade(len);
+  return (
+    <AbsoluteFill style={{ opacity: o, flexDirection: 'row', alignItems: 'center', padding: '0 150px', gap: 90 }}>
+      <div style={{ flex: 1 }}>{left}</div>
+      <div style={{ width: 520, display: 'flex', justifyContent: 'center' }}>{phone}</div>
+    </AbsoluteFill>
+  );
+}
+
+const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'secret', 'secret2'];
+const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', secret: '???', secret2: '???' };
+
+// ---------- scenes ----------
+function Intro({ len }: { len: number }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const o = useFade(len, 6, 12);
+  const pop = spring({ frame: f, fps, config: { damping: 12, stiffness: 110 } });
+  return (
+    <AbsoluteFill style={{ opacity: o, alignItems: 'center', justifyContent: 'center' }}>
+      <Img src={staticFile('icon.png')} style={{ width: 230, height: 230, borderRadius: 54, transform: `scale(${pop})`, boxShadow: '0 30px 90px #000a' }} />
+      <div style={{ ...useRise(10), fontFamily: HEAD, fontWeight: 900, fontSize: 140, color: C.text, marginTop: 30, letterSpacing: -2 }}>Tori</div>
+      <div style={{ ...useRise(18, 24), fontFamily: HEAD, fontWeight: 800, fontSize: 54, color: C.brand }}>Learn data analysis, one cozy lesson a day</div>
+      <div style={{ position: 'absolute', bottom: -30, display: 'flex' }}>
+        {CATS.slice(0, 9).map((c, i) => {
+          const p = spring({ frame: f - 26 - i * 3, fps, config: { damping: 14, stiffness: 130 } });
+          return <Img key={c} src={staticFile(`cats/${c}.svg`)} style={{ width: 150, height: 150, margin: '0 -4px', transform: `translateY(${(1 - p) * 180}px)` }} />;
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+function Dose({ len }: { len: number }) {
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Your daily dose</Kicker>
+          <Title>Five calm minutes,<br />every day</Title>
+          <Line>A quick warm-up, one new idea, and treats for showing up. No timers, no pressure, no lost progress.</Line>
+        </>
+      }
+      phone={<Phone src="shots/home.png" delay={6} />}
+    />
+  );
+}
+
+function Typed({ text, start, cps = 26 }: { text: string; start: number; cps?: number }) {
+  const f = useCurrentFrame();
+  const n = Math.max(0, Math.floor(((f - start) / FPS) * cps));
+  const shown = text.slice(0, n);
+  const KW = /\b(SELECT|FROM|GROUP BY|ORDER BY|SUM|DESC|AS)\b/g;
+  const parts = shown.split(KW);
+  return (
+    <div style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 40, lineHeight: 1.5, color: C.text, background: '#0E0A12', borderRadius: 26, padding: '26px 32px', marginTop: 34, whiteSpace: 'pre-wrap', minHeight: 200, maxWidth: 820 }}>
+      {parts.map((p, i) => (/^(SELECT|FROM|GROUP BY|ORDER BY|SUM|DESC|AS)$/.test(p) ? <span key={i} style={{ color: C.brand, fontWeight: 700 }}>{p}</span> : <span key={i}>{p}</span>))}
+      <span style={{ opacity: Math.floor(f / 15) % 2 ? 1 : 0, color: C.brand }}>▍</span>
+    </div>
+  );
+}
+
+function Sql({ len }: { len: number }) {
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Real SQL sandbox</Kicker>
+          <Title>Write real queries<br />on real data</Title>
+          <Typed start={20} text={'SELECT drink, SUM(price) AS revenue\nFROM sales\nGROUP BY drink\nORDER BY revenue DESC'} />
+        </>
+      }
+      phone={<Phone src="shots/sql.png" delay={6} tilt={4} />}
+    />
+  );
+}
+
+function Games({ len }: { len: number }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const chips = ['Match pairs', 'Build from tiles', 'True or false', 'Sort it', 'Find the bug', 'Odd one out', 'Tap the chart'];
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Learning that feels like play</Kicker>
+          <Title>Games in<br />every lesson</Title>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 34, maxWidth: 860 }}>
+            {chips.map((c, i) => {
+              const p = spring({ frame: f - 16 - i * 4, fps, config: { damping: 13, stiffness: 160 } });
+              return (
+                <div key={c} style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 34, padding: '14px 26px', borderRadius: 999, background: i % 2 ? C.surface : C.brand, color: i % 2 ? C.text : C.onBrand, transform: `scale(${p})` }}>
+                  {c}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      }
+      phone={<Phone src="shots/game.png" delay={6} />}
+    />
+  );
+}
+
+function Meng({ len }: { len: number }) {
+  const f = useCurrentFrame();
+  const items = ['yarn', 'feather', 'butterfly', 'teddy', 'tuna', 'salmon', 'shrimp', 'mouse'];
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Meng's home</Kicker>
+          <Title>A cat to<br />come home to</Title>
+          <Line>Spend the treats you earn on snacks and toys. Fling the yarn, wave the feather, chase the butterfly.</Line>
+          <div style={{ display: 'flex', gap: 18, marginTop: 30 }}>
+            {items.map((it, i) => (
+              <Img
+                key={it}
+                src={staticFile(`items/${it}.png`)}
+                style={{ width: 88, height: 88, transform: `translateY(${Math.sin((f + i * 9) / 11) * 8}px)`, opacity: interpolate(f - 20 - i * 3, [0, 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}
+              />
+            ))}
+          </div>
+        </>
+      }
+      phone={<Phone video="clips/meng.mp4" delay={4} tilt={4} />}
+    />
+  );
+}
+
+function Cats({ len }: { len: number }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const o = useFade(len);
+  return (
+    <AbsoluteFill style={{ opacity: o, alignItems: 'center', paddingTop: 90 }}>
+      <Kicker>New friends as you learn</Kicker>
+      <Title size={96}>Fourteen cats to unlock</Title>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1700, marginTop: 24, gap: '0px 8px' }}>
+        {CATS.map((c, i) => {
+          const p = spring({ frame: f - 18 - i * 4, fps, config: { damping: 11, stiffness: 150 } });
+          return (
+            <div key={c} style={{ textAlign: 'center', transform: `scale(${p})` }}>
+              <Img src={staticFile(`cats/${c}.svg`)} style={{ width: 178, height: 178 }} />
+              <div style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 32, color: C.text, marginTop: -6 }}>{CAT_NAMES[c]}</div>
+            </div>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+function Listen({ len }: { len: number }) {
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Learn your way</Kicker>
+          <Title>Listen, review,<br />and look it up</Title>
+          <Line>Every page can be read aloud, missed questions come back in the Bug Book, and finished lessons turn into notes and cheat sheets.</Line>
+        </>
+      }
+      phone={<Phone src="shots/learn.png" delay={6} />}
+    />
+  );
+}
+
+function Count({ to, delay, label, color }: { to: number; delay: number; label: string; color: string }) {
+  const f = useCurrentFrame();
+  const v = interpolate(f - delay, [0, 36], [0, to], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease });
+  return (
+    <div style={{ ...useRise(delay), textAlign: 'center', background: C.surface, borderRadius: 40, padding: '40px 30px', width: 330 }}>
+      <div style={{ fontFamily: HEAD, fontWeight: 900, fontSize: 120, color, lineHeight: 1 }}>{Math.round(v)}</div>
+      <div style={{ fontFamily: BODY, fontSize: 34, color: C.muted, marginTop: 14 }}>{label}</div>
+    </div>
+  );
+}
+
+function Stats({ len }: { len: number }) {
+  const o = useFade(len);
+  return (
+    <AbsoluteFill style={{ opacity: o, alignItems: 'center', justifyContent: 'center' }}>
+      <Title size={88}>From zero to job-ready</Title>
+      <div style={{ display: 'flex', gap: 34, marginTop: 60 }}>
+        <Count to={368} delay={8} label="bite-size lessons" color={C.brand} />
+        <Count to={15} delay={14} label="stages" color={C.brand} />
+        <Count to={91} delay={20} label="SQL challenges" color={C.brand} />
+        <Count to={14} delay={26} label="cats" color={C.warm} />
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+function Outro({ len }: { len: number }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const o = useFade(len, 12, 1);
+  const pop = spring({ frame: f, fps, config: { damping: 12, stiffness: 110 } });
+  return (
+    <AbsoluteFill style={{ opacity: o, alignItems: 'center', justifyContent: 'center' }}>
+      <Img src={staticFile('icon.png')} style={{ width: 200, height: 200, borderRadius: 48, transform: `scale(${pop})` }} />
+      <div style={{ ...useRise(8), fontFamily: HEAD, fontWeight: 900, fontSize: 100, color: C.text, marginTop: 30 }}>Get Tori</div>
+      <div style={{ ...useRise(16, 20), marginTop: 26, fontFamily: HEAD, fontWeight: 900, fontSize: 48, background: C.brand, color: C.onBrand, padding: '22px 56px', borderRadius: 999 }}>Free for Android</div>
+      <div style={{ ...useRise(24, 20), fontFamily: BODY, fontSize: 36, color: C.muted, marginTop: 34 }}>No account, no ads, works offline</div>
+    </AbsoluteFill>
+  );
+}
+
+const SCENE_COMPONENTS: Record<string, (p: { len: number }) => React.ReactElement> = { intro: Intro, dose: Dose, sql: Sql, games: Games, meng: Meng, cats: Cats, listen: Listen, stats: Stats, outro: Outro };
+
+export const Promo = () => {
+  const f = useCurrentFrame();
+  const vol = interpolate(f, [0, 20, PROMO_FRAMES - 45, PROMO_FRAMES], [0, 0.55, 0.55, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return (
+    <AbsoluteFill style={{ background: C.bg }}>
+      <Bg />
+      <Audio src={staticFile('cozy.mp3')} loop volume={vol} />
+      {SCENES.map(([name, start, dur]) => {
+        const Comp = SCENE_COMPONENTS[name];
+        return (
+          <Sequence key={name} from={s(start)} durationInFrames={s(dur)}>
+            <Comp len={s(dur)} />
+          </Sequence>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

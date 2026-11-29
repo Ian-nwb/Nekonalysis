@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, PanResponder, Pressable, ScrollView, View } from 'react-native';
+import { Animated, Easing, Image, Modal, PanResponder, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 import { Icon, IconName } from '../components/Icon';
@@ -10,7 +10,8 @@ import { BigButton, Card, Kicker, ListenButton, ProgressBar, Txt } from '../comp
 import { buzz } from '../haptics';
 import { useReducedMotion } from '../motion';
 import { Go } from '../nav';
-import { fullnessWord, happinessWord, PET_ITEMS, PetItem } from '../pet';
+import { ITEM_ART } from '../itemArt';
+import { fullnessWord, happinessWord, PET_ITEMS, PetItem, playOf } from '../pet';
 import { playSfx } from '../sfx';
 import { useApp } from '../state';
 import { BRAND, palettes, space } from '../theme';
@@ -25,7 +26,7 @@ const ROOMS: { id: Room; name: string }[] = [
   { id: 'bedroom', name: 'Bedroom' },
 ];
 type FxKind = 'float' | 'drop' | 'fly';
-type Particle = { id: number; x: number; y: number; icon: IconName; color: string; kind: FxKind; size?: number; travel?: number };
+type Particle = { id: number; x: number; y: number; icon: IconName; color: string; kind: FxKind; size?: number; travel?: number; img?: string };
 type Rect4 = { x: number; y: number; w: number; h: number };
 const PURR_LINES = ['Purrrr…', 'Right behind the ears, please.', 'You are my favorite human.', 'Mrrp! ♡', 'More scritches!', 'Ahh, the best spot.'];
 const IDLE_ACTS = ['look', 'look', 'yawn', 'stretch', 'hop', 'peek', 'butterfly', 'wave', 'look', 'love'] as const;
@@ -128,7 +129,11 @@ function Fx({ p, onDone }: { p: Particle; onDone: (id: number) => void }) {
           };
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: p.x - s / 2, top: p.y - s / 2 }, style]}>
-      <Icon name={p.icon} size={s} color={p.color} filled />
+      {p.img && ITEM_ART[p.img] ? (
+        <Image source={ITEM_ART[p.img]} style={{ width: s * 1.6, height: s * 1.6, marginLeft: -s * 0.3, marginTop: -s * 0.3 }} />
+      ) : (
+        <Icon name={p.icon} size={s} color={p.color} filled />
+      )}
     </Animated.View>
   );
 }
@@ -227,7 +232,8 @@ export function MengScreen({ go }: { go: Go }) {
   const [look, setLook] = useState({ x: 0, y: 0 });
   const [yawn, setYawn] = useState(false);
   const [antic, setAntic] = useState(false); // mouth open, waiting for food
-  const [play, setPlay] = useState<null | 'yarn' | 'mouse' | 'feather' | 'box'>(null);
+  const [play, setPlay] = useState<string | null>(null); // the toy being played with
+  const playK = playOf(play);
   const [marks, setMarks] = useState(0);
   const [mouseLeft, setMouseLeft] = useState(false);
 
@@ -294,7 +300,7 @@ export function MengScreen({ go }: { go: Go }) {
 
   // Values the timers need without restarting.
   const playRef = useRef<string | null>(null);
-  playRef.current = play;
+  playRef.current = playK;
   const life = useRef({ sleeping, dozing, fullness: pet.fullness });
   life.current = { sleeping, dozing, fullness: pet.fullness };
 
@@ -561,7 +567,7 @@ export function MengScreen({ go }: { go: Go }) {
       setTempMood('eat');
       busy.current = true;
       if (moodTimer.current) clearTimeout(moodTimer.current);
-      spawn(c.x, c.y + 40, it.icon, colors.accent);
+      setParticles((ps) => [...ps.slice(-16), { id: ++pid.current, x: c.x, y: c.y + 40, icon: it.icon, color: colors.accent, kind: 'float', size: 40, img: it.id }]);
       let n = 0;
       const t = setInterval(() => {
         setChew((v) => !v);
@@ -582,7 +588,7 @@ export function MengScreen({ go }: { go: Go }) {
       }, 160);
     } else {
       setState((s) => ({ ...s, pet: { ...s.pet, happiness: Math.min(100, s.pet.happiness + it.happy) } }));
-      startPlay(it.id as 'yarn' | 'mouse' | 'feather' | 'box');
+      startPlay(it.id);
       return;
     }
     setLine(it.line);
@@ -641,12 +647,28 @@ export function MengScreen({ go }: { go: Go }) {
       setLine(['Scritch scritch… perfect box.', 'Best. Box. Ever. 📦', 'My claws feel amazing now!'][Math.floor(Math.random() * 3)]);
     }, 3000);
   };
+  const hugTeddy = () => {
+    touched();
+    feel('love', 2600);
+    setLook({ x: 1, y: 0.3 });
+    reward(3);
+    playSfx('purr');
+    buzz('light');
+    const c = center();
+    spawn(c.x + mengSz * 0.25, c.y - 10, 'heart', '#E0457B', 3);
+    if (!reduced)
+      Animated.sequence([1, -1, 0.6, 0].map((to) => Animated.timing(boxShake, { toValue: to, duration: 180, useNativeDriver: true }))).start();
+    setTimeout(() => {
+      setLook({ x: 0, y: 0 });
+      setLine(['Best cuddle buddy ever. 💕', 'Squeeze! He smells like you.', 'Teddy and I are a team now.'][Math.floor(Math.random() * 3)]);
+    }, 2600);
+  };
   // Yarn: after a throw, Meng runs over and bats it somewhere else.
   const chaseYarn = () => {
     const target = toyV.current;
     setTimeout(() => moveMeng(target.x - stage.w / 2, 5), 250);
     setTimeout(() => {
-      if (playRef.current !== 'yarn') return;
+      if (playRef.current !== 'fling') return;
       const near = Math.abs(stage.w / 2 + posXv.current - toyV.current.x) < mengSz * 0.55;
       if (near) {
         caught(toyV.current.x, toyV.current.y - 30);
@@ -655,21 +677,30 @@ export function MengScreen({ go }: { go: Go }) {
       } else setLine('Too far! Throw it closer to me 🧶');
     }, 1150);
   };
-  function startPlay(id: 'yarn' | 'mouse' | 'feather' | 'box') {
+  function startPlay(id: string) {
     touched();
     setPlay(id);
     setMarks(0);
     setTempMood(null);
     busy.current = false;
-    if (id === 'yarn') {
+    const k = playOf(id);
+    const nm = PET_ITEMS.find((x) => x.id === id)?.name.toLowerCase() ?? 'toy';
+    if (k === 'fling') {
       toySet(stage.w / 2 + mengSz * 0.55, stage.h * 0.86);
-      setLine('Fling the yarn ball with your finger! I\'ll chase it 🧶');
-    } else if (id === 'feather') {
+      setLine(`Fling the ${nm} with your finger! I'll chase it`);
+    } else if (k === 'wand') {
       toySet(stage.w * 0.78, stage.h * 0.3);
-      setLine("Wave the feather around… I'm watching it 👀");
-    } else if (id === 'mouse') {
+      setLine(`Wave the ${nm} around… I'm watching it 👀`);
+    } else if (k === 'scurry') {
       toySet(stage.w * 0.18, stage.h * 0.9);
       setLine('A mouse!! Tap it to make it run 🐭');
+    } else if (k === 'flutter') {
+      toySet(stage.w * 0.2, stage.h * 0.4);
+      setLine("A butterfly! I'll jump for it. Tap it to make it fly away 🦋");
+    } else if (k === 'cuddle') {
+      moveMeng(-mengSz * 0.2);
+      setTimeout(hugTeddy, 450);
+      setLine('A teddy bear! Tap it for a big hug 🧸');
     } else {
       moveMeng(-mengSz * 0.2);
       setTimeout(scratchBox, 450);
@@ -685,7 +716,7 @@ export function MengScreen({ go }: { go: Go }) {
 
   // The mouse scurries around on its own; Meng chases it.
   useEffect(() => {
-    if (play !== 'mouse' || !stage.w) return;
+    if (playK !== 'scurry' || !stage.w) return;
     const t = setInterval(() => {
       const from = toyV.current.x;
       const to = clamp(from + (Math.random() < 0.5 ? -1 : 1) * stage.w * (0.25 + Math.random() * 0.35), 30, stage.w - 30);
@@ -695,7 +726,7 @@ export function MengScreen({ go }: { go: Go }) {
       playSfx('squeak');
       setTimeout(() => fns2.current.moveMeng(to - stage.w / 2, 4), 250);
       setTimeout(() => {
-        if (playRef.current !== 'mouse') return;
+        if (playRef.current !== 'scurry') return;
         if (Math.abs(stage.w / 2 + posXv.current - toyV.current.x) < mengSz * 0.4) {
           fns2.current.caught(toyV.current.x, toyV.current.y - 30);
           setLine('Caught it! …and it slipped away again 🐭');
@@ -704,9 +735,39 @@ export function MengScreen({ go }: { go: Go }) {
     }, 1700);
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [play, stage.w, stage.h]);
-  const fns2 = useRef({ moveMeng, caught });
-  fns2.current = { moveMeng, caught };
+  }, [playK, stage.w, stage.h]);
+
+  // The butterfly flutters around in the air; Meng hops after it.
+  const flutterTo = (x: number, y: number) => {
+    toyV.current = { x, y };
+    Animated.parallel([
+      Animated.timing(toyX, { toValue: x, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(toyY, { toValue: y, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]).start();
+  };
+  const fns3 = useRef({ flutterTo });
+  fns3.current = { flutterTo };
+  useEffect(() => {
+    if (playK !== 'flutter' || !stage.w) return;
+    const t = setInterval(() => {
+      const x = clamp(30 + Math.random() * (stage.w - 60), 30, stage.w - 30);
+      const y = stage.h * (0.25 + Math.random() * 0.35);
+      fns3.current.flutterTo(x, y);
+      setTimeout(() => fns2.current.moveMeng(x - stage.w / 2, 4), 300);
+      setTimeout(() => {
+        if (playRef.current !== 'flutter') return;
+        const h = fns2.current.head();
+        if (Math.abs(h.x - toyV.current.x) < mengSz * 0.35) {
+          fns2.current.caught(toyV.current.x, toyV.current.y);
+          setLine('Almost had it! It fluttered away 🦋');
+        }
+      }, 1300);
+    }, 2000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playK, stage.w, stage.h]);
+  const fns2 = useRef({ moveMeng, caught, head });
+  fns2.current = { moveMeng, caught, head };
 
   // Yarn ball: drag and fling it.
   const toyApi = useRef({ chaseYarn, toyTo, toySet, measureStage, head, caught, moveMeng, stage, floorTop, mengSz });
@@ -960,7 +1021,19 @@ export function MengScreen({ go }: { go: Go }) {
           }}
         >
           {stage.w > 0 ? <RoomArt room={room} w={stage.w} h={stage.h} dark={dark} lightsOff={lightsOff} /> : null}
-          {play === 'box' ? (
+          {playK === 'cuddle' ? (
+            <Pressable
+              onPress={hugTeddy}
+              accessibilityRole="button"
+              accessibilityLabel="Teddy bear. Tap for a hug"
+              style={{ position: 'absolute', left: stage.w / 2 + mengSz * 0.12, bottom: stage.h * 0.04, width: mengSz * 0.5, height: mengSz * 0.5 }}
+            >
+              <Animated.View style={{ flex: 1, transformOrigin: '50% 100%', transform: [{ rotate: boxShake.interpolate({ inputRange: [-1, 1], outputRange: ['-6deg', '6deg'] }) }] }}>
+                <Image source={ITEM_ART.teddy} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
+              </Animated.View>
+            </Pressable>
+          ) : null}
+          {playK === 'box' ? (
             <Pressable
               onPress={scratchBox}
               accessibilityRole="button"
@@ -1011,14 +1084,19 @@ export function MengScreen({ go }: { go: Go }) {
               </Animated.View>
             </View>
           </View>
-          {play === 'yarn' || play === 'feather' || play === 'mouse' ? (
+          {play && (playK === 'fling' || playK === 'wand' || playK === 'scurry' || playK === 'flutter') ? (
             <Animated.View
-              {...(play === 'yarn' ? yarnResponder.panHandlers : play === 'feather' ? featherResponder.panHandlers : {})}
+              {...(playK === 'fling' ? yarnResponder.panHandlers : playK === 'wand' ? featherResponder.panHandlers : {})}
               accessible
               accessibilityRole="button"
-              accessibilityLabel={play === 'yarn' ? 'Yarn ball. Drag and fling it, or tap to toss it' : play === 'feather' ? 'Feather wand. Drag it around Meng' : 'Catnip mouse. Tap to make it run'}
+              accessibilityLabel={`${PET_ITEMS.find((x) => x.id === play)?.name}. ${playK === 'fling' ? 'Drag and fling it, or tap to toss it' : playK === 'wand' ? `Drag it around ${MASCOT_NAME}` : 'Tap to make it run'}`}
               onTouchEnd={
-                play === 'mouse'
+                playK === 'flutter'
+                  ? () => {
+                      playSfx('tap');
+                      fns3.current.flutterTo(toyV.current.x < stage.w / 2 ? stage.w * 0.8 : stage.w * 0.2, stage.h * (0.2 + Math.random() * 0.3));
+                    }
+                  : playK === 'scurry'
                   ? () => {
                       playSfx('squeak');
                       const to = toyV.current.x < stage.w / 2 ? stage.w - 40 : 40;
@@ -1031,20 +1109,16 @@ export function MengScreen({ go }: { go: Go }) {
               }
               style={{
                 position: 'absolute',
-                left: -32,
-                top: -32,
-                width: 64,
-                height: 64,
-                borderRadius: 32,
+                left: -40,
+                top: -40,
+                width: 80,
+                height: 80,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: play === 'yarn' ? '#F5B3C8' : play === 'feather' ? colors.brandSoft : 'transparent',
-                borderWidth: play === 'mouse' ? 0 : 3,
-                borderColor: '#1B1420',
-                transform: [{ translateX: toyX }, { translateY: toyY }, { scaleX: play === 'mouse' && mouseLeft ? -1 : 1 }],
+                transform: [{ translateX: toyX }, { translateY: toyY }, { scaleX: playK === 'scurry' && !mouseLeft ? -1 : 1 }],
               }}
             >
-              <Icon name={play === 'yarn' ? 'yarn' : play === 'feather' ? 'feather' : 'mouse'} size={play === 'mouse' ? 52 : 40} color={play === 'mouse' ? colors.text : '#1B1420'} />
+              <Image source={ITEM_ART[play]} style={{ width: 76, height: 76 }} resizeMode="contain" />
             </Animated.View>
           ) : null}
         </View>
@@ -1071,7 +1145,7 @@ export function MengScreen({ go }: { go: Go }) {
 
           <View style={{ flex: 1, alignItems: 'center' }}>
             {play ? (
-              <RoundBtn icon="box" label="Put the toy away" onPress={endPlay} size={62} a11y="Put the toy away" />
+              <RoundBtn icon="box" label="Put away" onPress={endPlay} size={62} a11y="Put the toy away" />
             ) : room === 'bedroom' ? (
               <RoundBtn icon={lightsOff ? 'bulb' : 'moon'} label={lightsOff ? 'Lights on' : 'Lights off'} onPress={toggleLights} size={70} a11y={lightsOff ? 'Turn the lights on' : 'Turn the lights off for a nap'} />
             ) : cur ? (
@@ -1084,9 +1158,7 @@ export function MengScreen({ go }: { go: Go }) {
                   accessibilityLabel={`${cur.name}${cur.kind === 'food' ? `, ${inventory[cur.id]} left` : ''}. Tap to give it to Meng, or drag it onto her`}
                   style={{ alignItems: 'center', minWidth: 92, opacity: drag ? 0.35 : 1 }}
                 >
-                  <View style={{ width: 76, height: 76, borderRadius: 24, backgroundColor: colors.brandSoft, borderWidth: 3, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name={cur.icon} size={44} color={colors.accent} />
-                  </View>
+                  <Image source={ITEM_ART[cur.id]} style={{ width: 72, height: 72 }} resizeMode="contain" />
                   <Txt v="small" bold center>
                     {cur.name}
                     {cur.kind === 'food' ? ` ×${inventory[cur.id]}` : ''}
@@ -1107,9 +1179,7 @@ export function MengScreen({ go }: { go: Go }) {
         ))}
         {drag && cur ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: drag.x - root.current.x - 38, top: drag.y - root.current.y - 38 }}>
-            <View style={{ width: 76, height: 76, borderRadius: 24, backgroundColor: colors.brandSoft, borderWidth: 3, borderColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={cur.icon} size={44} color={colors.accent} />
-            </View>
+            <Image source={ITEM_ART[cur.id]} style={{ width: 76, height: 76 }} resizeMode="contain" />
           </View>
         ) : null}
       </View>
@@ -1141,6 +1211,7 @@ export function MengScreen({ go }: { go: Go }) {
               label={owned ? `${it.name} ✓` : it.name}
               sub={owned ? 'Already in the toy box' : `${it.cost} treats, +${it.happy} happiness each play`}
               icon={it.icon}
+              image={ITEM_ART[it.id]}
               state={owned || pet.treats < it.cost ? 'dim' : 'normal'}
               disabled={owned || pet.treats < it.cost}
               onPress={() => buy(it)}
@@ -1157,6 +1228,7 @@ export function MengScreen({ go }: { go: Go }) {
               label={it.name}
               sub={it.kind === 'food' ? `${inventory[it.id]} left, +${it.full} tummy` : `+${it.happy} happiness`}
               icon={it.icon}
+              image={ITEM_ART[it.id]}
               state={cur?.id === it.id ? 'selected' : 'normal'}
               onPress={() => {
                 setIdx(i);
@@ -1181,7 +1253,7 @@ export function MengScreen({ go }: { go: Go }) {
           <Txt>• <Txt bold>Change cat:</Txt> tap the paw button at the top to pick another cat you've unlocked.</Txt>
           <Txt>• <Txt bold>Pet:</Txt> rub {MASCOT_NAME} with your finger (or tap her). She purrs and kneads!</Txt>
           <Txt>• <Txt bold>Feed:</Txt> in the Kitchen, slide the snack at the bottom up onto her, or just tap it. Use ‹ › to pick another snack.</Txt>
-          <Txt>• <Txt bold>Play:</Txt> in the Living room, give her a toy, then play! Fling the yarn ball, wave the feather near her, tap the mouse to make it run, or watch her scratch the box.</Txt>
+          <Txt>• <Txt bold>Play:</Txt> in the Living room, give her a toy, then play! Fling the yarn or ball, wave a wand near her, tap the mouse or butterfly to make it run, give her a teddy to hug, or watch her scratch the box.</Txt>
           <Txt>• <Txt bold>Nap:</Txt> in the Bedroom, tap the lamp.</Txt>
           <Txt>• <Txt bold>Shop:</Txt> spend the treats you earn from lessons.</Txt>
           <Txt>• <Txt bold>Her own life:</Txt> she stretches, yawns, chases butterflies, and dozes off if you leave her alone for a while.</Txt>

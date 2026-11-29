@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { canStartNew, dayStr, doneToday, dueBugs, nextLesson } from './engine';
+import { dailyLimit, dayStr, doneToday, dueBugs, newLessonsToday, nextLesson } from './engine';
 import { AppState } from './state';
 
 // Every notification comes from Meng. Warm, playful, never guilt-tripping.
@@ -49,6 +49,11 @@ const COMEBACK = [
   'Missed you! A Lite day is a gentle way back.',
   'Your progress is safe with me. Come say hi anytime.',
 ];
+const GOAL = [
+  'Just {n} away from today\'s goal! Only if you feel like it 🐾',
+  '{n} more and today\'s goal is done. I\'ll be right here 💜',
+  'Psst… {n} to go for today\'s goal. A cozy little one?',
+];
 const pick = (arr: string[], seed: number) => arr[Math.abs(seed) % arr.length];
 
 export const REMINDER_TIMES = [
@@ -92,7 +97,7 @@ export async function syncReminders(s: AppState) {
     if (!(await ready())) return false;
     const now = new Date();
     const done = doneToday(s);
-    const capped = done && !!nextLesson(s) && !canStartNew(s);
+    const goalLeft = Math.max(0, dailyLimit(s) - newLessonsToday(s));
     const bugsSoon = dueBugs(s, 1).length > 0;
     for (let d = 0; d < 14; d++) {
       const base = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
@@ -100,12 +105,19 @@ export async function syncReminders(s: AppState) {
       const seed = base.getDate() + d;
       const time = (h: number, m: number) => new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, m);
       const future = (dt: Date) => dt > now;
-      if (d === 0 && done) continue; // today's dose is done: no nudges today
+      if (d === 0 && done) {
+        // Dose done but the daily goal isn't: one gentle nudge in the evening, never more.
+        if (goalLeft > 0 && nextLesson(s)) {
+          const n = goalLeft === 1 ? '1 lesson' : `${goalLeft} lessons`;
+          const nudge = [time(18, 0), time(20, 0)].find(future);
+          if (nudge) await at(nudge, pick(GOAL, seed).replace('{n}', n), 'home');
+        }
+        continue;
+      }
       const away = d >= 2;
       let body = away ? pick(COMEBACK, seed) : pick(DAILY, seed);
       let screen = 'home';
-      if (d === 1 && capped) body = 'Your next lesson unlocked overnight! Ready? 🌙→☀️';
-      else if (d === 1 && bugsSoon && seed % 2 === 0) {
+      if (d === 1 && bugsSoon && seed % 2 === 0) {
         body = 'A couple of old bugs are ready to be squashed 🐞 Quick warm-up?';
         screen = 'bugbook';
       }

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useId, useRef } from 'reac
 import { Animated, Easing, Pressable, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Polygon, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { popStyle, useAppear, useReducedMotion } from '../motion';
+import { V1Body, V1EarLeft, V1EarRight, V1Foot, V1Head, V1Tail } from './MascotV1';
 import { playSfx } from '../sfx';
 import { CatId, catById, CatLook, CATS, currentCat } from '../cats';
 import { useApp } from '../state';
@@ -33,8 +34,47 @@ const useLook = () => useContext(LookCtx);
 
 // Chibi style: a big round mochi head, big shiny eyes, a little "w" smile, blush, toe-bean paws.
 const HEAD = 'M34 108 C34 68 62 50 100 50 C138 50 166 68 166 108 C166 142 138 158 100 158 C62 158 34 142 34 108Z';
+const TOM_LIFT = 'translate(0 -14)'; // tomcats stand taller: head and ears sit higher
+// Tomcats: a wider, heavier head with big jowls.
+const HEAD_TOM = 'M24 114 C22 72 58 54 100 54 C142 54 178 72 176 114 C175 146 146 164 100 164 C54 164 25 146 24 114Z';
 const EYE_DARK = '#2A1F2E';
 const MOUTH_PINK = '#B4466A';
+
+/** Shaggy lion-mane ruff around the face (Maine Coon), drawn behind the head.
+ * Tufts are brushed downward; the left half mirrors the right. */
+function ruff(inner: [number, number], tip: [number, number], n: number, to = 92) {
+  type Pt = [number, number];
+  const P = (deg: number, [rx, ry]: [number, number]): Pt => {
+    const a = (deg * Math.PI) / 180;
+    return [100 + rx * Math.cos(a), 112 + ry * Math.sin(a)];
+  };
+  const mid: [number, number] = [(inner[0] + tip[0]) / 2 + 3, (inner[1] + tip[1]) / 2 + 3];
+  const f = (p: Pt) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  const m = (p: Pt): Pt => [200 - p[0], p[1]];
+  const tufts: Pt[][] = [];
+  for (let i = 0; i < n; i++) {
+    const a0 = -20 + ((to + 20) * i) / n;
+    const a1 = -20 + ((to + 20) * (i + 1)) / n;
+    tufts.push([P(a0, inner), P(a0 + (a1 - a0) * 0.2, mid), P(a0 + (a1 - a0) * 0.8, tip), P(a1, mid), P(a1, inner)]);
+  }
+  let d = `M${f(tufts[0][0])}`;
+  for (const t of tufts) d += ` Q${f(t[1])} ${f(t[2])} Q${f(t[3])} ${f(t[4])}`;
+  for (const t of [...tufts].reverse()) d += ` Q${f(m(t[3]))} ${f(m(t[2]))} Q${f(m(t[1]))} ${f(m(t[0]))}`;
+  return `${d} L100 112Z`;
+}
+const RUFF = ruff([66, 48], [88, 70], 7);
+const RUFF_IN = ruff([62, 44], [78, 60], 6, 90);
+// Maine Coon head: a touch longer, with a squarer jaw.
+const HEAD_COON = 'M32 110 C30 66 60 48 100 48 C140 48 170 66 168 110 C168 142 148 160 100 160 C52 160 32 142 32 110Z';
+const OCTO_LEGS = [
+  'M66 164 Q46 176 42 190 Q40 198 50 196',
+  'M82 168 Q74 184 76 194 Q78 200 86 196',
+  'M100 170 Q98 186 100 196 Q104 202 110 196',
+  'M118 168 Q126 184 124 194 Q122 200 114 196',
+  'M134 164 Q154 176 158 190 Q160 198 150 196',
+];
+const MANE = 'M64 150 Q62 170 74 176 Q78 166 82 178 Q90 172 92 184 Q100 176 108 184 Q110 172 118 178 Q122 166 126 176 Q138 170 136 150 Q100 162 64 150Z';
+const MANE_STRANDS = 'M80 166 q2 6 0 10 M100 168 q2 6 0 12 M120 166 q-2 6 0 10';
 
 /** Soft shading: fur color in the middle, a touch darker at the edges. */
 function Shade({ id }: { id: string }) {
@@ -52,29 +92,97 @@ const useGid = (p: string) => p + useId().replace(/[^a-zA-Z0-9]/g, '');
 
 const Tail = () => {
   const L = useLook();
+  if (L.retro) return <V1Tail />;
+  if (L.octo) return null;
   const d = 'M140 186 Q182 184 176 150 Q172 136 160 142';
+  if (L.fluff)
+    return (
+      <>
+        <Path d={d} fill="none" stroke={L.line} strokeWidth={36} strokeLinecap="round" />
+        <Path d={d} fill="none" stroke={L.tail} strokeWidth={29} strokeLinecap="round" />
+        <Path d="M148 184 Q176 181 173 152 M156 190 Q186 186 184 158" fill="none" stroke={L.fluff} strokeWidth={4} strokeLinecap="round" />
+      </>
+    );
+  const w = L.tom ? 20 : 15;
   return (
     <>
-      <Path d={d} fill="none" stroke={L.line} strokeWidth={15} strokeLinecap="round" />
-      <Path d={d} fill="none" stroke={L.tail} strokeWidth={8} strokeLinecap="round" />
+      <Path d={d} fill="none" stroke={L.line} strokeWidth={w} strokeLinecap="round" />
+      <Path d={d} fill="none" stroke={L.tail} strokeWidth={w - 7} strokeLinecap="round" />
+      {L.patches === 'tabby' && L.stripe ? <Path d={d} fill="none" stroke={L.stripe} strokeWidth={w - 7} strokeDasharray="5 8" /> : null}
     </>
   );
 };
 const Body = () => {
   const L = useLook();
   const g = useGid('b');
+  if (L.retro) return <V1Body />;
+  if (L.octo)
+    // Octocat: five curly tentacles under a little body
+    return (
+      <>
+        {OCTO_LEGS.map((d) => (
+          <Path key={d} d={d} fill="none" stroke={L.line} strokeWidth={17} strokeLinecap="round" />
+        ))}
+        {OCTO_LEGS.map((d) => (
+          <Path key={`f${d}`} d={d} fill="none" stroke={L.fur} strokeWidth={10} strokeLinecap="round" />
+        ))}
+        <Ellipse cx={100} cy={160} rx={42} ry={20} fill={L.fur} stroke={L.line} strokeWidth={4} />
+        {[62, 81, 100, 119, 138].map((x) => (
+          <Circle key={x} cx={x} cy={178} r={2.6} fill={L.innerEar} />
+        ))}
+      </>
+    );
   return (
     <>
       <Shade id={g} />
-      <Ellipse cx={100} cy={172} rx={50} ry={24} fill={`url(#${g})`} stroke={L.line} strokeWidth={4} />
+      <Ellipse cx={100} cy={L.tom ? 164 : L.fluff ? 170 : 172} rx={L.tom ? 58 : L.fluff ? 56 : 50} ry={L.tom ? 32 : L.fluff ? 27 : 24} fill={`url(#${g})`} stroke={L.line} strokeWidth={4} />
       {L.patches === 'calico' ? <Path d="M118 152 q28 2 30 20 q-14 10 -30 4 z" fill={ORANGE} /> : null}
+      {L.patches === 'cap' ? <Path d="M120 152 q30 0 30 20 q-14 10 -30 4 z" fill={L.cap ?? L.earL} /> : null}
+      {L.patches === 'tortie' ? (
+        <>
+          <Path d="M58 160 q-6 14 6 22 q16 2 22 -12 q-10 -14 -28 -10 z" fill={L.cap ?? L.earR} />
+          <Ellipse cx={128} cy={176} rx={12} ry={6} fill={L.cap ?? L.earR} />
+          <Ellipse cx={110} cy={186} rx={6} ry={4} fill={L.stripe ?? L.earR} />
+        </>
+      ) : null}
+      {L.patches === 'tabby' && L.stripe ? (
+        <Path d="M58 158 q8 6 8 14 M66 154 q8 6 8 12 M142 158 q-8 6 -8 14 M134 154 q-8 6 -8 12" stroke={L.stripe} strokeWidth={4} fill="none" strokeLinecap="round" />
+      ) : null}
       {L.patches === 'tuxedo' || L.patches === 'orange' ? <Ellipse cx={100} cy={170} rx={24} ry={16} fill={WHITE} /> : null}
       {L.patches === 'orange' ? <Path d="M58 160 q-8 10 2 20 q12 0 18 -10 q-6 -10 -20 -10 z" fill={WHITE} /> : null}
+      {L.fluff ? (
+        <>
+          <Path d="M46 168 l-8 5 l8 2 l-5 7 l9 -1 M154 168 l8 5 l-8 2 l5 7 l-9 -1" stroke={L.line} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          <Path d={MANE} fill={L.fluff} stroke={L.line} strokeWidth={3} strokeLinejoin="round" />
+          <Path d={MANE_STRANDS} stroke={L.line} strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.7} />
+        </>
+      ) : null}
     </>
   );
 };
 const EarLeft = () => {
   const L = useLook();
+  if (L.retro) return <V1EarLeft />;
+  if (L.fluff && !L.plainEars)
+    // big, tall Maine Coon ears: lynx tufts on the tips and long fur growing out of them
+    return (
+      <G transform={undefined}>
+        <Path d="M48 30 C45 20 49 11 55 7 C56 14 58 19 63 24Z" fill={L.earL} stroke={L.line} strokeWidth={2.5} strokeLinejoin="round" />
+        <Path d="M42 84 Q32 34 54 20 Q74 28 98 56Z" fill={L.earL} stroke={L.line} strokeWidth={4} strokeLinejoin="round" />
+        <Path d="M54 72 Q49 42 58 34 Q70 42 86 58Z" fill={L.innerEar} />
+        <Path d="M58 72 q2 -14 10 -24 M66 74 q4 -12 13 -18 M52 68 q-1 -14 3 -26" stroke={L.whisker} strokeWidth={2.5} fill="none" strokeLinecap="round" opacity={0.85} />
+      </G>
+    );
+  if (L.tom)
+    return (
+      <>
+        {/* smaller, set wider, with a little notch from his adventures */}
+        <G transform={TOM_LIFT}>
+        <Path d="M36 90 Q30 50 50 42 L55 50 L60 45 Q70 50 84 64Z" fill={L.earL} stroke={L.line} strokeWidth={4} strokeLinejoin="round" />
+        <Path d="M46 80 Q44 60 52 55 Q62 58 72 66Z" fill={L.innerEar} />
+        </G>
+      </>
+    );
   return (
     <>
       <Path d="M46 78 Q40 30 58 24 Q74 28 94 54Z" fill={L.earL} stroke={L.line} strokeWidth={4} strokeLinejoin="round" />
@@ -84,6 +192,26 @@ const EarLeft = () => {
 };
 const EarRight = () => {
   const L = useLook();
+  if (L.retro) return <V1EarRight />;
+  if (L.fluff && !L.plainEars)
+    // big, tall Maine Coon ears: lynx tufts on the tips and long fur growing out of them
+    return (
+      <G transform={'translate(200 0) scale(-1 1)'}>
+        <Path d="M48 30 C45 20 49 11 55 7 C56 14 58 19 63 24Z" fill={L.earR} stroke={L.line} strokeWidth={2.5} strokeLinejoin="round" />
+        <Path d="M42 84 Q32 34 54 20 Q74 28 98 56Z" fill={L.earR} stroke={L.line} strokeWidth={4} strokeLinejoin="round" />
+        <Path d="M54 72 Q49 42 58 34 Q70 42 86 58Z" fill={L.innerEar} />
+        <Path d="M58 72 q2 -14 10 -24 M66 74 q4 -12 13 -18 M52 68 q-1 -14 3 -26" stroke={L.whisker} strokeWidth={2.5} fill="none" strokeLinecap="round" opacity={0.85} />
+      </G>
+    );
+  if (L.tom)
+    return (
+      <>
+        <G transform={TOM_LIFT}>
+        <Path d="M164 90 Q170 50 150 42 Q132 46 116 64Z" fill={L.earR} stroke={L.line} strokeWidth={4} strokeLinejoin="round" />
+        <Path d="M154 80 Q156 60 148 55 Q138 58 128 66Z" fill={L.innerEar} />
+        </G>
+      </>
+    );
   return (
     <>
       <Path d="M154 78 Q160 30 142 24 Q126 28 106 54Z" fill={L.earR} stroke={L.line} strokeWidth={4} strokeLinejoin="round" />
@@ -100,6 +228,52 @@ function Markings() {
         <Path d="M30 60 Q70 46 92 62 Q88 100 80 160 L20 160Z" fill={ORANGE} />
         <Path d="M170 60 Q130 46 108 62 Q112 100 120 160 L180 160Z" fill={ORANGE} />
         <Path d="M86 50 Q100 44 114 50 Q108 64 100 72 Q92 64 86 50Z" fill={BLACK} />
+      </>
+    );
+  if (L.patches === 'cap')
+    // orange cap over the ears and eyes, white blaze up the middle, faint stripes
+    return (
+      <>
+        <Path d="M10 30 L190 30 L190 124 Q164 112 146 98 Q120 88 110 70 Q100 56 90 70 Q80 88 54 98 Q36 112 10 124Z" fill={L.cap ?? L.earL} />
+        {L.stripe ? <Path d="M80 56 q3 8 1 15 M120 56 q-3 8 -1 15 M68 64 q4 6 3 12 M132 64 q-4 6 -3 12" stroke={L.stripe} strokeWidth={4} fill="none" strokeLinecap="round" /> : null}
+      </>
+    );
+  if (L.patches === 'blackcap')
+    // a black cap: bigger on her left side (down to the eye), a smaller patch on the right, white parting
+    return (
+      <>
+        <Path d="M10 20 L97 20 L97 50 Q94 62 86 70 Q74 76 62 82 Q44 88 10 96Z" fill={L.cap ?? L.earL} />
+        <Path d="M103 20 L190 20 L190 128 Q170 120 156 108 Q146 96 132 90 Q118 84 112 72 Q104 60 103 50Z" fill={L.cap ?? L.earL} />
+      </>
+    );
+  if (L.patches === 'band')
+    // a tabby band across the forehead, out to the corners of the eyes, white everywhere else
+    return (
+      <>
+        <Path d="M10 30 L190 30 L190 104 Q172 98 156 92 Q136 84 118 80 Q110 66 104 58 L100 64 L96 58 Q90 66 82 80 Q64 84 44 92 Q28 98 10 104Z" fill={L.cap ?? L.earL} />
+        {L.stripe ? <Path d="M76 60 q3 8 2 14 M124 60 q-3 8 -2 14 M60 70 q4 6 4 12 M140 70 q-4 6 -4 12 M90 54 q2 6 0 10 M110 54 q-2 6 0 10" stroke={L.stripe} strokeWidth={4} fill="none" strokeLinecap="round" /> : null}
+      </>
+    );
+  if (L.patches === 'tabby' && L.stripe)
+    // classic tabby: the "M" on the forehead and stripes on the cheeks
+    return (
+      <>
+        <Path d="M78 74 L84 56 L92 70 L100 54 L108 70 L116 56 L122 74" stroke={L.stripe} strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M34 100 q12 2 20 8 M32 114 q12 0 20 6 M166 100 q-12 2 -20 8 M168 114 q-12 0 -20 6" stroke={L.stripe} strokeWidth={5} fill="none" strokeLinecap="round" />
+        {L.muzzle ? <Ellipse cx={100} cy={134} rx={26} ry={16} fill={L.muzzle} /> : null}
+      </>
+    );
+  if (L.patches === 'tortie')
+    // tortoiseshell: a split face (marmalade on one side) with mottled patches on the other
+    return (
+      <>
+        <Path d="M100 40 L190 40 L190 170 L106 170 Q98 140 104 112 Q110 84 100 40Z" fill={L.cap ?? L.earR} />
+        <Ellipse cx={62} cy={84} rx={13} ry={8} fill={L.cap ?? L.earR} transform="rotate(-20 62 84)" />
+        <Ellipse cx={46} cy={118} rx={8} ry={5} fill={L.cap ?? L.earR} />
+        <Ellipse cx={80} cy={146} rx={9} ry={6} fill={L.stripe ?? L.earR} />
+        <Ellipse cx={146} cy={136} rx={11} ry={6} fill={L.fur} />
+        <Ellipse cx={156} cy={90} rx={7} ry={5} fill={L.fur} />
+        <Ellipse cx={126} cy={70} rx={6} ry={4} fill={L.stripe ?? L.fur} />
       </>
     );
   if (L.patches === 'tuxedo') return <Path d="M100 84 Q122 120 136 160 L64 160 Q78 120 100 84Z" fill={WHITE} />;
@@ -129,6 +303,8 @@ function Eye({ x, y, lx, ly }: { x: number; y: number; lx: number; ly: number })
 function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
   const L = useLook();
   const g = useGid('h');
+  if (L.retro) return <V1Head mood={mood} blink={blink} chewOpen={chewOpen} look={look} yawn={yawn} clip={clip} />;
+  const HD = L.tom ? HEAD_TOM : L.fluff ? HEAD_COON : HEAD;
   const closed = mood === 'cheer' || mood === 'purr' || mood === 'eat' || blink || yawn;
   const lx = Math.max(-1, Math.min(1, look.x)) * 4;
   const ly = Math.max(-1, Math.min(1, look.y)) * 4;
@@ -137,20 +313,26 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
   const lid = { stroke: L.lid, strokeWidth: 5, fill: 'none', strokeLinecap: 'round' as const };
   const ink = { stroke: L.ink, strokeWidth: 3, fill: 'none', strokeLinecap: 'round' as const };
   return (
-    <>
+    <G transform={L.tom ? TOM_LIFT : undefined}>
       <Shade id={g} />
+      {L.fluff ? (
+        <>
+          <Path d={RUFF} fill={L.fur} stroke={L.line} strokeWidth={3.5} strokeLinejoin="round" />
+          <Path d={RUFF_IN} fill={L.fluff} />
+        </>
+      ) : null}
       <Defs>
         <ClipPath id={clip}>
-          <Path d={HEAD} />
+          <Path d={HD} />
         </ClipPath>
       </Defs>
-      <Path d={HEAD} fill={`url(#${g})`} />
+      <Path d={HD} fill={`url(#${g})`} />
       <G clipPath={`url(#${clip})`}>
         <Markings />
       </G>
       {/* cheek fluff */}
-      <Path d="M36 118 l-8 4 l9 3 M164 118 l8 4 l-9 3" stroke={L.line} strokeWidth={3} fill="none" strokeLinejoin="round" />
-      <Path d={HEAD} fill="none" stroke={L.line} strokeWidth={4} />
+      <Path d={L.fluff || L.tom ? 'M0 0' : 'M36 118 l-8 4 l9 3 M164 118 l8 4 l-9 3'} stroke={L.line} strokeWidth={3} fill="none" strokeLinejoin="round" />
+      <Path d={HD} fill="none" stroke={L.line} strokeWidth={4} />
 
       {/* eyes */}
       {mood === 'dizzy' ? (
@@ -177,6 +359,13 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
         <>
           <Eye x={72} y={eyeY} lx={lx} ly={ly} />
           <Eye x={128} y={eyeY} lx={lx} ly={ly} />
+          {L.tom ? (
+            // heavy, laid-back lids: the cool tomcat look
+            <>
+              <Path d={`M52 ${eyeY - 22} H92 V${eyeY - 6} Q72 ${eyeY - 11} 52 ${eyeY - 6}Z M108 ${eyeY - 22} H148 V${eyeY - 6} Q128 ${eyeY - 11} 108 ${eyeY - 6}Z`} fill={L.fur} />
+              <Path d={`M56 ${eyeY - 6} Q72 ${eyeY - 11} 88 ${eyeY - 6} M112 ${eyeY - 6} Q128 ${eyeY - 11} 144 ${eyeY - 6}`} stroke={L.line} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+            </>
+          ) : null}
         </>
       )}
 
@@ -184,8 +373,17 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
       <Ellipse cx={52} cy={130} rx={12} ry={7} fill="#F58BB0" opacity={mood === 'purr' || mood === 'love' ? 0.75 : 0.45} />
       <Ellipse cx={148} cy={130} rx={12} ry={7} fill="#F58BB0" opacity={mood === 'purr' || mood === 'love' ? 0.75 : 0.45} />
 
+      {L.fluff && L.muzzle ? (
+        // the square Maine Coon muzzle: puffy whisker pads and a strong chin
+        <>
+          <Ellipse cx={100} cy={143} rx={10} ry={7} fill={L.muzzle ?? L.fluff} />
+          <Ellipse cx={89} cy={133} rx={13} ry={9.5} fill={L.muzzle ?? L.fluff} />
+          <Ellipse cx={111} cy={133} rx={13} ry={9.5} fill={L.muzzle ?? L.fluff} />
+        </>
+      ) : null}
       {/* nose + mouth */}
-      <Path d="M95 124 Q100 121 105 124 Q100 130 95 124Z" fill={L.nose} />
+      <Path d={L.smudge || L.bigNose ? 'M93 123 Q100 119 107 123 Q100 131 93 123Z' : 'M95 124 Q100 121 105 124 Q100 130 95 124Z'} fill={L.nose} />
+      {L.smudge ? <Ellipse cx={85} cy={130} rx={4.5} ry={3} fill={L.smudge} /> : null}
       {yawn ? (
         <Ellipse cx={100} cy={137} rx={9} ry={10} fill={MOUTH_PINK} stroke={L.ink} strokeWidth={3} />
       ) : mood === 'dizzy' ? (
@@ -222,62 +420,84 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
           <Path d="M95 166 h10" stroke={L.line} strokeWidth={2} />
         </>
       ) : null}
-    </>
+    </G>
   );
 }
 
+/** A cat paw seen from the front: a soft dome with three little toes along the bottom. */
+export const pawPath = (cx: number, top: number, w = 30) => {
+  const k = w / 30;
+  const X = (dx: number) => (cx + dx * k).toFixed(1);
+  const Y = (dy: number) => (top + dy * k).toFixed(1);
+  return `M${X(-15)} ${Y(12)} C${X(-16)} ${Y(3)} ${X(-8)} ${Y(0)} ${X(0)} ${Y(0)} C${X(8)} ${Y(0)} ${X(16)} ${Y(3)} ${X(15)} ${Y(12)} Q${X(13)} ${Y(17.5)} ${X(5)} ${Y(15)} Q${X(0)} ${Y(18.5)} ${X(-5)} ${Y(15)} Q${X(-13)} ${Y(17.5)} ${X(-15)} ${Y(12)}Z`;
+};
+export const toeLines = (cx: number, top: number, w = 30) => {
+  const k = w / 30;
+  return `M${(cx - 5 * k).toFixed(1)} ${(top + 15 * k).toFixed(1)} l${(0.8 * k).toFixed(1)} ${(-5.5 * k).toFixed(1)} M${(cx + 5 * k).toFixed(1)} ${(top + 15 * k).toFixed(1)} l${(-0.8 * k).toFixed(1)} ${(-5.5 * k).toFixed(1)}`;
+};
 const Foot = ({ cx }: { cx: number }) => {
   const L = useLook();
+  if (L.retro) return <V1Foot cx={cx} />;
+  if (L.octo) return null;
+  const w = L.fluff ? 34 : 30;
   return (
     <>
-      <Ellipse cx={cx} cy={190} rx={14} ry={9} fill={L.feet} stroke={L.line} strokeWidth={3.5} />
-      <Path d={`M${cx - 4} 186 v5 M${cx + 4} 186 v5`} stroke={L.line} strokeWidth={2} strokeLinecap="round" />
+      <Path d={pawPath(cx, 181, w)} fill={L.feet} stroke={L.line} strokeWidth={3.5} strokeLinejoin="round" />
+      <Path d={toeLines(cx, 181, w)} stroke={L.line} strokeWidth={2.2} strokeLinecap="round" />
+      {L.fluff ? <Path d={`M${cx - 6} 197 l-2 3 M${cx} 198 v3 M${cx + 6} 197 l2 3`} stroke={L.line} strokeWidth={2} strokeLinecap="round" /> : null}
     </>
   );
 };
-const Arm = ({ d }: { d: string }) => {
+type ArmDef = { d: string; tip: [number, number]; rot: number };
+const Arm = ({ a }: { a: ArmDef }) => {
   const L = useLook();
+  const [x, y] = a.tip;
   return (
     <>
-      <Path d={d} stroke={L.line} strokeWidth={20} strokeLinecap="round" fill="none" />
-      <Path d={d} stroke={L.feet} strokeWidth={12} strokeLinecap="round" fill="none" />
+      <Path d={a.d} stroke={L.line} strokeWidth={20} strokeLinecap="round" fill="none" />
+      <Path d={a.d} stroke={L.feet} strokeWidth={12} strokeLinecap="round" fill="none" />
+      {/* the paw at the end of the arm, toes pointing out */}
+      <G rotation={a.rot + 180} origin={`${x}, ${y}`}>
+        <Path d={pawPath(x, y - 8, 24)} fill={L.feet} stroke={L.line} strokeWidth={3} strokeLinejoin="round" />
+        <Path d={toeLines(x, y - 8, 24)} stroke={L.line} strokeWidth={2} strokeLinecap="round" />
+      </G>
     </>
   );
 };
-const ARM = {
-  wave: 'M140 160 q20 -20 26 -46',
-  cheerL: 'M62 162 q-20 -18 -24 -44',
-  cheerR: 'M138 162 q20 -18 24 -44',
-  think: 'M118 168 q4 -14 -6 -28',
-  scratch: 'M140 160 q22 2 36 -10',
+const ARM: Record<'wave' | 'cheerL' | 'cheerR' | 'think' | 'scratch', ArmDef> = {
+  wave: { d: 'M140 160 q20 -20 26 -46', tip: [166, 114], rot: 15 },
+  cheerL: { d: 'M62 162 q-20 -18 -24 -44', tip: [38, 118], rot: -15 },
+  cheerR: { d: 'M138 162 q20 -18 24 -44', tip: [162, 118], rot: 15 },
+  think: { d: 'M118 168 q4 -14 -6 -28', tip: [112, 140], rot: -20 },
+  scratch: { d: 'M140 160 q22 2 36 -10', tip: [176, 150], rot: 70 },
 };
 
 function Paws({ mood }: { mood: Mood }) {
   if (mood === 'wave')
     return (
       <>
-        <Arm d={ARM.wave} />
+        <Arm a={ARM.wave} />
         <Foot cx={80} />
       </>
     );
   if (mood === 'scratch')
     return (
       <>
-        <Arm d={ARM.scratch} />
+        <Arm a={ARM.scratch} />
         <Foot cx={80} />
       </>
     );
   if (mood === 'cheer')
     return (
       <>
-        <Arm d={ARM.cheerL} />
-        <Arm d={ARM.cheerR} />
+        <Arm a={ARM.cheerL} />
+        <Arm a={ARM.cheerR} />
       </>
     );
   if (mood === 'think')
     return (
       <>
-        <Arm d={ARM.think} />
+        <Arm a={ARM.think} />
         <Foot cx={80} />
       </>
     );
@@ -439,7 +659,7 @@ function AliveCat({ size, face }: { size: number; face: Face }) {
             <Foot cx={80} />
           </Layer>
           <Layer size={size} style={{ transformOrigin: '70% 80%', transform: [rot(pawA, -24, 16)] }}>
-            <Arm d={ARM.scratch} />
+            <Arm a={ARM.scratch} />
           </Layer>
         </>
       ) : mood === 'wave' ? (
@@ -448,16 +668,16 @@ function AliveCat({ size, face }: { size: number; face: Face }) {
             <Foot cx={80} />
           </Layer>
           <Layer size={size} style={{ transformOrigin: '70% 80%', transform: [rot(pawA, -16, 10)] }}>
-            <Arm d={ARM.wave} />
+            <Arm a={ARM.wave} />
           </Layer>
         </>
       ) : mood === 'cheer' ? (
         <>
           <Layer size={size} style={{ transformOrigin: '31% 81%', transform: [rot(pawA, -10, 12)] }}>
-            <Arm d={ARM.cheerL} />
+            <Arm a={ARM.cheerL} />
           </Layer>
           <Layer size={size} style={{ transformOrigin: '69% 81%', transform: [rot(pawB, 10, -12)] }}>
-            <Arm d={ARM.cheerR} />
+            <Arm a={ARM.cheerR} />
           </Layer>
         </>
       ) : mood === 'think' ? (
@@ -497,8 +717,11 @@ export function Mascot({
   look = { x: 0, y: 0 },
   yawn = false,
   alive = false,
+  paws = true,
   cat,
 }: {
+  /** draw her paws and arms (off when something else draws them, e.g. the peek card) */
+  paws?: boolean;
   mood?: Mood;
   size?: number;
   /** which cat to draw (defaults to the one chosen in Cats) */
@@ -534,7 +757,7 @@ export function Mascot({
             <EarLeft />
             <EarRight />
             <Head {...face} />
-            <Paws mood={mood} />
+            {paws ? <Paws mood={mood} /> : null}
             <Extras mood={mood} />
           </Svg>
         )}

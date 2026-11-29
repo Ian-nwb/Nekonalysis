@@ -112,7 +112,7 @@ export const stage3: Lesson[] = [
         kind: 'explain',
         title: 'Standard deviation',
         text: 'Standard deviation (SD) is roughly the typical distance from the average. Small SD = values stay close together. Big SD = values are all over the place.',
-        example: { kind: 'formula', formula: '=STDEV(B2:B31)', result: 'Shop A: about 1.5 · Shop B: about 45' },
+        example: { kind: 'formula', formula: '=STDEV(B2:B31)', result: 'Shop A: about 1.5, Shop B: about 45' },
       },
       {
         kind: 'choice',
@@ -318,7 +318,7 @@ export const stage3: Lesson[] = [
       {
         kind: 'explain',
         title: 'Is it real or luck?',
-        text: 'With small groups, differences can happen by chance. Statistical significance tells you how unlikely the result is to be pure luck. A common rule: a p-value under 0.05 counts as significant.',
+        text: 'With small groups, differences can happen by chance. Statistical significance tells you how unlikely a difference this big would be if it were only luck. A common rule: a p-value under 0.05 counts as significant.',
       },
       {
         kind: 'choice',

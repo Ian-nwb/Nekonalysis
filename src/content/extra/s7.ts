@@ -19,7 +19,7 @@ export const stage7x = [
   ], [rc('Looker Studio connects easily to...', ['Google Sheets', 'Paper', 'Photoshop'])]),
 
   L('s7x3', 8, 'Tableau basics', 4, [
-    ex('Drag and drop', 'Tableau splits fields into dimensions (categories, blue) and measures (numbers, green). Drag them onto Rows and Columns to build a chart. Tableau Public is free, and great for portfolios!'),
+    ex('Drag and drop', 'Tableau splits fields into dimensions (categories, usually blue) and measures (numbers, usually green). Drag them onto Rows and Columns to build a chart. Tableau Public is free, and great for portfolios!'),
     mc('In Tableau, "Sales" would be a...', ['Measure', 'Dimension', 'Filter only'], 'Numbers you calculate are measures, just like metrics in Stage 1.'),
     mc('Free place to publish Tableau dashboards for your portfolio:', ['Tableau Public', 'Tableau Secret', 'Excel Online'], 'Recruiters can click and explore your work.'),
   ], [rc('Tableau calls categories...', ['Dimensions', 'Measures', 'Sheets'])]),

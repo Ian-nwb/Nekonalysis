@@ -45,10 +45,16 @@ export function CatPicker({ onChosen }: { onChosen?: () => void }) {
         return (
           <Card key={c.id} tone={on ? 'hero' : 'plain'} style={{ alignItems: 'center', gap: space.sm }}>
             <View style={{ opacity: unlocked ? 1 : 0.45 }}>
-              <Mascot cat={c.id} mood={on ? 'wave' : unlocked ? 'happy' : 'sleep'} size={150} tapToMeow={unlocked} />
+              {c.secret && !unlocked ? (
+                <View style={{ width: 150, height: 150, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name="help" size={90} color={colors.textMuted} />
+                </View>
+              ) : (
+                <Mascot cat={c.id} mood={on ? 'wave' : unlocked ? 'happy' : 'sleep'} size={150} tapToMeow={unlocked} />
+              )}
             </View>
-            <Txt v="h2" center>{c.name}</Txt>
-            <Txt center color={colors.textMuted}>{c.blurb}</Txt>
+            <Txt v="h2" center>{c.secret && !unlocked ? 'A secret cat' : c.name}</Txt>
+            <Txt center color={colors.textMuted}>{c.secret && !unlocked ? 'Someone special is hiding here. Keep exploring!' : c.blurb}</Txt>
             {on ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Icon name="check" size={26} color={colors.accent} />
@@ -60,7 +66,7 @@ export function CatPicker({ onChosen }: { onChosen?: () => void }) {
               <View style={{ alignSelf: 'stretch', gap: 6 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
                   <Icon name="lock" size={24} color={colors.textMuted} />
-                  <Txt bold>{c.unlock!.label}</Txt>
+                  <Txt bold>{c.secret ? 'Secret' : c.unlock!.label}</Txt>
                 </View>
                 <ProgressBar value={Math.min(1, have / need)} height={12} label={`${c.name} unlock progress`} />
                 <Txt v="small" center color={colors.textMuted}>

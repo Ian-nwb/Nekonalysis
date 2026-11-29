@@ -18,6 +18,9 @@ import { stage2w } from './extra/s2w';
 import { stage4z, stage8z } from './extra/s4z8z';
 import { GAMES } from './extra/games';
 import { stage0w, stage10w, stage11w, stage12w, stage13w, stage14w, stage7w, stage9w } from './extra/s16';
+import { stage0q, stage10q, stage12q, stage14q, stage1q, stage2q, stage3q, stage4q, stage5q, stage6q, stage9q } from './extra/s17';
+import { stage10r, stage13r, stage14r, stage1r, stage2r, stage3r, stage4r, stage5r, stage6r } from './extra/s18';
+import { stage0s, stage10s, stage13s, stage14s, stage1s, stage2s, stage3s, stage4s, stage5s, stage6s } from './extra/s19';
 import { stage13, stage1z, stage2v, stage3z, stage4p, stage5z, stage6z } from './extra/s13';
 
 export const STAGES: Stage[] = [
@@ -110,21 +113,21 @@ function addGames(lessons: Lesson[]): Lesson[] {
 
 // Lesson ids must never change (progress is saved by id). Stage numbers may.
 export const LESSONS: Lesson[] = addGames(addReflections([
-  ...withExtras(stage0, stage0w),
-  ...withExtras(stage1, [...stage1x, ...stage1y, ...stage1z]),
-  ...withExtras(stage2, [...stage2x, ...stage2w, ...stage2v, ...stage2y]),
-  ...withExtras(stage3, [...stage3x, ...stage3y, ...stage3z]),
-  ...withExtras(stage4, [...stage4x, ...stage4y, ...stage4z, ...stage4p]),
-  ...withExtras(stage5, [...stage5x, ...stage5y, ...stage5z]),
-  ...withExtras(stage6, [...stage6x, ...stage6y, ...stage6z]),
+  ...withExtras(stage0, [...stage0w, ...stage0q, ...stage0s]),
+  ...withExtras(stage1, [...stage1x, ...stage1y, ...stage1z, ...stage1q, ...stage1r, ...stage1s]),
+  ...withExtras(stage2, [...stage2x, ...stage2w, ...stage2v, ...stage2y, ...stage2q, ...stage2r, ...stage2s]),
+  ...withExtras(stage3, [...stage3x, ...stage3y, ...stage3z, ...stage3q, ...stage3r, ...stage3s]),
+  ...withExtras(stage4, [...stage4x, ...stage4y, ...stage4z, ...stage4p, ...stage4q, ...stage4r, ...stage4s]),
+  ...withExtras(stage5, [...stage5x, ...stage5y, ...stage5z, ...stage5q, ...stage5r, ...stage5s]),
+  ...withExtras(stage6, [...stage6x, ...stage6y, ...stage6z, ...stage6q, ...stage6r, ...stage6s]),
   ...withExtras(stage7m, stage7w),
   ...withExtras(stage7, [...stage7x, ...stage8y, ...stage8z]),
-  ...withExtras(stage9, stage9w),
-  ...withExtras(stage10, stage10w),
+  ...withExtras(stage9, [...stage9w, ...stage9q]),
+  ...withExtras(stage10, [...stage10w, ...stage10q, ...stage10r, ...stage10s]),
   ...withExtras(stage11, stage11w),
-  ...withExtras(stage12, stage12w),
-  ...withExtras(stage13, stage13w),
-  ...withExtras(stage8, [...stage8x, ...stage11y, ...stage14w]),
+  ...withExtras(stage12, [...stage12w, ...stage12q]),
+  ...withExtras(stage13, [...stage13w, ...stage13r, ...stage13s]),
+  ...withExtras(stage8, [...stage8x, ...stage11y, ...stage14w, ...stage14q, ...stage14r, ...stage14s]),
 ]));
 
 const cardMap = new Map<string, ReviewCard>();
