@@ -3,7 +3,7 @@ import { stageBeaten } from './engine';
 import { AppState } from './state';
 
 // Unlockable cats. Meng is the original; the others unlock by learning.
-export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella';
+export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro';
 
 export type CatLook = {
   fur: string; // head + body base
@@ -41,6 +41,8 @@ export type CatLook = {
   plainEars?: boolean;
   /** a slightly bigger nose */
   bigNose?: boolean;
+  /** visible teeth with a chipped front tooth (Daro) */
+  tooth?: 'buck' | 'fang' | 'grin';
 };
 
 const PLUM = '#4A3550'; // soft plum outline
@@ -155,6 +157,13 @@ export const CATS: Cat[] = [
     blurb: 'A fluffy grey cat with a soft lion ruff, golden eyes and a grey nose. Loves sitting in bags.',
     unlock: { label: 'Finish 50 lessons', progress: (s) => [lessonsDone(s), 50] },
     look: { fur: '#7E7B88', shade: '#6A6774', earL: '#7E7B88', earR: '#7E7B88', innerEar: '#B98E9A', tail: '#7E7B88', feet: '#7E7B88', patches: 'none', collar: null, iris: '#D9C04A', nose: '#4E4A56', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, fluff: '#9894A3', plainEars: true },
+  },
+  {
+    id: 'daro',
+    name: 'Daro',
+    blurb: "Renji's brother: a black cat with copper eyes and a big grin that shows off his chipped front tooth. No collar, all charm.",
+    unlock: { label: 'Finish 75 lessons', progress: (s) => [lessonsDone(s), 75] },
+    look: { fur: '#231E27', shade: '#18141B', earL: '#231E27', earR: '#231E27', innerEar: '#6B4A5E', tail: '#231E27', feet: '#231E27', patches: 'none', collar: null, iris: '#E39A4B', nose: '#3A2F3F', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, tooth: 'grin' },
   },
   {
     id: 'octocat',

@@ -7,6 +7,7 @@ import { LESSONS, lessonsInStage, STAGES } from '../content';
 import {
   addDays,
   arcadeItems,
+  shortcutItems,
   canStartNew,
   currentStreak,
   dayStr,
@@ -208,6 +209,7 @@ export function HomeScreen({ go }: { go: Go }) {
           <Tile icon="star" title="Game arcade" sub="Quick games from your lessons" tint={TINTS.lavender} onPress={() => go({ name: 'review', items: arcadeItems(state), then: null, mode: 'arcade' })} />
           <Tile icon="bug" title="Bug Book" sub={bugCount ? `${bugCount} to squash` : 'Nothing to squash'} tint={TINTS.peach} onPress={() => go({ name: 'bugbook' })} />
           <Tile icon="paw" title="Cats" sub={`${unlockedCats(state).length} of ${CATS.length} unlocked`} tint={TINTS.pink} onPress={() => go({ name: 'cats' })} />
+          <Tile icon="bolt" title="Shortcuts trainer" sub="Sheets and Excel speed tricks" tint={TINTS.sky} onPress={() => go({ name: 'review', items: shortcutItems(), then: null, mode: 'shortcuts' })} />
           <Tile icon="trophy" title="Achievements" sub={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} tint={TINTS.butter} onPress={() => go({ name: 'achievements' })} />
           <Tile icon="sheet" title="Cheat sheets" sub={`${sheets} of ${STAGES.length} unlocked`} tint={TINTS.butter} onPress={() => go({ name: 'vault' })} />
           {state.completed.includes('s4l2') ? (

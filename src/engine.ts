@@ -1,5 +1,6 @@
 import { cardById, lessonById, lessonOfCard, LESSONS, lessonsInStage } from './content';
 import { GLOSSARY } from './content/glossary';
+import { SHORTCUT_STEPS } from './content/shortcuts';
 import { Lesson, ReviewCard, Step } from './content/types';
 import { AppState } from './state';
 
@@ -261,6 +262,10 @@ export function arcadeItems(s: AppState, n = 6): ReviewItem[] {
   const items = m ? [...picked, m] : picked;
   return items.length >= 2 ? shuffle(items) : [...items, ...asItems(practiceCards(s, 3))];
 }
+
+/** Shortcuts trainer: a quick round of real spreadsheet tasks (pick the shortcut or menu path). */
+export const shortcutItems = (n = 8): ReviewItem[] =>
+  shuffle(SHORTCUT_STEPS.map((step, i) => ({ kind: 'step' as const, key: `shortcut-${i}`, step }))).slice(0, n);
 
 export const practiceItems = (s: AppState, n = 5) => {
   const items = asItems(practiceCards(s, n));

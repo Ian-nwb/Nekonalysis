@@ -239,6 +239,9 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  "ToriKit 3.0.3: meet Daro, Renji's brother: a black cat with a big grin and a chipped front tooth",
+  'Visiting cats: your other cats drop by the living room to say hi, and Renji and Daro play together as brothers',
+  'Shortcuts trainer on Today: quick rounds of real Sheets and Excel shortcuts and menu paths',
   'Tori is now ToriKit! Same app, same cats, all your progress kept',
   'Tori 3.0.2: match-the-pairs and true-or-false games stack their buttons when words would not fit, so words never break in the middle',
   'Tori 3.0.1: the Listen button is now a round button on the side. Drag it wherever you like, and it stays clear of the phone\'s buttons',

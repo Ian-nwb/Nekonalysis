@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 import { Icon, IconName } from '../components/Icon';
 import { Mascot, Mood } from '../components/Mascot';
-import { currentCat } from '../cats';
+import { catById, CatId, currentCat, unlockedCats } from '../cats';
 import { CatPicker } from './Cats';
 import { BigButton, Card, Kicker, ListenButton, ProgressBar, Txt } from '../components/ui';
 import { buzz } from '../haptics';
@@ -951,6 +951,72 @@ export function MengScreen({ go }: { go: Go }) {
   };
 
   const roomI = ROOMS.findIndex((r) => r.id === room);
+  // ---------- visiting cats ----------
+  // Now and then another unlocked cat drops by the living room. Renji and Daro are brothers:
+  // when one is home, the other always visits, and they play together.
+  const BROTHERS: Record<string, string> = { renji: 'daro', daro: 'renji' };
+  const [visitor, setVisitor] = useState<string | null>(null);
+  const visitorHop = useRef(new Animated.Value(0)).current;
+  const homeCat = currentCat(state).id;
+  const brothers = !!visitor && BROTHERS[homeCat] === visitor;
+  useEffect(() => {
+    if (room !== 'living') {
+      setVisitor(null);
+      return;
+    }
+    const others = unlockedCats(state).filter((id) => id !== homeCat);
+    const bro = BROTHERS[homeCat];
+    const pick: string | null = bro && (others as string[]).includes(bro) ? bro : others.length && Math.random() < 0.6 ? others[Math.floor(Math.random() * others.length)] : null;
+    setVisitor(pick);
+    if (pick)
+      setLine(
+        BROTHERS[homeCat] === pick
+          ? `${catById(pick).name} came over! The brothers are playing together 💕`
+          : `${catById(pick).name} dropped by to say hi! Tap them to say hi back.`,
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room, homeCat]);
+  const hopVisitor = () => {
+    if (reduced) return;
+    visitorHop.setValue(0);
+    Animated.sequence([
+      Animated.timing(visitorHop, { toValue: 1, duration: 150, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.spring(visitorHop, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 12 }),
+    ]).start();
+  };
+  const visitorSpot = () => ({ x: stageO.current.x - root.current.x + stage.w * 0.16, y: stageO.current.y - root.current.y + stage.h * 0.62 });
+  const greetVisitor = () => {
+    if (!visitor) return;
+    touched();
+    hopVisitor();
+    playSfx('meow');
+    buzz('light');
+    const v = visitorSpot();
+    spawn(v.x, v.y, 'heart', '#E0457B', 2);
+    const name = catById(visitor).name;
+    const lines = brothers
+      ? [`${name} and ${MASCOT_NAME} wrestle, then cuddle. Brothers!`, `${name} tags ${MASCOT_NAME}. You're it!`, `The brothers chase each other's tails 🐾`]
+      : [`${name}: "Mrrp! Thanks for the scritches."`, `${name} rubs against ${MASCOT_NAME}. Best friends!`, `${name} purrs hello 💕`];
+    setLine(lines[Math.floor(Math.random() * lines.length)]);
+    setTimeout(() => {
+      doHop(0.8);
+      feel('cheer', 1200);
+    }, 350);
+  };
+  // The brothers play on their own: little hops back and forth, with hearts in between.
+  useEffect(() => {
+    if (!brothers || play || reduced || !stage.w) return;
+    const t = setInterval(() => {
+      if (busy.current) return;
+      hopVisitor();
+      setTimeout(() => doHop(0.9), 380);
+      const v = visitorSpot();
+      setTimeout(() => spawn(v.x + stage.w * 0.18, v.y - 20, 'heart', '#E0457B', 1), 500);
+    }, 3200);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brothers, play, reduced, stage.w]);
+
   const switchRoom = (d: number) => {
     touched();
     setRoom(ROOMS[(roomI + d + ROOMS.length) % ROOMS.length].id);
@@ -1049,6 +1115,18 @@ export function MengScreen({ go }: { go: Go }) {
                     <Line key={i} x1={14 + (i % 3) * 9} y1={50 + Math.floor(i / 3) * 10} x2={22 + (i % 3) * 9} y2={62 + Math.floor(i / 3) * 10} stroke="#1B1420" strokeWidth={2.5} strokeLinecap="round" />
                   ))}
                 </Svg>
+              </Animated.View>
+            </Pressable>
+          ) : null}
+          {visitor && !play && stage.w > 0 ? (
+            <Pressable
+              onPress={greetVisitor}
+              accessibilityRole="button"
+              accessibilityLabel={`${catById(visitor).name} is visiting${brothers ? ` and playing with ${MASCOT_NAME}` : ''}. Tap to say hi`}
+              style={{ position: 'absolute', left: stage.w * 0.01, bottom: stage.h * 0.04, width: mengSz * 0.5, height: mengSz * 0.5 }}
+            >
+              <Animated.View style={{ transform: [{ translateY: visitorHop.interpolate({ inputRange: [0, 1], outputRange: [0, -18] }) }] }}>
+                <Mascot cat={visitor as CatId} mood={brothers ? 'cheer' : 'wave'} size={mengSz * 0.5} tapToMeow={false} />
               </Animated.View>
             </Pressable>
           ) : null}

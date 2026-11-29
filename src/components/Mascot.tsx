@@ -405,9 +405,12 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
         <Circle cx={100} cy={134} r={4} fill="none" stroke={L.ink} strokeWidth={3} />
       ) : sleeping ? (
         <Path d="M95 133 h10" {...ink} />
+      ) : L.tooth === 'grin' ? (
+        <Path d="M86 129 q14 20 28 0 q-14 4 -28 0 z" fill={MOUTH_PINK} stroke={L.ink} strokeWidth={3} strokeLinejoin="round" />
       ) : (
         <Path d="M90 131 q5 6 10 0 q5 6 10 0" {...ink} />
       )}
+      {L.tooth && !yawn && !sleeping && !['eat', 'think', 'dizzy'].includes(mood) ? <Teeth style={L.tooth} open={mood === 'cheer' || mood === 'love' || L.tooth === 'grin'} /> : null}
 
       {/* whiskers */}
       <Path d="M26 124 l16 2 M28 134 l15 -3 M174 124 l-16 2 M172 134 l-15 -3" stroke={L.whisker} strokeWidth={2} strokeLinecap="round" opacity={0.8} />
@@ -435,6 +438,36 @@ export const toeLines = (cx: number, top: number, w = 30) => {
   const k = w / 30;
   return `M${(cx - 5 * k).toFixed(1)} ${(top + 15 * k).toFixed(1)} l${(0.8 * k).toFixed(1)} ${(-5.5 * k).toFixed(1)} M${(cx + 5 * k).toFixed(1)} ${(top + 15 * k).toFixed(1)} l${(-0.8 * k).toFixed(1)} ${(-5.5 * k).toFixed(1)}`;
 };
+/** Daro's teeth: a chipped front tooth (the left one has a big corner missing). */
+function Teeth({ style, open }: { style: 'buck' | 'fang' | 'grin'; open: boolean }) {
+  const t = { fill: '#FFFDF9', stroke: '#3A2F3F', strokeWidth: 1.4, strokeLinejoin: 'round' as const };
+  if (open && style === 'grin')
+    // a wide grin: two big front teeth along the top, the left one chipped
+    return (
+      <>
+        <Path d="M92.6 130.6 H99.4 V138.4 H96.6 L92.6 134.2 Z" {...t} />
+        <Path d="M100.6 130.6 H107.4 V137.2 Q104 140 100.6 137.2 Z" {...t} />
+      </>
+    );
+  if (open)
+    return (
+      <>
+        <Path d="M94 131.2 H99.4 V136.6 H97.2 L94 133.8 Z" {...t} />
+        <Path d="M100.6 131.2 H106 V135.6 Q103.3 137.6 100.6 135.6 Z" {...t} />
+      </>
+    );
+  if (style === 'fang')
+    // one fang peeking out, its tip chipped flat
+    return <Path d="M91 132.4 L98.6 133.2 L97 140.6 L93.2 141.6 Z" {...t} />;
+  // two buck teeth under the "w"; the left one chipped
+  return (
+    <>
+      <Path d="M94.2 132 H99.6 V140.4 H97.4 L94.2 136.2 Z" {...t} />
+      <Path d="M100.4 132 H105.8 V139.2 Q103.1 142 100.4 139.2 Z" {...t} />
+    </>
+  );
+}
+
 const Foot = ({ cx }: { cx: number }) => {
   const L = useLook();
   if (L.retro) return <V1Foot cx={cx} />;

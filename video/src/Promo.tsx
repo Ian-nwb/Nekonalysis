@@ -17,14 +17,16 @@ const SCENES: [string, number, number][] = [
   ['dose', 4.5, 5.5],
   ['sql', 10, 6.5],
   ['games', 16.5, 5.5],
-  ['meng', 22, 7.5],
-  ['cats', 29.5, 6],
-  ['listen', 35.5, 5.5],
-  ['badges', 41, 5],
-  ['stats', 46, 4.5],
-  ['outro', 50.5, 5],
+  ['shortcuts', 22, 5],
+  ['meng', 27, 7.5],
+  ['brothers', 34.5, 6],
+  ['cats', 40.5, 6],
+  ['listen', 46.5, 5.5],
+  ['badges', 52, 5],
+  ['stats', 57, 4.5],
+  ['outro', 61.5, 5],
 ];
-export const PROMO_FRAMES = s(55.5);
+export const PROMO_FRAMES = s(66.5);
 
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 /** 0→1 over the first `inF` frames, 1→0 over the last `outF` frames of a scene. */
@@ -95,8 +97,8 @@ function Split({ len, left, phone }: { len: number; left: React.ReactNode; phone
   );
 }
 
-const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'secret', 'secret2'];
-const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', secret: '???', secret2: '???' };
+const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'daro', 'secret', 'secret2'];
+const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', daro: 'Daro', secret: '???', secret2: '???' };
 
 // ---------- scenes ----------
 function Intro({ len }: { len: number }) {
@@ -227,7 +229,7 @@ function Cats({ len }: { len: number }) {
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', paddingTop: 90 }}>
       <Kicker>New friends as you learn</Kicker>
-      <Title size={96}>Fifteen cats to unlock</Title>
+      <Title size={96}>Sixteen cats to unlock</Title>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1640, marginTop: 20, gap: '0px 6px' }}>
         {CATS.map((c, i) => {
           const p = spring({ frame: f - 18 - i * 4, fps, config: { damping: 11, stiffness: 150 } });
@@ -255,6 +257,56 @@ function Listen({ len }: { len: number }) {
         </>
       }
       phone={<Phone src="shots/learn.png" delay={6} />}
+    />
+  );
+}
+
+function Shortcuts({ len }: { len: number }) {
+  const f = useCurrentFrame();
+  const keys = ['Ctrl', 'Shift', 'L'];
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Shortcuts trainer</Kicker>
+          <Title>Work faster in<br />Sheets and Excel</Title>
+          <Line>Quick rounds of real tasks: pick the shortcut or the menu path, just like on the job.</Line>
+          <div style={{ display: 'flex', gap: 16, marginTop: 30, alignItems: 'center' }}>
+            {keys.map((k, i) => (
+              <React.Fragment key={k}>
+                {i ? <div style={{ fontFamily: HEAD, fontWeight: 900, fontSize: 44, color: C.muted }}>+</div> : null}
+                <div
+                  style={{
+                    fontFamily: HEAD, fontWeight: 900, fontSize: 44, color: C.onBrand, background: C.brand, borderRadius: 18, padding: '14px 28px',
+                    boxShadow: '0 8px 0 #B577C4',
+                    transform: `translateY(${interpolate(f - 20 - i * 6, [0, 4, 10], [0, 8, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}px)`,
+                  }}
+                >
+                  {k}
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
+        </>
+      }
+      phone={<Phone src="shots/shortcuts.png" delay={6} tilt={4} />}
+    />
+  );
+}
+
+function Brothers({ len }: { len: number }) {
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Visiting cats</Kicker>
+          <Title>Friends drop by<br />to play</Title>
+          <Line>Your other cats visit the living room. Renji and his brother Daro always play together.</Line>
+        </>
+      }
+      phone={<Phone video="clips/brothers.mp4" delay={4} />}
     />
   );
 }
@@ -295,7 +347,7 @@ function Stats({ len }: { len: number }) {
         <Count to={368} delay={8} label="bite-size lessons" color={C.brand} />
         <Count to={15} delay={14} label="stages" color={C.brand} />
         <Count to={91} delay={20} label="SQL challenges" color={C.brand} />
-        <Count to={15} delay={26} label="cats" color={C.warm} />
+        <Count to={16} delay={26} label="cats" color={C.warm} />
       </div>
     </AbsoluteFill>
   );
@@ -316,7 +368,7 @@ function Outro({ len }: { len: number }) {
   );
 }
 
-const SCENE_COMPONENTS: Record<string, (p: { len: number }) => React.ReactElement> = { intro: Intro, dose: Dose, sql: Sql, games: Games, meng: Meng, cats: Cats, listen: Listen, badges: Badges, stats: Stats, outro: Outro };
+const SCENE_COMPONENTS: Record<string, (p: { len: number }) => React.ReactElement> = { intro: Intro, dose: Dose, sql: Sql, games: Games, shortcuts: Shortcuts, meng: Meng, brothers: Brothers, cats: Cats, listen: Listen, badges: Badges, stats: Stats, outro: Outro };
 
 export const Promo = () => {
   const f = useCurrentFrame();
