@@ -968,12 +968,18 @@ export function MengScreen({ go }: { go: Go }) {
     const bro = BROTHERS[homeCat];
     const pick: string | null = bro && (others as string[]).includes(bro) ? bro : others.length && Math.random() < 0.6 ? others[Math.floor(Math.random() * others.length)] : null;
     setVisitor(pick);
-    if (pick)
-      setLine(
-        BROTHERS[homeCat] === pick
-          ? `${catById(pick).name} came over! The brothers are playing together 💕`
-          : `${greetLine(pick)} Tap them to say hi back.`,
-      );
+    if (!pick) return;
+    // after the "Hi!" greeting, announce the visitor (the line stays until something else happens)
+    const t = setTimeout(
+      () =>
+        setLine(
+          BROTHERS[homeCat] === pick
+            ? `${catById(pick).name} came over! The brothers are playing together 💕`
+            : `${greetLine(pick)} Tap them to say hi back.`,
+        ),
+      2600,
+    );
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room, homeCat]);
   const hopVisitor = () => {
