@@ -29,7 +29,8 @@ export type Settings = {
   reminderMinute: number;
   voiceId: string; // 'auto' = male voice if available, 'auto-female', or a voice id
   speechPitch: number; // voice tone: 0.85 lower, 1 normal, 1.15 higher
-  floatingListen: boolean; // a Listen button that floats at the bottom of every screen
+  floatingListen: boolean; // a round Listen button that floats on every screen
+  listenPos?: { side: 'left' | 'right'; y: number }; // where she dragged it (y = fraction of screen height)
   sounds: boolean;
 };
 

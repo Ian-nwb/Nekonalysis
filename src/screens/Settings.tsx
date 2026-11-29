@@ -239,6 +239,7 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Tori 3.0.1: the Listen button is now a round button on the side. Drag it wherever you like, and it stays clear of the phone\'s buttons',
   'Tori 3.0: ten new cats: Expen the Maine Coon, Lori, Chubbs, Renji, Sushi, Tilapia, Intra the tortoiseshell, Bella, and two secret friends',
   'Achievements: badges for lessons, streaks, boss levels, cats and snacks, with a few secrets to discover',
   'Real pictures for every snack and toy, plus new ones: egg, shrimp, beef, a bouncy ball, ribbon, fish on a stick, butterfly and a teddy bear',
@@ -502,7 +503,7 @@ export function SettingsScreen({ go }: { go: Go }) {
       <RowGroup>
         <NavRow icon="speaker" title="Voice" value={st.voiceId === 'auto' ? 'Automatic, male' : st.voiceId === 'auto-female' ? 'Automatic, female' : 'Chosen voice'} onPress={() => setPanel('voice')} />
         <NavRow icon="music" title="Voice tone" value={(st.speechPitch ?? 1) < 0.95 ? 'Lower' : (st.speechPitch ?? 1) > 1.05 ? 'Higher' : 'Normal'} onPress={() => setPanel('pitch')} />
-        <ToggleRow title="Floating Listen button" sub="A Listen button that stays at the bottom of the screen" value={st.floatingListen ?? true} onChange={(v) => set('floatingListen', v)} />
+        <ToggleRow title="Floating Listen button" sub="A round Listen button on every page. Drag it to move it" value={st.floatingListen ?? true} onChange={(v) => set('floatingListen', v)} />
         <NavRow icon="clock" title="Reading speed" value={speedName} onPress={() => setPanel('speed')} />
         <ToggleRow title="Read lessons aloud automatically" value={st.autoRead} onChange={(v) => set('autoRead', v)} />
       </RowGroup>

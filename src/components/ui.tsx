@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, ImageSourcePropType, Pressable, ScrollView, ScrollViewInstance, StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Animated, Easing, Image, ImageSourcePropType, PanResponder, Pressable, ScrollView, ScrollViewInstance, StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
 import { Example } from '../content/types';
 import { appearStyle, popStyle, useAppear, useReducedMotion } from '../motion';
@@ -90,7 +90,7 @@ export function Screen({
         <ScrollView
           ref={scrollRef}
           scrollEnabled={scrollEnabled}
-          contentContainerStyle={{ padding: 20, paddingBottom: floating ? 140 : 56, alignItems: 'center' }}
+          contentContainerStyle={{ padding: 20, paddingBottom: floating ? 96 : 56, alignItems: 'center' }}
           keyboardShouldPersistTaps="handled"
         >
           <Animated.View ref={contentRef} style={[{ width: '100%', maxWidth, gap: space.md }, appearStyle(v)]}>
@@ -112,43 +112,112 @@ function useSpeaking() {
   return on;
 }
 
-/** Big Listen pill that stays at the bottom middle of the screen and reads the whole page. */
+/**
+ * Round Listen button that floats on top of the page and reads the whole page.
+ * Tap to listen or stop; drag it anywhere and it snaps to the nearest side.
+ * Its spot is saved, and it always stays above the phone's navigation buttons.
+ */
+const FAB = 68;
+const FAB_MARGIN = 14;
 function FloatingListen({ text }: { text: string }) {
-  const { colors, state } = useApp();
+  const { colors, state, setState } = useApp();
   const speaking = useSpeaking();
-  const toggle = () => (speaking ? stopSpeaking() : speak(text, { rate: state.settings.speechRate }));
+  const insets = useSafeAreaInsets();
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const pos = useRef(new Animated.ValueXY({ x: -999, y: -999 })).current;
+  const saved = state.settings.listenPos ?? { side: 'right' as const, y: 0.72 };
+  const live = useRef({ box, saved, speaking, text, insets, rate: state.settings.speechRate });
+  live.current = { box, saved, speaking, text, insets, rate: state.settings.speechRate };
+
+  const limits = (b = live.current.box) => {
+    const top = live.current.insets.top + FAB_MARGIN;
+    const bottom = b.h - live.current.insets.bottom - FAB - FAB_MARGIN;
+    return { top, bottom: Math.max(top, bottom), left: FAB_MARGIN, right: b.w - FAB - FAB_MARGIN };
+  };
+  const place = (side: 'left' | 'right', frac: number, b = live.current.box) => {
+    const L = limits(b);
+    return { x: side === 'left' ? L.left : L.right, y: Math.min(L.bottom, Math.max(L.top, frac * b.h)) };
+  };
+  useEffect(() => {
+    if (box.w) pos.setValue(place(saved.side, saved.y, box));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [box.w, box.h, saved.side, saved.y]);
+
+  const toggle = () => {
+    const c = live.current;
+    if (c.speaking) stopSpeaking();
+    else speak(c.text, { rate: c.rate });
+  };
+  const drag = useRef({ x: 0, y: 0, moved: false });
+  const responder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        pos.stopAnimation((v) => (drag.current = { x: v.x, y: v.y, moved: false }));
+      },
+      onPanResponderMove: (_e, g) => {
+        if (Math.abs(g.dx) + Math.abs(g.dy) > 8) drag.current.moved = true;
+        if (!drag.current.moved) return;
+        const L = limits();
+        pos.setValue({
+          x: Math.min(L.right, Math.max(L.left, drag.current.x + g.dx)),
+          y: Math.min(L.bottom, Math.max(L.top, drag.current.y + g.dy)),
+        });
+      },
+      onPanResponderRelease: (_e, g) => {
+        if (!drag.current.moved) {
+          toggle();
+          return;
+        }
+        const b = live.current.box;
+        const L = limits();
+        const x = drag.current.x + g.dx + FAB / 2;
+        const y = Math.min(L.bottom, Math.max(L.top, drag.current.y + g.dy));
+        const side: 'left' | 'right' = x < b.w / 2 ? 'left' : 'right';
+        const frac = b.h ? y / b.h : 0.72;
+        Animated.spring(pos, { toValue: place(side, frac), useNativeDriver: false, speed: 18, bounciness: 6 }).start();
+        setState((s) => ({ ...s, settings: { ...s.settings, listenPos: { side, y: frac } } }));
+      },
+    }),
+  ).current;
+
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 18, alignItems: 'center' }}>
-      <Pressable
-        onPress={toggle}
-        accessibilityRole="button"
-        accessibilityLabel={speaking ? 'Stop reading' : 'Listen to this page'}
-        style={({ pressed }) => ({
-          minHeight: 68,
-          minWidth: 180,
-          paddingHorizontal: 28,
-          paddingVertical: 12,
-          borderRadius: 999,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 12,
-          backgroundColor: speaking ? colors.surface : colors.brand,
-          borderWidth: 3,
-          borderColor: speaking ? colors.brand : colors.bg,
-          opacity: pressed ? 0.85 : 1,
-          elevation: 6,
-          shadowColor: '#000',
-          shadowOpacity: 0.35,
-          shadowRadius: 10,
-          shadowOffset: { width: 0, height: 4 },
-        })}
-      >
-        <Icon name={speaking ? 'stop' : 'speaker'} size={30} color={speaking ? colors.accent : colors.onBrand} />
-        <Txt bold color={speaking ? colors.text : colors.onBrand}>
-          {speaking ? 'Stop' : 'Listen'}
-        </Txt>
-      </Pressable>
+    <View
+      pointerEvents="box-none"
+      style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
+      onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+    >
+      {box.w ? (
+        <Animated.View
+          {...responder.panHandlers}
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={speaking ? 'Stop reading' : 'Listen to this page'}
+          accessibilityHint="Drag to move it"
+          onAccessibilityTap={toggle}
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: FAB,
+            height: FAB,
+            borderRadius: FAB / 2,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: speaking ? colors.surface : colors.brand,
+            borderWidth: 3,
+            borderColor: speaking ? colors.brand : colors.bg,
+            elevation: 6,
+            shadowColor: '#000',
+            shadowOpacity: 0.35,
+            shadowRadius: 10,
+            shadowOffset: { width: 0, height: 4 },
+            transform: pos.getTranslateTransform(),
+          }}
+        >
+          <Icon name={speaking ? 'stop' : 'speaker'} size={32} color={speaking ? colors.accent : colors.onBrand} />
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
