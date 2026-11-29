@@ -20,10 +20,11 @@ const SCENES: [string, number, number][] = [
   ['meng', 22, 7.5],
   ['cats', 29.5, 6],
   ['listen', 35.5, 5.5],
-  ['stats', 41, 4.5],
-  ['outro', 45.5, 5],
+  ['badges', 41, 5],
+  ['stats', 46, 4.5],
+  ['outro', 50.5, 5],
 ];
-export const PROMO_FRAMES = s(50.5);
+export const PROMO_FRAMES = s(55.5);
 
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 /** 0→1 over the first `inF` frames, 1→0 over the last `outF` frames of a scene. */
@@ -94,8 +95,8 @@ function Split({ len, left, phone }: { len: number; left: React.ReactNode; phone
   );
 }
 
-const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'secret', 'secret2'];
-const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', secret: '???', secret2: '???' };
+const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'secret', 'secret2'];
+const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', secret: '???', secret2: '???' };
 
 // ---------- scenes ----------
 function Intro({ len }: { len: number }) {
@@ -226,13 +227,13 @@ function Cats({ len }: { len: number }) {
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', paddingTop: 90 }}>
       <Kicker>New friends as you learn</Kicker>
-      <Title size={96}>Fourteen cats to unlock</Title>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1700, marginTop: 24, gap: '0px 8px' }}>
+      <Title size={96}>Fifteen cats to unlock</Title>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1640, marginTop: 20, gap: '0px 6px' }}>
         {CATS.map((c, i) => {
           const p = spring({ frame: f - 18 - i * 4, fps, config: { damping: 11, stiffness: 150 } });
           return (
             <div key={c} style={{ textAlign: 'center', transform: `scale(${p})` }}>
-              <Img src={staticFile(`cats/${c}.svg`)} style={{ width: 178, height: 178 }} />
+              <Img src={staticFile(`cats/${c}.svg`)} style={{ width: 166, height: 166 }} />
               <div style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 32, color: C.text, marginTop: -6 }}>{CAT_NAMES[c]}</div>
             </div>
           );
@@ -258,6 +259,22 @@ function Listen({ len }: { len: number }) {
   );
 }
 
+function Badges({ len }: { len: number }) {
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Achievements</Kicker>
+          <Title>Badges for<br />showing up</Title>
+          <Line>Earn badges for lessons, streaks, boss levels, cats and snacks, plus a few secret ones to discover.</Line>
+        </>
+      }
+      phone={<Phone src="shots/achievements.png" delay={6} tilt={4} />}
+    />
+  );
+}
+
 function Count({ to, delay, label, color }: { to: number; delay: number; label: string; color: string }) {
   const f = useCurrentFrame();
   const v = interpolate(f - delay, [0, 36], [0, to], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease });
@@ -278,7 +295,7 @@ function Stats({ len }: { len: number }) {
         <Count to={368} delay={8} label="bite-size lessons" color={C.brand} />
         <Count to={15} delay={14} label="stages" color={C.brand} />
         <Count to={91} delay={20} label="SQL challenges" color={C.brand} />
-        <Count to={14} delay={26} label="cats" color={C.warm} />
+        <Count to={15} delay={26} label="cats" color={C.warm} />
       </div>
     </AbsoluteFill>
   );
@@ -299,7 +316,7 @@ function Outro({ len }: { len: number }) {
   );
 }
 
-const SCENE_COMPONENTS: Record<string, (p: { len: number }) => React.ReactElement> = { intro: Intro, dose: Dose, sql: Sql, games: Games, meng: Meng, cats: Cats, listen: Listen, stats: Stats, outro: Outro };
+const SCENE_COMPONENTS: Record<string, (p: { len: number }) => React.ReactElement> = { intro: Intro, dose: Dose, sql: Sql, games: Games, meng: Meng, cats: Cats, listen: Listen, badges: Badges, stats: Stats, outro: Outro };
 
 export const Promo = () => {
   const f = useCurrentFrame();
