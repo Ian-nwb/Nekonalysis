@@ -1,6 +1,6 @@
 import { IconName } from './components/Icon';
 
-// Things Tori can share with Meng. Cooked, cat-friendly treats only (no milk, no chocolate!).
+// Things she can share with Meng. Cooked, cat-friendly treats only (no milk, no chocolate!).
 // `play` = how a toy behaves in the living room. Pictures live in src/itemArt.ts.
 export type PlayKind = 'fling' | 'wand' | 'scurry' | 'flutter' | 'box' | 'cuddle';
 export type PetItem = { id: string; name: string; kind: 'food' | 'toy'; cost: number; full: number; happy: number; icon: IconName; line: string; play?: PlayKind };

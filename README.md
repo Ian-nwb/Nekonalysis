@@ -2,7 +2,7 @@
   <img src="assets/icon.png" alt="Meng the calico cat" width="140" />
 </p>
 
-<h1 align="center">Tori</h1>
+<h1 align="center">ToriKit</h1>
 
 <p align="center">
   A daily habit app that takes you from <b>zero to job-ready data analyst</b>, a few minutes at a time,<br/>
@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ian-nwb/Mengnalysis/releases/latest"><b>⬇ Download the latest APK</b></a>
+  <a href="https://github.com/Ian-nwb/ToriKit/releases/latest"><b>⬇ Download the latest APK</b></a>
 </p>
 
 ---
 
 ## What it is
 
-Tori is an offline Android app built around one idea: **a small dose of data skills every day beats cramming**. Each visit takes 5–10 minutes. There's a quick warm-up from earlier lessons, then one new lesson, then a reward. Over several months it covers everything from "what is a row?" to SQL window functions, dashboards and job interviews.
+ToriKit is an offline Android app built around one idea: **a small dose of data skills every day beats cramming**. Each visit takes 5–10 minutes. There's a quick warm-up from earlier lessons, then one new lesson, then a reward. Over several months it covers everything from "what is a row?" to SQL window functions, dashboards and job interviews.
 
 ## Features
 
@@ -74,7 +74,7 @@ Tori is an offline Android app built around one idea: **a small dose of data ski
 
 ## Install
 
-1. Download `Tori.apk` from the [latest release](https://github.com/Ian-nwb/Mengnalysis/releases/latest) on an Android phone.
+1. Download `ToriKit.apk` from the [latest release](https://github.com/Ian-nwb/ToriKit/releases/latest) on an Android phone.
 2. Open it and allow installs from that source when Android asks.
 
 Everything runs offline. There are no accounts and no tracking. Progress stays on the phone, and you can back it up with a code from Settings.

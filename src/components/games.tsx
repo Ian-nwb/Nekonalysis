@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { Step } from '../content/types';
 import { shuffle } from '../engine';
 import { buzz } from '../haptics';
 import { playSfx } from '../sfx';
 import { useApp } from '../state';
-import { space } from '../theme';
+import { maxWidth, space, type } from '../theme';
 import { Chip } from './sql';
 import { BigButton, BtnState, Card, Feedback, Kicker, ListenButton, Txt, useAutoRead } from './ui';
 
@@ -53,7 +53,8 @@ export function MatchStep({ step, onAnswer, onContinue }: { step: Extract<Step, 
     if ((side === 'l' ? selL : selR) === i) return 'selected';
     return 'normal';
   };
-  const side = state.settings.textScale <= 1.15; // two columns at normal sizes, stacked when text is big
+  // two columns only when every word fits on one line; stacked otherwise
+  const side = useSideBySide(step.pairs.flat());
   const col = (which: 'l' | 'r') => (
     <View style={{ flex: side ? 1 : undefined, gap: space.sm }}>
       {(which === 'l' ? lefts : rights).map((i) => (
@@ -105,6 +106,21 @@ export function MatchStep({ step, onAnswer, onContinue }: { step: Extract<Step, 
   );
 }
 
+/**
+ * Two buttons side by side only when the longest word on them still fits on one line
+ * at the current text size (app text size × the phone's font scale). Otherwise stack them,
+ * so words never break in the middle. `inset` = extra horizontal padding around the pair (e.g. a card).
+ */
+function useSideBySide(labels: string[], inset = 0) {
+  const { state } = useApp();
+  const { width, fontScale } = useWindowDimensions();
+  const content = Math.min(width - 40, maxWidth) - inset; // Screen padding is 20 on each side
+  const col = (content - space.sm) / 2 - 36 - 6 - 40; // button padding, border, room for the check icon
+  const font = type.body * (state.settings.textScale ?? 1) * fontScale;
+  const longest = Math.max(1, ...labels.flatMap((l) => l.split(/\s+/)).map((w) => w.length));
+  return longest * font * 0.64 <= col;
+}
+
 /** Build the answer from word tiles (with decoys). Tap a placed tile to send it back. */
 export function BuildStep({ step, onAnswer, onContinue }: { step: Extract<Step, { kind: 'build' }>; onAnswer: Answered; onContinue: () => void }) {
   const { colors } = useApp();
@@ -154,6 +170,7 @@ export function BuildStep({ step, onAnswer, onContinue }: { step: Extract<Step, 
 export function TrueFalseStep({ step, onAnswer, onContinue }: { step: Extract<Step, { kind: 'tf' }>; onAnswer: Answered; onContinue: () => void }) {
   const { colors } = useApp();
   const [ans, setAns] = useState<(boolean | null)[]>(() => step.statements.map(() => null));
+  const tfSide = useSideBySide(['True', 'False'], 2 * 22); // inside a card
   const [checked, setChecked] = useState(false);
   useAutoRead(`${step.prompt}. ` + step.statements.map(([s]) => s).join('. '));
   const right = step.statements.filter(([, v], i) => ans[i] === v).length;
@@ -168,12 +185,12 @@ export function TrueFalseStep({ step, onAnswer, onContinue }: { step: Extract<St
         return (
           <Card key={i} style={checked ? { borderWidth: 3, borderColor: good ? colors.good : colors.bad } : undefined}>
             <Txt bold>{s}</Txt>
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <View style={{ flexDirection: tfSide ? 'row' : 'column', gap: space.sm }}>
               {[true, false].map((b) => (
                 <BigButton
                   key={String(b)}
                   label={b ? 'True' : 'False'}
-                  style={{ flex: 1 }}
+                  style={tfSide ? { flex: 1 } : undefined}
                   disabled={checked}
                   state={checked ? (b === v ? 'correct' : mine === b ? 'wrong' : 'dim') : mine === b ? 'selected' : 'normal'}
                   a11y={`Statement ${i + 1}: ${b ? 'True' : 'False'}${mine === b ? ', selected' : ''}`}

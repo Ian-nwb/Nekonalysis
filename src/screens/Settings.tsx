@@ -10,7 +10,7 @@ import { levelFor } from '../engine';
 import { CATS, currentCat, unlockedCats } from '../cats';
 import { ACHIEVEMENTS, earnedIds } from '../achievements';
 
-const REPO_URL = 'https://github.com/Ian-nwb/Mengnalysis';
+const REPO_URL = 'https://github.com/Ian-nwb/ToriKit';
 import { GUIDES } from '../guides';
 import { Go } from '../nav';
 import { TRACKS } from '../music';
@@ -239,6 +239,8 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Tori is now ToriKit! Same app, same cats, all your progress kept',
+  'Tori 3.0.2: match-the-pairs and true-or-false games stack their buttons when words would not fit, so words never break in the middle',
   'Tori 3.0.1: the Listen button is now a round button on the side. Drag it wherever you like, and it stays clear of the phone\'s buttons',
   'Tori 3.0: ten new cats: Expen the Maine Coon, Lori, Chubbs, Renji, Sushi, Tilapia, Intra the tortoiseshell, Bella, and two secret friends',
   'Achievements: badges for lessons, streaks, boss levels, cats and snacks, with a few secrets to discover',
@@ -367,7 +369,7 @@ function BackupPanel() {
   const size = type.body * state.settings.textScale;
   const restore = () => {
     const raw = code.trim();
-    if (!raw.startsWith(PREFIX)) return setMsg("That doesn't look like a Tori backup code. It should start with TORI-BACKUP:");
+    if (!raw.startsWith(PREFIX)) return setMsg("That doesn't look like a ToriKit backup code. It should start with TORI-BACKUP:");
     let saved: AppState;
     try {
       saved = JSON.parse(raw.slice(PREFIX.length));
@@ -437,9 +439,9 @@ export function SettingsScreen({ go }: { go: Go }) {
   const exportReflections = () => {
     const entries = Object.entries(state.reflections);
     const text = entries.length
-      ? 'My boss-level summaries (Tori)\n\n' + entries.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n\n')
+      ? 'My boss-level summaries (ToriKit)\n\n' + entries.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n\n')
       : 'No summaries yet. They appear after boss levels.';
-    Share.share({ message: text, title: 'My Tori summaries' }).catch(() => {});
+    Share.share({ message: text, title: 'My ToriKit summaries' }).catch(() => {});
   };
   const resetBugs = () =>
     Alert.alert('Clear the Bug Book?', 'All saved mistakes will be removed.', [
@@ -531,7 +533,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         <NavRow icon="sparkle" title="What's new" value={`Version ${version}`} onPress={() => setPanel('news')} />
         <NavRow
           icon="code"
-          title="Visit Tori on GitHub"
+          title="Visit ToriKit on GitHub"
           value="See where the app is built"
           onPress={() => {
             setState((s) => ({ ...s, visitedRepo: true }));
@@ -548,7 +550,7 @@ export function SettingsScreen({ go }: { go: Go }) {
       ) : null}
 
       <View style={{ alignItems: 'center', gap: 2, paddingVertical: space.md }}>
-        <Txt bold center>Tori, version {version}</Txt>
+        <Txt bold center>ToriKit, version {version}</Txt>
         <Txt v="small" center color={colors.textMuted}>Made with love for Tori 💜🐾</Txt>
         <Txt v="small" center color={colors.textMuted}>Works offline. Your progress stays on this phone.</Txt>
       </View>
@@ -604,7 +606,7 @@ export function SettingsScreen({ go }: { go: Go }) {
           : null}
         {panel === 'news' ? (
           <Card>
-            <Kicker icon="sparkle">New in Tori</Kicker>
+            <Kicker icon="sparkle">New in ToriKit</Kicker>
             {WHATS_NEW.map((x) => (
               <Txt key={x}>• {x}</Txt>
             ))}
