@@ -251,7 +251,6 @@ Reference photo: `docs/ref/marble.jpg`. Look at it before drawing her. Draw her 
   - She **sleeps more**: when idle, she drifts to `sleep` sooner than other cats, and tapping only half-wakes her (one eye open, then back to sleep).
   - New toy in `pet.ts`: `{ id: 'notes', name: 'Old notes', kind: 'toy', cost: 4, full: 0, happy: 35, icon: <paper icon>, play: 'nibble', line: 'Chomp. Chomp. Delicious homework.' }`. Add `'nibble'` to `PlayKind`: the cat holds the paper and bites the corner, and the paper gets small bite marks (`itemArt.ts`). Any cat can play it; **Marble gets +15 extra happiness** and her own line ("Paper. My favorite. Don't tell anyone.").
   - With the box or the bag/notes out, Marble naps on it and won't move ("Ayaw umalis.") until she's tapped three times.
-  - Bedroom: she naps on the pile of notes instead of the bed.
 - **Story Draft tale**, added to `stories.ts` (opens when she's unlocked):
   `{ id: 'tale-marble', kind: 'tale', cat: 'marble', title: 'Marble: Ayaw umalis sa bag', pages: [...] }` with 3 pages: she naps on students' bags at PUP; nobody can make her leave; she bites the corner off everyone's notes, and the students just write around the bite marks while she purrs through every class.
 - `catLines.ts`: add Marble lines in the same voice as the others (sleepy, stubborn, sweet, paper-obsessed), e.g. "Five more minutes." / "Is that paper? Give." / "I'm not sleeping. I'm guarding the bag."
