@@ -1,7 +1,7 @@
 # Tori: Plan
 
 ## Where we are (v5, 2026-11-30)
-- **Story Mode (The Great Cat Census):** an open-world game mode, separate from Path. 13 places (Trisha's House tutorial, 11 city places in any order, Ian's House finale), 186 questions in 13 pools, a scripted story with scenes per place, 3-heart battles of 10 questions, a party of cats with once-per-visit powers, map or list view, its own music.
+- **Story Mode (The Great Cat Census):** a game mode separate from Path. 13 places on one road, played in order: Trisha's House (Taguig), SM Bicutan, One Ayala, SM North EDSA, Gateway Mall Cubao, NU Manila, PUP Manila, Arroceros Forest Park, Robinsons Manila, Robinsons Galleria, SM Megamall, SM Mall of Asia, then the finale at Ian's House (Malabon). 186 questions in 13 pools, a story where each place leads to the next, 3-heart battles of 10 questions, a party of cats with once-per-visit powers, map or list view, its own music.
 - **New cats:** Marble (PUP Manila) and Dyno (Robinsons Galleria). Story Mode clears are a second way to unlock cats at home.
 - **Story Draft:** the original 8 chapters and cat tales, still readable.
 - **Meng's home:** Old notes and Paper bag toys; the box is a scratch or a nap.

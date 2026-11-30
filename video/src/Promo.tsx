@@ -7,7 +7,9 @@ import { loadFont as loadAtkinson } from '@remotion/google-fonts/AtkinsonHyperle
 const { fontFamily: HEAD } = loadNunito('normal', { weights: ['800', '900'] });
 const { fontFamily: BODY } = loadAtkinson('normal', { weights: ['400', '700'] });
 
-const C = { bg: '#1B1420', soft: '#3A2646', surface: '#2A2030', text: '#FBF6FF', muted: '#E6DCEB', brand: '#E5A2F2', warm: '#F6AE68', onBrand: '#1B1420' };
+// Light sunset palette (background = assets/android-icon-background.png): dark plum text for contrast.
+const C = { bg: '#F6D3C2', surface: 'rgba(255, 255, 255, 0.72)', text: '#2A1530', muted: '#4A2F55', brand: '#7A2E8C', warm: '#A8531C', onBrand: '#FFFFFF' };
+const CODE = { text: '#FBF6FF', key: '#E5A2F2' };
 const FPS = 30;
 const s = (sec: number) => Math.round(sec * FPS);
 
@@ -51,7 +53,9 @@ function useRise(delay = 0, dist = 40) {
 }
 
 const Bg = () => (
-  <AbsoluteFill style={{ background: `radial-gradient(120% 90% at 30% 10%, ${C.soft} 0%, ${C.bg} 65%)` }} />
+  <AbsoluteFill>
+    <Img src={staticFile('sunset-bg.png')} style={{ width: '100%', height: '100%', objectFit: 'fill' }} />
+  </AbsoluteFill>
 );
 
 function Kicker({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
@@ -80,7 +84,7 @@ function Phone({ src, video, delay = 0, tilt = -4 }: { src?: string; video?: str
         borderRadius: 64,
         background: '#0E0A12',
         padding: 14,
-        boxShadow: `0 40px 120px #000a, 0 0 0 3px ${C.brand}55`,
+        boxShadow: `0 40px 120px #4A1A5855, 0 0 0 3px ${C.brand}55`,
         transform: `translateY(${(1 - p) * 160 + drift}px) rotate(${tilt * (1 - p) + tilt * 0.25}deg)`,
         opacity: interpolate(f - delay, [0, 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }),
       }}
@@ -106,8 +110,8 @@ function Split({ len, left, phone }: { len: number; left: React.ReactNode; phone
   );
 }
 
-const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'daro', 'lily', 'marble', 'dyno', 'secret', 'secret2'];
-const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', daro: 'Daro', lily: 'Lily', marble: 'Marble', dyno: 'Dyno', secret: '???', secret2: '???' };
+const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'daro', 'lily', 'muning', 'marble', 'dyno', 'secret', 'secret2'];
+const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', daro: 'Daro', lily: 'Lily', muning: 'Muning', marble: 'Marble', dyno: 'Dyno', secret: '???', secret2: '???' };
 
 // ---------- scenes ----------
 function Intro({ len }: { len: number }) {
@@ -117,7 +121,7 @@ function Intro({ len }: { len: number }) {
   const pop = spring({ frame: f, fps, config: { damping: 12, stiffness: 110 } });
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', justifyContent: 'center' }}>
-      <Img src={staticFile('icon.png')} style={{ width: 230, height: 230, borderRadius: 54, transform: `scale(${pop})`, boxShadow: '0 30px 90px #000a' }} />
+      <Img src={staticFile('icon.png')} style={{ width: 230, height: 230, borderRadius: 54, transform: `scale(${pop})`, boxShadow: '0 30px 90px #4A1A5855' }} />
       <div style={{ ...useRise(10), fontFamily: HEAD, fontWeight: 900, fontSize: 140, color: C.text, marginTop: 30, letterSpacing: -2 }}>ToriKit</div>
       <div style={{ ...useRise(18, 24), fontFamily: HEAD, fontWeight: 800, fontSize: 54, color: C.brand }}>Learn data analysis, one cozy lesson a day</div>
       <div style={{ position: 'absolute', bottom: -30, display: 'flex' }}>
@@ -153,9 +157,9 @@ function Typed({ text, start, cps = 26 }: { text: string; start: number; cps?: n
   const KW = /\b(SELECT|FROM|GROUP BY|ORDER BY|SUM|DESC|AS)\b/g;
   const parts = shown.split(KW);
   return (
-    <div style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 40, lineHeight: 1.5, color: C.text, background: '#0E0A12', borderRadius: 26, padding: '26px 32px', marginTop: 34, whiteSpace: 'pre-wrap', minHeight: 200, maxWidth: 820 }}>
-      {parts.map((p, i) => (/^(SELECT|FROM|GROUP BY|ORDER BY|SUM|DESC|AS)$/.test(p) ? <span key={i} style={{ color: C.brand, fontWeight: 700 }}>{p}</span> : <span key={i}>{p}</span>))}
-      <span style={{ opacity: Math.floor(f / 15) % 2 ? 1 : 0, color: C.brand }}>▍</span>
+    <div style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 40, lineHeight: 1.5, color: CODE.text, background: '#1B1420', borderRadius: 26, padding: '26px 32px', marginTop: 34, whiteSpace: 'pre-wrap', minHeight: 200, maxWidth: 820 }}>
+      {parts.map((p, i) => (/^(SELECT|FROM|GROUP BY|ORDER BY|SUM|DESC|AS)$/.test(p) ? <span key={i} style={{ color: CODE.key, fontWeight: 700 }}>{p}</span> : <span key={i}>{p}</span>))}
+      <span style={{ opacity: Math.floor(f / 15) % 2 ? 1 : 0, color: CODE.key }}>▍</span>
     </div>
   );
 }
@@ -238,7 +242,7 @@ function Cats({ len }: { len: number }) {
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', paddingTop: 90 }}>
       <Kicker>New friends as you learn</Kicker>
-      <Title size={96}>Nineteen cats to unlock</Title>
+      <Title size={96}>Twenty cats to unlock</Title>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1640, marginTop: 20, gap: '0px 6px' }}>
         {CATS.map((c, i) => {
           const p = spring({ frame: f - 18 - i * 4, fps, config: { damping: 11, stiffness: 150 } });
@@ -288,7 +292,7 @@ function Shortcuts({ len }: { len: number }) {
                 <div
                   style={{
                     fontFamily: HEAD, fontWeight: 900, fontSize: 44, color: C.onBrand, background: C.brand, borderRadius: 18, padding: '14px 28px',
-                    boxShadow: '0 8px 0 #B577C4',
+                    boxShadow: '0 8px 0 #4A1A58',
                     transform: `translateY(${interpolate(f - 20 - i * 6, [0, 4, 10], [0, 8, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}px)`,
                   }}
                 >
@@ -424,7 +428,7 @@ function Stats({ len }: { len: number }) {
         <Count to={385} delay={8} label="bite-size lessons" color={C.brand} />
         <Count to={15} delay={14} label="stages" color={C.brand} />
         <Count to={97} delay={20} label="SQL challenges" color={C.brand} />
-        <Count to={19} delay={26} label="cats" color={C.warm} />
+        <Count to={20} delay={26} label="cats" color={C.warm} />
       </div>
     </AbsoluteFill>
   );

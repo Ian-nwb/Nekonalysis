@@ -54,11 +54,11 @@ export const STORIES: Story[] = [
   {
     id: 'main4', kind: 'main', cat: 'renji', lessons: 50, title: 'Chapter 4: Two brothers in the rain',
     pages: [
-      p('Far across town, two brothers decided they had had enough of their old home. Daro, the big brother, all black with a chipped front tooth, and his loud little brother Renji, all orange.', ['daro', 'renji'], 'think'),
+      p('Far across town, two brothers decided they had had enough of their old home. Daro, the big brother, all black with tall ears, and his loud little brother Renji, all orange.', ['daro', 'renji'], 'think'),
       p('They ran away together. They slept under cars and shared every crumb. "As long as we stick together," said Daro, "we\'re fine." Renji nodded.', ['daro', 'renji'], 'encourage'),
       p('One night the rain came down hard. Two wet cats pressed their noses against a warm window. Trisha\'s window.', ['renji', 'daro'], 'hungry'),
       p('Trisha opened the door. Meng stood behind her, puffed up to twice her size. "Absolutely not," said Meng.', ['meng'], 'dizzy'),
-      p('They stayed anyway. Trisha adopted them both. Daro flashed his chipped-tooth grin, and even Meng almost smiled.', ['daro', 'renji'], 'cheer'),
+      p('They stayed anyway. Trisha adopted them both. Daro gave her a slow, happy blink, and even Meng almost smiled.', ['daro', 'renji'], 'cheer'),
     ],
   },
   {
@@ -146,13 +146,13 @@ export const STORIES: Story[] = [
   { id: 'tale-renji', kind: 'tale', cat: 'renji', title: 'Renji: The loudest little brother', pages: [
     p('Renji is Daro\'s little brother: all orange, all energy, and LOUD. His meow can wake up the whole street.', ['renji'], 'cheer'),
     p('He has one favorite trick. When Daro looks away, Renji eats Daro\'s food. Every. Single. Time.', ['renji', 'daro'], 'eat'),
-    p('Daro just grins his chipped-tooth grin and lets him. Big brothers do that.', ['daro', 'renji'], 'happy'),
+    p('Daro just blinks slowly and lets him. Big brothers do that.', ['daro', 'renji'], 'happy'),
     p('At night, Renji curls up next to Daro and finally goes quiet. Well, mostly. He snores.', ['renji', 'daro'], 'sleep'),
   ] },
-  { id: 'tale-daro', kind: 'tale', cat: 'daro', title: 'Daro: The chipped-tooth grin', pages: [
-    p('Daro chipped his front tooth jumping a fence so Renji could follow the safe way.', ['daro'], 'think'),
-    p('He was worried nobody would want a cat with a broken tooth.', ['daro'], 'encourage'),
-    p('Trisha said it made his smile the best one in the house. So now he smiles all the time.', ['daro'], 'cheer'),
+  { id: 'tale-daro', kind: 'tale', cat: 'daro', title: 'Daro: The big brother', pages: [
+    p('Daro always jumps the tall fence first, so Renji can follow the safe way.', ['daro'], 'think'),
+    p('His tall ears hear trouble long before it arrives. Then he stands in front of his little brother, very calm, very big.', ['daro'], 'encourage'),
+    p('When the trouble is gone, he naps. For a long time. Renji guards him, loudly.', ['daro'], 'sleep'),
   ] },
   { id: 'tale-sushi', kind: 'tale', cat: 'sushi', title: 'Sushi: Hook and yarn', pages: [
     p('Sushi found a crochet hook under the couch and decided it was his destiny.', ['sushi'], 'think'),
@@ -183,6 +183,11 @@ export const STORIES: Story[] = [
     p('Lily is a Siamese with sky-blue eyes and a brain full of escape plans.', ['lily'], 'think'),
     p('Locked window? Opened. Closed door? Opened. Box with the lid taped shut? Somehow, opened.', ['lily'], 'cheer'),
     p('She always comes back by dinner, though. Escaping is fun. Coming home is better.', ['lily'], 'love'),
+  ] },
+  { id: 'tale-muning', kind: 'tale', cat: 'muning', title: 'Muning: The cat who saw everything', pages: [
+    p('Muning lives under the tables of the SM Bicutan food court. Nobody notices a dark tabby in the shadows. That is how she likes it.', ['muning'], 'think'),
+    p('She watches every tray, every spilled fry and every cat who walks by. And she remembers all of it.', ['muning'], 'happy'),
+    p('So when the likes counter hit 5,000, she knew exactly who had been pressing it. She was just waiting for someone to ask.', ['muning'], 'cheer'),
   ] },
   { id: 'tale-marble', kind: 'tale', cat: 'marble', title: 'Marble: Not leaving the bag', pages: [
     p('Marble is a PUP campus cat. Her favorite place in the world is whichever student bag is closest.', ['marble'], 'sleep'),

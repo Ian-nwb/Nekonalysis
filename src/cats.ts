@@ -4,7 +4,7 @@ import { AppState } from './state';
 import type { LocationId } from './content/storyWorld';
 
 // Unlockable cats. Meng is the original; the others unlock by learning.
-export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro' | 'lily' | 'marble' | 'dyno';
+export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro' | 'lily' | 'marble' | 'dyno' | 'muning';
 
 export type CatLook = {
   fur: string; // head + body base
@@ -118,6 +118,14 @@ export const CATS: Cat[] = [
     look: { fur: WHITE, shade: '#E6E0EE', earL: WHITE, earR: WHITE, innerEar: PINK, tail: WHITE, feet: WHITE, patches: 'none', collar: '#F6CF3E', iris: '#7FB7FF', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM },
   },
   {
+    id: 'muning',
+    name: 'Muning',
+    blurb: 'The food court cat of SM Bicutan: a dark tabby with amber eyes who watches everyone and remembers everything.',
+    alt: { label: 'Clear SM Bicutan in Story Mode', done: (s) => storyCleared(s, 'bicutan') },
+    unlock: { label: 'Finish 15 lessons', progress: (s) => [lessonsDone(s), 15] },
+    look: { fur: '#665B50', shade: '#544A41', earL: '#665B50', earR: '#665B50', innerEar: '#B98A86', tail: '#665B50', feet: '#776B5F', patches: 'tabby', collar: null, iris: '#E8B23A', nose: '#D98A80', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, stripe: '#262019', muzzle: '#D2C5B3' },
+  },
+  {
     id: 'dost',
     name: 'Dost',
     blurb: 'A sleek black cat with glowing golden eyes.',
@@ -199,10 +207,10 @@ export const CATS: Cat[] = [
   {
     id: 'daro',
     name: 'Daro',
-    blurb: "Renji's brother: a black cat with copper eyes and a big grin that shows off his chipped front tooth. No collar, all charm.",
+    blurb: "Renji's big brother: a calm black cat with tall ears and copper eyes. No collar, all charm, and he can nap for forty hours.",
     alt: { label: 'Clear Gateway Mall Cubao in Story Mode', done: (s) => storyCleared(s, 'cubao') },
     unlock: { label: 'Finish 75 lessons', progress: (s) => [lessonsDone(s), 75] },
-    look: { fur: '#231E27', shade: '#18141B', earL: '#231E27', earR: '#231E27', innerEar: '#6B4A5E', tail: '#231E27', feet: '#231E27', patches: 'none', collar: null, iris: '#E39A4B', nose: '#3A2F3F', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, tooth: 'grin' },
+    look: { fur: '#231E27', shade: '#18141B', earL: '#231E27', earR: '#231E27', innerEar: '#6B4A5E', tail: '#231E27', feet: '#231E27', patches: 'none', collar: null, iris: '#E39A4B', nose: '#3A2F3F', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, tallEars: true },
   },
   {
     id: 'lily',

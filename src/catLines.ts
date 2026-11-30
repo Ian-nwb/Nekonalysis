@@ -48,8 +48,8 @@ export const CAT_LINES: Record<string, CatLines> = {
     food: ["MEOW! Mine! …is Daro's bowl empty too? Asking for me.", 'Nom nom MEOW nom.', "Daro won't mind if I finish his too. MEOW!"],
   },
   daro: {
-    pet: ['*big chipped-tooth grin*', "Renji says I'm the cute brother. He's right.", 'You adopted us. Best day of my life.'],
-    greet: ['Daro grins his chipped-tooth grin at everyone.', 'Daro: "Has anyone seen my little brother?"'],
+    pet: ['*slow, happy blink*', "Renji says I'm the cute brother. He's right.", 'You adopted us. Best day of my life.'],
+    greet: ['Daro strolls in, tall ears up, and blinks hello at everyone.', 'Daro: "Has anyone seen my little brother?"'],
   },
   sushi: {
     pet: ['Careful, I\'m holding a crochet hook.', 'I made you a tiny scarf. It is mostly knots.', 'Purr… one more row and then naps.'],
@@ -70,6 +70,12 @@ export const CAT_LINES: Record<string, CatLines> = {
   lily: {
     pet: ['Pets accepted. Escape plans paused.', 'If you stop, I climb out the window.', 'Mrow. Blue eyes, big plans.'],
     greet: ['Lily climbs in through the window. Again.', 'Lily: "Nobody saw me escape. Nobody."'],
+  },
+  muning: {
+    pet: ['Mm. I saw you coming from three tables away.', 'Scritches noted. I remember everything.', 'Purr. Second chin, please.'],
+    greet: ['Muning slips in from the food court, carrying the smell of fries.', 'Muning: "I saw everything. Ask me anything."'],
+    food: ['Better than food court leftovers. Much better.', '*munch* …I will remember this kindness.'],
+    angry: ['Hss. I remember who did that.', 'Enough. I have watching to do.'],
   },
   marble: {
     pet: ['Five more minutes.', "I'm not sleeping. I'm guarding the bag.", 'Purr… zzz… purr.', 'Mm. Scritches are allowed. Waking up is not.'],

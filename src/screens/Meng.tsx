@@ -1019,11 +1019,12 @@ export function MengScreen({ go }: { go: Go }) {
         spawn(c.x, c.y - 40, 'sparkle', '#EDE6F2', 3);
         say('Fluffed. Perfect.');
         break;
-      case 'daro': // the big chipped-tooth grin
-        feel('cheer', 1800);
-        doHop(0.8);
+      case 'daro': // perks up his tall ears, then a slow, happy blink
+        glance(1, -0.6, 900);
+        setTimeout(() => glance(-1, -0.6, 900), 950);
+        setTimeout(() => feel('purr', 1400), 1900);
         spawn(c.x, c.y - 40, 'star', '#F6E08F', 2);
-        say('Heh. Nice tooth, right?');
+        say('Ears up. All clear. Nap time?');
         break;
       case 'lily': // escapes off the edge, then comes back
         Animated.timing(posX, { toValue: stage.w * 0.7, duration: 700, easing: Easing.in(Easing.quad), useNativeDriver: true }).start();
@@ -1036,6 +1037,13 @@ export function MengScreen({ go }: { go: Go }) {
           moveMeng(0, 4);
           say('…and back. You missed me.');
         }, 1600);
+        break;
+      case 'muning': // watches everything, then remembers it
+        glance(-1, 0.2, 700);
+        setTimeout(() => glance(1, 0.2, 700), 750);
+        setTimeout(() => feel('think', 1400), 1500);
+        spawn(c.x, c.y - 40, 'eye', '#E8B23A', 1);
+        say('Saw that. And that. Remembering everything.');
         break;
       case 'marble': // nods off mid-sit
         feel('drowsy', 2600);

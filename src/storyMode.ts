@@ -21,12 +21,15 @@ export const CENSUS_TOTAL = 12;
 
 export function locationOpen(s: AppState, id: LocationId) {
   if (s.unlockAll) return true;
-  if (id === 'trisha') return true;
-  if (id === 'ian') return citiesCleared(s) === CITY_IDS.length;
-  return isCleared(s, 'trisha');
+  // one road: cleared places stay open, plus the first place not cleared yet
+  // (a save that skipped a place in an older version just continues from the first gap)
+  const i = LOCATIONS.findIndex((l) => l.id === id);
+  const next = LOCATIONS.findIndex((l) => !isCleared(s, l.id));
+  return isCleared(s, id) || i === next;
 }
 export function lockReason(id: LocationId) {
-  return id === 'ian' ? 'Clear all eleven city places first' : "Clear Trisha's House first";
+  const i = LOCATIONS.findIndex((l) => l.id === id);
+  return i > 0 ? `Clear ${LOCATIONS[i - 1].name} first` : '';
 }
 
 /** Meng's travel party: her housemates, then everyone met at cleared places, in the order they joined. Never shrinks. */
@@ -120,7 +123,7 @@ export function swapQuestion(v: Visit, round: number): StoryQ | null {
 }
 
 // ---------- party powers (each once per visit) ----------
-export type PowerId = 'snack' | 'ask' | 'roll' | 'combo' | 'tangle' | 'night' | 'lap' | 'budge' | 'supply' | 'escape' | 'mystery' | 'catch' | 'roar';
+export type PowerId = 'snack' | 'ask' | 'roll' | 'combo' | 'tangle' | 'night' | 'lap' | 'budge' | 'supply' | 'escape' | 'mystery' | 'catch' | 'roar' | 'lucky';
 export type Power = { id: PowerId; cats: CatId[]; name: string; effect: string; say: string };
 export const POWERS: Power[] = [
   { id: 'snack', cats: ['orangina'], name: 'Snack Inspector', effect: 'Eats one wrong answer', say: 'Inspected. Not a snack. Gone.' },
@@ -134,6 +137,7 @@ export const POWERS: Power[] = [
   { id: 'supply', cats: ['dyno'], name: 'Supply Run', effect: 'Refills the last power you used', say: "Restocked. Don't waste it." },
   { id: 'escape', cats: ['lily'], name: 'Great Escape', effect: 'Always ready: the first time hearts would hit 0, you keep 1', say: 'Lily pulled you out!' },
   { id: 'mystery', cats: ['expen'], name: '???', effect: 'Something good happens', say: '…' },
+  { id: 'lucky', cats: ['muning'], name: 'Lucky Paw', effect: 'Your next right answer heals 1 heart', say: 'I saw how this ends. You get it right.' },
   { id: 'catch', cats: ['tilapia'], name: 'Big Catch', effect: 'Heal to full hearts', say: 'Fresh fish for everyone!' },
   { id: 'roar', cats: ['chubbs'], name: 'Alpha Roar', effect: 'Beats this crew cat at once (not on bosses)', say: 'ROAR. …Sorry. Habit.' },
 ];

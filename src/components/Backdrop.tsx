@@ -277,3 +277,167 @@ export function PlaceBackdrop({ id, height, children }: { id: LocationId; height
     </View>
   );
 }
+
+// ---------- map area banners: a little skyline for each part of the trail ----------
+export type AreaKind = 'home' | 'south' | 'north' | 'manila' | 'ortigas' | 'bay' | 'finale';
+
+const tower = (x: number, w: number, h: number, c: string, win: string, k: string) => (
+  <G key={k}>
+    <Rect x={x} y={100 - h} width={w} height={h} rx={3} fill={c} />
+    {Array.from({ length: Math.floor((h - 14) / 14) }, (_, r) =>
+      Array.from({ length: Math.max(1, Math.floor((w - 8) / 12)) }, (_, cIdx) => (
+        <Rect key={`${r}-${cIdx}`} x={x + 6 + cIdx * 12} y={100 - h + 8 + r * 14} width={6} height={7} rx={1} fill={win} />
+      )),
+    )}
+  </G>
+);
+const house = (x: number, c: string, roof: string, k: string) => (
+  <G key={k}>
+    <Rect x={x} y={64} width={46} height={36} fill={c} />
+    <Path d={`M${x - 6} 66 L${x + 23} 44 L${x + 52} 66Z`} fill={roof} />
+    <Rect x={x + 18} y={78} width={11} height={22} rx={2} fill="#5A3A4A" />
+    <Rect x={x + 5} y={72} width={9} height={9} rx={1} fill="#FFE9A8" />
+  </G>
+);
+const tree = (x: number, s: number, k: string) => (
+  <G key={k}>
+    <Rect x={x - 2} y={100 - 14 * s} width={4} height={14 * s} fill="#6B4A32" />
+    <Circle cx={x} cy={100 - 18 * s} r={10 * s} fill="#4E9465" />
+  </G>
+);
+
+const BANNERS: Record<AreaKind, { sky: [string, string]; art: React.ReactNode }> = {
+  // Taguig: Trisha's street, morning
+  home: {
+    sky: ['#F2C38B', '#F5D7B0'],
+    art: (
+      <>
+        <Circle cx={340} cy={30} r={14} fill="#FFE07A" />
+        {house(30, '#E5A2F2', '#7A2E8C', 'h1')}
+        {house(120, '#F5B3C8', '#A0524A', 'h2')}
+        {house(210, '#A9D3FF', '#4A5C84', 'h3')}
+        {tree(290, 1.2, 't1')}
+        {house(310, '#F7C08A', '#8A5A3A', 'h4')}
+      </>
+    ),
+  },
+  // Bicutan and Makati: a mall, then the glass towers of Ayala
+  south: {
+    sky: ['#9CC2E8', '#C7DDF2'],
+    art: (
+      <>
+        <Rect x={20} y={56} width={150} height={44} rx={4} fill="#5E7FB0" />
+        <Rect x={20} y={56} width={150} height={10} rx={4} fill="#3E5F90" />
+        <Rect x={70} y={74} width={50} height={26} rx={2} fill="#CFE6F7" />
+        {tower(200, 40, 80, '#7FA6D0', '#E8F2FF', 's1')}
+        {tower(250, 34, 96, '#6A93C2', '#E8F2FF', 's2')}
+        {tower(294, 46, 70, '#8BB2DA', '#E8F2FF', 's3')}
+        {tower(350, 30, 88, '#7FA6D0', '#E8F2FF', 's4')}
+      </>
+    ),
+  },
+  // Quezon City: the big mall on EDSA and the arcade lights of Cubao
+  north: {
+    sky: ['#B9A6E0', '#D8CCF0'],
+    art: (
+      <>
+        <Rect x={10} y={50} width={190} height={50} rx={6} fill="#4C6FA8" />
+        <Rect x={10} y={50} width={190} height={12} rx={6} fill="#2E4C80" />
+        {[30, 70, 110, 150].map((x) => (
+          <Rect key={x} x={x} y={70} width={26} height={30} rx={2} fill="#A9D3FF" />
+        ))}
+        <Rect x={220} y={40} width={160} height={60} rx={6} fill="#5B4A8A" />
+        {['#FF8AD8', '#7FE3FF', '#FFE07A', '#9BFF9B', '#FF8AD8', '#7FE3FF'].map((c, i) => (
+          <Circle key={i} cx={236 + i * 26} cy={52} r={5} fill={c} />
+        ))}
+        <Rect x={240} y={66} width={40} height={34} rx={4} fill="#3E3260" />
+        <Rect x={300} y={66} width={60} height={34} rx={4} fill="#3E3260" />
+      </>
+    ),
+  },
+  // Manila: the Pasig river, campuses, trees and old buildings
+  manila: {
+    sky: ['#F0B48A', '#F6D2B0'],
+    art: (
+      <>
+        <Rect x={20} y={46} width={110} height={54} fill="#B5655A" />
+        {[30, 56, 82, 108].map((x) => (
+          <Rect key={x} x={x} y={58} width={14} height={20} rx={7} fill="#FBE3C0" />
+        ))}
+        <Path d="M168 14 L176 6 L184 14 L184 100 L168 100Z" fill="#F7F1E8" />
+        {tree(210, 1.3, 'm1')}
+        {tree(240, 1, 'm2')}
+        {tree(262, 1.4, 'm3')}
+        <Rect x={290} y={60} width={90} height={40} rx={3} fill="#8A6A9A" />
+        <Path d="M0 96 q50 -8 100 0 t100 0 t100 0 t100 0 V100 H0Z" fill="#6FA0D8" />
+      </>
+    ),
+  },
+  // Ortigas: tall towers and the two malls
+  ortigas: {
+    sky: ['#8FA6D6', '#B8C8EA'],
+    art: (
+      <>
+        {tower(16, 40, 92, '#4F5E8C', '#F6E08F', 'o1')}
+        {tower(62, 34, 74, '#5E6E9C', '#F6E08F', 'o2')}
+        <Rect x={110} y={58} width={130} height={42} rx={6} fill="#C98B55" />
+        <Rect x={110} y={58} width={130} height={10} rx={6} fill="#8A5A3A" />
+        {yarn(150, 84, 8, '#E5A2F2', 'oy1')}
+        {yarn(172, 86, 8, '#A6E8BC', 'oy2')}
+        <Rect x={256} y={50} width={128} height={50} rx={6} fill="#3E4E72" />
+        <Rect x={290} y={58} width={60} height={20} rx={3} fill="#CFE6F7" />
+      </>
+    ),
+  },
+  // Pasay: the bay at sunset and the big wheel
+  bay: {
+    sky: ['#F09A6A', '#F6C08A'],
+    art: (
+      <>
+        <Circle cx={90} cy={74} r={22} fill="#FFE07A" />
+        <Rect x={0} y={78} width={VB_W} height={22} fill="#4E74A8" />
+        <Circle cx={300} cy={50} r={36} fill="none" stroke="#FFFFFF" strokeWidth={4} opacity={0.85} />
+        {[0, 60, 120].map((a) => (
+          <Line key={a} x1={300 - 36 * Math.cos((a * Math.PI) / 180)} y1={50 - 36 * Math.sin((a * Math.PI) / 180)} x2={300 + 36 * Math.cos((a * Math.PI) / 180)} y2={50 + 36 * Math.sin((a * Math.PI) / 180)} stroke="#FFFFFF" strokeWidth={3} opacity={0.7} />
+        ))}
+        <Path d="M284 86 L300 50 L316 86" stroke="#FFFFFF" strokeWidth={4} fill="none" opacity={0.85} />
+      </>
+    ),
+  },
+  // Malabon: Ian's house at night
+  finale: {
+    sky: ['#2C2648', '#4A3E70'],
+    art: (
+      <>
+        <Circle cx={60} cy={28} r={12} fill="#F6E08F" />
+        {[[120, 20], [200, 34], [260, 16], [370, 30]].map(([x, y]) => (
+          <Circle key={x} cx={x} cy={y} r={2} fill="#F6E08F" />
+        ))}
+        {house(160, '#6E5A8A', '#3E2C48', 'f1')}
+        {[0, 1, 2].map((i) => (
+          <Rect key={i} x={236 - i * 2} y={88 - i * 12} width={30 + i * 4} height={11} rx={3} fill={i % 2 ? '#F6AE68' : '#F7C08A'} />
+        ))}
+      </>
+    ),
+  },
+};
+
+/** The skyline strip at the top of an area on the Story Mode map, with its name on a chip. */
+export function AreaBanner({ kind, label }: { kind: AreaKind; label: React.ReactNode }) {
+  const b = BANNERS[kind];
+  return (
+    <View style={{ minHeight: 96, borderRadius: radii.card, overflow: 'hidden', justifyContent: 'flex-end', padding: 8 }}>
+      <Svg width="100%" height="100%" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" style={{ position: 'absolute' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Defs>
+          <LinearGradient id={`band-${kind}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={b.sky[0]} />
+            <Stop offset="1" stopColor={b.sky[1]} />
+          </LinearGradient>
+        </Defs>
+        <Rect x={0} y={0} width={400} height={100} fill={`url(#band-${kind})`} />
+        {b.art}
+      </Svg>
+      {label}
+    </View>
+  );
+}

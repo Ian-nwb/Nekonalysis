@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { Icon, IconName } from '../components/Icon';
+import { AreaBanner, AreaKind } from '../components/Backdrop';
+import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { PartySheet, PawStars, StoryCat } from '../components/story';
 import { BigButton, Card, Kicker, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
@@ -13,13 +14,14 @@ import { CENSUS_TOTAL, censusCount, loc, locationOpen, lockReason, partyOf } fro
 import { maxWidth, radii, space } from '../theme';
 
 // The trail, top to bottom: the start, then each area of Metro Manila, then the finale.
-const AREAS: { name: string; icon: IconName; ids: string[] }[] = [
-  { name: 'Start: Taguig', icon: 'home', ids: ['trisha'] },
-  { name: 'North', icon: 'map', ids: ['smnorth', 'cubao'] },
-  { name: 'Manila', icon: 'map', ids: ['nu', 'pup', 'arroceros', 'robinsons'] },
-  { name: 'Ortigas', icon: 'map', ids: ['galleria', 'megamall'] },
-  { name: 'South', icon: 'map', ids: ['oneayala', 'moa', 'bicutan'] },
-  { name: 'Finale: Malabon', icon: 'crown', ids: ['ian'] },
+const AREAS: { name: string; kind: AreaKind; ids: string[] }[] = [
+  { name: 'Start: Taguig', kind: 'home', ids: ['trisha'] },
+  { name: 'South: Bicutan and Makati', kind: 'south', ids: ['bicutan', 'oneayala'] },
+  { name: 'North: Quezon City', kind: 'north', ids: ['smnorth', 'cubao'] },
+  { name: 'Manila', kind: 'manila', ids: ['nu', 'pup', 'arroceros', 'robinsons'] },
+  { name: 'Ortigas', kind: 'ortigas', ids: ['galleria', 'megamall'] },
+  { name: 'The bay: Pasay', kind: 'bay', ids: ['moa'] },
+  { name: 'Finale: Malabon', kind: 'finale', ids: ['ian'] },
 ];
 
 /** Story Mode world: a tall stylized map of Metro Manila, or the same places as one column of cards. */
@@ -116,9 +118,15 @@ export function WorldScreen({ go }: { go: Go }) {
       const ls = g.ids.map((id) => places.find((p) => p.id === id)).filter(Boolean) as Location[];
       if (!ls.length) continue;
       out.push(
-        <View key={g.name} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'center', marginTop: n ? space.xs : 0 }}>
-          <Icon name={g.icon} size={22} color={colors.accent} />
-          <Txt v="small" bold color={colors.accent}>{g.name}</Txt>
+        <View key={g.name} style={{ marginTop: n ? space.sm : 0, marginBottom: space.xs }} accessible accessibilityRole="header" accessibilityLabel={g.name}>
+          <AreaBanner
+            kind={g.kind}
+            label={
+              <View style={{ alignSelf: 'center', backgroundColor: '#1B1420E6', borderRadius: radii.chip, paddingHorizontal: 14, paddingVertical: 6 }}>
+                <Txt v="small" bold center color="#FFF6FB">{g.name}</Txt>
+              </View>
+            }
+          />
         </View>,
       );
       ls.forEach((l, k) => {

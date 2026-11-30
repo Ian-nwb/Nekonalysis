@@ -57,6 +57,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   const [hint, setHint] = useState(false);
   const [used, setUsed] = useState<PowerId[]>([]);
   const [roll, setRoll] = useState(false);
+  const [lucky, setLucky] = useState(false); // Muning: the next right answer heals a heart
   const [lilyUsed, setLilyUsed] = useState(false);
   const [lilySaves, setLilySaves] = useState(0);
   const [powerCount, setPowerCount] = useState(0);
@@ -153,6 +154,11 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
       setPaws((p) => p.map((v, i) => (i === r.opp ? Math.max(0, v - 1) : v)));
       setLine('');
       playSfx('boing', 300);
+      if (lucky) {
+        setLucky(false);
+        setHearts((h) => Math.min(MAX_HEARTS, h + 1));
+        setLine('Muning: Lucky Paw! That right answer healed a heart.');
+      }
       return;
     }
     setLine(opp.boss ? '' : `${opp.name}: "${npcLine('taunt', id)}"`);
@@ -213,6 +219,8 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
         return fresh && !hint ? { ok: true } : { ok: false, why: hint ? 'The hint is already showing' : 'Use it before you answer' };
       case 'roll':
         return roll ? { ok: false, why: 'Already on' } : { ok: true };
+      case 'lucky':
+        return lucky ? { ok: false, why: 'Already on' } : { ok: true };
       case 'combo':
         if (opp.boss) return { ok: false, why: "Doesn't work on bosses" };
         return fresh ? { ok: true } : { ok: false, why: 'Use it before you answer' };
@@ -251,6 +259,9 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
       case 'ask':
         setHint(true);
         return 'Excuse me, may we have a hint?';
+      case 'lucky':
+        setLucky(true);
+        return 'I saw how this ends. Your next right answer heals a heart.';
       case 'roll':
         setRoll(true);
         return 'Belly up. Your next wrong answer costs no heart.';
@@ -401,6 +412,11 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
         {!opp.boss ? <HpPaws left={paws[r.opp]} total={total} /> : null}
       </View>
       <Hearts n={hearts} />
+      {lucky ? (
+        <Txt v="small" bold center color={colors.textMuted}>
+          Lucky Paw is on: your next right answer heals a heart
+        </Txt>
+      ) : null}
       {roll ? (
         <Txt v="small" bold center color={colors.textMuted}>
           Belly Roll is on: your next wrong answer is free
@@ -454,8 +470,9 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   );
 }
 
-const POWER_IDS: PowerId[] = ['snack', 'ask', 'roll', 'combo', 'tangle', 'night', 'lap', 'budge', 'supply', 'escape', 'mystery', 'catch', 'roar'];
+const POWER_IDS: PowerId[] = ['lucky', 'snack', 'ask', 'roll', 'combo', 'tangle', 'night', 'lap', 'budge', 'supply', 'escape', 'mystery', 'catch', 'roar'];
 const POWER_NAMES: Record<PowerId, string> = {
+  lucky: 'Lucky Paw',
   snack: 'Snack Inspector', ask: 'Polite Ask', roll: 'Belly Roll', combo: 'Brothers Combo', tangle: 'Yarn Tangle', night: 'Night Shift',
   lap: 'Warm Lap', budge: "Won't Budge", supply: 'Supply Run', escape: 'Great Escape', mystery: '???', catch: 'Big Catch', roar: 'Alpha Roar',
 };

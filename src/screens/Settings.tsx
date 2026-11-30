@@ -240,6 +240,9 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  "ToriKit 5.1: Story Mode is now one road, from Taguig to Malabon. Each place opens the next, and the story leads you from stop to stop",
+  'Meet Muning, the dark tabby of the SM Bicutan food court who sees everything. Daro has a new look with tall ears',
+  'The Story Mode map now has a little skyline for every part of the city',
   'ToriKit 5.0.2: small fixes',
   "ToriKit 5.0.1: the Story Mode map is a clear trail from Trisha's House in Taguig down to Ian's House in Malabon, the final stop",
   'Every place has its own picture behind the battle, leaving a battle asks in the game\'s own style, and the music no longer overlaps',

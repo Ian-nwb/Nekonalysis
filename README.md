@@ -5,142 +5,90 @@
 <h1 align="center">ToriKit</h1>
 
 <p align="center">
-  A daily habit app that takes you from <b>zero to job-ready data analyst</b>, a few minutes at a time,<br/>
-  guided by <b>Meng</b>, a calico cat with a love for clean data and Trisha. Currently in development will add better design and new features 
+  <b>Learn data analysis in five calm minutes a day.</b><br/>
+  From "what is a row?" all the way to job-ready, with a cat named Meng cheering you on.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ian-nwb/ToriKit/releases/latest"><b>⬇ Download the latest APK</b></a>
+  <a href="https://github.com/Ian-nwb/ToriKit/releases/latest"><b>⬇ Download for Android</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://ian-nwb.github.io/ToriKit/"><b>See it in action</b></a>
+</p>
+
+<p align="center">
+  Free &nbsp;·&nbsp; No account &nbsp;·&nbsp; No ads &nbsp;·&nbsp; Works offline
+</p>
+
+<p align="center">
+  <img src="docs/shots/game.webp" alt="A true or false game inside a lesson" width="230" />
+  &nbsp;
+  <img src="docs/shots/story-battle.webp" alt="A Story Mode battle: Meng against one of Chubbs' crew" width="230" />
+  &nbsp;
+  <img src="docs/shots/learn.webp" alt="The Learn tab with notes and study guides" width="230" />
 </p>
 
 ---
 
-## What it is
+## Why you'll love it
 
-ToriKit is an offline Android app built around one idea: **a small dose of data skills every day beats cramming**. Each visit takes 5–10 minutes. There's a quick warm-up from earlier lessons, then one new lesson, then a reward. Over several months it covers everything from "what is a row?" to SQL window functions, dashboards and job interviews.
+- **A little every day.** Each visit is a quick warm-up, one new lesson and a reward. No cramming, no countdown timers, and missing a day never costs you anything.
+- **It feels like play.** Lessons are mixed with games: match the pairs, build the answer from tiles, true or false, sort into groups, find the bug and tap the right bar on a chart.
+- **Real skills, not just quizzes.** Write real SQL on real data and type real spreadsheet formulas. If your answer works, it counts, just like at work.
+- **It remembers what was tricky.** Missed questions come back a week later in the Bug Book, and weak topics show up a little more often until they click.
+- **Everything stays with you.** Finished lessons turn into notes, every stage ends with a one-page cheat sheet, and a glossary has over 220 terms.
+- **Comfortable to read.** Big, clear text with a size you choose, dark or light themes, and Listen mode that reads every lesson aloud.
 
-## Features
+## Story Mode: The Great Cat Census
 
-**Learning**
-- **309 lessons in 15 stages**: short, friendly, one concept per lesson
-- **Duolingo-style games:** match the pairs, build answers from word tiles, true/false, sort into groups, find the bug, odd one out and tap the chart, plus a **Game arcade** and a glossary term-match game
-- **Real practice, not just quizzes**
-  - **SQL sandbox:** write real queries against built-in datasets, checked by comparing results
-  - **Spreadsheet sandbox:** type real formulas (SUM, IF, SUMIFS, XLOOKUP, …) into a practice sheet, checked by a built-in formula engine
-- **Mastery gate:** miss too many questions and you practice the tricky ones again before moving on
-- **Bug Book:** every mistake is saved and comes back about a week later until it's squashed
-- **Adaptive review:** weak topics show up more often, and Home suggests a *Focus topic*
-- **Boss levels** end every stage with a real-world case, plus an *"Explain it like I'm your boss"* summary
-- **Learn tab:** re-read every finished lesson as notes, study guides for each stage, quick reference (Excel/Sheets, SQL, pandas, DAX, shortcuts), a 220-term glossary and free resources
-- **Cheat sheets:** a one-page summary unlocks for each stage, and you can save it as a PDF
+Chubbs, the self-declared boss of every cat in Metro Manila, has posted his *Alpha Report* all over the city. Every page is a different data mistake: a broken SUM, an average ruined by one outlier, a chart that doesn't start at zero, an AI that made up its numbers.
 
-**Habit & fun**
-- A winding, game-style **path** with lesson nodes, practice stars, boss crowns and cheat-sheet chests
-- **Notes from Meng:** daily reminders in Meng's voice, an optional second reminder and evening streak saver, days off, and tap-to-open
-- Bottom tabs: **Today · Path · Learn · Meng · Me**
-- **Study music:** three original background tracks (plus four original Story Mode tracks) that soften while lessons are read aloud, plus a cozy loading screen
-- Daily streaks with a weekly streak freeze, and **Lite days** (2-minute review) for busy days
-- Max two new lessons a day, so the journey stays a steady habit
-- XP and level titles (*Data Curious → Spreadsheet Sorcerer → … → Analyst*)
-- **Meng's home:** a little virtual pet with a Living room, Kitchen and Bedroom. Rub Meng to pet her, slide snacks up to her, play with toys (fling the yarn ball, wave the feather, chase the mouse, watch her scratch the box), tuck her in for naps. Unlock more cats (Tuxedo, Orangina, Whitey and Dost) as you learn and pick who keeps you company. She watches your snack, opens her mouth, squishes, yawns, stretches, gets dizzy and giggles. Treats come from learning
-- **Story Mode: The Great Cat Census.** An open-world adventure across Metro Manila, separate from the lessons (no streaks or XP). Chubbs has posted a page of his Alpha Report at every place, each one a different data mistake. Travel the map (or a simple list), battle his crew with 10 data questions per visit (3 hearts, no timers, nothing lost on a loss), meet new cats who join your party with once-per-visit powers, and finish at Ian's House. Clearing a place can also move its cats into Meng's home. Four original adventure and battle tracks
-- **Story Draft:** the first story of Meng and Trisha in 8 chapters, plus a tale for every cat (including Marble, the sleepy PUP cat, and Dyno, the round craft-shop cat)
-- A game-style first launch, a replayable tour, help guides and one-time tips
-- Gentle animations, sound effects and haptics
+Meng sets out to count the real numbers. Follow one road from Trisha's House in Taguig, through malls, parks and campuses, all the way to the final showdown at Ian's House in Malabon. Answer data questions to win cozy battles with three hearts and no timers, meet new cats at every stop, and build a party where every cat brings a special power.
 
-**Comfort**
-- Big text with an in-app size control; dark, light or follow-your-phone themes; bolder outlines
-- A full settings page: name, daily goal (1–3 lessons), reminder at any time, sounds, meows, vibration, animations, backups, export and reset
-- **Listen mode:** every lesson, question and chart can be read aloud, with a choice of voices
-- One clear column per screen, large buttons, and nothing that disappears on a timer
+## A cat to come home to
 
-## Curriculum
+Learning earns treats for **Meng's home**, a little virtual pet with a living room, kitchen and bedroom. Feed her snacks, play with the yarn ball, the feather wand or the paper bag, and tuck her in for naps.
 
-| # | Stage | Highlights |
-|---|---|---|
-| 0 | Data Foundations | File types, CSV pitfalls, granularity, primary & foreign keys, PII |
-| 1 | Thinking in Data | The analysis process, good questions, metric trees, vanity vs. actionable metrics |
-| 2 | Google Sheets & Excel | Formulas, lookups, pivots, Formula Lab, QUERY, Power Query, Apps Script |
-| 3 | Statistics | Mean/median, spread, distributions, A/B tests, bias, significance |
-| 4 | SQL | SELECT → JOINs → window functions, messy real-world SQL, cohorts, SQL++ |
-| 5 | Charts & Stories | Choosing charts, honest design, SCQA storytelling |
-| 6 | Python | pandas, cleaning, groupby, reshaping, APIs & JSON |
-| 7 | Modern Data Stack | ELT, cloud warehouses, dbt, data tests, semantic layers |
-| 8 | Dashboards & BI | KPIs, data models, Power BI & DAX, Looker Studio, Tableau |
-| 9 | AI-Assisted Analytics | Prompting for SQL/Python, catching hallucinations, data privacy |
-| 10 | Business Analytics | Funnels, CAC & LTV, churn, RFM, forecasting, root-cause analysis |
-| 11 | Industry Workflows | Parquet, DuckDB/Polars, Git & PRs, observability, lineage, GA4 & UTMs |
-| 12 | Industry Packs | Marketing, finance, e-commerce, SaaS, people analytics, operations |
-| 13 | Real-World Projects | Café review, subscription health, marketing budget, music insights, your portfolio piece |
-| 14 | Career | Portfolio, resume, LinkedIn, interviews, offers, first 90 days |
+<p align="center">
+  <img src="docs/cats/meng.svg" alt="Meng" width="90" />
+  <img src="docs/cats/tuxedo.svg" alt="Tuxedo" width="90" />
+  <img src="docs/cats/orangina.svg" alt="Orangina" width="90" />
+  <img src="docs/cats/muning.svg" alt="Muning" width="90" />
+  <img src="docs/cats/marble.svg" alt="Marble" width="90" />
+  <img src="docs/cats/daro.svg" alt="Daro" width="90" />
+  <img src="docs/cats/lily.svg" alt="Lily" width="90" />
+</p>
 
-## Install
+**Twenty cats** join as you learn, each with a personality and a story of their own: sleepy Marble who bites paper, loud little Renji and his calm big brother Daro, Muning who sees everything at the food court, and a couple of secret ones to find.
 
-1. Download `ToriKit.apk` from the [latest release](https://github.com/Ian-nwb/ToriKit/releases/latest) on an Android phone.
+## What you'll learn
+
+**385 bite-size lessons in 15 stages**, each ending with a boss level and an "Explain it like I'm your boss" summary:
+
+Data foundations · Thinking in data · Google Sheets and Excel · Statistics · SQL · Charts and storytelling · Python and pandas · The modern data stack · Dashboards and BI · AI-assisted analytics · Business analytics · Industry workflows · Industry packs · Real-world projects · Career and interviews
+
+## Get it
+
+1. On your Android phone, download `ToriKit.apk` from the [latest release](https://github.com/Ian-nwb/ToriKit/releases/latest).
 2. Open it and allow installs from that source when Android asks.
-
-Everything runs offline. There are no accounts and no tracking. Progress stays on the phone, and you can back it up with a code from Settings.
-
-## Development
-
-**Stack:** Expo (React Native) + TypeScript · `expo-sqlite` (SQL sandbox) · `react-native-svg` (charts, icons, Meng) · `expo-speech` · `expo-audio` · `expo-notifications`
-
-```bash
-npm install
-npx expo start          # run on a phone with Expo Go or a dev build
-npm run check           # type check + validate all lesson content
-```
-
-### Build an APK locally
-
-Requires the Android SDK and JDK 17.
-
-```bash
-npx expo prebuild --platform android
-cd android && ./gradlew assembleRelease
-# → android/app/build/outputs/apk/release/app-release.apk
-```
-
-Or in the cloud: `eas build -p android --profile preview`.
-
-### Project structure
-
-```
-src/
-  App.tsx            routes, fonts, lesson completion (XP, streaks, treats)
-  engine.ts          streaks, levels, spaced review, mastery, Bug Book, adaptive review
-  state.tsx          saved progress and settings
-  components/        UI kit, Meng, questions, SQL and spreadsheet sandboxes
-  screens/           Home, lessons, path, rewards, Meng's corner, Bug Book, cheat sheets, settings
-  content/           all lessons (stageN.ts + extra/), cheat sheets, stage list
-  sheet/formula.ts   the spreadsheet formula engine
-  sql/               sandbox datasets and query runner
-scripts/
-  check-content.ts   content validator (`npm run check`)
-assets/              icon, splash, sound effects
-```
-
-### Adding lessons
-
-Lessons are plain TypeScript data. The helpers in `src/content/build.ts` keep them short:
-
-```ts
-L('s2w1', 2, 'Formula lab: your first formulas', 5, [
-  ex('Hands on!', 'Time to type real formulas…'),
-  sheet('Find the total of all prices.', SALES, '=SUM(C2:C6)', 'Use SUM.', 'SUM adds up the range.'),
-  mc('Which shows the biggest value?', ['=MAX(C2:C6)', '=MIN(C2:C6)', '=TOP(C2:C6)'], 'MAX finds the largest.'),
-], [rc('Total a range with…', ['=SUM(C2:C6)', '=ADD(C2:C6)'])]);
-```
-
-- Write the correct option **first**; the app shuffles options.
-- **Never change an existing lesson id**, because progress is saved by id.
-- Each stage has exactly one lesson with "Boss" in its title, ending in a `reflect` step, plus a cheat sheet in `cheatsheets.ts`.
-- Run `npm run check` afterwards. It validates ids, stages, options, every spreadsheet formula and every SQL answer.
-
-## Roadmap
-
-See [PLAN.md](PLAN.md): over-the-air lesson updates, a Python sandbox, Meng's closet, weekly recaps, a home-screen widget, a portfolio builder and more.
+3. Meet Meng. Your progress stays on your phone, and updates keep it.
 
 ---
 
-<p align="center">Made with love for Tori 💜🐾</p>
+<p align="center">
+  Made with love for Tori 💜🐾
+</p>
+
+<details>
+<summary><b>For developers</b></summary>
+
+ToriKit is an Expo (React Native) app written in TypeScript.
+
+```bash
+npm install
+npm run check        # type check + validate every lesson, question and SQL answer
+npx expo start       # run it on a phone with a development build
+```
+
+Project notes and conventions live in [CLAUDE.md](CLAUDE.md) and the roadmap in [PLAN.md](PLAN.md). Toy and food pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT).
+
+</details>
