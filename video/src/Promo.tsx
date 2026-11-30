@@ -18,17 +18,15 @@ const s = (sec: number) => Math.round(sec * FPS);
 const ORDER: [string, number][] = [
   ['intro', 4.5],
   ['dose', 5.5],
-  ['sql', 6.5],
   ['games', 5.5],
+  ['sql', 6.5],
   ['shortcuts', 5],
+  ['listen', 5.5],
   ['story', 6],
   ['battle', 6],
   ['party', 5.5],
   ['meng', 7.5],
-  ['brothers', 6],
-  ['newcats', 6],
   ['cats', 6],
-  ['listen', 5.5],
   ['badges', 5],
   ['stats', 4.5],
   ['outro', 5],
@@ -218,7 +216,7 @@ function Meng({ len }: { len: number }) {
         <>
           <Kicker>Meng's home</Kicker>
           <Title>A cat to<br />come home to</Title>
-          <Line>Spend the treats you earn on snacks and toys. Fling the yarn, wave the feather, chase the butterfly.</Line>
+          <Line>Spend the treats you earn on snacks and toys, and your other cats drop by to play. Fling the yarn and watch the chase.</Line>
           <div style={{ display: 'flex', gap: 18, marginTop: 30 }}>
             {items.map((it, i) => (
               <Img
@@ -241,7 +239,7 @@ function Cats({ len }: { len: number }) {
   const o = useFade(len);
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', paddingTop: 90 }}>
-      <Kicker>New friends as you learn</Kicker>
+      <Kicker>Friends you'll meet</Kicker>
       <Title size={96}>Twenty cats to unlock</Title>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1640, marginTop: 20, gap: '0px 6px' }}>
         {CATS.map((c, i) => {
@@ -314,12 +312,12 @@ function StoryScene({ len }: { len: number }) {
       len={len}
       left={
         <>
-          <Kicker>New: Story Mode</Kicker>
+          <Kicker>Story Mode</Kicker>
           <Title>The Great<br />Cat Census</Title>
-          <Line>Chubbs posted bad data all over Metro Manila. Travel the map, take apart each page with real data questions, and meet the cats along the way.</Line>
+          <Line>Chubbs posted bad data all over Metro Manila. Follow one road from Taguig to Malabon, take apart each page with real data questions, and meet cats along the way.</Line>
         </>
       }
-      phone={<Phone src="shots/story-world.png" delay={6} tilt={4} />}
+      phone={<Phone src="shots/story-map.png" delay={6} tilt={4} />}
     />
   );
 }
@@ -352,42 +350,6 @@ function Party({ len }: { len: number }) {
         </>
       }
       phone={<Phone src="shots/story-hint.png" delay={6} tilt={4} />}
-    />
-  );
-}
-
-function NewCats({ len }: { len: number }) {
-  return (
-    <Split
-      len={len}
-      left={
-        <>
-          <Kicker>Meet Marble and Dyno</Kicker>
-          <Title>Two new cats,<br />two new toys</Title>
-          <Line>Marble, the sleepy PUP cat, bites paper and won't leave your bag. Dyno runs the craft shop. Hide in the paper bag, nibble the old notes.</Line>
-          <div style={{ display: 'flex', gap: 10, marginTop: 26 }}>
-            <Img src={staticFile('cats/marble.svg')} style={{ width: 170, height: 170, ...useRise(18) }} />
-            <Img src={staticFile('cats/dyno.svg')} style={{ width: 170, height: 170, ...useRise(24) }} />
-          </div>
-        </>
-      }
-      phone={<Phone src="shots/story-bag.png" delay={6} />}
-    />
-  );
-}
-
-function Brothers({ len }: { len: number }) {
-  return (
-    <Split
-      len={len}
-      left={
-        <>
-          <Kicker>Visiting cats</Kicker>
-          <Title>Friends drop by<br />to play</Title>
-          <Line>Your other cats visit the living room. Renji and his brother Daro always play together.</Line>
-        </>
-      }
-      phone={<Phone video="clips/brothers.mp4" delay={4} />}
     />
   );
 }
@@ -449,7 +411,7 @@ function Outro({ len }: { len: number }) {
   );
 }
 
-const SCENE_COMPONENTS: Record<string, (p: { len: number }) => React.ReactElement> = { intro: Intro, dose: Dose, sql: Sql, games: Games, shortcuts: Shortcuts, meng: Meng, brothers: Brothers, story: StoryScene, battle: Battle, party: Party, newcats: NewCats, cats: Cats, listen: Listen, badges: Badges, stats: Stats, outro: Outro };
+const SCENE_COMPONENTS: Record<string, (p: { len: number }) => React.ReactElement> = { intro: Intro, dose: Dose, sql: Sql, games: Games, shortcuts: Shortcuts, meng: Meng, story: StoryScene, battle: Battle, party: Party, cats: Cats, listen: Listen, badges: Badges, stats: Stats, outro: Outro };
 
 export const Promo = () => {
   const f = useCurrentFrame();

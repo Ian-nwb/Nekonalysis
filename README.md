@@ -89,6 +89,6 @@ npm run check        # type check + validate every lesson, question and SQL answ
 npx expo start       # run it on a phone with a development build
 ```
 
-Project notes and conventions live in [CLAUDE.md](CLAUDE.md) and the roadmap in [PLAN.md](PLAN.md). Toy and food pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT).
+The roadmap lives in [PLAN.md](PLAN.md). Toy and food pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT).
 
 </details>
