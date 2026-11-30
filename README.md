@@ -38,11 +38,13 @@ ToriKit is an offline Android app built around one idea: **a small dose of data 
 - A winding, game-style **path** with lesson nodes, practice stars, boss crowns and cheat-sheet chests
 - **Notes from Meng:** daily reminders in Meng's voice, an optional second reminder and evening streak saver, days off, and tap-to-open
 - Bottom tabs: **Today · Path · Learn · Meng · Me**
-- **Study music:** three original background tracks that soften while lessons are read aloud, plus a cozy loading screen
+- **Study music:** three original background tracks (plus four original Story Mode tracks) that soften while lessons are read aloud, plus a cozy loading screen
 - Daily streaks with a weekly streak freeze, and **Lite days** (2-minute review) for busy days
 - Max two new lessons a day, so the journey stays a steady habit
 - XP and level titles (*Data Curious → Spreadsheet Sorcerer → … → Analyst*)
 - **Meng's home:** a little virtual pet with a Living room, Kitchen and Bedroom. Rub Meng to pet her, slide snacks up to her, play with toys (fling the yarn ball, wave the feather, chase the mouse, watch her scratch the box), tuck her in for naps. Unlock more cats (Tuxedo, Orangina, Whitey and Dost) as you learn and pick who keeps you company. She watches your snack, opens her mouth, squishes, yawns, stretches, gets dizzy and giggles. Treats come from learning
+- **Story Mode: The Great Cat Census.** An open-world adventure across Metro Manila, separate from the lessons (no streaks or XP). Chubbs has posted a page of his Alpha Report at every place, each one a different data mistake. Travel the map (or a simple list), battle his crew with 10 data questions per visit (3 hearts, no timers, nothing lost on a loss), meet new cats who join your party with once-per-visit powers, and finish at Ian's House. Clearing a place can also move its cats into Meng's home. Four original adventure and battle tracks
+- **Story Draft:** the first story of Meng and Trisha in 8 chapters, plus a tale for every cat (including Marble, the sleepy PUP cat, and Dyno, the round craft-shop cat)
 - A game-style first launch, a replayable tour, help guides and one-time tips
 - Gentle animations, sound effects and haptics
 

@@ -4,12 +4,19 @@ import { LESSONS, STAGES } from './content';
 import { PET_ITEMS } from './pet';
 import { STORIES } from './content/stories';
 import { AppState } from './state';
+import { LOCATIONS } from './content/storyWorld';
+import { CENSUS_TOTAL, censusCount, isCleared, loc, partyOf, story } from './storyMode';
 
 // Achievements are worked out from progress that's already saved, so nothing can be lost.
 export type Achievement = { id: string; title: string; desc: string; icon: IconName; progress: (s: AppState) => [number, number]; secret?: boolean };
 
 const catsOpen = (s: AppState) => CATS.filter((c) => isUnlocked(s, c)).length;
 const ALL_TOYS = PET_ITEMS.filter((x) => x.kind === 'toy').length;
+const placesCleared = (s: AppState) => LOCATIONS.filter((l) => isCleared(s, l.id)).length;
+const flawless = (s: AppState) => LOCATIONS.filter((l) => loc(s, l.id).best >= 3).length;
+const wins = (s: AppState) => LOCATIONS.reduce((n, l) => n + loc(s, l.id).wins, 0);
+const comebacks = (s: AppState) => LOCATIONS.filter((l) => loc(s, l.id).cleared && loc(s, l.id).losses > 0).length;
+const ALL_PARTY = new Set(['orangina', 'tuxedo', ...LOCATIONS.flatMap((l) => l.meets)]).size;
 
 export const ACHIEVEMENTS: Achievement[] = [
   { id: 'lesson1', title: 'First step', desc: 'Finish your first lesson', icon: 'play', progress: (s) => [lessonsDone(s), 1] },
@@ -34,7 +41,21 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'feed10', title: 'Snack chef', desc: 'Feed your cat 10 times', icon: 'bowl', progress: (s) => [s.pet.fedTotal, 10] },
   { id: 'feed50', title: 'Five-star kitchen', desc: 'Feed your cat 50 times', icon: 'fish', progress: (s) => [s.pet.fedTotal, 50] },
   { id: 'toysAll', title: 'Toy box full', desc: 'Buy every toy in the shop', icon: 'yarn', progress: (s) => [(s.pet.toys ?? []).length, ALL_TOYS] },
-  { id: 'stories', title: 'Bookworm', desc: 'Read every cat story to the end', icon: 'book', progress: (s) => [STORIES.filter((x) => (s.storiesRead?.[x.id] ?? -1) >= x.pages.length - 1).length, STORIES.length] },
+  // Story Mode (each one counts something different)
+  { id: 'smStart', title: 'First steps out', desc: "Clear Trisha's House in Story Mode", icon: 'map', progress: (s) => [isCleared(s, 'trisha') ? 1 : 0, 1] },
+  { id: 'sm5', title: 'Across the river', desc: 'Clear 5 places in Story Mode', icon: 'map', progress: (s) => [placesCleared(s), 5] },
+  { id: 'smCensus', title: 'Census complete', desc: `Count all ${CENSUS_TOTAL} places and shred the Alpha Report`, icon: 'chart', progress: (s) => [censusCount(s), CENSUS_TOTAL] },
+  { id: 'smFinale', title: "Party at Ian's", desc: 'Beat Chubbs at Ian\'s House', icon: 'crown', progress: (s) => [isCleared(s, 'ian') ? 1 : 0, 1] },
+  { id: 'smFlawless', title: 'Flawless', desc: 'Win a Story Mode battle with all 3 hearts', icon: 'heart', progress: (s) => [flawless(s), 1] },
+  { id: 'smPerfect', title: 'Perfect census', desc: 'Win with all 3 hearts at every place, Ian\'s House too', icon: 'star', progress: (s) => [flawless(s), LOCATIONS.length] },
+  { id: 'smParty', title: 'Full party', desc: 'Bring every cat into your Story Mode party', icon: 'paw', progress: (s) => [partyOf(s).length, ALL_PARTY] },
+  { id: 'smWins25', title: 'Census regular', desc: 'Win 25 Story Mode battles', icon: 'trophy', progress: (s) => [wins(s), 25] },
+  { id: 'smComeback', title: 'Nap, then win', desc: 'Win at a place after Meng needed a nap there', icon: 'moon', progress: (s) => [comebacks(s), 1] },
+  { id: 'smPowers', title: 'Team player', desc: 'Use 20 party powers', icon: 'bolt', progress: (s) => [story(s).powersUsed, 20] },
+  { id: 'smLily', title: 'Great escape', desc: 'Get pulled out by Lily', icon: 'sparkle', progress: (s) => [story(s).lilySaves, 1], secret: true },
+  { id: 'paper', title: 'Paper shredder', desc: 'Give Marble the Old notes 10 times', icon: 'pencil', progress: (s) => [s.pet.notesPlayed ?? 0, 10] },
+  { id: 'bag', title: 'Who\'s in the bag?', desc: 'Play with the Paper bag 10 times', icon: 'box', progress: (s) => [s.pet.bagPlayed ?? 0, 10] },
+  { id: 'stories', title: 'Bookworm', desc: 'Read the whole Story Draft', icon: 'book', progress: (s) => [STORIES.filter((x) => (s.storiesRead?.[x.id] ?? -1) >= x.pages.length - 1).length, STORIES.length] },
   { id: 'tour', title: 'Tour guide', desc: 'Finish the tour', icon: 'map', progress: (s) => [s.onboarded ? 1 : 0, 1], secret: true },
   { id: 'repo', title: 'Open source', desc: 'Visit the place where ToriKit is built', icon: 'code', progress: (s) => [s.visitedRepo ? 1 : 0, 1], secret: true },
 ];

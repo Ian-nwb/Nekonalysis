@@ -42,7 +42,8 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
     icon: 'speaker',
     title: 'Listen mode and charts',
     body: [
-      'Stories: read Meng\'s story and a tale for each cat from the Stories tile on Today. New chapters open as you learn. Turn stories off in Me if you just want to learn.',
+      'Story Mode: the Great Cat Census. Travel Metro Manila, answer data questions to beat Chubbs\' crew, and build a party of cats with powers. Tap Story Mode on Home.',
+      'Story Draft: the first story of Meng and Trisha, plus a tale for each cat. New chapters open as you learn. Turn Story Mode and the Story Draft off in Me if you just want to learn.',
       'Your other cats sometimes visit the living room. Tap a visitor to say hi. Renji and Daro are brothers and play together.',
       'Tap Listen on any screen to hear it read aloud. Charts have their own Listen button that reads every value.',
       'The round Listen button on the side of the screen reads the whole page, wherever you have scrolled. Drag it to move it; it remembers the spot. Turn it off in Me, then Reading and voice.',
@@ -111,7 +112,7 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
     title: 'Games and the arcade',
     body: [
       'Lessons mix in games: match the pairs, build answers from tiles, true or false, sort into groups, find the bug, odd one out, and tap the chart.',
-      'The Game arcade on Today plays a quick mix of games from lessons you have finished, plus a glossary matching round.',
+      'The Game arcade on Home plays a quick mix of games from lessons you have finished, plus a glossary matching round.',
     ],
   },
   {

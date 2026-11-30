@@ -1,3 +1,4 @@
+import type { LocationId } from './content/storyWorld';
 import { ReviewItem } from './engine';
 
 export type ReviewMode = 'warmup' | 'practice' | 'lite' | 'bugs' | 'focus' | 'arcade' | 'shortcuts';
@@ -36,7 +37,11 @@ export type Route =
   | { name: 'cats' }
   | { name: 'achievements' }
   | { name: 'stories' }
-  | { name: 'story'; id: string };
+  | { name: 'story'; id: string }
+  | { name: 'world' }
+  /** after: 'outro' plays the outro (and any follow-up scene) right after a first clear */
+  | { name: 'location'; id: LocationId; after?: 'outro' }
+  | { name: 'battle'; id: LocationId; nonce?: number };
 
 export type Go = (r: Route) => void;
 /** missed = lesson step indexes answered wrong on the first try. */

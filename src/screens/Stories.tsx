@@ -47,11 +47,12 @@ export function StoriesScreen({ go }: { go: Go }) {
   return (
     <Screen>
       <TopBar onBack={() => go({ name: 'home' })} />
-      <Txt v="h1">Stories</Txt>
-      <Txt color={colors.textMuted}>The tales of Meng, Trisha and all the cats. New chapters open as you learn.</Txt>
+      <Txt v="h1">Story Draft</Txt>
+      <Txt color={colors.textMuted}>How it all began, the first time: Meng and Trisha's story and a tale for every cat. New chapters open as you learn. The new story is in Story Mode.</Txt>
+      <BigButton label="Play Story Mode" sub="The Great Cat Census" icon="map" onPress={() => go({ name: 'world' })} />
       <ProgressBar value={read / STORIES.length} label="Stories read" />
       <Txt v="small" center color={colors.textMuted}>{read} of {STORIES.length} read</Txt>
-      <Kicker icon="book">Meng's story</Kicker>
+      <Kicker icon="book">The first story</Kicker>
       {main.map((s) => row(s.id))}
       <Kicker icon="paw">Cat tales</Kicker>
       {tales.map((s) => row(s.id))}
@@ -77,7 +78,7 @@ export function StoryScreen({ id, go }: { id: string; go: Go }) {
   const [first, second, third] = pg.cats;
   return (
     <Screen key={page}>
-      <TopBar onBack={() => go({ name: 'stories' })} backLabel="Stories" />
+      <TopBar onBack={() => go({ name: 'stories' })} backLabel="Story Draft" />
       <Kicker icon="book">{st.kind === 'main' ? "Meng's story" : 'Cat tale'}</Kicker>
       <Txt v="h1">{st.title}</Txt>
       <ProgressBar value={(page + 1) / st.pages.length} label="Story progress" />
@@ -98,7 +99,7 @@ export function StoryScreen({ id, go }: { id: string; go: Go }) {
       {last ? (
         <>
           <Txt v="h2" center>The end 💜</Txt>
-          <BigButton label="Back to stories" icon="book" variant="primary" onPress={() => go({ name: 'stories' })} />
+          <BigButton label="Back to the Story Draft" icon="book" variant="primary" onPress={() => go({ name: 'stories' })} />
         </>
       ) : (
         <BigButton label="Next page" icon="next" variant="primary" onPress={() => setPage(page + 1)} />

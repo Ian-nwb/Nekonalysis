@@ -54,7 +54,7 @@ export const STORIES: Story[] = [
   {
     id: 'main4', kind: 'main', cat: 'renji', lessons: 50, title: 'Chapter 4: Two brothers in the rain',
     pages: [
-      p('Far across town, two brothers decided they had had enough of their old home. Renji, all orange, and Daro, all black with a chipped front tooth.', ['renji', 'daro'], 'think'),
+      p('Far across town, two brothers decided they had had enough of their old home. Daro, the big brother, all black with a chipped front tooth, and his loud little brother Renji, all orange.', ['daro', 'renji'], 'think'),
       p('They ran away together. They slept under cars and shared every crumb. "As long as we stick together," said Daro, "we\'re fine." Renji nodded.', ['daro', 'renji'], 'encourage'),
       p('One night the rain came down hard. Two wet cats pressed their noses against a warm window. Trisha\'s window.', ['renji', 'daro'], 'hungry'),
       p('Trisha opened the door. Meng stood behind her, puffed up to twice her size. "Absolutely not," said Meng.', ['meng'], 'dizzy'),
@@ -143,10 +143,11 @@ export const STORIES: Story[] = [
     p('He says he only visits Trisha\'s house to "check the territory". He has checked her lap 412 times.', ['chubbs'], 'purr'),
     p('Don\'t tell the street, but the alpha purrs like a little kitten.', ['chubbs'], 'love'),
   ] },
-  { id: 'tale-renji', kind: 'tale', cat: 'renji', title: 'Renji: The little brother', pages: [
-    p('Renji is all orange and all energy. He never walks when he could zoom.', ['renji'], 'cheer'),
-    p('When he and Daro ran away, Renji was scared of the dark. Daro told him stories until he fell asleep.', ['renji', 'daro'], 'sleep'),
-    p('Now Renji has a warm bed, a full bowl and a brother who still tells him stories.', ['renji'], 'love'),
+  { id: 'tale-renji', kind: 'tale', cat: 'renji', title: 'Renji: The loudest little brother', pages: [
+    p('Renji is Daro\'s little brother: all orange, all energy, and LOUD. His meow can wake up the whole street.', ['renji'], 'cheer'),
+    p('He has one favorite trick. When Daro looks away, Renji eats Daro\'s food. Every. Single. Time.', ['renji', 'daro'], 'eat'),
+    p('Daro just grins his chipped-tooth grin and lets him. Big brothers do that.', ['daro', 'renji'], 'happy'),
+    p('At night, Renji curls up next to Daro and finally goes quiet. Well, mostly. He snores.', ['renji', 'daro'], 'sleep'),
   ] },
   { id: 'tale-daro', kind: 'tale', cat: 'daro', title: 'Daro: The chipped-tooth grin', pages: [
     p('Daro chipped his front tooth jumping a fence so Renji could follow the safe way.', ['daro'], 'think'),
@@ -182,6 +183,17 @@ export const STORIES: Story[] = [
     p('Lily is a Siamese with sky-blue eyes and a brain full of escape plans.', ['lily'], 'think'),
     p('Locked window? Opened. Closed door? Opened. Box with the lid taped shut? Somehow, opened.', ['lily'], 'cheer'),
     p('She always comes back by dinner, though. Escaping is fun. Coming home is better.', ['lily'], 'love'),
+  ] },
+  { id: 'tale-marble', kind: 'tale', cat: 'marble', title: 'Marble: Ayaw umalis sa bag', pages: [
+    p('Marble is a PUP campus cat. Her favorite place in the world is whichever student bag is closest.', ['marble'], 'sleep'),
+    p('Students try to pick up their bags after class. Marble does not move. "Ayaw umalis," they sigh. She refuses to leave.', ['marble'], 'drowsy'),
+    p("She bites the corner off everyone's notes. The students just write around the bite marks while she purrs through every class.", ['marble'], 'eat'),
+  ] },
+  { id: 'tale-dyno', kind: 'tale', cat: 'dyno', title: 'Dyno: The yarn supplier', pages: [
+    p('Dyno runs a little craft shop at Robinsons Galleria: baskets of yarn, bright pipe cleaners and one very round cat at the door.', ['dyno'], 'think'),
+    p('Every week, Sushi and Bella send their yarn order from Robinsons Manila. It always has too much lilac.', ['dyno', 'sushi', 'bella'], 'happy'),
+    p("Dyno grumbles about the delivery. Then she walks it all the way to Robinsons Manila herself. Very, very slowly.", ['dyno'], 'think'),
+    p("She never says she's proud of their blankets. But a tiny crocheted square they made her sits on her shelf, right where she can see it.", ['dyno'], 'love'),
   ] },
   { id: 'tale-mengv1', kind: 'tale', cat: 'mengv1', title: 'MengV1: The first sketch', pages: [
     p('Long before the chibi Meng, there was MengV1: the very first drawing of Meng, with pointy ears and a big lilac collar.', ['mengv1'], 'happy'),

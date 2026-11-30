@@ -2,7 +2,7 @@ import { IconName } from './components/Icon';
 
 // Things she can share with Meng. Cooked, cat-friendly treats only (no milk, no chocolate!).
 // `play` = how a toy behaves in the living room. Pictures live in src/itemArt.ts.
-export type PlayKind = 'fling' | 'wand' | 'scurry' | 'flutter' | 'box' | 'cuddle';
+export type PlayKind = 'fling' | 'wand' | 'scurry' | 'flutter' | 'box' | 'cuddle' | 'nibble' | 'hide';
 export type PetItem = { id: string; name: string; kind: 'food' | 'toy'; cost: number; full: number; happy: number; icon: IconName; line: string; play?: PlayKind };
 
 export const PET_ITEMS: PetItem[] = [
@@ -22,6 +22,8 @@ export const PET_ITEMS: PetItem[] = [
   { id: 'wand', name: 'Fish on a stick', kind: 'toy', cost: 5, full: 0, happy: 40, icon: 'fish', play: 'wand', line: 'A fish that flies?! Must. Catch.' },
   { id: 'butterfly', name: 'Butterfly toy', kind: 'toy', cost: 5, full: 0, happy: 40, icon: 'sparkle', play: 'flutter', line: 'It flies! Hop hop hop!' },
   { id: 'box', name: 'Cardboard box', kind: 'toy', cost: 6, full: 0, happy: 50, icon: 'box', play: 'box', line: 'A box! The finest furniture known to cats.' },
+  { id: 'notes', name: 'Old notes', kind: 'toy', cost: 4, full: 0, happy: 35, icon: 'pencil', play: 'nibble', line: 'Chomp. Chomp. Delicious homework.' },
+  { id: 'bag', name: 'Paper bag', kind: 'toy', cost: 5, full: 0, happy: 40, icon: 'box', play: 'hide', line: "A bag! Nobody can see me in here." },
   { id: 'teddy', name: 'Teddy bear', kind: 'toy', cost: 6, full: 0, happy: 45, icon: 'heart', play: 'cuddle', line: 'A new best friend! Cuddle time.' },
 ];
 export const playOf = (id: string | null) => (id ? PET_ITEMS.find((x) => x.id === id)?.play ?? null : null);

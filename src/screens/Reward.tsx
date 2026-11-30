@@ -113,11 +113,11 @@ export function RewardScreen({
         {newStories.length ? (
           <Card tone="hero" style={{ alignItems: 'center' }}>
             <Icon name="book" size={40} color={colors.accent} />
-            <Txt v="h2" center>{newStories.length === 1 ? 'A new story opened!' : `${newStories.length} new stories opened!`}</Txt>
+            <Txt v="h2" center>{newStories.length === 1 ? 'A new Story Draft page opened!' : `${newStories.length} new Story Draft pages opened!`}</Txt>
             {newStories.map((id) => (
               <Txt key={id} bold center>{storyById(id)?.title}</Txt>
             ))}
-            <BigButton label={newStories.length === 1 ? 'Read it' : 'See stories'} icon="book" variant="primary" onPress={() => go(newStories.length === 1 ? { name: 'story', id: newStories[0] } : { name: 'stories' })} />
+            <BigButton label={newStories.length === 1 ? 'Read it' : 'Open the Story Draft'} icon="book" variant="primary" onPress={() => go(newStories.length === 1 ? { name: 'story', id: newStories[0] } : { name: 'stories' })} />
           </Card>
         ) : null}
         {newBadges.length ? (

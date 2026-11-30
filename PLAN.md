@@ -1,5 +1,12 @@
 # Tori: Plan
 
+## Where we are (v5, 2026-11-30)
+- **Story Mode (The Great Cat Census):** an open-world game mode, separate from Path. 13 places (Trisha's House tutorial, 11 city places in any order, Ian's House finale), 186 questions in 13 pools, a scripted story with scenes per place, 3-heart battles of 10 questions, a party of cats with once-per-visit powers, map or list view, its own music.
+- **New cats:** Marble (PUP Manila) and Dyno (Robinsons Galleria). Story Mode clears are a second way to unlock cats at home.
+- **Story Draft:** the original 8 chapters and cat tales, still readable.
+- **Meng's home:** Old notes and Paper bag toys; the box is a scratch or a nap.
+- TODO (v5.1): SQL and sheet sandbox questions in battles, harder replays, a daily street-cat visitor.
+
 ## Where we are (v2, built 2026-11-23)
 An Android app (`Tori.apk`) that teaches data analysis from zero to job-ready as a 5–10 minute daily habit, guided by **Meng**, a calico cat drawn after the real Meng.
 

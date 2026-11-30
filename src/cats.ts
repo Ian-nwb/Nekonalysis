@@ -1,9 +1,10 @@
 import { LESSONS, STAGES } from './content';
 import { stageBeaten } from './engine';
 import { AppState } from './state';
+import type { LocationId } from './content/storyWorld';
 
 // Unlockable cats. Meng is the original; the others unlock by learning.
-export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro' | 'lily';
+export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro' | 'lily' | 'marble' | 'dyno';
 
 export type CatLook = {
   fur: string; // head + body base
@@ -13,7 +14,7 @@ export type CatLook = {
   innerEar: string;
   tail: string;
   feet: string; // paws and arms
-  patches: 'calico' | 'tuxedo' | 'orange' | 'cap' | 'band' | 'blackcap' | 'tabby' | 'tortie' | 'points' | 'none';
+  patches: 'calico' | 'tuxedo' | 'orange' | 'cap' | 'band' | 'blackcap' | 'tabby' | 'tortie' | 'points' | 'earpatch' | 'none';
   collar: string | null;
   iris: string;
   nose: string;
@@ -43,6 +44,23 @@ export type CatLook = {
   bigNose?: boolean;
   /** visible teeth with a chipped front tooth (Daro) */
   tooth?: 'buck' | 'fang' | 'grin';
+  /** forehead stripes: 'streaks' (Marble's M) or 'arcs' (Dyno's eyebrows) */
+  brow?: string;
+  browStyle?: 'streaks' | 'arcs';
+  /** a small dark spot on the crown */
+  crownSpot?: string;
+  /** a tabby stripe down the bridge of the nose, with whisker dots */
+  noseMask?: string;
+  /** a colored spot on her left front paw */
+  pawSpot?: string;
+  /** big, tall ears */
+  tallEars?: boolean;
+  /** heavy lids without the tomcat head: true = grumpy-sleepy (Dyno), 'half' = always half awake (Marble) */
+  lids?: boolean | 'half';
+  /** a round, fat cat: wider body and fuller cheeks, normal ears and face */
+  chonk?: boolean;
+  /** tiny round glasses (Kiko) */
+  glasses?: boolean;
 };
 
 const PLUM = '#4A3550'; // soft plum outline
@@ -53,7 +71,16 @@ const DARK = '#26212B';
 const PINK = '#F5A9C0';
 const SOFT = '#EDE6F2';
 
-export type Cat = { id: CatId; name: string; blurb: string; look: CatLook; secret?: boolean; unlock: { label: string; progress: (s: AppState) => [number, number] } | null };
+export type Cat = {
+  id: CatId;
+  name: string;
+  blurb: string;
+  look: CatLook;
+  secret?: boolean;
+  /** a second way to unlock her at home: a Story Mode beat */
+  alt?: { label: string; done: (s: AppState) => boolean };
+  unlock: { label: string; progress: (s: AppState) => [number, number] } | null;
+};
 
 export const lessonsDone = (s: AppState) => s.completed.filter((id) => LESSONS.some((l) => l.id === id)).length;
 export const bossesBeaten = (s: AppState) => STAGES.filter((st) => stageBeaten(s, st.n)).length;
@@ -70,6 +97,7 @@ export const CATS: Cat[] = [
     id: 'tuxedo',
     name: 'Tuxedo',
     blurb: 'A dapper tuxedo cat with white mittens and a blue collar.',
+    alt: { label: 'Start Story Mode', done: storyStarted },
     unlock: { label: 'Finish 10 lessons', progress: (s) => [lessonsDone(s), 10] },
     look: { fur: DARK, shade: '#1E1922', earL: DARK, earR: DARK, innerEar: '#6B4A5E', tail: DARK, feet: WHITE, patches: 'tuxedo', collar: '#4A90E2', iris: '#B8D86A', nose: '#F58BA8', line: '#8C7F99', ink: PLUM, lid: SOFT, whisker: SOFT },
   },
@@ -77,6 +105,7 @@ export const CATS: Cat[] = [
     id: 'orangina',
     name: 'Orangina',
     blurb: 'A sunny orange cat with a white mouth and white shoulder. No collar, free spirit.',
+    alt: { label: 'Start Story Mode', done: storyStarted },
     unlock: { label: 'Reach a 7-day streak', progress: (s) => [s.bestStreak, 7] },
     look: { fur: ORANGE, shade: '#E4924C', earL: ORANGE, earR: ORANGE, innerEar: PINK, tail: ORANGE, feet: ORANGE, patches: 'orange', collar: null, iris: '#8FCB5A', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM },
   },
@@ -84,6 +113,7 @@ export const CATS: Cat[] = [
     id: 'whitey',
     name: 'Whitey',
     blurb: 'A fluffy white cat with blue eyes and a yellow collar.',
+    alt: { label: 'Clear One Ayala in Story Mode', done: (s) => storyCleared(s, 'oneayala') },
     unlock: { label: 'Beat 2 boss levels', progress: (s) => [bossesBeaten(s), 2] },
     look: { fur: WHITE, shade: '#E6E0EE', earL: WHITE, earR: WHITE, innerEar: PINK, tail: WHITE, feet: WHITE, patches: 'none', collar: '#F6CF3E', iris: '#7FB7FF', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM },
   },
@@ -91,6 +121,7 @@ export const CATS: Cat[] = [
     id: 'dost',
     name: 'Dost',
     blurb: 'A sleek black cat with glowing golden eyes.',
+    alt: { label: 'Clear Arroceros Forest Park in Story Mode', done: (s) => storyCleared(s, 'arroceros') },
     unlock: { label: 'Finish 30 lessons', progress: (s) => [lessonsDone(s), 30] },
     look: { fur: DARK, shade: '#1E1922', earL: DARK, earR: DARK, innerEar: '#6B4A5E', tail: DARK, feet: DARK, patches: 'none', collar: null, iris: '#F2D14B', nose: '#F58BA8', line: '#8C7F99', ink: SOFT, lid: SOFT, whisker: SOFT },
   },
@@ -98,6 +129,7 @@ export const CATS: Cat[] = [
     id: 'expen',
     name: 'Expen',
     blurb: 'A big, fluffy black Maine Coon with a lion mane, ear tufts and copper eyes. A gentle giant.',
+    alt: { label: 'Clear SM North EDSA in Story Mode', done: (s) => storyCleared(s, 'smnorth') },
     unlock: { label: 'Beat 3 boss levels', progress: (s) => [bossesBeaten(s), 3] },
     look: { fur: '#231E27', shade: '#18141B', earL: '#231E27', earR: '#231E27', innerEar: '#5E4256', tail: '#231E27', feet: '#231E27', patches: 'none', collar: '#7ED6B0', iris: '#E39A4B', nose: '#3A2F3F', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, fluff: '#3D3444', muzzle: '#4A3F53' },
   },
@@ -112,13 +144,15 @@ export const CATS: Cat[] = [
     id: 'chubbs',
     name: 'Chubbs',
     blurb: 'The alpha tomcat of the street: big, round, all orange, with chunky cheeks and a notched ear from his adventures.',
+    alt: { label: "Beat Chubbs at Ian's House in Story Mode", done: (s) => storyCleared(s, 'ian') },
     unlock: { label: 'Reach a 14-day streak', progress: (s) => [s.bestStreak, 14] },
     look: { fur: ORANGE, shade: '#E4924C', earL: ORANGE, earR: ORANGE, innerEar: '#F0A08A', tail: ORANGE, feet: ORANGE, patches: 'none', collar: null, iris: '#E8C14A', nose: '#E98A8A', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, tom: true },
   },
   {
     id: 'renji',
     name: 'Renji',
-    blurb: 'A pure orange cat, sunny from ear to tail. Chubbs\' sleeker little buddy.',
+    blurb: "Daro's little brother: a pure orange cat with the loudest meow in the house, who keeps stealing his big brother's food.",
+    alt: { label: 'Clear Gateway Mall Cubao in Story Mode', done: (s) => storyCleared(s, 'cubao') },
     unlock: { label: 'Finish 20 lessons', progress: (s) => [lessonsDone(s), 20] },
     look: { fur: ORANGE, shade: '#E4924C', earL: ORANGE, earR: ORANGE, innerEar: PINK, tail: ORANGE, feet: ORANGE, patches: 'none', collar: null, iris: '#A7CF5A', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM },
   },
@@ -126,6 +160,7 @@ export const CATS: Cat[] = [
     id: 'sushi',
     name: 'Sushi',
     blurb: 'A white cat with a black cap on his head, peachy-pink ears, a black tail and his signature pink nose.',
+    alt: { label: 'Clear Robinsons Manila in Story Mode', done: (s) => storyCleared(s, 'robinsons') },
     unlock: { label: 'Finish 40 lessons', progress: (s) => [lessonsDone(s), 40] },
     look: { fur: WHITE, shade: '#EADFEA', earL: WHITE, earR: WHITE, innerEar: '#F4B3A8', tail: '#26212B', feet: WHITE, patches: 'blackcap', collar: null, iris: '#8E7A3E', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, cap: '#26212B', bigNose: true },
   },
@@ -133,6 +168,7 @@ export const CATS: Cat[] = [
     id: 'tilapia',
     name: 'Tilapia',
     blurb: 'A grey-brown tabby with stripes everywhere and big green eyes.',
+    alt: { label: 'Clear SM Mall of Asia in Story Mode', done: (s) => storyCleared(s, 'moa') },
     unlock: { label: 'Beat 4 boss levels', progress: (s) => [bossesBeaten(s), 4] },
     look: { fur: '#A99C88', shade: '#8E8170', earL: '#A99C88', earR: '#A99C88', innerEar: '#C9928F', tail: '#A99C88', feet: '#D8CEBF', patches: 'tabby', collar: null, iris: '#7FD3A2', nose: '#E59A8E', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, stripe: '#5A4E40', muzzle: '#DCD2C3' },
   },
@@ -140,6 +176,7 @@ export const CATS: Cat[] = [
     id: 'intra',
     name: 'Intra',
     blurb: 'A tortoiseshell with a split face: half midnight, half marmalade, with amber eyes.',
+    alt: { label: 'Clear Arroceros Forest Park in Story Mode', done: (s) => storyCleared(s, 'arroceros') },
     unlock: { label: 'Finish 60 lessons', progress: (s) => [lessonsDone(s), 60] },
     look: { fur: '#2E2428', shade: '#231B1F', earL: '#2E2428', earR: '#E0893E', innerEar: '#7A4E58', tail: '#2E2428', feet: '#2E2428', patches: 'tortie', collar: '#F2C94C', iris: '#E6A93C', nose: '#B86F6F', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, cap: '#E0893E', stripe: '#C46E2A' },
   },
@@ -155,6 +192,7 @@ export const CATS: Cat[] = [
     id: 'bella',
     name: 'Bella',
     blurb: 'A fluffy grey cat with a soft lion ruff, golden eyes and a grey nose. Loves sitting in bags.',
+    alt: { label: 'Clear Robinsons Manila in Story Mode', done: (s) => storyCleared(s, 'robinsons') },
     unlock: { label: 'Finish 50 lessons', progress: (s) => [lessonsDone(s), 50] },
     look: { fur: '#7E7B88', shade: '#6A6774', earL: '#7E7B88', earR: '#7E7B88', innerEar: '#B98E9A', tail: '#7E7B88', feet: '#7E7B88', patches: 'none', collar: null, iris: '#D9C04A', nose: '#4E4A56', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, fluff: '#9894A3', plainEars: true },
   },
@@ -162,6 +200,7 @@ export const CATS: Cat[] = [
     id: 'daro',
     name: 'Daro',
     blurb: "Renji's brother: a black cat with copper eyes and a big grin that shows off his chipped front tooth. No collar, all charm.",
+    alt: { label: 'Clear Gateway Mall Cubao in Story Mode', done: (s) => storyCleared(s, 'cubao') },
     unlock: { label: 'Finish 75 lessons', progress: (s) => [lessonsDone(s), 75] },
     look: { fur: '#231E27', shade: '#18141B', earL: '#231E27', earR: '#231E27', innerEar: '#6B4A5E', tail: '#231E27', feet: '#231E27', patches: 'none', collar: null, iris: '#E39A4B', nose: '#3A2F3F', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, tooth: 'grin' },
   },
@@ -169,8 +208,25 @@ export const CATS: Cat[] = [
     id: 'lily',
     name: 'Lily',
     blurb: 'A Siamese with blue eyes, a dark mask and a talent for escaping. Somehow she always finds her way back.',
+    alt: { label: 'Clear SM Megamall in Story Mode', done: (s) => storyCleared(s, 'megamall') },
     unlock: { label: 'Reach a 21-day streak', progress: (s) => [s.bestStreak, 21] },
     look: { fur: '#F4E8D6', shade: '#E2D1BA', earL: '#4A3A33', earR: '#4A3A33', innerEar: '#8A6A60', tail: '#4A3A33', feet: '#4A3A33', patches: 'points', collar: null, iris: '#7FB7FF', nose: '#3E302B', line: PLUM, ink: SOFT, lid: PLUM, whisker: PLUM, cap: '#4A3A33' },
+  },
+  {
+    id: 'marble',
+    name: 'Marble',
+    blurb: 'A PUP campus cat who sleeps on bags, bites papers and refuses to leave. Ayaw umalis sa bag.',
+    alt: { label: 'Clear PUP Manila in Story Mode', done: (s) => storyCleared(s, 'pup') },
+    unlock: { label: 'Finish 35 lessons', progress: (s) => [lessonsDone(s), 35] },
+    look: { fur: '#F4EFE9', shade: '#E3DCD5', earL: '#E8A764', earR: '#E8A764', innerEar: '#F4B9B5', tail: '#E8A764', feet: '#F4EFE9', patches: 'cap', cap: '#E8A764', collar: '#E0883A', iris: '#B9C26A', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, brow: '#3D3330', browStyle: 'streaks', crownSpot: '#2B2230', tallEars: true, lids: 'half' },
+  },
+  {
+    id: 'dyno',
+    name: 'Dyno',
+    blurb: 'Runs the craft shop at Robinsons Galleria. Big, round, unimpressed, and the reason Sushi and Bella ever have yarn.',
+    alt: { label: 'Clear Robinsons Galleria in Story Mode', done: (s) => storyCleared(s, 'galleria') },
+    unlock: { label: 'Finish 45 lessons', progress: (s) => [lessonsDone(s), 45] },
+    look: { fur: '#F7F4F0', shade: '#E6E0D8', earL: '#9A949E', earR: '#F1C79A', innerEar: '#F3D3D0', tail: '#E8A764', feet: '#F7F4F0', patches: 'earpatch', cap: '#F1C79A', collar: '#5A3A3A', iris: '#C08A3E', nose: '#E9A07A', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, brow: '#6B6470', browStyle: 'arcs', noseMask: '#8C8078', pawSpot: '#E8A764', lids: true, chonk: true },
   },
   {
     id: 'octocat',
@@ -183,7 +239,17 @@ export const CATS: Cat[] = [
 ];
 
 export const catById = (id: string | undefined) => CATS.find((c) => c.id === id) ?? CATS[0];
-export const isUnlocked = (s: AppState, c: Cat) => !c.unlock || c.unlock.progress(s)[0] >= c.unlock.progress(s)[1];
+/** The v4 rule (lessons, streak, bosses…) is met. */
+export const mainRuleMet = (s: AppState, c: Cat) => !c.unlock || c.unlock.progress(s)[0] >= c.unlock.progress(s)[1];
+/** Unlocked at home by the v4 rule OR its Story Mode beat, whichever comes first. Never re-locks. */
+export const isUnlocked = (s: AppState, c: Cat) => mainRuleMet(s, c) || (c.alt?.done(s) ?? false);
+// Story Mode progress, read straight from the save (no import of storyMode.ts, to avoid a cycle).
+export function storyStarted(s: AppState) {
+  return !!s.storyMode?.started;
+}
+export function storyCleared(s: AppState, id: string) {
+  return !!s.storyMode?.locations?.[id as LocationId]?.cleared;
+}
 export const unlockedCats = (s: AppState) => CATS.filter((c) => isUnlocked(s, c)).map((c) => c.id);
 /** The cat currently shown everywhere (falls back to Meng if the choice isn't unlocked). */
 export const currentCat = (s: AppState) => {

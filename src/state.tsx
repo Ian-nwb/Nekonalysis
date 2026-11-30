@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { LocationId } from './content/storyWorld';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 import { Palette, palettes, ThemeName } from './theme';
@@ -29,7 +30,9 @@ export type Settings = {
   reminderMinute: number;
   voiceId: string; // 'auto' = male voice if available, 'auto-female', or a voice id
   speechPitch: number; // voice tone: 0.85 lower, 1 normal, 1.15 higher
-  stories: boolean; // cat stories on or off (off = just learning)
+  stories: boolean; // Story Mode + Story Draft on or off (off = just learning)
+  storyMusic: boolean; // adventure and battle music in Story Mode
+  storyView?: 'map' | 'list'; // Story Mode world: map or list (default: list at big text sizes)
   floatingListen: boolean; // a round Listen button that floats on every screen
   listenPos?: { side: 'left' | 'right'; y: number }; // where she dragged it (y = fraction of screen height)
   sounds: boolean;
@@ -47,6 +50,9 @@ export type Pet = {
   fedTotal: number;
   /** food in Meng's pantry: item id → count */
   inventory: Record<string, number>;
+  /** times the Old notes / Paper bag toys were played (for achievements) */
+  notesPlayed?: number;
+  bagPlayed?: number;
   /** toys Meng owns (reusable) */
   toys: string[];
 };
@@ -74,6 +80,30 @@ export type AppState = {
   visitedRepo?: boolean;
   /** cat stories: story id → furthest page read (0-based) */
   storiesRead?: Record<string, number>;
+  /** Story Mode ("The Great Cat Census"): separate from lessons, streaks and XP */
+  storyMode?: StoryModeState;
+};
+
+export type StoryLocationState = {
+  cleared: boolean;
+  clearedAt?: string;
+  /** best hearts left on a win (1–3) */
+  best: 0 | 1 | 2 | 3;
+  wins: number;
+  plays: number;
+  losses: number;
+  introSeen: boolean;
+  outroSeen: boolean;
+  /** last question ids seen here, newest last (max 10) */
+  recent: string[];
+};
+export type StoryModeState = {
+  started: boolean;
+  locations: Partial<Record<LocationId, StoryLocationState>>;
+  /** every Story Mode scene seen (prologue, intros, outros, tilapiaReveal, ending), for replays and the Story Draft */
+  scenesSeen: Record<string, boolean>;
+  powersUsed: number;
+  lilySaves: number;
 };
 
 export const defaultState: AppState = {
@@ -120,6 +150,7 @@ export const defaultState: AppState = {
     speechPitch: 1,
     floatingListen: true,
     stories: true,
+    storyMusic: true,
     sounds: true,
   },
 };

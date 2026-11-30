@@ -10,6 +10,10 @@ import { buzz } from '../haptics';
 import { Go } from '../nav';
 import { playSfx } from '../sfx';
 import { useApp } from '../state';
+import { LOCATIONS } from '../content/storyWorld';
+import { partyOf } from '../storyMode';
+
+const STORY_CATS = LOCATIONS.flatMap((l) => l.meets);
 import { space } from '../theme';
 
 /** Cats: pick which cat keeps you company. New cats unlock as you learn. */
@@ -74,8 +78,18 @@ export function CatPicker({ onChosen, onStory }: { onChosen?: () => void; onStor
                 <Txt v="small" center color={colors.textMuted}>
                   {Math.min(have, need)} of {need}
                 </Txt>
+                {c.alt && storiesOn(state) && !c.secret ? (
+                  <Txt center color={colors.textMuted}>
+                    or {c.alt.label.charAt(0).toLowerCase() + c.alt.label.slice(1)}
+                  </Txt>
+                ) : null}
               </View>
             )}
+            {unlocked && storiesOn(state) && STORY_CATS.includes(c.id) && !partyOf(state).includes(c.id) ? (
+              <Txt v="small" center color={colors.textMuted}>
+                Party: meet {c.name} in Story Mode at {LOCATIONS.find((l) => l.meets.includes(c.id))!.name}
+              </Txt>
+            ) : null}
             {unlocked && onStory && storiesOn(state) && STORIES.some((x) => x.kind === 'tale' && x.cat === c.id) ? (
               <BigButton label={`Read ${c.name}'s story`} icon="book" onPress={() => onStory(STORIES.find((x) => x.kind === 'tale' && x.cat === c.id)!.id)} />
             ) : null}

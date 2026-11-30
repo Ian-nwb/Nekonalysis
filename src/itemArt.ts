@@ -19,4 +19,7 @@ export const ITEM_ART: Record<string, ImageSourcePropType> = {
   butterfly: require('../assets/items/butterfly.png'),
   box: require('../assets/items/box.png'),
   teddy: require('../assets/items/teddy.png'),
+  // drawn for ToriKit (not Fluent Emoji)
+  notes: require('../assets/items/notes.png'),
+  bag: require('../assets/items/bag.png'),
 };

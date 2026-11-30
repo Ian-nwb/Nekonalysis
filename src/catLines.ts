@@ -1,12 +1,13 @@
 // What each cat says in their home: when petted, when visiting, and when fed.
 // Every cat keeps their own personality (see src/content/stories.ts).
-export type CatLines = { pet: string[]; greet: string[]; food?: string[] };
+export type CatLines = { pet: string[]; greet: string[]; food?: string[]; angry?: string[] };
 
 export const CAT_LINES: Record<string, CatLines> = {
   meng: {
     pet: ['Hmph. You may continue. Do NOT stop.', "I'm not purring. That's… the fridge.", 'Fine. One more scritch. Okay, five.', 'Swat! …that was a love swat.', 'Tell no one I liked that.', 'Behind the ears. Yes. There. Perfect, human.'],
     greet: ['Meng stomps in, then sits right next to you.', 'Meng: "I was just passing by. Obviously."'],
     food: ["About time. …it's delicious, thank you.", "Took you long enough. *munch munch*"],
+    angry: ['HSSS! Enough! …you may try again later.', 'SWAT! Too many pets! I have a reputation, you know.', 'Hmph! Personal space! …two minutes. Then more pets.'],
   },
   mengv1: {
     pet: ['Mrrp! Just like old times.', 'I remember the very first version of you, too.', 'Classic scritches. Still the best.'],
@@ -42,8 +43,9 @@ export const CAT_LINES: Record<string, CatLines> = {
     greet: ['Chubbs swaggers in from the street. The alpha has arrived.', 'Chubbs: "Who\'s in charge here? Me. Hi."'],
   },
   renji: {
-    pet: ['Best home ever! Daro, come get pets!', "We ran a long way to find you. Worth it!", 'Purr! Again! Again!'],
-    greet: ['Renji bounces in, looking for his brother.', 'Renji: "Hi hi hi! Is Daro here?"'],
+    pet: ['MEOW! MEOOOW! …that means thank you.', 'More pets! MEOW! Did everyone hear that?', 'Daro, come get pets! MEOWWW!', 'Purr… MEOW! Sorry. I only have one volume.'],
+    greet: ['Renji announces himself with a very loud MEOW.', 'Renji: "MEOW! Is Daro here? Is his bowl full?"'],
+    food: ["MEOW! Mine! …is Daro's bowl empty too? Asking for me.", 'Nom nom MEOW nom.', "Daro won't mind if I finish his too. MEOW!"],
   },
   daro: {
     pet: ['*big chipped-tooth grin*', "Renji says I'm the cute brother. He's right.", 'You adopted us. Best day of my life.'],
@@ -69,6 +71,18 @@ export const CAT_LINES: Record<string, CatLines> = {
     pet: ['Pets accepted. Escape plans paused.', 'If you stop, I climb out the window.', 'Mrow. Blue eyes, big plans.'],
     greet: ['Lily climbs in through the window. Again.', 'Lily: "Nobody saw me escape. Nobody."'],
   },
+  marble: {
+    pet: ['Five more minutes.', "I'm not sleeping. I'm guarding the bag.", 'Purr… zzz… purr.', 'Mm. Scritches are allowed. Waking up is not.'],
+    greet: ['Marble shuffles in, still half asleep, with a corner of paper in her mouth.', 'Marble: "Is that paper? Give."'],
+    food: ['Mm. Not as good as paper. Still good.', '*chew chew* …zzz.'],
+    angry: ['Mrrf! Let a cat sleep!', 'Ayaw umalis. Also, ayaw ng more pets.'],
+  },
+  dyno: {
+    pet: ['Hm.', 'Fine. You may continue.', "Don't tell Bella I liked that.", 'Slower. Slower. Yes.'],
+    greet: ['Dyno waddles in, very slowly, and sits on the warmest spot.', 'Dyno: "Tell Bella the lilac\'s in."'],
+    food: ['Fine. One more snack.', '…Is that all?', 'Acceptable. Restock soon.'],
+    angry: ['Buy something or move.', 'Hmph. Enough. My fur has a schedule.'],
+  },
   octocat: {
     pet: ['Scritches on all eight… er, five arms!', 'Blub! Merging happiness into main.', 'Purr.commit("so cozy")'],
     greet: ['Octocat waves a tentacle hello.', 'Octocat: "I swam over from the repo!"'],
@@ -78,4 +92,6 @@ export const CAT_LINES: Record<string, CatLines> = {
 const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 export const petLine = (cat: string) => pick(CAT_LINES[cat]?.pet ?? CAT_LINES.meng.pet);
 export const greetLine = (cat: string) => pick(CAT_LINES[cat]?.greet ?? ['Someone dropped by to say hi!']);
+export const angryLine = (cat: string, name: string) =>
+  pick(CAT_LINES[cat]?.angry ?? [`Hsss! Too many pets! ${name} needs a little break.`, `${name} flattens her ears. Okay, okay, that\'s enough for now!`, `Grr! ${name} wants a short break from scritches.`]);
 export const foodLine = (cat: string, fallback: string) => (CAT_LINES[cat]?.food ? pick(CAT_LINES[cat].food!) : fallback);

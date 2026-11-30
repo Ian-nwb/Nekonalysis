@@ -5,7 +5,7 @@ import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 import { Icon, IconName } from '../components/Icon';
 import { Mascot, Mood } from '../components/Mascot';
 import { catById, CatId, currentCat, unlockedCats } from '../cats';
-import { foodLine, greetLine, petLine } from '../catLines';
+import { angryLine, foodLine, greetLine, petLine } from '../catLines';
 import { CatPicker } from './Cats';
 import { BigButton, Card, Kicker, ListenButton, ProgressBar, Txt } from '../components/ui';
 import { buzz } from '../haptics';
@@ -143,7 +143,7 @@ function RoundBtn({ icon, label, onPress, size = 64, a11y, variant = 'ring' }: {
   const { colors } = useApp();
   const soft = variant === 'soft';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} style={{ alignItems: 'center', gap: 2, minWidth: size }}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} style={{ alignItems: 'center', gap: 2, minWidth: size, flexShrink: 0 }}>
       {({ pressed }) => (
         <>
           <View
@@ -247,6 +247,8 @@ export function MengScreen({ go }: { go: Go }) {
   const lastAct = useRef(Date.now());
   const petRun = useRef({ n: 0, last: 0 });
   const recentPets = useRef<number[]>([]);
+  const overPet = useRef({ n: 0, last: 0 });
+  const grumpyUntil = useRef(0);
   const recentTaps = useRef<number[]>([]);
   const busy = useRef(false);
 
@@ -257,6 +259,7 @@ export function MengScreen({ go }: { go: Go }) {
   const enter = useRef(new Animated.Value(0)).current;
   const lean = useRef(new Animated.Value(0)).current;
   const shake = useRef(new Animated.Value(0)).current;
+  const ghost = useRef(new Animated.Value(1)).current; // fading out and back in (Expen, Lily)
   // Toy play: Meng can walk left/right; toys live in room coordinates.
   const posX = useRef(new Animated.Value(0)).current;
   const posXv = useRef(0);
@@ -303,6 +306,13 @@ export function MengScreen({ go }: { go: Go }) {
   playRef.current = playK;
   const life = useRef({ sleeping, dozing, fullness: pet.fullness });
   life.current = { sleeping, dozing, fullness: pet.fullness };
+  // Marble sleeps more (and only half-wakes); Dyno waddles and sits on yarn.
+  const who = currentCat(state).id;
+  const whoRef = useRef(who);
+  whoRef.current = who;
+  const napTaps = useRef(0);
+  const [napping, setNapping] = useState(false); // napping on the box, notes or in the bag
+  const [boxNap, setBoxNap] = useState(false); // this box play is a nap, not a scratch
 
   // ---------- animation helpers ----------
   const feel = (m: Mood, ms = 2200) => {
@@ -443,7 +453,7 @@ export function MengScreen({ go }: { go: Go }) {
         return;
       }
       if (L.dozing) return;
-      if (Date.now() - lastAct.current > 40000) {
+      if (Date.now() - lastAct.current > (whoRef.current === 'marble' ? 15000 : 40000)) {
         setDozing(true);
         setLine(null);
         return;
@@ -453,6 +463,11 @@ export function MengScreen({ go }: { go: Go }) {
         setLook({ x: 0, y: 1 });
         setTimeout(() => setLook({ x: 0, y: 0 }), 1100);
         setLine('*grrrumble* …was that my tummy? 🙀');
+        return;
+      }
+      // about one idle beat in three is the cat's own signature move
+      if (Math.random() < 0.35) {
+        sigRef.current();
         return;
       }
       const a = IDLE_ACTS[Math.floor(Math.random() * IDLE_ACTS.length)];
@@ -508,11 +523,47 @@ export function MengScreen({ go }: { go: Go }) {
       return;
     }
     if (dozing) {
+      // Marble only half-wakes: one eye open, then back to sleep (the third tap wakes her)
+      if (who === 'marble' && ++napTaps.current < 3) {
+        feel('drowsy', 1500);
+        setLine(napTaps.current === 1 ? 'Five more minutes.' : "…I'm not sleeping. I'm guarding the bag.");
+        return;
+      }
+      napTaps.current = 0;
       wake();
       return;
     }
-    setState((s) => ({ ...s, pet: { ...s.pet, happiness: Math.min(100, s.pet.happiness + 2) } }));
+    if (napping) {
+      // napping on a toy: Marble needs three taps, everyone else just one
+      if (who === 'marble' && ++napTaps.current < 3) {
+        feel('drowsy', 1400);
+        setLine('Ayaw umalis.');
+        return;
+      }
+      napTaps.current = 0;
+      setNapping(false);
+      setTempMood(null);
+      busy.current = false;
+      setYawn(true);
+      setTimeout(() => setYawn(false), 1100);
+      setLine(who === 'marble' ? 'Fine. I\'m up. Mostly.' : 'Best nap spot in the house.');
+      return;
+    }
     const now = Date.now();
+    // Too much petting: a playful grump. She cools down after a short break (no happiness lost).
+    if (now < grumpyUntil.current) return;
+    overPet.current = now - overPet.current.last < 4000 ? { n: overPet.current.n + 1, last: now } : { n: 1, last: now };
+    if (overPet.current.n >= 30) {
+      overPet.current = { n: 0, last: now };
+      grumpyUntil.current = now + 3000;
+      feel('angry', 3000);
+      doRumble();
+      playSfx('meow');
+      buzz('warning');
+      setLine(angryLine(currentCat(state).id, MASCOT_NAME));
+      return;
+    }
+    setState((s) => ({ ...s, pet: { ...s.pet, happiness: Math.min(100, s.pet.happiness + 2) } }));
     recentPets.current = [...recentPets.current.filter((t) => now - t < 1500), now];
     if (recentPets.current.length >= 9) {
       recentPets.current = [];
@@ -587,14 +638,35 @@ export function MengScreen({ go }: { go: Go }) {
         }
       }, 160);
     } else {
-      setState((s) => ({ ...s, pet: { ...s.pet, happiness: Math.min(100, s.pet.happiness + it.happy) } }));
+      const marble = who === 'marble' && it.id === 'notes';
+      setState((s) => ({
+        ...s,
+        pet: {
+          ...s.pet,
+          happiness: Math.min(100, s.pet.happiness + it.happy + (marble ? 15 : 0)),
+          notesPlayed: (s.pet.notesPlayed ?? 0) + (marble ? 1 : 0),
+          bagPlayed: (s.pet.bagPlayed ?? 0) + (it.id === 'bag' ? 1 : 0),
+        },
+      }));
       startPlay(it.id);
       return;
     }
     setLine(foodLine(currentCat(state).id, it.line));
+    // Dyno always wants another snack
+    if (who === 'dyno') setTimeout(() => setLine('…Is that all?'), 6500);
   };
 
   // ---------- toy play ----------
+  /** The notes' outline, with one round bite out of the top-right edge per nibble (up to 6). */
+  const notesPath = (bites: number) => {
+    let d = 'M6 6 ';
+    const n = Math.min(6, bites);
+    for (let i = 0; i < n; i++) {
+      const x = 52 + i * 7;
+      d += `L${x} 6 a4 4 0 0 0 7 0 `;
+    }
+    return `${d}L94 6 L94 78 L6 78 Z`;
+  };
   const mengSz = Math.max(140, Math.min(stage.w * 0.66, stage.h * 0.66, 300));
   const floorTop = stage.h * 0.62;
   const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -603,7 +675,15 @@ export function MengScreen({ go }: { go: Go }) {
     const range = Math.max(0, stage.w / 2 - mengSz * 0.42);
     const t = clamp(x, -range, range);
     if (Math.abs(t - posXv.current) > 4) setLook({ x: t > posXv.current ? 1 : -1, y: 0.2 });
+    const dist = Math.abs(t - posXv.current);
     posXv.current = t;
+    if (whoRef.current === 'dyno') {
+      // a slow waddle with a little side-to-side sway
+      Animated.spring(posX, { toValue: t, useNativeDriver: true, speed: Math.min(speed, 2), bounciness: 0 }).start();
+      if (!reduced && dist > 20)
+        Animated.sequence([...[0.5, -0.5, 0.5, -0.5, 0.5, -0.5].map((to) => Animated.timing(lean, { toValue: to, duration: 220, useNativeDriver: true })), Animated.timing(lean, { toValue: 0, duration: 200, useNativeDriver: true })]).start();
+      return;
+    }
     Animated.spring(posX, { toValue: t, useNativeDriver: true, speed, bounciness: 4 }).start();
   };
   const head = () => ({ x: stage.w / 2 + posXv.current, y: stage.h * 0.96 - mengSz * 0.55 });
@@ -670,7 +750,14 @@ export function MengScreen({ go }: { go: Go }) {
     setTimeout(() => {
       if (playRef.current !== 'fling') return;
       const near = Math.abs(stage.w / 2 + posXv.current - toyV.current.x) < mengSz * 0.55;
-      if (near) {
+      if (near && whoRef.current === 'dyno') {
+        // Dyno doesn't chase. She sits on it.
+        feel('happy', 2500);
+        if (!reduced) Animated.sequence([Animated.timing(squash, { toValue: 1, duration: 160, useNativeDriver: true }), Animated.spring(squash, { toValue: 0, useNativeDriver: true, speed: 8, bounciness: 10 })]).start();
+        playSfx('boing');
+        reward(2);
+        setLine(['Mine now. I\'m sitting on it.', 'Hm. Comfy.', 'Chasing is for kittens.'][Math.floor(Math.random() * 3)]);
+      } else if (near) {
         caught(toyV.current.x, toyV.current.y - 30);
         const away = toyV.current.x > stage.w / 2 ? stage.w * (0.1 + Math.random() * 0.25) : stage.w * (0.65 + Math.random() * 0.25);
         setTimeout(() => toyTo(away, clamp(floorTop + 40 + Math.random() * (stage.h - floorTop - 80), floorTop + 30, stage.h - 30), 4), 250);
@@ -682,6 +769,9 @@ export function MengScreen({ go }: { go: Go }) {
     setPlay(id);
     setMarks(0);
     setTempMood(null);
+    setNapping(false);
+    setBoxNap(false);
+    napTaps.current = 0;
     busy.current = false;
     const k = playOf(id);
     const nm = PET_ITEMS.find((x) => x.id === id)?.name.toLowerCase() ?? 'toy';
@@ -701,14 +791,69 @@ export function MengScreen({ go }: { go: Go }) {
       moveMeng(-mengSz * 0.2);
       setTimeout(hugTeddy, 450);
       setLine('A teddy bear! Tap it for a big hug 🧸');
+    } else if (k === 'nibble') {
+      moveMeng(0);
+      setTimeout(nibble, 450);
+      setLine(who === 'marble' ? "Paper. My favorite. Don't tell anyone." : 'Old notes! Tap them for more nibbling 📝');
+    } else if (k === 'hide') {
+      moveMeng(0);
+      setTimeout(() => {
+        playSfx('boing');
+        if (who === 'marble') napOn();
+      }, 500);
+      setLine(who === 'marble' ? 'Zzz… from inside the bag. Ayaw umalis.' : "You can't see me. Tap the bag 🛍️");
+    } else if (who === 'marble' || Math.random() < 0.5) {
+      // the box: a nap (always for Marble) or a scratch, 50/50
+      setBoxNap(true);
+      moveMeng(0);
+      setTimeout(napOn, 500);
+      setLine(who === 'marble' ? 'This box is mine now. Ayaw umalis.' : 'A box… perfect for a nap. Zzz 📦');
     } else {
       moveMeng(-mengSz * 0.2);
       setTimeout(scratchBox, 450);
       setLine('A box!! Scritch scritch scritch 📦');
     }
   }
+  /** Curl up on the toy. Tap the cat to wake her (Marble needs three taps). */
+  function napOn() {
+    setNapping(true);
+    setTempMood('sleep');
+    busy.current = true;
+    if (moodTimer.current) clearTimeout(moodTimer.current);
+    playSfx('purr');
+  }
+  /** Old notes: she holds the paper and bites the corner. Each nibble leaves a bite mark. */
+  function nibble() {
+    touched();
+    feel('eat', 2600);
+    let n = 0;
+    const t = setInterval(() => {
+      setChew((c) => !c);
+      if (n % 2 === 0) setMarks((m) => Math.min(6, m + 1));
+      if (++n >= 8) {
+        clearInterval(t);
+        setChew(false);
+        playSfx('purr');
+        if (whoRef.current === 'marble') setTimeout(() => (playRef.current === 'nibble' ? (napOn(), setLine('Zzz… on my notes. Ayaw umalis.')) : null), 900);
+        else setLine(['Chomp. Delicious homework.', 'Tastes like a quiz.', 'Crunchy paper! More!'][Math.floor(Math.random() * 3)]);
+      }
+    }, 300);
+    playSfx('chomp');
+    reward(2);
+  }
+  const rustleBag = () => {
+    touched();
+    playSfx('scratch');
+    buzz('light');
+    reward(1);
+    if (!reduced) Animated.sequence([1, -1, 0.7, -0.7, 0].map((to) => Animated.timing(boxShake, { toValue: to, duration: 140, useNativeDriver: true }))).start();
+    setLine(whoRef.current === 'marble' ? 'Zzz… (the bag snores)' : ['*rustle rustle*', "Nobody's in here.", 'Hehe. You found my paws.'][Math.floor(Math.random() * 3)]);
+  };
   const endPlay = () => {
     setPlay(null);
+    setNapping(false);
+    setTempMood(null);
+    busy.current = false;
     moveMeng(0);
     setTimeout(() => setLook({ x: 0, y: 0 }), 600);
     setLine('That was fun! Thank you 💕');
@@ -766,6 +911,156 @@ export function MengScreen({ go }: { go: Go }) {
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playK, stage.w, stage.h]);
+  // ---------- signature moves: every cat has her own little idle habit ----------
+  const say = (t: string, ms = 0) => (ms ? setTimeout(() => setLine(t), ms) : setLine(t));
+  const glance = (x: number, y: number, ms: number) => {
+    setLook({ x, y });
+    setTimeout(() => setLook({ x: 0, y: 0 }), ms);
+  };
+  const tilt = (to: number, ms = 600) =>
+    Animated.sequence([Animated.timing(lean, { toValue: to, duration: ms, useNativeDriver: true }), Animated.delay(900), Animated.timing(lean, { toValue: 0, duration: ms, useNativeDriver: true })]).start();
+  const fade = (to: number, ms = 500) => Animated.timing(ghost, { toValue: to, duration: ms, useNativeDriver: true }).start();
+  const signature = () => {
+    const c = center();
+    const id = whoRef.current;
+    busy.current = true;
+    setTimeout(() => (busy.current = false), 3200);
+    switch (id) {
+      case 'meng': // turns her nose up, then sneaks a look back
+        glance(-1, -0.4, 1300);
+        feel('think', 1300);
+        say("Hmph. I wasn't watching you.");
+        setTimeout(() => feel('love', 1200), 1400);
+        break;
+      case 'tuxedo': // politely lost in his own home
+        moveMeng(-stage.w * 0.22, 3);
+        feel('think', 2600);
+        setTimeout(() => glance(1, -0.2, 700), 900);
+        setTimeout(() => moveMeng(0, 3), 1900);
+        say('Is this… the kitchen? Excuse me.');
+        break;
+      case 'orangina': // inspects the floor for snacks
+        glance(0, 1, 2000);
+        setChew(true);
+        setTimeout(() => setChew(false), 400);
+        setTimeout(() => setChew(true), 800);
+        setTimeout(() => setChew(false), 1200);
+        say('Testing the floor… for snacks.');
+        break;
+      case 'whitey': // finds a sunbeam and rolls into it
+        spawn(c.x - 40, c.y - 50, 'sparkle', '#F6E08F', 3);
+        feel('purr', 2600);
+        tilt(0.8, 500);
+        say('Found a sunbeam. Mine now.');
+        break;
+      case 'dost': // night patrol, left and right
+        moveMeng(-stage.w * 0.2, 2);
+        glance(-1, 0, 1000);
+        setTimeout(() => {
+          moveMeng(stage.w * 0.2, 2);
+          glance(1, 0, 1000);
+        }, 1200);
+        setTimeout(() => moveMeng(0, 2), 2400);
+        say('Night shift. All clear.');
+        break;
+      case 'expen': // vanishes and turns up somewhere else
+        fade(0, 600);
+        setTimeout(() => {
+          const side = posXv.current > 0 ? -1 : 1;
+          posXv.current = side * stage.w * 0.18;
+          posX.setValue(posXv.current);
+          fade(1, 600);
+          say('…');
+        }, 900);
+        setTimeout(() => moveMeng(0, 3), 2600);
+        break;
+      case 'lori': // kneads an invisible lap
+        feel('purr', 2800);
+        spawn(c.x, c.y - 30, 'heart', '#F5B3C8', 2);
+        say('Is that a lap? Is it free?');
+        break;
+      case 'chubbs': // shows off the famous belly
+        doStretch();
+        feel('cheer', 1600);
+        playSfx('meow');
+        spawn(c.x, c.y - 40, 'crown', '#F6AE68', 1);
+        say('Behold. The belly.');
+        break;
+      case 'renji': // the loudest meow in the house
+        playSfx('meow');
+        setTimeout(() => playSfx('meow'), 450);
+        doRumble();
+        feel('cheer', 1500);
+        spawn(c.x, c.y - 40, 'music', '#F6AE68', 3);
+        say('MEOW!! (That was a normal meow.)');
+        break;
+      case 'sushi': // crochets one more row
+        glance(0, 0.8, 2000);
+        doWiggle(0.3);
+        setTimeout(() => doWiggle(0.3), 700);
+        spawn(c.x + 30, c.y + 20, 'yarn', '#E5A2F2', 1);
+        say('One more row… and one more…');
+        break;
+      case 'tilapia': // smells fish from the kitchen
+        glance(1, -0.2, 1800);
+        feel('hungry', 1800);
+        spawn(c.x + 60, c.y - 20, 'fish', '#A9D3FF', 2);
+        say('I smell fish. Somewhere. Always.');
+        break;
+      case 'intra': // half midnight, half marmalade: leans both ways
+        feel('think', 2200);
+        tilt(-0.6, 400);
+        setTimeout(() => tilt(0.6, 400), 1300);
+        say('Half of me wants a nap. The other half too.');
+        break;
+      case 'bella': // fluffs up
+        doStretch();
+        setTimeout(doStretch, 650);
+        spawn(c.x, c.y - 40, 'sparkle', '#EDE6F2', 3);
+        say('Fluffed. Perfect.');
+        break;
+      case 'daro': // the big chipped-tooth grin
+        feel('cheer', 1800);
+        doHop(0.8);
+        spawn(c.x, c.y - 40, 'star', '#F6E08F', 2);
+        say('Heh. Nice tooth, right?');
+        break;
+      case 'lily': // escapes off the edge, then comes back
+        Animated.timing(posX, { toValue: stage.w * 0.7, duration: 700, easing: Easing.in(Easing.quad), useNativeDriver: true }).start();
+        fade(0, 700);
+        say('Escaping. Bye!');
+        setTimeout(() => {
+          posXv.current = -stage.w * 0.7;
+          posX.setValue(posXv.current);
+          fade(1, 400);
+          moveMeng(0, 4);
+          say('…and back. You missed me.');
+        }, 1600);
+        break;
+      case 'marble': // nods off mid-sit
+        feel('drowsy', 2600);
+        Animated.sequence([Animated.timing(squash, { toValue: 0.4, duration: 1100, useNativeDriver: true }), Animated.spring(squash, { toValue: 0, useNativeDriver: true, speed: 10, bounciness: 8 })]).start();
+        say('Zzz… huh? I\'m awake. Totally.');
+        break;
+      case 'dyno': // a slow, heavy plop
+        Animated.sequence([Animated.timing(squash, { toValue: 1, duration: 300, useNativeDriver: true }), Animated.delay(800), Animated.spring(squash, { toValue: 0, useNativeDriver: true, speed: 6, bounciness: 4 })]).start();
+        feel('happy', 1800);
+        say('Hm.');
+        break;
+      case 'octocat': // wiggles every tentacle
+        doWiggle(1);
+        setTimeout(() => doWiggle(0.8), 600);
+        spawn(c.x, c.y - 40, 'code', '#A6E8BC', 2);
+        say('Blub! Pushing a commit.');
+        break;
+      default: // MengV1 and anyone new: a happy little hop
+        doHop(1);
+        feel('wave', 1500);
+        say('Still here, since version one!');
+    }
+  };
+  const sigRef = useRef(signature);
+  sigRef.current = signature;
   const fns2 = useRef({ moveMeng, caught, head });
   fns2.current = { moveMeng, caught, head };
 
@@ -974,8 +1269,8 @@ export function MengScreen({ go }: { go: Go }) {
       () =>
         setLine(
           BROTHERS[homeCat] === pick
-            ? `${catById(pick).name} came over! The brothers are playing together 💕`
-            : `${greetLine(pick)} Tap them to say hi back.`,
+            ? `${catById(pick).name} came over to see his brother! Tap ${catById(pick).name} so they can play 💕`
+            : `${greetLine(pick)} Tap them to play together.`,
         ),
       2600,
     );
@@ -990,38 +1285,54 @@ export function MengScreen({ go }: { go: Go }) {
       Animated.spring(visitorHop, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 12 }),
     ]).start();
   };
-  const visitorSpot = () => ({ x: stageO.current.x - root.current.x + stage.w * 0.16, y: stageO.current.y - root.current.y + stage.h * 0.62 });
+  const visitorSpot = () => ({ x: stageO.current.x - root.current.x + stage.w * 0.26, y: stageO.current.y - root.current.y + stage.h * 0.6 });
+  // Tap the visitor: both cats play together for a few seconds, then the visitor waves and heads home.
+  const visitorX = useRef(new Animated.Value(0)).current;
+  const [visitorPlaying, setVisitorPlaying] = useState(false);
   const greetVisitor = () => {
-    if (!visitor) return;
+    if (!visitor || visitorPlaying) return;
     touched();
-    hopVisitor();
+    setVisitorPlaying(true);
+    busy.current = true;
     playSfx('meow');
     buzz('light');
-    const v = visitorSpot();
-    spawn(v.x, v.y, 'heart', '#E0457B', 2);
     const name = catById(visitor).name;
     const lines = brothers
       ? [`${name} and ${MASCOT_NAME} wrestle, then cuddle. Brothers!`, `${name} tags ${MASCOT_NAME}. You're it!`, `The brothers chase each other's tails 🐾`]
-      : [`${name}: "${petLine(visitor)}"`, `${name} rubs against ${MASCOT_NAME}. Best friends!`];
+      : [`${name}: "${petLine(visitor)}"`, `${name} and ${MASCOT_NAME} play tag!`];
     setLine(lines[Math.floor(Math.random() * lines.length)]);
+    const v = visitorSpot();
+    const c = center();
+    [0, 800, 1600].forEach((ms, i) =>
+      setTimeout(() => {
+        hopVisitor();
+        setTimeout(() => doHop(0.9), 350);
+        spawn(i % 2 ? c.x : v.x, (i % 2 ? c.y : v.y) - 10, 'heart', '#E0457B', 2);
+      }, ms),
+    );
+    feel('cheer', 2400);
     setTimeout(() => {
-      doHop(0.8);
-      feel('cheer', 1200);
-    }, 350);
+      setLine(`${name} waves goodbye. See you soon! 👋`);
+      const done = () => {
+        setVisitor(null);
+        setVisitorPlaying(false);
+        busy.current = false;
+        visitorX.setValue(0);
+        moveMeng(0);
+      };
+      if (reduced) return done();
+      Animated.timing(visitorX, { toValue: -stage.w, duration: 1100, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(done);
+    }, 2700);
   };
-  // The brothers play on their own: little hops back and forth, with hearts in between.
+  // While a cat visits, both sit side by side at the same size.
+  const pairSize = Math.min(Math.max(140, Math.min(stage.w * 0.66, stage.h * 0.66, 300)), stage.w * 0.48);
   useEffect(() => {
-    if (!brothers || play || reduced || !stage.w) return;
-    const t = setInterval(() => {
-      if (busy.current) return;
-      hopVisitor();
-      setTimeout(() => doHop(0.9), 380);
-      const v = visitorSpot();
-      setTimeout(() => spawn(v.x + stage.w * 0.18, v.y - 20, 'heart', '#E0457B', 1), 500);
-    }, 3200);
-    return () => clearInterval(t);
+    if (!stage.w) return;
+    visitorX.setValue(0);
+    if (visitor && !play) moveMeng(stage.w * 0.24);
+    else if (!play) moveMeng(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brothers, play, reduced, stage.w]);
+  }, [visitor, play, stage.w]);
 
   const switchRoom = (d: number) => {
     touched();
@@ -1105,7 +1416,7 @@ export function MengScreen({ go }: { go: Go }) {
               </Animated.View>
             </Pressable>
           ) : null}
-          {playK === 'box' ? (
+          {playK === 'box' && !boxNap ? (
             <Pressable
               onPress={scratchBox}
               accessibilityRole="button"
@@ -1128,11 +1439,11 @@ export function MengScreen({ go }: { go: Go }) {
             <Pressable
               onPress={greetVisitor}
               accessibilityRole="button"
-              accessibilityLabel={`${catById(visitor).name} is visiting${brothers ? ` and playing with ${MASCOT_NAME}` : ''}. Tap to say hi`}
-              style={{ position: 'absolute', left: stage.w * 0.01, bottom: stage.h * 0.04, width: mengSz * 0.5, height: mengSz * 0.5 }}
+              accessibilityLabel={`${catById(visitor).name} is visiting. Tap to play together`}
+              style={{ position: 'absolute', left: stage.w * 0.26 - pairSize / 2, bottom: stage.h * 0.04, width: pairSize, height: pairSize }}
             >
-              <Animated.View style={{ transform: [{ translateY: visitorHop.interpolate({ inputRange: [0, 1], outputRange: [0, -18] }) }] }}>
-                <Mascot cat={visitor as CatId} mood={brothers ? 'cheer' : 'wave'} size={mengSz * 0.5} tapToMeow={false} />
+              <Animated.View style={{ transform: [{ translateX: visitorX }, { translateY: visitorHop.interpolate({ inputRange: [0, 1], outputRange: [0, -22] }) }] }}>
+                <Mascot cat={visitor as CatId} mood={visitorPlaying ? 'cheer' : 'wave'} size={pairSize} tapToMeow={false} alive />
               </Animated.View>
             </Pressable>
           ) : null}
@@ -1154,6 +1465,7 @@ export function MengScreen({ go }: { go: Go }) {
             <View ref={mengRef} {...rubResponder.panHandlers} accessible accessibilityRole="button" accessibilityLabel={`${MASCOT_NAME}. Rub or tap to pet her.`}>
               <Animated.View
                 style={{
+                  opacity: ghost,
                   transform: [
                     { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) },
                     { translateX: Animated.add(Animated.add(enter.interpolate({ inputRange: [0, 1], outputRange: [0, 90] }), shake.interpolate({ inputRange: [-1, 1], outputRange: [-5, 5] })), posX) },
@@ -1164,10 +1476,65 @@ export function MengScreen({ go }: { go: Go }) {
                   ],
                 }}
               >
-                <Mascot mood={mood} size={mengSize} blink={blink} chewOpen={chew || antic} tapToMeow={false} look={look} yawn={yawn} alive />
+                <View style={{ opacity: playK === 'hide' ? 0 : 1 }}>
+                  <Mascot mood={mood} size={visitor && !play ? pairSize : mengSize} blink={blink} chewOpen={chew || antic} tapToMeow={false} look={look} yawn={yawn} alive />
+                </View>
               </Animated.View>
             </View>
           </View>
+          {playK === 'box' && boxNap ? (
+            // napping in the box: the box sits in front of her
+            <Pressable
+              onPress={() => petTick(stage.w / 2, stage.h * 0.75)}
+              accessibilityRole="button"
+              accessibilityLabel={`${MASCOT_NAME} is napping in the box. Tap to wake her`}
+              style={{ position: 'absolute', left: stage.w / 2 - mengSize * 0.42, bottom: stage.h * 0.03, width: mengSize * 0.84, height: mengSize * 0.36 }}
+            >
+              <Svg width="100%" height="100%" viewBox="0 0 100 44" preserveAspectRatio="none">
+                <Path d="M3 6 L97 6 L94 42 L6 42 Z" fill="#C98B55" stroke="#1B1420" strokeWidth={3} strokeLinejoin="round" />
+                <Path d="M3 6 L-2 -4 M97 6 L102 -4 M50 6 V42" stroke="#1B1420" strokeWidth={2.5} />
+              </Svg>
+            </Pressable>
+          ) : null}
+          {playK === 'nibble' ? (
+            <Pressable
+              onPress={() => (napping ? petTick(stage.w / 2, stage.h * 0.7) : nibble())}
+              accessibilityRole="button"
+              accessibilityLabel={napping ? `${MASCOT_NAME} is napping on the notes. Tap to wake her` : 'Old notes. Tap for more nibbling'}
+              style={{ position: 'absolute', left: stage.w / 2 - mengSize * 0.2, bottom: stage.h * 0.04 + (napping ? 0 : mengSize * 0.1), width: mengSize * 0.4, height: mengSize * 0.34 }}
+            >
+              <Svg width="100%" height="100%" viewBox="0 0 100 84">
+                <Path d={notesPath(marks)} fill="#FFF8E6" stroke="#1B1420" strokeWidth={3} strokeLinejoin="round" />
+                {[30, 44, 58].map((y) => (
+                  <Path key={y} d={`M14 ${y} H70`} stroke="#8FB3E8" strokeWidth={2.5} />
+                ))}
+                <Path d="M14 18 H50" stroke="#E07A9B" strokeWidth={2.5} />
+              </Svg>
+            </Pressable>
+          ) : null}
+          {playK === 'hide' ? (
+            // hiding in the paper bag: only her paws peek out underneath
+            <Pressable
+              onPress={rustleBag}
+              accessibilityRole="button"
+              accessibilityLabel={`${MASCOT_NAME} is hiding in the paper bag. Tap to rustle it`}
+              style={{ position: 'absolute', left: stage.w / 2 - mengSize * 0.34, bottom: stage.h * 0.04, width: mengSize * 0.68, height: mengSize * 0.78 }}
+            >
+              <Animated.View style={{ flex: 1, transformOrigin: '50% 100%', transform: [{ rotate: boxShake.interpolate({ inputRange: [-1, 1], outputRange: ['-4deg', '4deg'] }) }] }}>
+                <Svg width="100%" height="100%" viewBox="0 0 100 116">
+                  {[30, 62].map((x) => (
+                    <G key={x}>
+                      <Ellipse cx={x + 4} cy={106} rx={13} ry={9} fill={catById(who).look.feet} stroke={catById(who).look.line} strokeWidth={2.5} />
+                      <Path d={`M${x} 104 v5 M${x + 8} 104 v5`} stroke={catById(who).look.line} strokeWidth={1.8} strokeLinecap="round" />
+                    </G>
+                  ))}
+                  <Path d="M10 8 L90 8 L96 102 L4 102 Z" fill="#C9A06E" stroke="#1B1420" strokeWidth={3} strokeLinejoin="round" />
+                  <Path d="M10 8 L18 0 L26 8 L34 0 L42 8 L50 0 L58 8 L66 0 L74 8 L82 0 L90 8" fill="#B98D5C" stroke="#1B1420" strokeWidth={2.5} strokeLinejoin="round" />
+                  <Path d="M30 40 q20 10 40 0" stroke="#8E6A42" strokeWidth={3} fill="none" strokeLinecap="round" />
+                </Svg>
+              </Animated.View>
+            </Pressable>
+          ) : null}
           {play && (playK === 'fling' || playK === 'wand' || playK === 'scurry' || playK === 'flutter') ? (
             <Animated.View
               {...(playK === 'fling' ? yarnResponder.panHandlers : playK === 'wand' ? featherResponder.panHandlers : {})}
@@ -1227,20 +1594,20 @@ export function MengScreen({ go }: { go: Go }) {
             <View style={{ minWidth: 58 }} />
           )}
 
-          <View style={{ flex: 1, alignItems: 'center' }}>
+          <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
             {play ? (
               <RoundBtn icon="box" label="Put away" onPress={endPlay} size={62} a11y="Put the toy away" />
             ) : room === 'bedroom' ? (
               <RoundBtn icon={lightsOff ? 'bulb' : 'moon'} label={lightsOff ? 'Lights on' : 'Lights off'} onPress={toggleLights} size={70} a11y={lightsOff ? 'Turn the lights on' : 'Turn the lights off for a nap'} />
             ) : cur ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'stretch' }}>
                 <RoundBtn icon="back" onPress={() => setIdx((i) => i - 1)} size={42} a11y="Previous item" variant="soft" />
                 <View
                   {...itemResponder.panHandlers}
                   accessible
                   accessibilityRole="button"
-                  accessibilityLabel={`${cur.name}${cur.kind === 'food' ? `, ${inventory[cur.id]} left` : ''}. Tap to give it to Meng, or drag it onto her`}
-                  style={{ alignItems: 'center', minWidth: 92, opacity: drag ? 0.35 : 1 }}
+                  accessibilityLabel={`${cur.name}${cur.kind === 'food' ? `, ${inventory[cur.id]} left` : ''}. Tap to give it to ${MASCOT_NAME}, or drag it onto them`}
+                  style={{ flex: 1, minWidth: 0, alignItems: 'center', opacity: drag ? 0.35 : 1 }}
                 >
                   <Image source={ITEM_ART[cur.id]} style={{ width: 72, height: 72 }} resizeMode="contain" />
                   <Txt v="small" bold center>

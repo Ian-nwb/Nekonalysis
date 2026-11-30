@@ -239,6 +239,12 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  "ToriKit 5.0: Story Mode! The Great Cat Census: travel Metro Manila, battle Chubbs' crew with data questions, and build a party of cats with their own powers",
+  'Meet Marble, the sleepy PUP cat who bites paper, and Dyno, the round craft-shop cat from Robinsons Galleria',
+  'New toys: Old notes and a Paper bag. Cats now scratch or nap on the cardboard box',
+  'Cats can also move into Meng\'s home by clearing places in Story Mode. The first story lives on as the Story Draft',
+  'Renji is now the loudest little brother, always stealing Daro\'s snacks. New adventure and battle music',
+  'Visiting cats are full size and play with your cat when you tap them, cats get a little grumpy if petted too much, the Today tab is now Home, and the item bar no longer overlaps',
   'ToriKit 4.0: cat stories! Meng\'s story with Trisha in 8 chapters, plus a tale for every cat. Turn them off in Me if you just want to learn',
   'Meet Lily, a Siamese escape artist, and every cat now talks in their own personality when you pet them',
   '17 new lessons (385 in total): regression, sampling, SQL dates, Pareto, pandas plots and more',
@@ -475,8 +481,12 @@ export function SettingsScreen({ go }: { go: Go }) {
       <GroupTitle>Your cat</GroupTitle>
       <RowGroup>
         <NavRow icon="paw" title="Cats" value={`${currentCat(state).name}, ${unlockedCats(state).length} of ${CATS.length} unlocked`} onPress={() => go({ name: 'cats' })} />
-        {st.stories ?? true ? <NavRow icon="book" title="Stories" value="The tales of Meng and friends" onPress={() => go({ name: 'stories' })} /> : null}
-        <ToggleRow title="Cat stories" sub="Turn off to keep ToriKit just for learning" value={st.stories ?? true} onChange={(v) => set('stories', v)} />
+        {st.stories ?? true ? <NavRow icon="map" title="Story Mode" value="The Great Cat Census" onPress={() => go({ name: 'world' })} /> : null}
+        {st.stories ?? true ? <NavRow icon="book" title="Story Draft" value="The first story and the cat tales" onPress={() => go({ name: 'stories' })} /> : null}
+        <ToggleRow title="Story Mode and Story Draft" sub="Turn off to keep ToriKit just for learning" value={st.stories ?? true} onChange={(v) => set('stories', v)} />
+        {st.stories ?? true ? (
+          <ToggleRow title="Story Mode map" sub={(st.storyView ?? (st.textScale >= 1.5 ? 'list' : 'map')) === 'map' ? 'Showing the map. Off shows a list' : 'Showing a list. On shows the map'} value={(st.storyView ?? (st.textScale >= 1.5 ? 'list' : 'map')) === 'map'} onChange={(v) => set('storyView', v ? 'map' : 'list')} />
+        ) : null}
         <NavRow icon="trophy" title="Achievements" value={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} onPress={() => go({ name: 'achievements' })} />
       </RowGroup>
 
@@ -504,6 +514,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         <ToggleRow title="Background music" sub={st.music ? `Playing: ${track}` : 'Off'} value={st.music} onChange={(v) => set('music', v)} />
         <NavRow icon="music" title="Track" value={track} onPress={() => setPanel('track')} />
         <NavRow icon="speaker" title="Music volume" value={`${Math.round(st.musicVolume * 100)}%`} onPress={() => setPanel('volume')} />
+        <ToggleRow title="Adventure and battle music" sub="Story Mode's own tunes. Off keeps your study track playing" value={st.storyMusic ?? true} onChange={(v) => set('storyMusic', v)} />
         <ToggleRow title="Sound effects" value={st.sounds} onChange={(v) => set('sounds', v)} />
         <ToggleRow title="Meng's meows and purrs" value={st.meows} onChange={(v) => set('meows', v)} />
         <ToggleRow title="Vibration" value={st.haptics} onChange={(v) => set('haptics', v)} />

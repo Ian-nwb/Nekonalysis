@@ -1,12 +1,13 @@
 """Generates Tori's original study-music loops (assets/music/*.mp3).
 
-Usage: python3 scripts/make-music.py [track ...]   (tracks: cozy rain sunny; default all)
+Usage: python3 scripts/make-music.py [track ...]   (tracks: cozy rain sunny adventure battle boss party win nap; default all)
+Story Mode tracks: adventure, battle, boss and party are loops; win and nap are short one-shot stings.
 Needs numpy and ffmpeg. Every loop wraps seamlessly (reverb tails and notes wrap to the start).
 """
 import numpy as np, wave, sys, subprocess, os, tempfile
 
 SR = 32000
-NOTE = {'C': -9, 'C#': -8, 'D': -7, 'Eb': -6, 'E': -5, 'F': -4, 'F#': -3, 'G': -2, 'Ab': -1, 'A': 0, 'Bb': 1, 'B': 2}
+NOTE = {'C': -9, 'C#': -8, 'D': -7, 'Eb': -6, 'E': -5, 'F': -4, 'F#': -3, 'G': -2, 'Ab': -1, 'G#': -1, 'A': 0, 'Bb': 1, 'B': 2}
 N = lambda name: 440.0 * 2 ** ((NOTE[name[:-1]] + 12 * (int(name[-1]) - 4)) / 12)
 
 
@@ -141,11 +142,107 @@ SPECS = {
               [(0, 'E5', 1), (1, 'G5', 1), (2, 'A5', 2), (4, 'G5', 1), (5, 'E5', 1), (6, 'D5', 2), (8, 'C5', 1), (9, 'D5', 1), (10, 'E5', 2), (12, 'G5', 1), (13, 'E5', 1), (14, 'D5', 2)]),
 }
 
+# ---------- Story Mode: adventure, battle, boss, party loops + win/nap stings ----------
+def marimba(f, dur, vel=0.3):
+    n = int(SR * dur); t = np.arange(n) / SR
+    return vel * (np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * f * 4 * t) * np.exp(-t * 30)) * np.exp(-t * 7) * np.minimum(1, t / 0.002)
+
+
+def square(f, dur, vel=0.2):
+    # soft, band-limited square (odd harmonics only), chiptune-lite
+    n = int(SR * dur); t = np.arange(n) / SR
+    y = sum(np.sin(2 * np.pi * f * k * t) / k for k in (1, 3, 5, 7) if f * k < 9000)
+    return vel * y * env(n, 0.005, 0.15, 0.55, 0.05)
+
+
+def brass(f, dur, vel=0.2):
+    n = int(SR * dur); t = np.arange(n) / SR
+    y = sum(np.sin(2 * np.pi * f * k * t) * (0.7 ** k) for k in range(1, 7)) * (1 - np.exp(-t * 18))
+    return vel * y * env(n, 0.04, 0.4, 0.7, 0.1)
+
+
+def clap(rng, vel=0.1):
+    n = int(SR * 0.16); t = np.arange(n) / SR
+    burst = sum(np.exp(-np.maximum(t - d, 0) * 120) * (t >= d) for d in (0, 0.01, 0.02))
+    return vel * bandpass(rng.standard_normal(n), 900, 5000) * (burst + np.exp(-t * 20) * 0.5)
+
+
+def shaker(rng, vel=0.03):
+    n = int(SR * 0.08); t = np.arange(n) / SR
+    return vel * bandpass(rng.standard_normal(n), 5000, 11000) * np.sin(np.pi * t / t[-1])
+
+
+def story_track(rng, style):
+    bpm = {'adventure': 100, 'battle': 126, 'boss': 126, 'party': 112}[style]
+    beat = 60 / bpm; bar = 4 * beat
+    prog = {
+        'adventure': [['G2', 'B3', 'D4', 'G4'], ['C3', 'C4', 'E4', 'G4'], ['E2', 'B3', 'E4', 'G4'], ['D2', 'A3', 'D4', 'F#4']],
+        'battle': [['C2', 'C4', 'E4', 'G4'], ['A2', 'A3', 'C4', 'E4'], ['F2', 'A3', 'C4', 'F4'], ['G2', 'B3', 'D4', 'G4']],
+        'boss': [['A2', 'A3', 'C4', 'E4'], ['F2', 'A3', 'C4', 'F4'], ['D2', 'A3', 'D4', 'F4'], ['E2', 'G#3', 'B3', 'E4']],
+        'party': [['F2', 'A3', 'C4', 'F4'], ['Bb2', 'Bb3', 'D4', 'F4'], ['G2', 'Bb3', 'D4', 'G4'], ['C3', 'C4', 'E4', 'G4']],
+    }[style]
+    hook = {
+        'adventure': ['D5', 'E5', 'G5', 'A5', 'G5', 'E5', 'D5', 'B4'],
+        'battle': ['G5', 'E5', 'G5', 'C6', 'A5', 'G5', 'E5', 'D5'],
+        'boss': ['E5', 'C5', 'E5', 'A5', 'G#5', 'E5', 'B4', 'E5'],
+        'party': ['C5', 'F5', 'A5', 'C6', 'A5', 'G5', 'F5', 'G5'],
+    }[style]
+    L = int(SR * bar * len(prog) * 2)
+    mus = np.zeros(L); drums = np.zeros(L)
+    for rep in range(2):
+        for ci, ch in enumerate(prog):
+            notes = [N(x) for x in ch]; tb = (rep * len(prog) + ci) * bar
+            if style == 'adventure':
+                arp = notes[1:] + [notes[2] * 2]
+                for q in range(8): place(mus, pluck(arp[(q * 3) % len(arp)], beat * 0.7, 0.12), tb + q * beat / 2)
+                place(mus, marimba(notes[1] * 2, beat, 0.1), tb + 1.5 * beat); place(mus, marimba(notes[3] * 2, beat, 0.08), tb + 3.5 * beat)
+                place(mus, bass(notes[0], beat * 1.5, 0.3), tb); place(mus, bass(notes[0] * 1.5, beat * 0.8, 0.22), tb + 2 * beat)
+                for q in range(8): place(drums, shaker(rng, 0.035 if q % 2 else 0.022), tb + q * beat / 2)
+                place(drums, kick(0.28), tb); place(drums, kick(0.2), tb + 2 * beat)
+            else:
+                lead = brass if style == 'party' else square
+                for k, f in enumerate(notes[1:]): place(mus, lead(f, beat * 0.45, 0.05), tb + k * beat * 0.5 + (0 if style == 'party' else 2 * beat) * (k > 1))
+                for q in range(4):
+                    place(mus, bass(notes[0], beat * 0.45, 0.3), tb + q * beat); place(mus, bass(notes[0] * 2, beat * 0.4, 0.18), tb + q * beat + beat / 2)
+                    place(drums, kick(0.42 if q in (0, 2) else 0.25 if style == 'boss' else 0), tb + q * beat)
+                    if q in (1, 3): place(drums, clap(rng, 0.11), tb + q * beat)
+                    place(drums, hat(rng, 0.03), tb + q * beat + beat / 2)
+                if style == 'boss' and ci == 0: place(mus, bass(notes[0] / 2, beat * 0.9, 0.35), tb); place(mus, bass(notes[0] / 2, beat * 0.9, 0.35), tb + beat)  # dun dun
+        # the hook: 2 bars, played in the first and third bar of each pass
+        for half in (0, 2):
+            t0 = (rep * len(prog) + half) * bar
+            inst = {'adventure': pluck, 'battle': square, 'boss': square, 'party': brass}[style]
+            for k, nm in enumerate(hook): place(mus, inst(N(nm), beat * 0.9, 0.1 if style != 'adventure' else 0.13), t0 + k * beat)
+    x = reverb(mus, rng, 1.6, 0.22) + drums * 0.9
+    x = lowpass(x, 9000, 1500)
+    return x / np.max(np.abs(x)) * 0.6
+
+
+def sting(rng, style):
+    if style == 'win':
+        bpm = 132; beat = 60 / bpm; L = int(SR * 4.2); x = np.zeros(L)
+        for k, nm in enumerate(['C5', 'E5', 'G5', 'C6']): seg = brass(N(nm), beat * 0.5, 0.18); i = int(k * beat / 2 * SR); x[i:i + len(seg)] += seg
+        t0 = int(2 * beat * SR)
+        for nm in ['C4', 'E4', 'G4', 'C5', 'E5']: seg = brass(N(nm), 2.4, 0.12); x[t0:t0 + len(seg)] += seg[:L - t0]
+        seg = clap(rng, 0.12); x[t0:t0 + len(seg)] += seg
+    else:  # nap: sleepy descending lullaby with a little yawn
+        L = int(SR * 3.4); x = np.zeros(L)
+        for k, nm in enumerate(['G5', 'E5', 'C5', 'G4']): seg = marimba(N(nm), 1.2, 0.2); i = int(k * 0.45 * SR); x[i:i + len(seg)] += seg[:L - i]
+        n = int(SR * 1.2); t = np.arange(n) / SR; f = 520 - 260 * t / t[-1]
+        yawn = 0.08 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / t[-1]); i = int(2.0 * SR); x[i:i + n] += yawn[:L - i]
+    x = x * np.minimum(1, (len(x) - np.arange(len(x))) / (0.3 * SR))
+    return x / np.max(np.abs(x)) * 0.6
+
+
+STORY = ['adventure', 'battle', 'boss', 'party', 'win', 'nap']
+SEEDS = {'cozy': 7, 'rain': 11, 'sunny': 5, 'adventure': 21, 'battle': 22, 'boss': 23, 'party': 24, 'win': 25, 'nap': 26}
+
+
 if __name__ == '__main__':
     out_dir = os.path.join(os.path.dirname(__file__), '..', 'assets', 'music')
-    for name in sys.argv[1:] or list(SPECS):
-        rng = np.random.default_rng({'cozy': 7, 'rain': 11, 'sunny': 5}[name])
-        x = track(rng, *SPECS[name], name)
+    for name in sys.argv[1:] or list(SPECS) + STORY:
+        rng = np.random.default_rng(SEEDS[name])
+        x = track(rng, *SPECS[name], name) if name in SPECS else sting(rng, name) if name in ('win', 'nap') else story_track(rng, name)
         with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
             with wave.open(tmp.name, 'w') as w:
                 w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes())

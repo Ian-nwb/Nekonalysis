@@ -10,8 +10,23 @@ export const TRACKS = [
 ] as const;
 export type TrackId = (typeof TRACKS)[number]['id'];
 
+// Story Mode loops and stings (not in the study-music picker).
+export const STORY_TRACKS = {
+  adventure: require('../assets/music/adventure.mp3'),
+  battle: require('../assets/music/battle.mp3'),
+  boss: require('../assets/music/boss.mp3'),
+  party: require('../assets/music/party.mp3'),
+} as const;
+export const STINGS = { win: require('../assets/music/win.mp3'), nap: require('../assets/music/nap.mp3') } as const;
+export type StoryTrackId = keyof typeof STORY_TRACKS;
+
 let player: AudioPlayer | null = null;
 let current = '';
+/** the study track she picked, restored when she leaves Story Mode */
+let studyTrack = 'cozy';
+let scene: StoryTrackId | null = null;
+let storyOn = true;
+let sting: AudioPlayer | null = null;
 let volume = 0.3;
 let on = false;
 let ducked = false;
@@ -34,19 +49,46 @@ function sync() {
   } catch {}
 }
 
-export function setMusic(enabled: boolean, track: string, vol: number) {
+function load(id: string) {
+  if (id === current) return;
+  try {
+    player?.remove();
+    const src = id in STORY_TRACKS ? STORY_TRACKS[id as StoryTrackId] : (TRACKS.find((x) => x.id === id) ?? TRACKS[0]).src;
+    player = createAudioPlayer(src);
+    player.loop = true;
+    current = id;
+  } catch {}
+}
+
+const wanted = () => (scene && storyOn ? scene : studyTrack);
+
+export function setMusic(enabled: boolean, track: string, vol: number, story = true) {
   on = enabled;
   volume = vol;
-  try {
-    if (enabled && track !== current) {
-      player?.remove();
-      const t = TRACKS.find((x) => x.id === track) ?? TRACKS[0];
-      player = createAudioPlayer(t.src);
-      player.loop = true;
-      current = t.id;
-    }
-  } catch {}
+  studyTrack = track;
+  storyOn = story;
+  if (enabled) load(wanted());
   sync();
+}
+
+/** Story Mode screens call this on focus; null goes back to the study track. */
+export function playScene(id: StoryTrackId | null) {
+  scene = id;
+  if (on) load(wanted());
+  sync();
+}
+
+/** A one-shot sting (win or nap): the loop dips while it plays. */
+export function playSting(id: keyof typeof STINGS) {
+  if (!on) return;
+  try {
+    sting?.remove();
+    sting = createAudioPlayer(STINGS[id]);
+    sting.volume = Math.min(1, volume * 1.6);
+    duckMusic(true);
+    sting.play();
+    setTimeout(() => duckMusic(false), id === 'win' ? 4200 : 3400);
+  } catch {}
 }
 
 export function duckMusic(v: boolean) {

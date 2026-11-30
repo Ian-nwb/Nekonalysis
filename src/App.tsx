@@ -33,7 +33,10 @@ import { SheetScreen, VaultScreen } from './screens/Vault';
 import { AppProvider, resolveTheme, useApp } from './state';
 import { setHapticsEnabled } from './haptics';
 import { setAnimationsEnabled } from './motion';
-import { setMusic } from './music';
+import { playScene, setMusic } from './music';
+import { BattleScreen } from './screens/Battle';
+import { LocationScreen } from './screens/StoryLocation';
+import { WorldScreen } from './screens/World';
 import { preloadSfx, setMeowsEnabled, setSfxEnabled } from './sfx';
 import { runQuery } from './sql/db';
 import { ErrorBoundary, LoadingScreen } from './screens/Loading';
@@ -82,12 +85,14 @@ function Root() {
   useEffect(() => setHapticsEnabled(state.settings.haptics), [state.settings.haptics]);
   useEffect(() => setAnimationsEnabled(state.settings.animations), [state.settings.animations]);
   useEffect(
-    () => setMusic(state.settings.music, state.settings.musicTrack, state.settings.musicVolume),
-    [state.settings.music, state.settings.musicTrack, state.settings.musicVolume],
+    () => setMusic(state.settings.music, state.settings.musicTrack, state.settings.musicVolume, state.settings.storyMusic ?? true),
+    [state.settings.music, state.settings.musicTrack, state.settings.musicVolume, state.settings.storyMusic],
   );
 
   const go = (r: Route) => {
     stopSpeaking();
+    // leaving Story Mode goes back to the study track
+    if (r.name !== 'world' && r.name !== 'location' && r.name !== 'battle') playScene(null);
     setRoute(r);
   };
 
@@ -95,6 +100,9 @@ function Root() {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (route.name === 'home' || !state.onboarded) return false;
+      // a battle asks before leaving (its own handler)
+      if (route.name === 'battle') return false;
+      if (route.name === 'location') return go({ name: 'world' }), true;
       go(route.name === 'sheet' ? { name: 'vault' } : route.name === 'guide' ? { name: 'settings' } : route.name === 'reader' || route.name === 'study' ? { name: 'library' } : { name: 'home' });
       return true;
     });
@@ -203,6 +211,15 @@ function Root() {
         break;
       case 'story':
         screen = <StoryScreen key={route.id} id={route.id} go={go} />;
+        break;
+      case 'world':
+        screen = <WorldScreen go={go} />;
+        break;
+      case 'location':
+        screen = <LocationScreen key={route.id + (route.after ?? '')} id={route.id} after={route.after} go={go} />;
+        break;
+      case 'battle':
+        screen = <BattleScreen key={`${route.id}-${route.nonce ?? 0}`} id={route.id} go={go} />;
         break;
       case 'playground':
         screen = (

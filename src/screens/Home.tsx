@@ -27,6 +27,7 @@ import { ACHIEVEMENTS, earnedIds } from '../achievements';
 import { storiesOn, unreadOpen } from '../storyLogic';
 import { Go } from '../nav';
 import { useApp } from '../state';
+import { CENSUS_TOTAL, censusCount, story } from '../storyMode';
 import { radii, space } from '../theme';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -211,7 +212,10 @@ export function HomeScreen({ go }: { go: Go }) {
           <Tile icon="bug" title="Bug Book" sub={bugCount ? `${bugCount} to squash` : 'Nothing to squash'} tint={TINTS.peach} onPress={() => go({ name: 'bugbook' })} />
           <Tile icon="paw" title="Cats" sub={`${unlockedCats(state).length} of ${CATS.length} unlocked`} tint={TINTS.pink} onPress={() => go({ name: 'cats' })} />
           {storiesOn(state) ? (
-            <Tile icon="book" title="Stories" sub={unreadOpen(state) ? `${unreadOpen(state)} to read` : 'The tales of Meng and friends'} tint={TINTS.pink} onPress={() => go({ name: 'stories' })} />
+            <>
+              <Tile icon="map" title="Story Mode" sub={story(state).started ? `Census ${censusCount(state)} of ${CENSUS_TOTAL}` : "New: start at Trisha's House"} tint={TINTS.lavender} onPress={() => go({ name: 'world' })} />
+              <Tile icon="book" title="Story Draft" sub={unreadOpen(state) ? `${unreadOpen(state)} new pages` : 'The first story and the cat tales'} tint={TINTS.pink} onPress={() => go({ name: 'stories' })} />
+            </>
           ) : null}
           <Tile icon="bolt" title="Shortcuts trainer" sub="Sheets and Excel speed tricks" tint={TINTS.sky} onPress={() => go({ name: 'review', items: shortcutItems(), then: null, mode: 'shortcuts' })} />
           <Tile icon="trophy" title="Achievements" sub={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} tint={TINTS.butter} onPress={() => go({ name: 'achievements' })} />

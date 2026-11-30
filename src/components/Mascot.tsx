@@ -13,7 +13,7 @@ import { BRAND, space } from '../theme';
 // clearly at any zoom level. With `alive`, her tail, ears, paws and little extras move on their own.
 export const MASCOT_NAME = 'Meng';
 
-export type Mood = 'happy' | 'wave' | 'think' | 'cheer' | 'sleep' | 'encourage' | 'purr' | 'eat' | 'love' | 'hungry' | 'dizzy' | 'scratch';
+export type Mood = 'happy' | 'wave' | 'think' | 'cheer' | 'sleep' | 'encourage' | 'purr' | 'eat' | 'love' | 'hungry' | 'dizzy' | 'scratch' | 'angry' | 'drowsy';
 
 const PLUM = '#1B1420';
 const WHITE = '#FFFDF9';
@@ -35,6 +35,8 @@ const useLook = () => useContext(LookCtx);
 // Chibi style: a big round mochi head, big shiny eyes, a little "w" smile, blush, toe-bean paws.
 const HEAD = 'M34 108 C34 68 62 50 100 50 C138 50 166 68 166 108 C166 142 138 158 100 158 C62 158 34 142 34 108Z';
 const TOM_LIFT = 'translate(0 -14)'; // tomcats stand taller: head and ears sit higher
+// Round cats (chonk): fuller cheeks, but a normal face and ears.
+const HEAD_CHONK = 'M26 112 C26 68 60 50 100 50 C140 50 174 68 174 112 C174 148 144 164 100 164 C56 164 26 148 26 112Z';
 // Tomcats: a wider, heavier head with big jowls.
 const HEAD_TOM = 'M24 114 C22 72 58 54 100 54 C142 54 178 72 176 114 C175 146 146 164 100 164 C54 164 25 146 24 114Z';
 const EYE_DARK = '#2A1F2E';
@@ -135,7 +137,7 @@ const Body = () => {
   return (
     <>
       <Shade id={g} />
-      <Ellipse cx={100} cy={L.tom ? 164 : L.fluff ? 170 : 172} rx={L.tom ? 58 : L.fluff ? 56 : 50} ry={L.tom ? 32 : L.fluff ? 27 : 24} fill={`url(#${g})`} stroke={L.line} strokeWidth={4} />
+      <Ellipse cx={100} cy={L.tom ? 164 : L.fluff || L.chonk ? 169 : 172} rx={L.tom ? 58 : L.chonk ? 64 : L.fluff ? 56 : 50} ry={L.tom ? 32 : L.chonk ? 31 : L.fluff ? 27 : 24} fill={`url(#${g})`} stroke={L.line} strokeWidth={4} />
       {L.patches === 'calico' ? <Path d="M118 152 q28 2 30 20 q-14 10 -30 4 z" fill={ORANGE} /> : null}
       {L.patches === 'cap' ? <Path d="M120 152 q30 0 30 20 q-14 10 -30 4 z" fill={L.cap ?? L.earL} /> : null}
       {L.patches === 'tortie' ? (
@@ -162,6 +164,14 @@ const Body = () => {
 };
 const EarLeft = () => {
   const L = useLook();
+  if (L.tallEars)
+    // big, tall ears (Marble)
+    return (
+      <G transform={undefined}>
+        <Path d="M42 84 Q30 14 54 6 Q78 18 98 56Z" fill={L.earL} stroke={L.line} strokeWidth={4} strokeLinejoin="round" />
+        <Path d="M54 72 Q47 30 57 22 Q72 34 86 58Z" fill={L.innerEar} />
+      </G>
+    );
   if (L.retro) return <V1EarLeft />;
   if (L.fluff && !L.plainEars)
     // big, tall Maine Coon ears: lynx tufts on the tips and long fur growing out of them
@@ -192,6 +202,14 @@ const EarLeft = () => {
 };
 const EarRight = () => {
   const L = useLook();
+  if (L.tallEars)
+    // big, tall ears (Marble)
+    return (
+      <G transform={'translate(200 0) scale(-1 1)'}>
+        <Path d="M42 84 Q30 14 54 6 Q78 18 98 56Z" fill={L.earR} stroke={L.line} strokeWidth={4} strokeLinejoin="round" />
+        <Path d="M54 72 Q47 30 57 22 Q72 34 86 58Z" fill={L.innerEar} />
+      </G>
+    );
   if (L.retro) return <V1EarRight />;
   if (L.fluff && !L.plainEars)
     // big, tall Maine Coon ears: lynx tufts on the tips and long fur growing out of them
@@ -236,6 +254,15 @@ function Markings() {
       <>
         <Path d="M10 30 L190 30 L190 124 Q164 112 146 98 Q120 88 110 70 Q100 56 90 70 Q80 88 54 98 Q36 112 10 124Z" fill={L.cap ?? L.earL} />
         {L.stripe ? <Path d="M80 56 q3 8 1 15 M120 56 q-3 8 -1 15 M68 64 q4 6 3 12 M132 64 q-4 6 -3 12" stroke={L.stripe} strokeWidth={4} fill="none" strokeLinecap="round" /> : null}
+      </>
+    );
+  if (L.patches === 'earpatch')
+    // ginger patches around the ears, white face (Dyno)
+    return (
+      <>
+        <Ellipse cx={62} cy={64} rx={26} ry={17} fill={L.cap ?? L.earR} transform="rotate(-18 62 64)" />
+        <Ellipse cx={142} cy={62} rx={32} ry={20} fill={L.cap ?? L.earR} transform="rotate(16 142 62)" />
+        <Ellipse cx={100} cy={56} rx={10} ry={6} fill={L.cap ?? L.earR} opacity={0.7} />
       </>
     );
   if (L.patches === 'points')
@@ -295,6 +322,47 @@ function Markings() {
   return null;
 }
 
+/** Sleepy lids over both eyes: about half closed (lower with `low`). */
+function HalfLids({ eyeY, low }: { eyeY: number; low?: boolean }) {
+  const L = useLook();
+  const y = eyeY + (low ? 4 : 0);
+  return (
+    <>
+      {[72, 128].map((x) => (
+        <React.Fragment key={x}>
+          {/* the lid covers just the top of the eye, so markings around it stay */}
+          <Path d={`M${x - 16} ${y} A16 18 0 0 1 ${x + 16} ${y} Q${x} ${y - 4} ${x - 16} ${y}Z`} fill={L.fur} stroke={L.line} strokeWidth={2} />
+          <Path d={`M${x - 17} ${y} Q${x} ${y - 4} ${x + 17} ${y}`} stroke={L.line} strokeWidth={4} fill="none" strokeLinecap="round" />
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
+/** Extra face markings: forehead stripes, a crown spot, a nose-bridge mask with whisker dots. */
+function FaceMarks() {
+  const L = useLook();
+  return (
+    <>
+      {L.brow && L.browStyle === 'streaks' ? (
+        <Path d="M88 54 q2 10 0 20 M96 52 q1 12 0 24 M104 52 q-1 12 0 24 M112 54 q-2 10 0 20 M64 88 q9 -7 18 -3 M118 85 q9 -4 18 3" stroke={L.brow} strokeWidth={4} fill="none" strokeLinecap="round" />
+      ) : null}
+      {L.brow && L.browStyle === 'arcs' ? (
+        <Path d="M56 92 q15 -13 30 -4 M114 88 q15 -9 30 4 M100 62 v16" stroke={L.brow} strokeWidth={5} fill="none" strokeLinecap="round" />
+      ) : null}
+      {L.crownSpot ? <Ellipse cx={80} cy={58} rx={7} ry={5} fill={L.crownSpot} /> : null}
+      {L.noseMask ? (
+        <>
+          <Path d="M95 82 Q100 78 105 82 L109 117 Q100 126 91 117Z" fill={L.noseMask} opacity={0.85} />
+          {[[84, 131], [79, 137], [116, 131], [121, 137]].map(([x, y]) => (
+            <Circle key={`${x}${y}`} cx={x} cy={y} r={1.8} fill={L.noseMask} />
+          ))}
+        </>
+      ) : null}
+    </>
+  );
+}
+
 function Eye({ x, y, lx, ly }: { x: number; y: number; lx: number; ly: number }) {
   const L = useLook();
   return (
@@ -312,7 +380,7 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
   const L = useLook();
   const g = useGid('h');
   if (L.retro) return <V1Head mood={mood} blink={blink} chewOpen={chewOpen} look={look} yawn={yawn} clip={clip} />;
-  const HD = L.tom ? HEAD_TOM : L.fluff ? HEAD_COON : HEAD;
+  const HD = L.tom ? HEAD_TOM : L.fluff ? HEAD_COON : L.chonk ? HEAD_CHONK : HEAD;
   const closed = mood === 'cheer' || mood === 'purr' || mood === 'eat' || blink || yawn;
   const lx = Math.max(-1, Math.min(1, look.x)) * 4;
   const ly = Math.max(-1, Math.min(1, look.y)) * 4;
@@ -337,6 +405,7 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
       <Path d={HD} fill={`url(#${g})`} />
       <G clipPath={`url(#${clip})`}>
         <Markings />
+        <FaceMarks />
       </G>
       {/* cheek fluff */}
       <Path d={L.fluff || L.tom ? 'M0 0' : 'M36 118 l-8 4 l9 3 M164 118 l8 4 l-9 3'} stroke={L.line} strokeWidth={3} fill="none" strokeLinejoin="round" />
@@ -353,6 +422,13 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
           <Path d={heart(72, 104, 1.25)} fill="#E0457B" stroke={L.line} strokeWidth={2.5} />
           <Path d={heart(128, 104, 1.25)} fill="#E0457B" stroke={L.line} strokeWidth={2.5} />
         </>
+      ) : mood === 'drowsy' ? (
+        // half awake: both eyes half open, lids drooping
+        <>
+          <Eye x={72} y={eyeY} lx={lx} ly={ly} />
+          <Eye x={128} y={eyeY} lx={lx} ly={ly} />
+          <HalfLids eyeY={eyeY} low />
+        </>
       ) : closed ? (
         <>
           <Path d="M60 112 q12 -14 24 0" {...lid} />
@@ -367,7 +443,13 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
         <>
           <Eye x={72} y={eyeY} lx={lx} ly={ly} />
           <Eye x={128} y={eyeY} lx={lx} ly={ly} />
-          {L.tom ? (
+          {mood === 'angry' ? (
+            // grumpy brows slanting down to the middle
+            <Path d={`M54 ${eyeY - 24} L88 ${eyeY - 14} M146 ${eyeY - 24} L112 ${eyeY - 14}`} stroke={L.lid} strokeWidth={6} strokeLinecap="round" />
+          ) : null}
+          {L.lids === 'half' ? (
+            <HalfLids eyeY={eyeY} />
+          ) : L.tom || L.lids ? (
             // heavy, laid-back lids: the cool tomcat look
             <>
               <Path d={`M52 ${eyeY - 22} H92 V${eyeY - 6} Q72 ${eyeY - 11} 52 ${eyeY - 6}Z M108 ${eyeY - 22} H148 V${eyeY - 6} Q128 ${eyeY - 11} 108 ${eyeY - 6}Z`} fill={L.fur} />
@@ -377,6 +459,9 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
         </>
       )}
 
+      {L.glasses && mood !== 'sleep' ? (
+        <Path d="M54 108 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M110 108 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M90 106 q10 -6 20 0" stroke="#C9B8F0" strokeWidth={3} fill="none" />
+      ) : null}
       {/* blush */}
       <Ellipse cx={52} cy={130} rx={12} ry={7} fill="#F58BB0" opacity={mood === 'purr' || mood === 'love' ? 0.75 : 0.45} />
       <Ellipse cx={148} cy={130} rx={12} ry={7} fill="#F58BB0" opacity={mood === 'purr' || mood === 'love' ? 0.75 : 0.45} />
@@ -409,6 +494,8 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
         </>
       ) : mood === 'cheer' || mood === 'love' ? (
         <Path d="M89 130 q11 16 22 0 q-11 4 -22 0 z" fill={MOUTH_PINK} stroke={L.ink} strokeWidth={3} strokeLinejoin="round" />
+      ) : mood === 'angry' ? (
+        <Path d="M90 137 q10 -8 20 0" {...ink} strokeWidth={3.5} />
       ) : mood === 'think' ? (
         <Circle cx={100} cy={134} r={4} fill="none" stroke={L.ink} strokeWidth={3} />
       ) : sleeping ? (
@@ -485,6 +572,7 @@ const Foot = ({ cx }: { cx: number }) => {
     <>
       <Path d={pawPath(cx, 181, w)} fill={L.feet} stroke={L.line} strokeWidth={3.5} strokeLinejoin="round" />
       <Path d={toeLines(cx, 181, w)} stroke={L.line} strokeWidth={2.2} strokeLinecap="round" />
+      {L.pawSpot && cx > 100 ? <Ellipse cx={cx + 4} cy={189} rx={5.5} ry={4} fill={L.pawSpot} /> : null}
       {L.fluff ? <Path d={`M${cx - 6} 197 l-2 3 M${cx} 198 v3 M${cx + 6} 197 l2 3`} stroke={L.line} strokeWidth={2} strokeLinecap="round" /> : null}
     </>
   );
@@ -558,6 +646,10 @@ function Extras({ mood }: { mood: Mood }) {
           <Polygon points="24,40 29,52 42,54 32,62 35,75 24,68 13,75 16,62 6,54 19,52" fill={BRAND} stroke={PLUM} strokeWidth={2.5} />
           <Polygon points="176,30 180,40 190,41 182,48 185,58 176,52 167,58 170,48 162,41 172,40" fill={BRAND} stroke={PLUM} strokeWidth={2.5} />
         </>
+      ) : null}
+      {mood === 'angry' ? (
+        // a little cartoon anger mark
+        <Path d="M160 26 q8 8 0 16 M184 26 q-8 8 0 16 M164 22 q8 -8 16 0 M164 46 q8 8 16 0" stroke="#E0457B" strokeWidth={4.5} fill="none" strokeLinecap="round" />
       ) : null}
       {mood === 'scratch' ? (
         <SvgText x={136} y={34} fontSize={20} fontWeight="900" fill={BRAND} stroke={PLUM} strokeWidth={1.2}>scritch!</SvgText>
@@ -760,7 +852,13 @@ export function Mascot({
   alive = false,
   paws = true,
   cat,
+  lookOverride,
+  name,
 }: {
+  /** draw a one-off look (Story Mode NPCs) instead of a cat from CATS */
+  lookOverride?: CatLook;
+  /** name used in the accessibility label with lookOverride */
+  name?: string;
   /** draw her paws and arms (off when something else draws them, e.g. the peek card) */
   paws?: boolean;
   mood?: Mood;
@@ -786,9 +884,14 @@ export function Mascot({
   const c = cat ? catById(cat) : currentCat(state);
 
   return (
-    <LookCtx.Provider value={c.look}>
+    <LookCtx.Provider value={lookOverride ?? c.look}>
     <Animated.View style={popStyle(v)}>
-      <Pressable disabled={!tapToMeow} onPress={() => playSfx('meow')} accessibilityRole="imagebutton" accessibilityLabel={`${c.name} the cat. Tap to say hi.`}>
+      <Pressable
+        disabled={!tapToMeow}
+        onPress={() => playSfx('meow')}
+        accessibilityRole={tapToMeow ? 'imagebutton' : 'image'}
+        accessibilityLabel={tapToMeow ? `${lookOverride ? name ?? 'A cat' : c.name} the cat. Tap to say hi.` : `${lookOverride ? name ?? 'A cat' : c.name} the cat`}
+      >
         {alive ? (
           <AliveCat size={size} face={face} />
         ) : (
