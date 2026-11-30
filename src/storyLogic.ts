@@ -4,6 +4,7 @@ import { AppState } from './state';
 
 /** Is this story open to read? Main chapters open with lessons; tales open with their cats. */
 export function storyOpen(s: AppState, st: Story) {
+  if (s.unlockAll) return true;
   if (st.kind === 'main') return lessonsDone(s) >= (st.lessons ?? 0);
   return (st.needs ?? [st.cat]).every((id) => isUnlocked(s, catById(id)));
 }

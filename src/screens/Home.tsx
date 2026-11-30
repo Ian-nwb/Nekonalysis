@@ -17,7 +17,7 @@ import {
   liteItems,
   nextLesson,
   practiceItems,
-  stageBeaten,
+  sheetOpen,
   warmupItems,
   weakLessons,
   weekStart,
@@ -68,7 +68,7 @@ export function HomeScreen({ go }: { go: Go }) {
   const mon = weekStart(dayStr());
   const week = DAY_LETTERS.map((_, i) => addDays(mon, i));
   const bugCount = Object.keys(state.bugs).length;
-  const sheets = STAGES.filter((s) => stageBeaten(state, s.n)).length;
+  const sheets = STAGES.filter((s) => sheetOpen(state, s.n)).length;
   const stage = next ? STAGES.find((s) => s.n === next.stage) : undefined;
   const stageLessons = next ? lessonsInStage(next.stage) : [];
   const stageDone = stageLessons.filter((l) => state.completed.includes(l.id)).length;

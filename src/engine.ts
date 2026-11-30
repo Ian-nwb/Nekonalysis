@@ -281,6 +281,8 @@ export function liteItems(s: AppState): ReviewItem[] {
 
 // ---------- Stage bosses & cheat sheets ----------
 export const bossOf = (stage: number) => lessonsInStage(stage).find((l) => /boss/i.test(l.title));
+/** A stage's cheat sheet is open: its boss is beaten (or the secret code is on). */
+export const sheetOpen = (s: AppState, stage: number) => !!s.unlockAll || stageBeaten(s, stage);
 export const stageBeaten = (s: AppState, stage: number) => {
   const b = bossOf(stage);
   return !!b && s.completed.includes(b.id);

@@ -242,7 +242,7 @@ export const catById = (id: string | undefined) => CATS.find((c) => c.id === id)
 /** The v4 rule (lessons, streak, bosses…) is met. */
 export const mainRuleMet = (s: AppState, c: Cat) => !c.unlock || c.unlock.progress(s)[0] >= c.unlock.progress(s)[1];
 /** Unlocked at home by the v4 rule OR its Story Mode beat, whichever comes first. Never re-locks. */
-export const isUnlocked = (s: AppState, c: Cat) => mainRuleMet(s, c) || (c.alt?.done(s) ?? false);
+export const isUnlocked = (s: AppState, c: Cat) => !!s.unlockAll || mainRuleMet(s, c) || (c.alt?.done(s) ?? false);
 // Story Mode progress, read straight from the save (no import of storyMode.ts, to avoid a cycle).
 export function storyStarted(s: AppState) {
   return !!s.storyMode?.started;

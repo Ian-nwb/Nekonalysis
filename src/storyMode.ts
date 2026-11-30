@@ -20,6 +20,7 @@ export const censusCount = (s: AppState) => (isCleared(s, 'trisha') ? 1 : 0) + c
 export const CENSUS_TOTAL = 12;
 
 export function locationOpen(s: AppState, id: LocationId) {
+  if (s.unlockAll) return true;
   if (id === 'trisha') return true;
   if (id === 'ian') return citiesCleared(s) === CITY_IDS.length;
   return isCleared(s, 'trisha');

@@ -80,6 +80,8 @@ export type AppState = {
   visitedRepo?: boolean;
   /** cat stories: story id → furthest page read (0-based) */
   storiesRead?: Record<string, number>;
+  /** secret code mode: every cat, lesson, cheat sheet, story and place is open (progress itself is untouched) */
+  unlockAll?: boolean;
   /** Story Mode ("The Great Cat Census"): separate from lessons, streaks and XP */
   storyMode?: StoryModeState;
 };

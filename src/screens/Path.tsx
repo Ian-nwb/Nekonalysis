@@ -6,7 +6,7 @@ import { Mascot } from '../components/Mascot';
 import { BigButton, Card, Kicker, ProgressBar, Screen, Txt } from '../components/ui';
 import { lessonsInStage, STAGES } from '../content';
 import { Lesson } from '../content/types';
-import { accuracy, canStartNew, nextLesson, ReviewItem, shuffle, stageBeaten } from '../engine';
+import { accuracy, canStartNew, nextLesson, ReviewItem, sheetOpen, shuffle, stageBeaten } from '../engine';
 import { useReducedMotion } from '../motion';
 import { Go } from '../nav';
 import { useApp } from '../state';
@@ -135,6 +135,14 @@ export function PathScreen({ go }: { go: Go }) {
               playable = true;
               isCurrent = true;
               status = 'Up next';
+            } else if (state.unlockAll) {
+              // secret code: every lesson is open
+              icon = n.boss ? 'crown' : 'play';
+              fill = colors.surface;
+              fg = colors.accent;
+              border = colors.accent;
+              playable = true;
+              status = 'Open';
             } else if (isNext) {
               icon = 'moon';
               status = 'Unlocks tomorrow';
@@ -152,7 +160,7 @@ export function PathScreen({ go }: { go: Go }) {
               border = colors.accent;
             }
           } else {
-            const ok = stageBeaten(state, stage);
+            const ok = sheetOpen(state, stage);
             icon = ok ? 'sheet' : 'box';
             label = 'Cheat sheet';
             playable = ok;

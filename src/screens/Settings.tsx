@@ -12,6 +12,7 @@ import { ACHIEVEMENTS, earnedIds } from '../achievements';
 
 const REPO_URL = 'https://github.com/Ian-nwb/ToriKit';
 import { GUIDES } from '../guides';
+import { PET_ITEMS } from '../pet';
 import { Go } from '../nav';
 import { TRACKS } from '../music';
 import { REMINDER_TIMES, testNotification } from '../reminders';
@@ -239,6 +240,7 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'ToriKit 5.0.2: small fixes',
   "ToriKit 5.0.1: the Story Mode map is a clear trail from Trisha's House in Taguig down to Ian's House in Malabon, the final stop",
   'Every place has its own picture behind the battle, leaving a battle asks in the game\'s own style, and the music no longer overlaps',
   "Expen is now the silent stray who turns up by Trisha's gate, and Marble speaks plain English",
@@ -377,6 +379,46 @@ function RemindersPanel() {
 
 const PREFIX = 'TORI-BACKUP:';
 
+// The secret code: everything opens (cats, lessons, cheat sheets, stories, places, toys). Entering it again locks it back.
+const SECRET = '08112026';
+function SecretCode() {
+  const { state, setState, colors } = useApp();
+  const [code, setCode] = useState('');
+  const [msg, setMsg] = useState<string | null>(null);
+  const size = type.body * state.settings.textScale;
+  const on = !!state.unlockAll;
+  const submit = () => {
+    if (code.trim() !== SECRET) return setMsg("That code doesn't match. Try again.");
+    setState((s) => ({
+      ...s,
+      unlockAll: !s.unlockAll,
+      // the toys stay yours either way
+      pet: s.unlockAll ? s.pet : { ...s.pet, toys: PET_ITEMS.filter((x) => x.kind === 'toy').map((x) => x.id) },
+    }));
+    setCode('');
+    setMsg(on ? 'Locked again. Everything is back to normal.' : 'Everything is unlocked! Every cat, lesson, cheat sheet, story and place is open. 💜');
+  };
+  return (
+    <Card tone="hero" style={{ gap: space.sm }}>
+      <Kicker icon="sparkle">Secret code</Kicker>
+      <Txt>{on ? 'Everything is unlocked. Enter the code again to lock it back.' : 'Have a secret code? Enter it here.'}</Txt>
+      <TextInput
+        value={code}
+        onChangeText={setCode}
+        placeholder="Code"
+        placeholderTextColor={colors.textMuted}
+        keyboardType="number-pad"
+        secureTextEntry
+        accessibilityLabel="Secret code"
+        onSubmitEditing={submit}
+        style={{ minHeight: 56, fontSize: size, color: colors.text, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 2, borderRadius: radius, padding: 12 }}
+      />
+      <BigButton label={on ? 'Lock again' : 'Unlock'} icon={on ? 'lock' : 'sparkle'} variant="primary" onPress={submit} disabled={!code.trim()} />
+      {msg ? <Txt bold>{msg}</Txt> : null}
+    </Card>
+  );
+}
+
 function BackupPanel() {
   const { state, setState, colors } = useApp();
   const [code, setCode] = useState('');
@@ -446,6 +488,7 @@ export function SettingsScreen({ go }: { go: Go }) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const st = state.settings;
   const version = Constants.expoConfig?.version ?? '';
+  const [taps, setTaps] = useState(0);
   const track = TRACKS.find((t) => t.id === st.musicTrack)?.name ?? TRACKS[0].name;
   const sizeIdx = Math.max(0, TEXT_SCALES.indexOf(st.textScale));
   const themeName = st.theme === 'dark' ? 'Cozy dark' : st.theme === 'light' ? 'Warm light' : 'Follows my phone';
@@ -573,10 +616,15 @@ export function SettingsScreen({ go }: { go: Go }) {
       ) : null}
 
       <View style={{ alignItems: 'center', gap: 2, paddingVertical: space.md }}>
-        <Txt bold center>ToriKit, version {version}</Txt>
+        {/* tap the version line 5 times to show the secret code box */}
+        <Pressable onPress={() => setTaps((n) => n + 1)} accessibilityRole="text" style={{ minHeight: 48, justifyContent: 'center' }}>
+          <Txt bold center>ToriKit, version {version}</Txt>
+        </Pressable>
         <Txt v="small" center color={colors.textMuted}>Made with love for Tori 💜🐾</Txt>
         <Txt v="small" center color={colors.textMuted}>Works offline. Your progress stays on this phone.</Txt>
       </View>
+
+      {taps >= 5 || state.unlockAll ? <SecretCode /> : null}
 
       <Sheet visible={panel !== null} title={panel ? PANEL_TITLES[panel] : ''} onClose={() => setPanel(null)}>
         {panel === 'name' ? <NamePanel /> : null}

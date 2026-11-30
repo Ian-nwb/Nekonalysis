@@ -5,14 +5,14 @@ import { View } from 'react-native';
 import { MascotSays } from '../components/Mascot';
 import { BigButton, Card, Kicker, ListenButton, Screen, TopBar, Txt } from '../components/ui';
 import { SHEETS } from '../content/cheatsheets';
-import { bossOf, stageBeaten } from '../engine';
+import { bossOf, sheetOpen } from '../engine';
 import { Go } from '../nav';
 import { useApp } from '../state';
 import { BRAND } from '../theme';
 
 export function VaultScreen({ go }: { go: Go }) {
   const { state } = useApp();
-  const unlocked = SHEETS.filter((s) => stageBeaten(state, s.stage)).length;
+  const unlocked = SHEETS.filter((s) => sheetOpen(state, s.stage)).length;
   return (
     <Screen>
       <TopBar onBack={() => go({ name: 'home' })} />
@@ -21,7 +21,7 @@ export function VaultScreen({ go }: { go: Go }) {
         <Txt>Beat a stage's boss level to unlock its one-page cheat sheet. {unlocked} of {SHEETS.length} unlocked so far.</Txt>
       </MascotSays>
       {SHEETS.map((sh) => {
-        const open = stageBeaten(state, sh.stage);
+        const open = sheetOpen(state, sh.stage);
         return (
           <BigButton
             key={sh.stage}
