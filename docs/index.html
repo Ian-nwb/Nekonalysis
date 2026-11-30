@@ -89,6 +89,9 @@
   section.night p { color: #E6DCEB; }
 
   /* video */
+  .trailer-lead { font-size: 1.25rem; color: var(--muted); max-width: 46rem; margin: 10px auto 0; }
+  .trailer-tags { list-style: none; padding: 0; margin: 18px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 52rem; }
+  .trailer-tags li { background: #fff; border: 3px solid #E3CDEA; border-radius: 999px; padding: 6px 16px; font: 800 1.05rem Nunito, sans-serif; color: var(--plum); }
   .promo { width: 100%; max-width: 980px; display: block; margin: 28px auto 0; border-radius: 26px; background: #000; aspect-ratio: 16 / 9; box-shadow: 0 30px 80px rgba(27, 20, 32, .35); border: 4px solid #fff; }
 
   /* feature rows */
@@ -182,7 +185,11 @@
   <section id="video" class="center">
     <div class="wrap">
       <span class="eyebrow">See it in action</span>
-      <h2>90 seconds with ToriKit</h2>
+      <h2>Watch the trailer</h2>
+      <p class="trailer-lead">A quick tour of everything in ToriKit 5: bite-size lessons and games, real SQL, the Shortcuts trainer, and the new Story Mode, where Meng and her friends take on Chubbs' Alpha Report across Metro Manila. Every shot is the real app.</p>
+      <ul class="trailer-tags" aria-label="In the trailer">
+        <li>Today's dose</li><li>Real SQL</li><li>Lesson games</li><li>Shortcuts trainer</li><li>Story Mode</li><li>Battles</li><li>Party powers</li><li>Meng's home</li><li>Marble and Dyno</li><li>19 cats</li>
+      </ul>
       <video class="promo" controls playsinline preload="metadata" poster="promo-poster.jpg">
         <source src="tori-promo.mp4" type="video/mp4">
         Your browser can't play this video. <a href="tori-promo.mp4">Download it instead</a>.
@@ -227,7 +234,7 @@
         <div class="copy">
           <span class="eyebrow">New: Story Mode</span>
           <h2>The Great Cat Census</h2>
-          <p>Chubbs has posted his Alpha Report all over Metro Manila, and every page is a different data mistake. Travel from SM North EDSA to Robinsons Manila, take it apart with real data questions, and meet new cats along the way. Battles have 3 hearts and no timers; running out just means Meng takes a nap.</p>
+          <p>Chubbs has posted his Alpha Report all over Metro Manila, and every page is a different data mistake. Follow the trail from Trisha's House in Taguig, through malls, parks and campuses, all the way to Ian's House in Malabon for the final showdown. Every place has its own scene, from the Cubao arcade to the bay at sunset. Take each page apart with real data questions and meet new cats along the way. Battles have 3 hearts and no timers; running out just means Meng takes a nap.</p>
           <span class="bubble">Just want to learn? Story Mode switches off in one tap.</span>
         </div>
         <div class="phone"><img src="shots/story-battle.webp" alt="A Story Mode battle: Meng against one of Chubbs' crew, with 3 hearts" loading="lazy"><img class="badge" src="items/notes.png" alt=""></div>
