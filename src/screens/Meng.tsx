@@ -537,7 +537,7 @@ export function MengScreen({ go }: { go: Go }) {
       // napping on a toy: Marble needs three taps, everyone else just one
       if (who === 'marble' && ++napTaps.current < 3) {
         feel('drowsy', 1400);
-        setLine('Ayaw umalis.');
+        setLine("Not moving. This spot is mine.");
         return;
       }
       napTaps.current = 0;
@@ -801,13 +801,13 @@ export function MengScreen({ go }: { go: Go }) {
         playSfx('boing');
         if (who === 'marble') napOn();
       }, 500);
-      setLine(who === 'marble' ? 'Zzz… from inside the bag. Ayaw umalis.' : "You can't see me. Tap the bag 🛍️");
+      setLine(who === 'marble' ? 'Zzz… from inside the bag. Not moving.' : "You can't see me. Tap the bag 🛍️");
     } else if (who === 'marble' || Math.random() < 0.5) {
       // the box: a nap (always for Marble) or a scratch, 50/50
       setBoxNap(true);
       moveMeng(0);
       setTimeout(napOn, 500);
-      setLine(who === 'marble' ? 'This box is mine now. Ayaw umalis.' : 'A box… perfect for a nap. Zzz 📦');
+      setLine(who === 'marble' ? 'This box is mine now. Not moving.' : 'A box… perfect for a nap. Zzz 📦');
     } else {
       moveMeng(-mengSz * 0.2);
       setTimeout(scratchBox, 450);
@@ -834,7 +834,7 @@ export function MengScreen({ go }: { go: Go }) {
         clearInterval(t);
         setChew(false);
         playSfx('purr');
-        if (whoRef.current === 'marble') setTimeout(() => (playRef.current === 'nibble' ? (napOn(), setLine('Zzz… on my notes. Ayaw umalis.')) : null), 900);
+        if (whoRef.current === 'marble') setTimeout(() => (playRef.current === 'nibble' ? (napOn(), setLine('Zzz… on my notes. Not moving.')) : null), 900);
         else setLine(['Chomp. Delicious homework.', 'Tastes like a quiz.', 'Crunchy paper! More!'][Math.floor(Math.random() * 3)]);
       }
     }, 300);

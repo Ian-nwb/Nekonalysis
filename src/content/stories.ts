@@ -131,10 +131,10 @@ export const STORIES: Story[] = [
     p('He knows every alley, every fence and which bakery throws out the best crumbs.', ['dost'], 'happy'),
     p('He visits Trisha\'s garden every evening. He says it\'s "for business". The business is naps.', ['dost'], 'sleep'),
   ] },
-  { id: 'tale-expen', kind: 'tale', cat: 'expen', title: 'Expen: ???', pages: [
-    p('Nobody knows where Expen came from. One day he was simply there, sitting on the bookshelf.', ['expen'], 'think'),
+  { id: 'tale-expen', kind: 'tale', cat: 'expen', title: 'Expen: The cat by the gate', pages: [
+    p("Nobody knows where Expen lives. Some days he's simply there, sitting by the gate of Trisha's house. Other days, he isn't.", ['expen'], 'think'),
     p('He is huge, fluffy and silent. His ear tufts twitch when something important is about to happen.', ['expen'], 'happy'),
-    p('Some nights he sits by the window for hours, watching the stars as if he is counting them.', ['expen'], 'sleep'),
+    p('Some nights he sits on the wall outside for hours, watching the stars as if he is counting them. By morning he is gone.', ['expen'], 'sleep'),
     p('Maybe he is. Maybe he\'s a data analyst too.', ['expen'], 'encourage'),
   ] },
   { id: 'tale-chubbs', kind: 'tale', cat: 'chubbs', title: 'Chubbs: Alpha of the alleys', pages: [
@@ -184,9 +184,9 @@ export const STORIES: Story[] = [
     p('Locked window? Opened. Closed door? Opened. Box with the lid taped shut? Somehow, opened.', ['lily'], 'cheer'),
     p('She always comes back by dinner, though. Escaping is fun. Coming home is better.', ['lily'], 'love'),
   ] },
-  { id: 'tale-marble', kind: 'tale', cat: 'marble', title: 'Marble: Ayaw umalis sa bag', pages: [
+  { id: 'tale-marble', kind: 'tale', cat: 'marble', title: 'Marble: Not leaving the bag', pages: [
     p('Marble is a PUP campus cat. Her favorite place in the world is whichever student bag is closest.', ['marble'], 'sleep'),
-    p('Students try to pick up their bags after class. Marble does not move. "Ayaw umalis," they sigh. She refuses to leave.', ['marble'], 'drowsy'),
+    p('Students try to pick up their bags after class. Marble does not move. "She is not leaving," they sigh. She never does.', ['marble'], 'drowsy'),
     p("She bites the corner off everyone's notes. The students just write around the bite marks while she purrs through every class.", ['marble'], 'eat'),
   ] },
   { id: 'tale-dyno', kind: 'tale', cat: 'dyno', title: 'Dyno: The yarn supplier', pages: [

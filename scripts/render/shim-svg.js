@@ -12,7 +12,7 @@ const mk = (tag) => (p) => {
   if (rotation != null) a.transform = `rotate(${rotation} ${origin})`;
   return React.createElement(tag, a, children);
 };
-module.exports = new Proxy({}, { get: (_, k) => k === '__esModule' ? true : k === 'default' ? mk('svg') : mk({ Text: 'text', RadialGradient: 'radialGradient', ClipPath: 'clipPath' }[k] || k.toLowerCase()) });
+module.exports = new Proxy({}, { get: (_, k) => k === '__esModule' ? true : k === 'default' ? mk('svg') : mk({ Text: 'text', RadialGradient: 'radialGradient', LinearGradient: 'linearGradient', ClipPath: 'clipPath' }[k] || k.toLowerCase()) });
 const P = module.exports;
 module.exports = { __esModule: true, default: P.default };
-for (const k of ['Circle','ClipPath','Defs','Ellipse','G','Path','Polygon','RadialGradient','Stop','Text','Rect','Line']) module.exports[k] = P[k];
+for (const k of ['Circle','ClipPath','Defs','Ellipse','G','Path','Polygon','RadialGradient','LinearGradient','Stop','Text','Rect','Line']) module.exports[k] = P[k];

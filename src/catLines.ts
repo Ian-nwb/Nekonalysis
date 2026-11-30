@@ -36,7 +36,7 @@ export const CAT_LINES: Record<string, CatLines> = {
   },
   expen: {
     pet: ['…', 'You found the spot. Interesting.', 'Some secrets are meant to be purred, not told.'],
-    greet: ['Expen appears. Nobody saw him come in.', 'Expen watches from the shadows, then blinks slowly.'],
+    greet: ['Expen appears by the gate again. Nobody saw him come.', 'Expen wanders in from the street, sits, and blinks slowly.'],
   },
   chubbs: {
     pet: ['The alpha of the street allows this.', 'I ruled every alley on this block. Now I rule your lap.', 'Scritch the boss properly. Yes. Good.', "Don't tell the street cats the alpha purrs."],
@@ -75,7 +75,7 @@ export const CAT_LINES: Record<string, CatLines> = {
     pet: ['Five more minutes.', "I'm not sleeping. I'm guarding the bag.", 'Purr… zzz… purr.', 'Mm. Scritches are allowed. Waking up is not.'],
     greet: ['Marble shuffles in, still half asleep, with a corner of paper in her mouth.', 'Marble: "Is that paper? Give."'],
     food: ['Mm. Not as good as paper. Still good.', '*chew chew* …zzz.'],
-    angry: ['Mrrf! Let a cat sleep!', 'Ayaw umalis. Also, ayaw ng more pets.'],
+    angry: ['Mrrf! Let a cat sleep!', 'Not moving. Also, no more pets.'],
   },
   dyno: {
     pet: ['Hm.', 'Fine. You may continue.', "Don't tell Bella I liked that.", 'Slower. Slower. Yes.'],

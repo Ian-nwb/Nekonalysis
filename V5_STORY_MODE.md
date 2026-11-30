@@ -111,7 +111,7 @@ Every recruited cat gives a power. **Each power can be used once per visit.** A 
 | Sushi + Bella | Yarn Tangle | Swap the question for a new one from the pool |
 | Dost + Intra | Night Shift | Eats two wrong options (choice / blank / odd) |
 | Lori | Warm Lap | Heal 1 heart (max 3) |
-| Marble | Won't Budge | Undo the last wrong answer: heart back, retry that question ("Ayaw umalis.") |
+| Marble | Won't Budge | Undo the last wrong answer: heart back, retry that question |
 | Dyno | Supply Run | Refills one party power already used this visit |
 | Lily | Great Escape | Safety net, always armed: the first time hearts would hit 0 this visit, escape with 1 heart instead; show "Lily pulled you out!" |
 | Expen | ??? | Random good effect from the list above. Says "…" |
@@ -235,7 +235,7 @@ New file `src/storyNpcs.ts`.
 Reference photo: `docs/ref/marble.jpg`. Look at it before drawing her. Draw her in the same style as the other cats in `cats.ts` / `Mascot.tsx`.
 
 - **id** `marble`, **name** Marble. Add `'marble'` to `CatId` and a `CATS` entry.
-- **Blurb:** "A PUP campus cat who sleeps on bags, bites papers and refuses to leave. Ayaw umalis sa bag."
+- **Blurb:** "A PUP campus cat who sleeps on bags, bites papers and refuses to leave."
 - **Personality:** loves two things, **sleeping** and **biting paper** (notes, receipts, lists, homework corners). Sleepy, stubborn, sweet.
 - **Look** (from the photo):
   - Body and face mostly **soft white** (`#F4EFE9`, slightly warm), with a faint **grey-tabby wash** on her back and shoulders.
@@ -250,9 +250,9 @@ Reference photo: `docs/ref/marble.jpg`. Look at it before drawing her. Draw her 
 - **Home quirks:**
   - She **sleeps more**: when idle, she drifts to `sleep` sooner than other cats, and tapping only half-wakes her (one eye open, then back to sleep).
   - New toy in `pet.ts`: `{ id: 'notes', name: 'Old notes', kind: 'toy', cost: 4, full: 0, happy: 35, icon: <paper icon>, play: 'nibble', line: 'Chomp. Chomp. Delicious homework.' }`. Add `'nibble'` to `PlayKind`: the cat holds the paper and bites the corner, and the paper gets small bite marks (`itemArt.ts`). Any cat can play it; **Marble gets +15 extra happiness** and her own line ("Paper. My favorite. Don't tell anyone.").
-  - With the box or the bag/notes out, Marble naps on it and won't move ("Ayaw umalis.") until she's tapped three times.
+  - With the box or the bag/notes out, Marble naps on it and won't move until she's tapped three times.
 - **Story Draft tale**, added to `stories.ts` (opens when she's unlocked):
-  `{ id: 'tale-marble', kind: 'tale', cat: 'marble', title: 'Marble: Ayaw umalis sa bag', pages: [...] }` with 3 pages: she naps on students' bags at PUP; nobody can make her leave; she bites the corner off everyone's notes, and the students just write around the bite marks while she purrs through every class.
+  `{ id: 'tale-marble', kind: 'tale', cat: 'marble', title: 'Marble: Not leaving the bag', pages: [...] }` with 3 pages: she naps on students' bags at PUP; nobody can make her leave; she bites the corner off everyone's notes, and the students just write around the bite marks while she purrs through every class.
 - `catLines.ts`: add Marble lines in the same voice as the others (sleepy, stubborn, sweet, paper-obsessed), e.g. "Five more minutes." / "Is that paper? Give." / "I'm not sleeping. I'm guarding the bag."
 
 ## 5c. New cat: Dyno

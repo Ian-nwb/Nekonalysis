@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
-import { Icon } from '../components/Icon';
+import Svg, { Path } from 'react-native-svg';
+import { Icon, IconName } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { PartySheet, PawStars, StoryCat } from '../components/story';
 import { BigButton, Card, Kicker, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
@@ -12,6 +12,16 @@ import { useApp } from '../state';
 import { CENSUS_TOTAL, censusCount, loc, locationOpen, lockReason, partyOf } from '../storyMode';
 import { maxWidth, radii, space } from '../theme';
 
+// The trail, top to bottom: the start, then each area of Metro Manila, then the finale.
+const AREAS: { name: string; icon: IconName; ids: string[] }[] = [
+  { name: 'Start: Taguig', icon: 'home', ids: ['trisha'] },
+  { name: 'North', icon: 'map', ids: ['smnorth', 'cubao'] },
+  { name: 'Manila', icon: 'map', ids: ['nu', 'pup', 'arroceros', 'robinsons'] },
+  { name: 'Ortigas', icon: 'map', ids: ['galleria', 'megamall'] },
+  { name: 'South', icon: 'map', ids: ['oneayala', 'moa', 'bicutan'] },
+  { name: 'Finale: Malabon', icon: 'crown', ids: ['ian'] },
+];
+
 /** Story Mode world: a tall stylized map of Metro Manila, or the same places as one column of cards. */
 export function WorldScreen({ go }: { go: Go }) {
   const { state, setState, colors } = useApp();
@@ -19,8 +29,8 @@ export function WorldScreen({ go }: { go: Go }) {
   const [party, setParty] = useState(false);
   const view = state.settings.storyView ?? (state.settings.textScale >= 1.5 ? 'list' : 'map');
   const members = partyOf(state);
-  // Ian's House only shows up once Tilapia tells them where Chubbs hides
-  const places = LOCATIONS.filter((l) => l.id !== 'ian' || locationOpen(state, 'ian'));
+  // every place shows, Ian's House last (locked until the census is done)
+  const places = LOCATIONS;
   const count = censusCount(state);
   useEffect(() => playScene('adventure'), []);
   const setView = (v: 'map' | 'list') => setState((s) => ({ ...s, settings: { ...s.settings, storyView: v } }));
@@ -56,12 +66,11 @@ export function WorldScreen({ go }: { go: Go }) {
     );
   };
 
-  // ---------- map ----------
+  // ---------- map: a winding trail, top to bottom, grouped by area ----------
   const W = Math.min(width, maxWidth) - space.lg * 2;
-  const H = Math.round(2100 * Math.max(1, state.settings.textScale));
-  const pin = (l: Location) => {
+  const stop = (l: Location, i: number) => {
     const { st, open, label } = status(l);
-    const cw = W * 0.46;
+    const right = i % 2 === 1;
     return (
       <Pressable
         key={l.id}
@@ -69,13 +78,11 @@ export function WorldScreen({ go }: { go: Go }) {
         accessibilityRole="button"
         accessibilityLabel={`${l.name}. ${label}.${!open ? ` ${lockReason(l.id)}.` : ''}`}
         style={({ pressed }) => ({
-          position: 'absolute',
-          left: l.x * W - cw / 2,
-          top: l.y * H,
-          width: cw,
+          alignSelf: right ? 'flex-end' : 'flex-start',
+          width: '64%',
           minHeight: 96,
           alignItems: 'center',
-          padding: space.xs,
+          padding: space.sm,
           borderRadius: radii.card,
           borderWidth: 2,
           borderColor: open && !st.cleared ? colors.accent : colors.border,
@@ -83,12 +90,44 @@ export function WorldScreen({ go }: { go: Go }) {
           gap: 2,
         })}
       >
-        <View style={{ opacity: open ? 1 : 0.5 }}>{open ? face(l, 64) : <Icon name="lock" size={40} color={colors.textMuted} />}</View>
+        <View style={{ opacity: open ? 1 : 0.5 }}>{open ? face(l, 72) : <Icon name="lock" size={44} color={colors.textMuted} />}</View>
         <Txt bold center>{l.name}</Txt>
         <Txt v="small" center color={colors.textMuted}>{label}</Txt>
         {st.cleared ? <PawStars n={st.best} /> : null}
       </Pressable>
     );
+  };
+  // the dashed trail between two stops, from one side to the other
+  const trail = (i: number) => {
+    const inner = W - space.md * 2;
+    const a = inner * 0.32;
+    const b = inner * 0.68;
+    const [x1, x2] = i % 2 === 0 ? [a, b] : [b, a];
+    return (
+      <Svg key={`t${i}`} width={inner} height={40} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Path d={`M${x1} 0 C${x1} 22 ${x2} 18 ${x2} 40`} stroke={colors.brand} strokeWidth={5} strokeDasharray="10 8" fill="none" strokeLinecap="round" />
+      </Svg>
+    );
+  };
+  const trailMap = () => {
+    const out: React.ReactNode[] = [];
+    let n = 0;
+    for (const g of AREAS) {
+      const ls = g.ids.map((id) => places.find((p) => p.id === id)).filter(Boolean) as Location[];
+      if (!ls.length) continue;
+      out.push(
+        <View key={g.name} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'center', marginTop: n ? space.xs : 0 }}>
+          <Icon name={g.icon} size={22} color={colors.accent} />
+          <Txt v="small" bold color={colors.accent}>{g.name}</Txt>
+        </View>,
+      );
+      ls.forEach((l, k) => {
+        if (k > 0) out.push(trail(n - 1));
+        out.push(stop(l, n));
+        n++;
+      });
+    }
+    return out;
   };
 
   return (
@@ -122,18 +161,7 @@ export function WorldScreen({ go }: { go: Go }) {
       {view === 'list' ? (
         places.map(card)
       ) : (
-        <View style={{ width: W, height: H + 140 * state.settings.textScale, alignSelf: 'center' }}>
-          <Svg width={W} height={H + 140 * state.settings.textScale} style={{ position: 'absolute' }}>
-            <Rect x={0} y={0} width={W} height={H + 140 * state.settings.textScale} rx={radii.hero} fill={colors.surfaceHi} />
-            {/* Manila Bay, on the west */}
-            <Path d={`M0 ${H * 0.36} Q${W * 0.1} ${H * 0.55} 0 ${H * 0.78}Z`} fill={colors.brandSoft} />
-            {/* the Pasig river, west to east */}
-            <Path d={`M0 ${H * 0.4} C${W * 0.3} ${H * 0.36} ${W * 0.45} ${H * 0.46} ${W * 0.6} ${H * 0.42} S${W * 0.9} ${H * 0.5} ${W} ${H * 0.47}`} stroke={colors.brand} strokeWidth={10} fill="none" strokeLinecap="round" opacity={0.6} />
-            {/* EDSA, north to south */}
-            <Path d={`M${W * 0.5} 0 C${W * 0.62} ${H * 0.25} ${W * 0.58} ${H * 0.55} ${W * 0.5} ${H}`} stroke={colors.border} strokeWidth={6} fill="none" strokeDasharray="14 10" />
-          </Svg>
-          {places.map(pin)}
-        </View>
+        <View style={{ backgroundColor: colors.surfaceHi, borderRadius: radii.hero, padding: space.md, gap: 4 }}>{trailMap()}</View>
       )}
       <PartySheet visible={party} onClose={() => setParty(false)} party={members} />
     </Screen>

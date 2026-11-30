@@ -128,7 +128,7 @@ export const CATS: Cat[] = [
   {
     id: 'expen',
     name: 'Expen',
-    blurb: 'A big, fluffy black Maine Coon with a lion mane, ear tufts and copper eyes. A gentle giant.',
+    blurb: "A big, fluffy black Maine Coon who turns up near Trisha's house at random. Nobody knows where he lives, or where he goes.",
     alt: { label: 'Clear SM North EDSA in Story Mode', done: (s) => storyCleared(s, 'smnorth') },
     unlock: { label: 'Beat 3 boss levels', progress: (s) => [bossesBeaten(s), 3] },
     look: { fur: '#231E27', shade: '#18141B', earL: '#231E27', earR: '#231E27', innerEar: '#5E4256', tail: '#231E27', feet: '#231E27', patches: 'none', collar: '#7ED6B0', iris: '#E39A4B', nose: '#3A2F3F', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, fluff: '#3D3444', muzzle: '#4A3F53' },
@@ -215,7 +215,7 @@ export const CATS: Cat[] = [
   {
     id: 'marble',
     name: 'Marble',
-    blurb: 'A PUP campus cat who sleeps on bags, bites papers and refuses to leave. Ayaw umalis sa bag.',
+    blurb: 'A PUP campus cat who sleeps on bags, bites papers and refuses to leave.',
     alt: { label: 'Clear PUP Manila in Story Mode', done: (s) => storyCleared(s, 'pup') },
     unlock: { label: 'Finish 35 lessons', progress: (s) => [lessonsDone(s), 35] },
     look: { fur: '#F4EFE9', shade: '#E3DCD5', earL: '#E8A764', earR: '#E8A764', innerEar: '#F4B9B5', tail: '#E8A764', feet: '#F4EFE9', patches: 'cap', cap: '#E8A764', collar: '#E0883A', iris: '#B9C26A', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, brow: '#3D3330', browStyle: 'streaks', crownSpot: '#2B2230', tallEars: true, lids: 'half' },

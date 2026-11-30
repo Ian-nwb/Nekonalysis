@@ -155,7 +155,7 @@ export const STORY_QUESTIONS: Record<PoolId, StoryQ[]> = {
     [mc('First step of any cleaning job?', ['Keep a copy of the raw list', 'Delete the blanks', 'Make a chart', 'Remove the header'], 'Raw data stays untouched.'), 'Protect the original.'],
     [bl('Remove extra spaces from text with ___.', ['TRIM', 'PROPER', 'SUM'], 'TRIM trims.'), 'Trim the edges.'],
     [chartpick('After cleaning, who actually got the most votes?', 'Clean votes', [['Meng', 14], ['Chubbs', 1], ['Marble', 9], ['Lori', 7]], 'Meng', 'Meng: 14. Chubbs: 1, his own.'), 'Clean data, real winner.'],
-    [chartpick('Which day did Marble nap on the most bags?', 'Bags napped on', [['Mon', 5], ['Tue', 3], ['Wed', 8], ['Thu', 6]], 'Wed', 'Wednesday: 8 bags. Ayaw umalis.'), 'Tallest bar.'],
+    [chartpick('Which day did Marble nap on the most bags?', 'Bags napped on', [['Mon', 5], ['Tue', 3], ['Wed', 8], ['Thu', 6]], 'Wed', 'Wednesday: 8 bags. She refused to leave every one.'), 'Tallest bar.'],
     [sort('Drop, fill or flag?', ['Drop the row', 'Fill a value', 'Flag as unknown'], [['A 100% duplicate row', 0], ['Naps blank on a holiday (should be 0)', 1], ['Vote with the name bitten off', 2]], 'The reason it\'s missing decides the fix.'), 'Why is it missing?'],
     [match('Match the cleaning tool.', [['TRIM', 'Extra spaces'], ['PROPER', 'Capitals'], ['Remove duplicates', 'Repeated rows'], ['Text to columns', 'Split one cell']], 'Each mess has a tool.'), 'Read the problem.'],
     [tf('Cleaning: true or false?', [['"Chubbs" and "chubbs " can be the same cat', true], ['Deleting blanks is always right', false], ['Write down every change you make', true]], 'Clean carefully and keep notes.'), 'Think before deleting.'],

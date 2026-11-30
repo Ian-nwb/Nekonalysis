@@ -18,9 +18,10 @@ const p = (cats: CatId[] | string, mood: Mood, text: string, when?: ScenePage['w
 
 export const SCENES: Record<SceneId, ScenePage[]> = {
   prologue: [
-    p(['meng'], 'sleep', "Trisha's house is the quietest house in Manila. Meng likes it that way."),
+    p(['meng'], 'sleep', "Trisha's house is the quietest house in Taguig. Meng likes it that way."),
     p(['orangina'], 'eat', 'Orangina is in the pantry, testing snacks "for quality." Again.'),
     p(['tuxedo'], 'think', 'Tuxedo is in the hallway, politely lost. In his own home. Again.'),
+    p(['expen'], 'think', "And sometimes a huge, shaggy black cat appears by the gate. He never says a word, and he's gone before anyone can ask his name."),
     p(['meng'], 'think', 'On very sunny days, Whitey visits. She takes the best sunbeam, gets her belly rubbed and leaves before Meng can complain. Today is cloudy. No Whitey.'),
     p(['chubbs'], 'cheer', 'Then a flyer slides under the door. On the cover is a huge cat with a notched ear and a famous belly: "THE ALPHA REPORT, by Chubbs."'),
     p(['meng'], 'dizzy', '"Chubbs owns 100% of Metro Manila\'s naps, snacks and sunbeams. All cats must report to Chubbs." There\'s a chart. The chart is terrible. Meng\'s eye twitches.'),
@@ -124,12 +125,12 @@ export const SCENES: Record<SceneId, ScenePage[]> = {
   'smnorth-intro': [
     p(['meng'], 'think', 'SM North EDSA is huge. In the middle stands a giant screen: the Alpha Dashboard. Thirty charts. Blinking numbers. "BELLY SIZE: UP 12%!"'),
     p(['meng'], 'dizzy', '"What is this dashboard FOR?" asks Meng. Nobody knows. Not even the dashboard.'),
-    p(['expen'], 'think', "The crowd goes quiet. A huge, shaggy cat is sitting under the screen. He's been there the whole time. Nobody saw him arrive."),
+    p(['expen'], 'think', "The crowd goes quiet. A huge, shaggy cat is sitting under the screen. Meng knows him: the silent cat from the gate at home. Nobody saw him arrive."),
     p(['expen'], 'think', '"…Expen," he says. That\'s all. He points at the dashboard, then at Meng, and waits.'),
   ],
   'smnorth-outro': [
     p(['expen'], 'happy', "Meng cuts the dashboard down to the three numbers that actually matter. Expen blinks slowly. That's a cat smile."),
-    p(['expen'], 'think', '"…Followed you," says Expen. "Since your house." Everyone looks behind them, suddenly nervous.'),
+    p(['expen'], 'think', '"…Live near your house," says Expen. "Saw the flyer. Followed you." Everyone looks behind them, suddenly nervous.'),
     p(['expen'], 'happy', "He joins the census. Nobody hears him walk. Sometimes he's in front, sometimes he's behind. That's Expen."),
   ],
 
@@ -146,8 +147,8 @@ export const SCENES: Record<SceneId, ScenePage[]> = {
   ],
   tilapiaReveal: [
     p(['tilapia'], 'think', '"The census is done," says Tilapia. "Every page of the Alpha Report is wrong. Now I\'ll tell you where he\'s hiding."'),
-    p(['tilapia'], 'happy', '"His crew keeps carrying fish treats to a house across town. It belongs to a human named Ian."'), // TODO(Ian): adjust
-    p(['meng'], 'think', "Meng looks at the map. A new pin appears: Ian's House."),
+    p(['tilapia'], 'happy', '"His crew keeps carrying fish treats to a house up north in Malabon. It belongs to a human named Ian."'), // TODO(Ian): adjust
+    p(['meng'], 'think', "Meng looks at the map. The last pin lights up: Ian's House, in Malabon."),
   ],
 
   'megamall-intro': [
@@ -178,7 +179,7 @@ export const SCENES: Record<SceneId, ScenePage[]> = {
   ],
 
   'ian-intro': [
-    p(['meng'], 'think', "Ian's house. The windows glow. Inside, someone has stacked fish treats into a tower. Chubbs' headquarters."),
+    p(['meng'], 'think', "Ian's house in Malabon. The windows glow. Inside, someone has stacked fish treats into a tower. Chubbs' headquarters."),
     p('Siopao', 'dizzy', 'The rest of Chubbs\' crew blocks the door, Siopao and Bruno in front. "Nobody gets to the boss!" Then they see how big Meng\'s party is. "…Okay, MOST of you can\'t get to the boss."'),
     p('Kiko', 'happy', 'Behind them, Kiko is quietly holding the door open.', cleared('galleria')),
     p(['meng', 'orangina', 'tuxedo'], 'encourage', "Meng looks back at everyone she's met. Two old friends, a sunbeam thief and a whole city of new ones."),

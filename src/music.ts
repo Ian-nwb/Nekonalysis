@@ -27,6 +27,8 @@ let studyTrack = 'cozy';
 let scene: StoryTrackId | null = null;
 let storyOn = true;
 let sting: AudioPlayer | null = null;
+let stingOn = false;
+let stingTimer: ReturnType<typeof setTimeout> | null = null;
 let volume = 0.3;
 let on = false;
 let ducked = false;
@@ -38,8 +40,9 @@ function applyVolume() {
 
 function sync() {
   try {
-    if (!on || !foreground) {
+    if (!on || !foreground || stingOn) {
       player?.pause();
+      if (!foreground) sting?.pause();
       return;
     }
     if (player) {
@@ -49,10 +52,22 @@ function sync() {
   } catch {}
 }
 
+/** Stop and release a player so two tracks never play at once. */
+function stop(p: AudioPlayer | null) {
+  if (!p) return;
+  try {
+    p.pause();
+  } catch {}
+  try {
+    p.remove();
+  } catch {}
+}
+
 function load(id: string) {
   if (id === current) return;
+  stop(player);
+  player = null;
   try {
-    player?.remove();
     const src = id in STORY_TRACKS ? STORY_TRACKS[id as StoryTrackId] : (TRACKS.find((x) => x.id === id) ?? TRACKS[0]).src;
     player = createAudioPlayer(src);
     player.loop = true;
@@ -81,14 +96,22 @@ export function playScene(id: StoryTrackId | null) {
 /** A one-shot sting (win or nap): the loop dips while it plays. */
 export function playSting(id: keyof typeof STINGS) {
   if (!on) return;
+  stop(sting);
+  if (stingTimer) clearTimeout(stingTimer);
   try {
-    sting?.remove();
     sting = createAudioPlayer(STINGS[id]);
     sting.volume = Math.min(1, volume * 1.6);
-    duckMusic(true);
+    // the loop waits silently while the sting plays, then carries on
+    stingOn = true;
+    sync();
     sting.play();
-    setTimeout(() => duckMusic(false), id === 'win' ? 4200 : 3400);
   } catch {}
+  stingTimer = setTimeout(() => {
+    stingOn = false;
+    stop(sting);
+    sting = null;
+    sync();
+  }, id === 'win' ? 4300 : 3500);
 }
 
 export function duckMusic(v: boolean) {

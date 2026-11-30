@@ -239,6 +239,9 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  "ToriKit 5.0.1: the Story Mode map is a clear trail from Trisha's House in Taguig down to Ian's House in Malabon, the final stop",
+  'Every place has its own picture behind the battle, leaving a battle asks in the game\'s own style, and the music no longer overlaps',
+  "Expen is now the silent stray who turns up by Trisha's gate, and Marble speaks plain English",
   "ToriKit 5.0: Story Mode! The Great Cat Census: travel Metro Manila, battle Chubbs' crew with data questions, and build a party of cats with their own powers",
   'Meet Marble, the sleepy PUP cat who bites paper, and Dyno, the round craft-shop cat from Robinsons Galleria',
   'New toys: Old notes and a Paper bag. Cats now scratch or nap on the cardboard box',

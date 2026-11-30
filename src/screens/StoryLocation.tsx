@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { PlaceBackdrop } from '../components/Backdrop';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { PawStars, ScenePlayer, StoryCat } from '../components/story';
@@ -60,6 +61,7 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
         <ScenePlayer
           title={sid === 'prologue' ? 'The Alpha Report' : sid === 'tilapiaReveal' ? "Tilapia's secret" : sid === 'ending' ? 'The census is complete' : place.name}
           pages={scenePages(sid, state)}
+          place={sid === 'tilapiaReveal' ? 'moa' : id}
           doneLabel={queue.length > 1 ? 'Continue' : sid === introScene(id) ? 'To battle' : 'Done'}
           onDone={() => {
             seen(sid);
@@ -79,9 +81,11 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
       <TopBar onBack={() => go({ name: 'world' })} backLabel="Map" />
       <Kicker icon="map">Story Mode</Kicker>
       <Txt v="h1">{place.name}</Txt>
-      <View style={{ alignItems: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {face}
-      </View>
+      <PlaceBackdrop id={id} height={230}>
+        <View style={{ alignItems: 'center', paddingBottom: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {face}
+        </View>
+      </PlaceBackdrop>
       {!open ? (
         <Card style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
           <Icon name="lock" size={28} color={colors.textMuted} />

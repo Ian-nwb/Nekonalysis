@@ -6,6 +6,8 @@ import { useApp } from '../state';
 import { POWERS, Power, PowerId } from '../storyMode';
 import { npcByName } from '../storyNpcs';
 import { radii, space } from '../theme';
+import type { LocationId } from '../content/storyWorld';
+import { PlaceBackdrop } from './Backdrop';
 import { Icon } from './Icon';
 import { Sheet } from './kit';
 import { Mascot, Mood } from './Mascot';
@@ -20,7 +22,7 @@ export function StoryCat({ cat, npc, mood = 'happy', size }: { cat?: CatId; npc?
 }
 
 /** Scene pages, one at a time, Next and Previous. Nothing moves on its own. */
-export function ScenePlayer({ title, pages, onDone, doneLabel }: { title: string; pages: ScenePage[]; onDone: () => void; doneLabel: string }) {
+export function ScenePlayer({ title, pages, onDone, doneLabel, place }: { title: string; pages: ScenePage[]; onDone: () => void; doneLabel: string; place?: LocationId }) {
   const { colors } = useApp();
   const [page, setPage] = useState(0);
   const pg = pages[Math.min(page, pages.length - 1)];
@@ -33,15 +35,20 @@ export function ScenePlayer({ title, pages, onDone, doneLabel }: { title: string
       <Txt v="h1">{title}</Txt>
       <ProgressBar value={(page + 1) / pages.length} label="Scene progress" />
       <Txt v="small" center color={colors.textMuted}>Page {page + 1} of {pages.length}</Txt>
-      <View style={{ alignItems: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {pg.npc ? <StoryCat npc={pg.npc} mood={pg.mood} size={190} /> : <StoryCat cat={first} mood={pg.mood} size={190} />}
-        {second ? (
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginTop: -6 }}>
-            <Mascot cat={second} mood="happy" size={110} tapToMeow={false} />
-            {third ? <Mascot cat={third} mood="happy" size={110} tapToMeow={false} /> : null}
+      {(() => {
+        const cats = (
+          <View style={{ alignItems: 'center', paddingBottom: place ? 6 : 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {pg.npc ? <StoryCat npc={pg.npc} mood={pg.mood} size={180} /> : <StoryCat cat={first} mood={pg.mood} size={180} />}
+            {second ? (
+              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.sm, marginTop: -6 }}>
+                <Mascot cat={second} mood="happy" size={104} tapToMeow={false} />
+                {third ? <Mascot cat={third} mood="happy" size={104} tapToMeow={false} /> : null}
+              </View>
+            ) : null}
           </View>
-        ) : null}
-      </View>
+        );
+        return place ? <PlaceBackdrop id={place} height={second ? 310 : 220}>{cats}</PlaceBackdrop> : cats;
+      })()}
       {pg.npc ? <Txt v="small" bold center color={colors.textMuted}>{pg.npc}</Txt> : null}
       <Card>
         <Txt>{pg.text}</Txt>

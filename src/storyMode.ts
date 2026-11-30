@@ -129,7 +129,7 @@ export const POWERS: Power[] = [
   { id: 'tangle', cats: ['sushi', 'bella'], name: 'Yarn Tangle', effect: 'Swap this question for a new one', say: 'Oops, all yarn. New question!' },
   { id: 'night', cats: ['dost', 'intra'], name: 'Night Shift', effect: 'Eats two wrong answers', say: 'Night patrol. Two gone.' },
   { id: 'lap', cats: ['lori'], name: 'Warm Lap', effect: 'Heal 1 heart', say: 'Sit here a second. Better?' },
-  { id: 'budge', cats: ['marble'], name: "Won't Budge", effect: 'Undo a wrong answer: heart back, try again', say: 'Ayaw umalis. Again.' },
+  { id: 'budge', cats: ['marble'], name: "Won't Budge", effect: 'Undo a wrong answer: heart back, try again', say: 'Not moving. Again.' },
   { id: 'supply', cats: ['dyno'], name: 'Supply Run', effect: 'Refills the last power you used', say: "Restocked. Don't waste it." },
   { id: 'escape', cats: ['lily'], name: 'Great Escape', effect: 'Always ready: the first time hearts would hit 0, you keep 1', say: 'Lily pulled you out!' },
   { id: 'mystery', cats: ['expen'], name: '???', effect: 'Something good happens', say: '…' },

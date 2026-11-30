@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, BackHandler, View } from 'react-native';
+import { BackHandler, View } from 'react-native';
+import { PlaceBackdrop } from '../components/Backdrop';
+import { Sheet } from '../components/kit';
 import { Icon } from '../components/Icon';
 import { Mascot, Mood } from '../components/Mascot';
 import { StepView } from '../components/questions';
@@ -62,6 +64,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   const [paws, setPaws] = useState(() => visit.opponents.map((_, i) => visit.rounds.filter((r) => r.opp === i).length));
   const [roared, setRoared] = useState<number[]>([]);
   const [sheet, setSheet] = useState(false);
+  const [askLeave, setAskLeave] = useState(false);
   const snap = useRef({ hearts: MAX_HEARTS, roll: false, lily: false });
   const result = useRef<{ treats: number; newHome: CatId[]; newParty: CatId[]; first: boolean; best: number }>(null);
 
@@ -92,14 +95,13 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   // back button: ask first (nothing else is lost)
   const leave = () => {
     if (phase === 'won' || phase === 'lost') return go({ name: 'location', id });
-    Alert.alert("Leave? This visit won't count.", 'Your progress and treats stay safe.', [
-      { text: 'Keep playing', style: 'cancel' },
-      { text: 'Leave', onPress: () => go({ name: 'location', id }) },
-    ]);
+    setAskLeave(true);
   };
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      leave();
+      if (askLeave) setAskLeave(false);
+      else if (sheet) setSheet(false);
+      else leave();
       return true;
     });
     return () => sub.remove();
@@ -287,7 +289,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
         setRoll(snap.current.roll);
         setAnswered(null);
         setNonce((x) => x + 1);
-        return 'Ayaw umalis. Heart back. Try again.';
+        return 'Not moving. Heart back. Try again.';
       case 'supply': {
         const last = [...used].reverse().find((u) => u !== 'supply')!;
         setUsed((u) => {
@@ -318,11 +320,15 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   const meMood: Mood = answered === true ? 'cheer' : answered === false ? 'think' : 'happy';
   const oppMood: Mood = answered === true ? 'dizzy' : answered === false ? 'cheer' : opp.boss ? 'angry' : 'happy';
   const vs = (big = 120) => (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: space.xs }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Mascot cat="meng" mood={meMood} size={big} tapToMeow={false} />
-      <Txt v="h2" color={colors.textMuted}>vs</Txt>
-      {opp.cat ? <Mascot cat={opp.cat} mood={oppMood} size={big} tapToMeow={false} /> : <Mascot lookOverride={opp.look} name={opp.name} mood={oppMood} size={big} tapToMeow={false} />}
-    </View>
+    <PlaceBackdrop id={id} height={big + 70}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: space.xs, paddingBottom: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Mascot cat="meng" mood={meMood} size={big} tapToMeow={false} />
+        <View style={{ backgroundColor: '#1B1420CC', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginBottom: big * 0.3 }}>
+          <Txt v="h2" color="#FFF6FB">vs</Txt>
+        </View>
+        {opp.cat ? <Mascot cat={opp.cat} mood={oppMood} size={big} tapToMeow={false} /> : <Mascot lookOverride={opp.look} name={opp.name} mood={oppMood} size={big} tapToMeow={false} />}
+      </View>
+    </PlaceBackdrop>
   );
 
   if (phase === 'won' || phase === 'lost') {
@@ -436,6 +442,14 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
       )}
       <BigButton label="Party" sub={`${party.length} cats`} icon="paw" onPress={() => setSheet(true)} />
       <PartySheet visible={sheet} onClose={() => setSheet(false)} party={party} used={used} status={(p) => status(p)} onUse={use} />
+      <Sheet visible={askLeave} title="Leave this visit?" onClose={() => setAskLeave(false)}>
+        <View style={{ alignItems: 'center' }}>
+          <Mascot cat="meng" mood="sleep" size={130} tapToMeow={false} />
+        </View>
+        <Txt center>This visit won't count, but nothing is lost. Your treats, cats and cleared places all stay safe.</Txt>
+        <BigButton label="Keep playing" icon="play" variant="primary" onPress={() => setAskLeave(false)} />
+        <BigButton label="Leave" icon="back" onPress={() => go({ name: 'location', id })} />
+      </Sheet>
     </Screen>
   );
 }
