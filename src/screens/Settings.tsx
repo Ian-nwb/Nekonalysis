@@ -240,6 +240,8 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Nekonalysis 1.0: 15 new lessons (400 in total): percentage points, Simpson\'s paradox, cohort retention, SQL practice sets, pandas merge and more',
+  'The tour now shows Story Mode, and the battle music is calmer and softer for long play',
   'ToriKit is now Nekonalysis! Same app, same cats, all your progress kept',
   "Nekonalysis 5.1: Story Mode is now one road, from Taguig to Malabon. Each place opens the next, and the story leads you from stop to stop",
   'Meet Muning, the dark tabby of the SM Bicutan food court who sees everything. Daro has a new look with tall ears',

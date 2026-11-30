@@ -19,6 +19,7 @@ const TOUR: { icon: IconName; title: string; text: string }[] = [
   { icon: 'sheet', title: 'Cheat sheets', text: "Beat a stage's boss level to unlock a one-page cheat sheet you can save as a PDF." },
   { icon: 'star', title: 'Game arcade', text: 'Matching, sorting, bug hunts and chart games, made from lessons you have finished. Find it on Home.' },
   { icon: 'sheet', title: 'Real formulas', text: 'In spreadsheet lessons you type real formulas. Tap the buttons to build them, then press Check formula.' },
+  { icon: 'map', title: 'Story Mode', text: "Want a break from lessons? Tap Story Mode on Home. Follow one road across Metro Manila, fix Chubbs' bad data with quick questions, and make new cat friends. Three hearts, no timers, and nothing is ever lost." },
   { icon: 'fish', title: "Meng's corner", text: 'Every lesson earns treats. Share snacks and toys with me in Meng\'s corner. Tap me anytime to say hi!' },
   { icon: 'music', title: 'Study music', text: 'Cozy original tunes play softly while you learn. Pick a track or turn it off in Me → Music.' },
   { icon: 'speaker', title: 'Listen anytime', text: 'Tap Listen on any screen and I\'ll read it to you. Charts too!' },

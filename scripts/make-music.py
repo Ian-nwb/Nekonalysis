@@ -173,7 +173,8 @@ def shaker(rng, vel=0.03):
 
 
 def story_track(rng, style):
-    bpm = {'adventure': 100, 'battle': 126, 'boss': 126, 'party': 112}[style]
+    # battle, boss and party are calm on purpose: they play for a long time behind questions
+    bpm = {'adventure': 100, 'battle': 84, 'boss': 80, 'party': 88}[style]
     beat = 60 / bpm; bar = 4 * beat
     prog = {
         'adventure': [['G2', 'B3', 'D4', 'G4'], ['C3', 'C4', 'E4', 'G4'], ['E2', 'B3', 'E4', 'G4'], ['D2', 'A3', 'D4', 'F#4']],
@@ -200,22 +201,25 @@ def story_track(rng, style):
                 for q in range(8): place(drums, shaker(rng, 0.035 if q % 2 else 0.022), tb + q * beat / 2)
                 place(drums, kick(0.28), tb); place(drums, kick(0.2), tb + 2 * beat)
             else:
-                lead = brass if style == 'party' else square
-                for k, f in enumerate(notes[1:]): place(mus, lead(f, beat * 0.45, 0.05), tb + k * beat * 0.5 + (0 if style == 'party' else 2 * beat) * (k > 1))
-                for q in range(4):
-                    place(mus, bass(notes[0], beat * 0.45, 0.3), tb + q * beat); place(mus, bass(notes[0] * 2, beat * 0.4, 0.18), tb + q * beat + beat / 2)
-                    place(drums, kick(0.42 if q in (0, 2) else 0.25 if style == 'boss' else 0), tb + q * beat)
-                    if q in (1, 3): place(drums, clap(rng, 0.11), tb + q * beat)
-                    place(drums, hat(rng, 0.03), tb + q * beat + beat / 2)
-                if style == 'boss' and ci == 0: place(mus, bass(notes[0] / 2, beat * 0.9, 0.35), tb); place(mus, bass(notes[0] / 2, beat * 0.9, 0.35), tb + beat)  # dun dun
+                # soft and steady: a warm pad, a slow marimba arpeggio, a round bass, a light shaker
+                for f in notes[1:]: place(mus, pad(f, bar * 1.05, 0.07), tb)
+                arp = notes[1:] + [notes[2] * 2]
+                for q in range(4): place(mus, marimba(arp[q % len(arp)] * 2, beat * 1.4, 0.06), tb + q * beat)
+                place(mus, bass(notes[0], beat * 2.5, 0.2), tb); place(mus, bass(notes[0] * 1.5, beat * 1.5, 0.14), tb + 2 * beat)
+                for q in range(4): place(drums, shaker(rng, 0.014), tb + q * beat + beat / 2)
+                if style != 'boss': place(drums, kick(0.12), tb)
         # the hook: 2 bars, played in the first and third bar of each pass
         for half in (0, 2):
             t0 = (rep * len(prog) + half) * bar
-            inst = {'adventure': pluck, 'battle': square, 'boss': square, 'party': brass}[style]
-            for k, nm in enumerate(hook): place(mus, inst(N(nm), beat * 0.9, 0.1 if style != 'adventure' else 0.13), t0 + k * beat)
-    x = reverb(mus, rng, 1.6, 0.22) + drums * 0.9
-    x = lowpass(x, 9000, 1500)
-    return x / np.max(np.abs(x)) * 0.6
+            if style == 'adventure':
+                for k, nm in enumerate(hook): place(mus, pluck(N(nm), beat * 0.9, 0.13), t0 + k * beat)
+            else:
+                # a gentle melody: half the notes, longer and quieter (epiano)
+                for k, nm in enumerate(hook[::2]): place(mus, epiano(N(nm), beat * 1.8, 0.07), t0 + k * 2 * beat)
+    calm = style != 'adventure'
+    x = reverb(mus, rng, 2.4 if calm else 1.6, 0.32 if calm else 0.22) + drums * 0.9
+    x = lowpass(x, 5500 if calm else 9000, 1500)
+    return x / np.max(np.abs(x)) * (0.45 if calm else 0.6)
 
 
 def sting(rng, style):

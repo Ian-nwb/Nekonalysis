@@ -387,9 +387,9 @@ function Stats({ len }: { len: number }) {
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', justifyContent: 'center' }}>
       <Title size={88}>From zero to job-ready</Title>
       <div style={{ display: 'flex', gap: 34, marginTop: 60 }}>
-        <Count to={385} delay={8} label="bite-size lessons" color={C.brand} />
+        <Count to={400} delay={8} label="bite-size lessons" color={C.brand} />
         <Count to={15} delay={14} label="stages" color={C.brand} />
-        <Count to={97} delay={20} label="SQL challenges" color={C.brand} />
+        <Count to={101} delay={20} label="SQL challenges" color={C.brand} />
         <Count to={20} delay={26} label="cats" color={C.warm} />
       </div>
     </AbsoluteFill>
