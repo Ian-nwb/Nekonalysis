@@ -57,7 +57,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'bag', title: 'Who\'s in the bag?', desc: 'Play with the Paper bag 10 times', icon: 'box', progress: (s) => [s.pet.bagPlayed ?? 0, 10] },
   { id: 'stories', title: 'Bookworm', desc: 'Read the whole Story Draft', icon: 'book', progress: (s) => [STORIES.filter((x) => (s.storiesRead?.[x.id] ?? -1) >= x.pages.length - 1).length, STORIES.length] },
   { id: 'tour', title: 'Tour guide', desc: 'Finish the tour', icon: 'map', progress: (s) => [s.onboarded ? 1 : 0, 1], secret: true },
-  { id: 'repo', title: 'Open source', desc: 'Visit the place where ToriKit is built', icon: 'code', progress: (s) => [s.visitedRepo ? 1 : 0, 1], secret: true },
+  { id: 'repo', title: 'Open source', desc: 'Visit the place where Nekonalysis is built', icon: 'code', progress: (s) => [s.visitedRepo ? 1 : 0, 1], secret: true },
 ];
 
 export const earned = (s: AppState, a: Achievement) => {

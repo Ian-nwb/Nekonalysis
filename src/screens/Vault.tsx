@@ -55,7 +55,7 @@ export function SheetScreen({ stage, go }: { stage: number; go: Go }) {
             .join('')}</ul>`,
         )
         .join('')}
-      <p style="margin-top:28px;color:#7A2E8C;font-size:16px">ToriKit, stage ${sh.stage}</p></body></html>`;
+      <p style="margin-top:28px;color:#7A2E8C;font-size:16px">Nekonalysis, stage ${sh.stage}</p></body></html>`;
     try {
       const { uri } = await Print.printToFileAsync({ html });
       if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: sh.title });

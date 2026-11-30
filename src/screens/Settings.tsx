@@ -10,7 +10,7 @@ import { levelFor } from '../engine';
 import { CATS, currentCat, unlockedCats } from '../cats';
 import { ACHIEVEMENTS, earnedIds } from '../achievements';
 
-const REPO_URL = 'https://github.com/Ian-nwb/ToriKit';
+const REPO_URL = 'https://github.com/Ian-nwb/Nekonalysis';
 import { GUIDES } from '../guides';
 import { PET_ITEMS } from '../pet';
 import { Go } from '../nav';
@@ -240,23 +240,24 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
-  "ToriKit 5.1: Story Mode is now one road, from Taguig to Malabon. Each place opens the next, and the story leads you from stop to stop",
+  'ToriKit is now Nekonalysis! Same app, same cats, all your progress kept',
+  "Nekonalysis 5.1: Story Mode is now one road, from Taguig to Malabon. Each place opens the next, and the story leads you from stop to stop",
   'Meet Muning, the dark tabby of the SM Bicutan food court who sees everything. Daro has a new look with tall ears',
   'The Story Mode map now has a little skyline for every part of the city',
-  'ToriKit 5.0.2: small fixes',
-  "ToriKit 5.0.1: the Story Mode map is a clear trail from Trisha's House in Taguig down to Ian's House in Malabon, the final stop",
+  'Nekonalysis 5.0.2: small fixes',
+  "Nekonalysis 5.0.1: the Story Mode map is a clear trail from Trisha's House in Taguig down to Ian's House in Malabon, the final stop",
   'Every place has its own picture behind the battle, leaving a battle asks in the game\'s own style, and the music no longer overlaps',
   "Expen is now the silent stray who turns up by Trisha's gate, and Marble speaks plain English",
-  "ToriKit 5.0: Story Mode! The Great Cat Census: travel Metro Manila, battle Chubbs' crew with data questions, and build a party of cats with their own powers",
+  "Nekonalysis 5.0: Story Mode! The Great Cat Census: travel Metro Manila, battle Chubbs' crew with data questions, and build a party of cats with their own powers",
   'Meet Marble, the sleepy PUP cat who bites paper, and Dyno, the round craft-shop cat from Robinsons Galleria',
   'New toys: Old notes and a Paper bag. Cats now scratch or nap on the cardboard box',
   'Cats can also move into Meng\'s home by clearing places in Story Mode. The first story lives on as the Story Draft',
   'Renji is now the loudest little brother, always stealing Daro\'s snacks. New adventure and battle music',
   'Visiting cats are full size and play with your cat when you tap them, cats get a little grumpy if petted too much, the Today tab is now Home, and the item bar no longer overlaps',
-  'ToriKit 4.0: cat stories! Meng\'s story with Trisha in 8 chapters, plus a tale for every cat. Turn them off in Me if you just want to learn',
+  'Nekonalysis 4.0: cat stories! Meng\'s story with Trisha in 8 chapters, plus a tale for every cat. Turn them off in Me if you just want to learn',
   'Meet Lily, a Siamese escape artist, and every cat now talks in their own personality when you pet them',
   '17 new lessons (385 in total): regression, sampling, SQL dates, Pareto, pandas plots and more',
-  "ToriKit 3.0.3: meet Daro, Renji's brother: a black cat with a big grin and a chipped front tooth",
+  "Nekonalysis 3.0.3: meet Daro, Renji's brother: a black cat with a big grin and a chipped front tooth",
   'Visiting cats: your other cats drop by the living room to say hi, and Renji and Daro play together as brothers',
   'Shortcuts trainer on Today: quick rounds of real Sheets and Excel shortcuts and menu paths',
   'Tori is now ToriKit! Same app, same cats, all your progress kept',
@@ -429,7 +430,7 @@ function BackupPanel() {
   const size = type.body * state.settings.textScale;
   const restore = () => {
     const raw = code.trim();
-    if (!raw.startsWith(PREFIX)) return setMsg("That doesn't look like a ToriKit backup code. It should start with TORI-BACKUP:");
+    if (!raw.startsWith(PREFIX)) return setMsg("That doesn't look like a Nekonalysis backup code. It should start with TORI-BACKUP:");
     let saved: AppState;
     try {
       saved = JSON.parse(raw.slice(PREFIX.length));
@@ -500,9 +501,9 @@ export function SettingsScreen({ go }: { go: Go }) {
   const exportReflections = () => {
     const entries = Object.entries(state.reflections);
     const text = entries.length
-      ? 'My boss-level summaries (ToriKit)\n\n' + entries.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n\n')
+      ? 'My boss-level summaries (Nekonalysis)\n\n' + entries.map(([q, a]) => `Q: ${q}\nA: ${a}`).join('\n\n')
       : 'No summaries yet. They appear after boss levels.';
-    Share.share({ message: text, title: 'My ToriKit summaries' }).catch(() => {});
+    Share.share({ message: text, title: 'My Nekonalysis summaries' }).catch(() => {});
   };
   const resetBugs = () =>
     Alert.alert('Clear the Bug Book?', 'All saved mistakes will be removed.', [
@@ -532,7 +533,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         <NavRow icon="paw" title="Cats" value={`${currentCat(state).name}, ${unlockedCats(state).length} of ${CATS.length} unlocked`} onPress={() => go({ name: 'cats' })} />
         {st.stories ?? true ? <NavRow icon="map" title="Story Mode" value="The Great Cat Census" onPress={() => go({ name: 'world' })} /> : null}
         {st.stories ?? true ? <NavRow icon="book" title="Story Draft" value="The first story and the cat tales" onPress={() => go({ name: 'stories' })} /> : null}
-        <ToggleRow title="Story Mode and Story Draft" sub="Turn off to keep ToriKit just for learning" value={st.stories ?? true} onChange={(v) => set('stories', v)} />
+        <ToggleRow title="Story Mode and Story Draft" sub="Turn off to keep Nekonalysis just for learning" value={st.stories ?? true} onChange={(v) => set('stories', v)} />
         {st.stories ?? true ? (
           <ToggleRow title="Story Mode map" sub={(st.storyView ?? (st.textScale >= 1.5 ? 'list' : 'map')) === 'map' ? 'Showing the map. Off shows a list' : 'Showing a list. On shows the map'} value={(st.storyView ?? (st.textScale >= 1.5 ? 'list' : 'map')) === 'map'} onChange={(v) => set('storyView', v ? 'map' : 'list')} />
         ) : null}
@@ -602,7 +603,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         <NavRow icon="sparkle" title="What's new" value={`Version ${version}`} onPress={() => setPanel('news')} />
         <NavRow
           icon="code"
-          title="Visit ToriKit on GitHub"
+          title="Visit Nekonalysis on GitHub"
           value="See where the app is built"
           onPress={() => {
             setState((s) => ({ ...s, visitedRepo: true }));
@@ -621,7 +622,7 @@ export function SettingsScreen({ go }: { go: Go }) {
       <View style={{ alignItems: 'center', gap: 2, paddingVertical: space.md }}>
         {/* tap the version line 5 times to show the secret code box */}
         <Pressable onPress={() => setTaps((n) => n + 1)} accessibilityRole="text" style={{ minHeight: 48, justifyContent: 'center' }}>
-          <Txt bold center>ToriKit, version {version}</Txt>
+          <Txt bold center>Nekonalysis, version {version}</Txt>
         </Pressable>
         <Txt v="small" center color={colors.textMuted}>Made with love for Tori 💜🐾</Txt>
         <Txt v="small" center color={colors.textMuted}>Works offline. Your progress stays on this phone.</Txt>
@@ -680,7 +681,7 @@ export function SettingsScreen({ go }: { go: Go }) {
           : null}
         {panel === 'news' ? (
           <Card>
-            <Kicker icon="sparkle">New in ToriKit</Kicker>
+            <Kicker icon="sparkle">New in Nekonalysis</Kicker>
             {WHATS_NEW.map((x) => (
               <Txt key={x}>• {x}</Txt>
             ))}

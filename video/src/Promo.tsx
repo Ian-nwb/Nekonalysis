@@ -120,7 +120,7 @@ function Intro({ len }: { len: number }) {
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', justifyContent: 'center' }}>
       <Img src={staticFile('icon.png')} style={{ width: 230, height: 230, borderRadius: 54, transform: `scale(${pop})`, boxShadow: '0 30px 90px #4A1A5855' }} />
-      <div style={{ ...useRise(10), fontFamily: HEAD, fontWeight: 900, fontSize: 140, color: C.text, marginTop: 30, letterSpacing: -2 }}>ToriKit</div>
+      <div style={{ ...useRise(10), fontFamily: HEAD, fontWeight: 900, fontSize: 140, color: C.text, marginTop: 30, letterSpacing: -2 }}>Nekonalysis</div>
       <div style={{ ...useRise(18, 24), fontFamily: HEAD, fontWeight: 800, fontSize: 54, color: C.brand }}>Learn data analysis, one cozy lesson a day</div>
       <div style={{ position: 'absolute', bottom: -30, display: 'flex' }}>
         {CATS.slice(0, 9).map((c, i) => {
@@ -404,7 +404,7 @@ function Outro({ len }: { len: number }) {
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', justifyContent: 'center' }}>
       <Img src={staticFile('icon.png')} style={{ width: 200, height: 200, borderRadius: 48, transform: `scale(${pop})` }} />
-      <div style={{ ...useRise(8), fontFamily: HEAD, fontWeight: 900, fontSize: 100, color: C.text, marginTop: 30 }}>Get ToriKit</div>
+      <div style={{ ...useRise(8), fontFamily: HEAD, fontWeight: 900, fontSize: 100, color: C.text, marginTop: 30 }}>Get Nekonalysis</div>
       <div style={{ ...useRise(16, 20), marginTop: 26, fontFamily: HEAD, fontWeight: 900, fontSize: 48, background: C.brand, color: C.onBrand, padding: '22px 56px', borderRadius: 999 }}>Free for Android</div>
       <div style={{ ...useRise(24, 20), fontFamily: BODY, fontSize: 36, color: C.muted, marginTop: 34 }}>No account, no ads, works offline</div>
     </AbsoluteFill>

@@ -240,7 +240,7 @@ export const CATS: Cat[] = [
     id: 'octocat',
     name: 'Octocat',
     secret: true,
-    blurb: 'Half cat, half octopus, all code. Found by visiting where ToriKit is built.',
+    blurb: 'Half cat, half octopus, all code. Found by visiting where Nekonalysis is built.',
     unlock: { label: 'A secret', progress: (s) => [s.visitedRepo ? 1 : 0, 1] },
     look: { fur: '#2F2B36', shade: '#24202A', earL: '#2F2B36', earR: '#2F2B36', innerEar: '#6B4A5E', tail: '#2F2B36', feet: '#2F2B36', patches: 'none', collar: null, iris: '#B9A3F2', nose: '#F58BA8', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, octo: true },
   },

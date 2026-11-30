@@ -1,6 +1,6 @@
 import { IconName } from './components/Icon';
 
-// "How to use ToriKit" topic guides (Settings → Help).
+// "How to use Nekonalysis" topic guides (Settings → Help).
 export const GUIDES: { id: string; icon: IconName; title: string; body: string[] }[] = [
   {
     id: 'dose',
@@ -82,7 +82,7 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
     icon: 'bulb',
     title: 'Focus topics',
     body: [
-      'ToriKit notices which lessons are trickiest for you. Those topics show up a little more often in warm-ups.',
+      'Nekonalysis notices which lessons are trickiest for you. Those topics show up a little more often in warm-ups.',
       'When one is ready for extra practice, a Focus topic card appears on Home with a quick practice round.',
     ],
   },

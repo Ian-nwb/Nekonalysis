@@ -2,7 +2,7 @@
   <img src="assets/icon.png" alt="Meng the calico cat" width="140" />
 </p>
 
-<h1 align="center">ToriKit</h1>
+<h1 align="center">Nekonalysis</h1>
 
 <p align="center">
   <b>Learn data analysis in five calm minutes a day.</b><br/>
@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ian-nwb/ToriKit/releases/latest"><b>⬇ Download for Android</b></a>
+  <a href="https://github.com/Ian-nwb/Nekonalysis/releases/latest"><b>⬇ Download for Android</b></a>
   &nbsp;·&nbsp;
-  <a href="https://ian-nwb.github.io/ToriKit/"><b>See it in action</b></a>
+  <a href="https://ian-nwb.github.io/Nekonalysis/"><b>See it in action</b></a>
 </p>
 
 <p align="center">
@@ -68,7 +68,7 @@ Data foundations · Thinking in data · Google Sheets and Excel · Statistics ·
 
 ## Get it
 
-1. On your Android phone, download `ToriKit.apk` from the [latest release](https://github.com/Ian-nwb/ToriKit/releases/latest).
+1. On your Android phone, download `Nekonalysis.apk` from the [latest release](https://github.com/Ian-nwb/Nekonalysis/releases/latest).
 2. Open it and allow installs from that source when Android asks.
 3. Meet Meng. Your progress stays on your phone, and updates keep it.
 
@@ -81,7 +81,7 @@ Data foundations · Thinking in data · Google Sheets and Excel · Statistics ·
 <details>
 <summary><b>For developers</b></summary>
 
-ToriKit is an Expo (React Native) app written in TypeScript.
+Nekonalysis is an Expo (React Native) app written in TypeScript.
 
 ```bash
 npm install

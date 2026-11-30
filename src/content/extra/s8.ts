@@ -90,7 +90,7 @@ export const stage8x = [
       'Join a community (r/dataanalysis, local meetups)',
       'Try Kaggle competitions for practice',
       'Learn a new tool: dbt, BigQuery, or advanced Power BI',
-      'Keep your ToriKit streak alive with practice rounds 💜',
+      'Keep your Nekonalysis streak alive with practice rounds 💜',
     ])),
     mc('Best way to stay sharp after landing a job?', ['Small regular projects and practice', 'Stop learning', 'Only read about it'], 'A little every day. You already know how to do that!'),
   ], [rc('The habit that got you here:', ['A little practice every day', 'Cramming', 'Luck'])]),

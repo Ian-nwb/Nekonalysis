@@ -74,12 +74,12 @@ export function LoadingScreen({
     <Animated.View
       style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', padding: 24, opacity: fade }}
       accessible
-      accessibilityLabel={done ? greeting(name) : `Loading ToriKit. ${tip}`}
+      accessibilityLabel={done ? greeting(name) : `Loading Nekonalysis. ${tip}`}
     >
       <Animated.View style={{ transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }] }}>
         <Mascot mood={done ? 'cheer' : 'happy'} size={200} alive tapToMeow={false} />
       </Animated.View>
-      <Text style={{ color: C.text, fontSize: 48, marginTop: 8, ...font('Nunito_800ExtraBold') }}>ToriKit</Text>
+      <Text style={{ color: C.text, fontSize: 48, marginTop: 8, ...font('Nunito_800ExtraBold') }}>Nekonalysis</Text>
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 20 }}>
         {Array.from({ length: paws }, (_, i) => (
           <Icon key={i} name="paw" size={34} color={i < filled ? BRAND : C.surfaceHi} />
