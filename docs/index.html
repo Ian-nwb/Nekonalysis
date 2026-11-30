@@ -140,6 +140,16 @@
   .cat small { color: #E6DCEB; font-size: 1rem; }
 
   /* install + final CTA */
+  /* how to install */
+  .steps { list-style: none; padding: 0; margin: 34px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; max-width: 1040px; counter-reset: step; }
+  .steps li { background: #fff; border: 3px solid #E3CDEA; border-radius: 26px; padding: 24px 22px; text-align: left; counter-increment: step; }
+  .steps li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--plum); color: #fff; font: 900 1.3rem Nunito, sans-serif; margin-bottom: 12px; }
+  .steps h3 { margin: 0 0 6px; font: 900 1.3rem Nunito, sans-serif; color: var(--ink); }
+  .steps p { margin: 0; font-size: 1.08rem; color: var(--muted); }
+  .faq { max-width: 760px; margin: 36px auto 0; text-align: left; }
+  .faq details { background: #fff; border: 3px solid #E3CDEA; border-radius: 20px; padding: 16px 22px; margin-bottom: 14px; }
+  .faq summary { cursor: pointer; font: 800 1.15rem Nunito, sans-serif; color: var(--plum); }
+  .faq details p { margin: 10px 0 0; font-size: 1.08rem; color: var(--muted); }
   .cta { background: linear-gradient(160deg, #FFD8A8 0%, #F7B6CF 50%, #C99AF0 100%); border-radius: 36px; padding: 56px 40px; text-align: center; position: relative; overflow: hidden; }
   .cta img.meng { width: 170px; display: block; margin: 0 auto 6px; }
   .cta ol { text-align: left; display: inline-block; font-size: 1.25rem; margin: 6px 0 26px; padding-left: 1.4em; }
@@ -168,6 +178,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg>
             Download Nekonalysis
           </a>
+          <a class="btn light" href="#how-to-install">How to install</a>
           <a class="btn light" href="#video">Watch the video</a>
         </div>
         <p class="version" id="version">Latest release. No account, no ads, works offline.</p>
@@ -348,6 +359,26 @@
         <div class="cat"><img src="cats/dyno.svg" alt="Dyno, a round white cat with a ginger head"><h3>Dyno</h3><small>Finish 45 lessons, or clear Robinsons Galleria</small></div>
         <div class="cat"><img src="cats/secret.svg" alt="A dark silhouette of a mystery cat"><h3>???</h3><small>A secret cat. Can you find them?</small></div>
         <div class="cat"><img src="cats/secret2.svg" alt="Another dark silhouette of a mystery cat"><h3>???</h3><small>Another secret. Look around!</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-to-install" class="center tint">
+    <div class="wrap">
+      <span class="eyebrow">Two minutes, one time</span>
+      <h2>How to install</h2>
+      <p class="trailer-lead">Nekonalysis is free and installs straight from this page. It isn't on the Play Store yet, so Android asks you to allow it once.</p>
+      <ol class="steps">
+        <li><h3>Download</h3><p>On your Android phone, tap <b>Download Nekonalysis</b>. Your browser saves <code>Nekonalysis.apk</code> (about 85 MB). If it says the file could be harmful, tap <b>Download anyway</b>.</p></li>
+        <li><h3>Open the file</h3><p>Tap the download notification, or open it from your <b>Downloads</b> or <b>Files</b> app.</p></li>
+        <li><h3>Allow the install</h3><p>If Android says installs from this source aren't allowed, tap <b>Settings</b>, switch on <b>Allow from this source</b>, then go back.</p></li>
+        <li><h3>Install and say hi</h3><p>Tap <b>Install</b>. If Play Protect shows a warning, tap <b>More details</b>, then <b>Install anyway</b>. Open Nekonalysis and meet Meng.</p></li>
+      </ol>
+      <div class="faq">
+        <details><summary>Is it safe? Why does Android warn me?</summary><p>Android shows the same warning for every app that comes from outside the Play Store. Nekonalysis has no ads, no account and no tracking, works offline, and its full code is public on GitHub.</p></details>
+        <details><summary>How do I update?</summary><p>Download the newest version from this page and install it over the old one. Your lessons, streak, cats and Story Mode progress stay on your phone.</p></details>
+        <details><summary>What do I need?</summary><p>An Android phone. It works offline once installed. There's no iPhone version yet.</p></details>
+        <details><summary>Can I move my progress to a new phone?</summary><p>Yes. In the app, open <b>Me</b>, then <b>Back up or restore</b>, and save your backup code. Paste it into the app on your new phone.</p></details>
       </div>
     </div>
   </section>
