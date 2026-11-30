@@ -12,22 +12,30 @@ const FPS = 30;
 const s = (sec: number) => Math.round(sec * FPS);
 
 // [name, start (s), length (s)]
-const SCENES: [string, number, number][] = [
-  ['intro', 0, 4.5],
-  ['dose', 4.5, 5.5],
-  ['sql', 10, 6.5],
-  ['games', 16.5, 5.5],
-  ['shortcuts', 22, 5],
-  ['meng', 27, 7.5],
-  ['brothers', 34.5, 6],
-  ['stories', 40.5, 6],
-  ['cats', 46.5, 6],
-  ['listen', 52.5, 5.5],
-  ['badges', 58, 5],
-  ['stats', 63, 4.5],
-  ['outro', 67.5, 5],
+// [scene, length in seconds]; start times are added up in order
+const ORDER: [string, number][] = [
+  ['intro', 4.5],
+  ['dose', 5.5],
+  ['sql', 6.5],
+  ['games', 5.5],
+  ['shortcuts', 5],
+  ['story', 6],
+  ['battle', 6],
+  ['party', 5.5],
+  ['meng', 7.5],
+  ['brothers', 6],
+  ['newcats', 6],
+  ['cats', 6],
+  ['listen', 5.5],
+  ['badges', 5],
+  ['stats', 4.5],
+  ['outro', 5],
 ];
-export const PROMO_FRAMES = s(72.5);
+const SCENES: [string, number, number][] = ORDER.reduce<[string, number, number][]>((acc, [n, d]) => {
+  const start = acc.length ? acc[acc.length - 1][1] + acc[acc.length - 1][2] : 0;
+  return [...acc, [n, start, d]];
+}, []);
+export const PROMO_FRAMES = s(ORDER.reduce((n, [, d]) => n + d, 0));
 
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 /** 0→1 over the first `inF` frames, 1→0 over the last `outF` frames of a scene. */
@@ -98,8 +106,8 @@ function Split({ len, left, phone }: { len: number; left: React.ReactNode; phone
   );
 }
 
-const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'daro', 'lily', 'secret', 'secret2'];
-const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', daro: 'Daro', lily: 'Lily', secret: '???', secret2: '???' };
+const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'daro', 'lily', 'marble', 'dyno', 'secret', 'secret2'];
+const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', daro: 'Daro', lily: 'Lily', marble: 'Marble', dyno: 'Dyno', secret: '???', secret2: '???' };
 
 // ---------- scenes ----------
 function Intro({ len }: { len: number }) {
@@ -230,7 +238,7 @@ function Cats({ len }: { len: number }) {
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', paddingTop: 90 }}>
       <Kicker>New friends as you learn</Kicker>
-      <Title size={96}>Seventeen cats to unlock</Title>
+      <Title size={96}>Nineteen cats to unlock</Title>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1640, marginTop: 20, gap: '0px 6px' }}>
         {CATS.map((c, i) => {
           const p = spring({ frame: f - 18 - i * 4, fps, config: { damping: 11, stiffness: 150 } });
@@ -296,18 +304,70 @@ function Shortcuts({ len }: { len: number }) {
   );
 }
 
-function Stories({ len }: { len: number }) {
+function StoryScene({ len }: { len: number }) {
   return (
     <Split
       len={len}
       left={
         <>
-          <Kicker>Cat stories</Kicker>
-          <Title>Meng, Trisha<br />and the gang</Title>
-          <Line>A story in eight chapters that opens as you learn, plus a tale for every cat. Read at your own pace, or turn stories off.</Line>
+          <Kicker>New: Story Mode</Kicker>
+          <Title>The Great<br />Cat Census</Title>
+          <Line>Chubbs posted bad data all over Metro Manila. Travel the map, take apart each page with real data questions, and meet the cats along the way.</Line>
         </>
       }
-      phone={<Phone src="shots/story.png" delay={6} tilt={4} />}
+      phone={<Phone src="shots/story-world.png" delay={6} tilt={4} />}
+    />
+  );
+}
+
+function Battle({ len }: { len: number }) {
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Battles without the stress</Kicker>
+          <Title>3 hearts.<br />10 questions.<br />No timers.</Title>
+          <Line>A right answer bonks Chubbs' crew. A wrong one costs a heart, and running out just means Meng takes a nap.</Line>
+        </>
+      }
+      phone={<Phone src="shots/story-battle.png" delay={6} />}
+    />
+  );
+}
+
+function Party({ len }: { len: number }) {
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Party powers</Kicker>
+          <Title>Every cat<br />brings a power</Title>
+          <Line>Tuxedo politely asks for a hint, Orangina eats a wrong answer, and Lily pulls you out when you're down to zero.</Line>
+        </>
+      }
+      phone={<Phone src="shots/story-hint.png" delay={6} tilt={4} />}
+    />
+  );
+}
+
+function NewCats({ len }: { len: number }) {
+  return (
+    <Split
+      len={len}
+      left={
+        <>
+          <Kicker>Meet Marble and Dyno</Kicker>
+          <Title>Two new cats,<br />two new toys</Title>
+          <Line>Marble, the sleepy PUP cat, bites paper and won't leave your bag. Dyno runs the craft shop. Hide in the paper bag, nibble the old notes.</Line>
+          <div style={{ display: 'flex', gap: 10, marginTop: 26 }}>
+            <Img src={staticFile('cats/marble.svg')} style={{ width: 170, height: 170, ...useRise(18) }} />
+            <Img src={staticFile('cats/dyno.svg')} style={{ width: 170, height: 170, ...useRise(24) }} />
+          </div>
+        </>
+      }
+      phone={<Phone src="shots/story-bag.png" delay={6} />}
     />
   );
 }
@@ -364,7 +424,7 @@ function Stats({ len }: { len: number }) {
         <Count to={385} delay={8} label="bite-size lessons" color={C.brand} />
         <Count to={15} delay={14} label="stages" color={C.brand} />
         <Count to={97} delay={20} label="SQL challenges" color={C.brand} />
-        <Count to={17} delay={26} label="cats" color={C.warm} />
+        <Count to={19} delay={26} label="cats" color={C.warm} />
       </div>
     </AbsoluteFill>
   );
@@ -385,7 +445,7 @@ function Outro({ len }: { len: number }) {
   );
 }
 
-const SCENE_COMPONENTS: Record<string, (p: { len: number }) => React.ReactElement> = { intro: Intro, dose: Dose, sql: Sql, games: Games, shortcuts: Shortcuts, meng: Meng, brothers: Brothers, stories: Stories, cats: Cats, listen: Listen, badges: Badges, stats: Stats, outro: Outro };
+const SCENE_COMPONENTS: Record<string, (p: { len: number }) => React.ReactElement> = { intro: Intro, dose: Dose, sql: Sql, games: Games, shortcuts: Shortcuts, meng: Meng, brothers: Brothers, story: StoryScene, battle: Battle, party: Party, newcats: NewCats, cats: Cats, listen: Listen, badges: Badges, stats: Stats, outro: Outro };
 
 export const Promo = () => {
   const f = useCurrentFrame();

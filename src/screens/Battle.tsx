@@ -319,7 +319,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   const oppMood: Mood = answered === true ? 'dizzy' : answered === false ? 'cheer' : opp.boss ? 'angry' : 'happy';
   const vs = (big = 120) => (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: space.xs }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Mascot mood={meMood} size={big} tapToMeow={false} />
+      <Mascot cat="meng" mood={meMood} size={big} tapToMeow={false} />
       <Txt v="h2" color={colors.textMuted}>vs</Txt>
       {opp.cat ? <Mascot cat={opp.cat} mood={oppMood} size={big} tapToMeow={false} /> : <Mascot lookOverride={opp.look} name={opp.name} mood={oppMood} size={big} tapToMeow={false} />}
     </View>
@@ -331,7 +331,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
     return (
       <Screen>
         <View style={{ alignItems: 'center' }}>
-          <Mascot mood={won ? 'cheer' : 'sleep'} size={190} />
+          <Mascot cat="meng" mood={won ? 'cheer' : 'sleep'} size={190} />
         </View>
         <Txt v="h1" center>{won ? (finale ? 'You beat Chubbs!' : `${place.name} counted!`) : 'Meng needs a nap'}</Txt>
         {won ? (
@@ -382,7 +382,10 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
 
   return (
     <Screen key={phase === 'q' ? `q${round}` : phase}>
-      <TopBar onBack={leave} backLabel="Leave" right={`Question ${round + 1} of ${visit.rounds.length}`} />
+      <TopBar onBack={leave} backLabel="Leave" />
+      <Txt bold center color={colors.textMuted}>
+        Question {round + 1} of {visit.rounds.length}
+      </Txt>
       {vs()}
       <View style={{ alignItems: 'center', gap: 4 }}>
         <Txt bold center>

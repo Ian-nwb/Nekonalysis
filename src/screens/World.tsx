@@ -58,7 +58,7 @@ export function WorldScreen({ go }: { go: Go }) {
 
   // ---------- map ----------
   const W = Math.min(width, maxWidth) - space.lg * 2;
-  const H = Math.round(1500 * Math.max(1, state.settings.textScale));
+  const H = Math.round(2100 * Math.max(1, state.settings.textScale));
   const pin = (l: Location) => {
     const { st, open, label } = status(l);
     const cw = W * 0.46;
