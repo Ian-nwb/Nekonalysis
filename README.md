@@ -42,7 +42,7 @@
 
 Chubbs, the self-declared boss of every cat in Metro Manila, has posted his *Alpha Report* all over the city. Every page is a different data mistake: a broken SUM, an average ruined by one outlier, a chart that doesn't start at zero, an AI that made up its numbers.
 
-Meng sets out to count the real numbers. Follow one road from Trisha's House in Taguig, through malls, parks and campuses, all the way to the final showdown at Ian's House in Malabon. Answer data questions to win cozy battles with three hearts and no timers, meet new cats at every stop, and build a party where every cat brings a special power.
+Meng sets out to count the real numbers. Follow one road from Trisha's House, through malls, parks and campuses, all the way to the final showdown at Ian's House. Answer data questions to win cozy battles with three hearts and no timers, meet new cats at every stop, and build a party where every cat brings a special power.
 
 ## A cat to come home to
 
