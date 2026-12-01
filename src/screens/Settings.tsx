@@ -240,6 +240,7 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Nekonalysis 1.1: 9 new Apps Script lessons in Sheets & Excel: if and loops, onEdit timestamps, finding bugs, working across tabs, dates, pulling web data, safe scripts and a weekly summary project',
   'Nekonalysis 1.0: 15 new lessons (400 in total): percentage points, Simpson\'s paradox, cohort retention, SQL practice sets, pandas merge and more',
   'The tour now shows Story Mode, and the battle music is calmer and softer for long play',
   'ToriKit is now Nekonalysis! Same app, same cats, all your progress kept',

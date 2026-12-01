@@ -62,7 +62,7 @@ Learning earns treats for **Meng's home**, a little virtual pet with a living ro
 
 ## What you'll learn
 
-**400 bite-size lessons in 15 stages**, each ending with a boss level and an "Explain it like I'm your boss" summary:
+**409 bite-size lessons in 15 stages**, each ending with a boss level and an "Explain it like I'm your boss" summary:
 
 Data foundations · Thinking in data · Google Sheets and Excel · Statistics · SQL · Charts and storytelling · Python and pandas · The modern data stack · Dashboards and BI · AI-assisted analytics · Business analytics · Industry workflows · Industry packs · Real-world projects · Career and interviews
 

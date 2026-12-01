@@ -22,6 +22,7 @@ import { stage0q, stage10q, stage12q, stage14q, stage1q, stage2q, stage3q, stage
 import { stage10r, stage13r, stage14r, stage1r, stage2r, stage3r, stage4r, stage5r, stage6r } from './extra/s18';
 import { stage0s, stage10s, stage13s, stage14s, stage1s, stage2s, stage3s, stage4s, stage5s, stage6s } from './extra/s19';
 import { stage10t, stage12t, stage14t, stage1t, stage2t, stage3t, stage4t, stage5t, stage6t, stage9t } from './extra/s20';
+import { stage2a } from './extra/s22';
 import { stage0n, stage10n, stage12n, stage14n, stage1n, stage2n, stage3n, stage4n, stage5n, stage6n, stage9n } from './extra/s21';
 import { stage13, stage1z, stage2v, stage3z, stage4p, stage5z, stage6z } from './extra/s13';
 
@@ -117,7 +118,7 @@ function addGames(lessons: Lesson[]): Lesson[] {
 export const LESSONS: Lesson[] = addGames(addReflections([
   ...withExtras(stage0, [...stage0w, ...stage0q, ...stage0s, ...stage0n]),
   ...withExtras(stage1, [...stage1x, ...stage1y, ...stage1z, ...stage1q, ...stage1r, ...stage1s, ...stage1t, ...stage1n]),
-  ...withExtras(stage2, [...stage2x, ...stage2w, ...stage2v, ...stage2y, ...stage2q, ...stage2r, ...stage2s, ...stage2t, ...stage2n]),
+  ...withExtras(stage2, [...stage2x, ...stage2w, ...stage2v, ...stage2y, ...stage2a, ...stage2q, ...stage2r, ...stage2s, ...stage2t, ...stage2n]),
   ...withExtras(stage3, [...stage3x, ...stage3y, ...stage3z, ...stage3q, ...stage3r, ...stage3s, ...stage3t, ...stage3n]),
   ...withExtras(stage4, [...stage4x, ...stage4y, ...stage4z, ...stage4p, ...stage4q, ...stage4r, ...stage4s, ...stage4t, ...stage4n]),
   ...withExtras(stage5, [...stage5x, ...stage5y, ...stage5z, ...stage5q, ...stage5r, ...stage5s, ...stage5t, ...stage5n]),
