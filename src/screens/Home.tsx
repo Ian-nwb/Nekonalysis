@@ -214,7 +214,7 @@ export function HomeScreen({ go }: { go: Go }) {
             <Tile icon="map" title="Story Mode" sub={story(state).started ? `${rescuedCount(state)} of ${RESCUE_TOTAL} cats rescued` : "New: start at Trisha's House"} tint={TINTS.lavender} onPress={() => go({ name: 'world' })} />
           ) : null}
           <Tile icon="bolt" title="Shortcuts trainer" sub="Sheets and Excel speed tricks" tint={TINTS.sky} onPress={() => go({ name: 'review', items: shortcutItems(), then: null, mode: 'shortcuts' })} />
-          <Tile icon="trophy" title="Achievements" sub={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} tint={TINTS.butter} onPress={() => go({ name: 'achievements' })} />
+          <Tile wide icon="trophy" title="Achievements" sub={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} tint={TINTS.butter} onPress={() => go({ name: 'achievements' })} />
           <Tile icon="sheet" title="Cheat sheets" sub={`${sheets} of ${STAGES.length} unlocked`} tint={TINTS.butter} onPress={() => go({ name: 'vault' })} />
           {state.completed.includes('s4l2') ? (
             <Tile icon="flask" title="SQL playground" sub="Write any query" tint={TINTS.sky} onPress={() => go({ name: 'playground' })} />

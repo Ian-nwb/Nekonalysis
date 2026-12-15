@@ -154,7 +154,8 @@ export function ToggleRow({ title, sub, value, onChange }: { title: string; sub?
 }
 
 /** A colorful tile for hub screens (two per row, wraps at large text). */
-export function Tile({ icon, title, sub, tint, onPress }: { icon: IconName; title: string; sub?: string; tint: string; onPress: () => void }) {
+/** `wide`: takes the whole row, for titles with a long word that would break in half a row. */
+export function Tile({ icon, title, sub, tint, onPress, wide }: { icon: IconName; title: string; sub?: string; tint: string; onPress: () => void; wide?: boolean }) {
   const { colors } = useApp();
   return (
     <Pressable
@@ -163,7 +164,7 @@ export function Tile({ icon, title, sub, tint, onPress }: { icon: IconName; titl
       accessibilityLabel={sub ? `${title}. ${sub}` : title}
       style={({ pressed }) => ({
         flexGrow: 1,
-        flexBasis: 150,
+        flexBasis: wide ? '100%' : 150,
         minHeight: 130,
         borderRadius: radius,
         padding: space.md,

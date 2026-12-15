@@ -317,7 +317,7 @@ export const SCENES: Record<SceneId, ScenePage[]> = {
   ],
   reveal: [
     p(['tori'], 'think', `"That's every cat," says Tori. "Twenty-one places, twenty-one rescues. And I read every note on that wall before it came down. I know where Chubbs is."`),
-    p(['tori', 'dost'], 'happy', `"His crew carries fish treats to a house up north, in Malabon," says Tori. Dost nods. "Ian's house. Crew headquarters."`), // TODO(Ian): adjust
+    p(['tori', 'dost'], 'happy', `"His crew carries fish treats to a house up north, in Malabon," says Tori. Dost nods. "Ian's house. Ian feeds every stray on his street, so Chubbs moved in and made it crew headquarters. Ian thinks they're all just very hungry."`),
     p(['meng'], 'think', `Meng looks at the map. One stop left: Ian's House. Then home, to Trisha. "Let's go," she says. "Everyone."`),
   ],
 
@@ -336,7 +336,7 @@ export const SCENES: Record<SceneId, ScenePage[]> = {
     p(['chubbs'], 'dizzy', `Chubbs slides off the tower. Fish treats everywhere.`),
     p(['chubbs'], 'hungry', `"Fine," he mumbles. "I just wanted a big crew. The street is lonely. And hungry."`),
     p(['meng', 'chubbs'], 'think', `Meng stares at him for a whole minute. Nobody blinks.`),
-    p(['chubbs'], 'eat', `Then the door opens. It's Trisha, who has been looking for Meng all day, with a bag of fish treats. Chubbs blinks first. "…Truce?" he says, with his mouth full. Ian laughs and opens another bag.`), // TODO(Ian): adjust
+    p(['chubbs'], 'eat', `Then the door opens. It's Trisha, who has been looking for Meng all day, with a bag of fish treats. Chubbs blinks first. "…Truce?" he says, with his mouth full. Ian, who has fed Chubbs every night for a year, laughs and opens another bag. "There's enough for everyone," he says.`),
     p(['orangina'], 'eat', `Orangina sits at Trisha's feet and does her sad meow. Trisha laughs and gives her a treat too. Meng is outraged. Meng is also very, very happy.`),
     p(['sushi', 'bella'], 'love', `Sushi and Bella look at the lilac blanket, then at Chubbs. "Whoever needs it most," says Bella, and drapes it over him.`),
     p(['meng'], 'purr', `Meng runs to Trisha and climbs into her arms. She doesn't swat. She presses her head against Trisha's chin and purrs as loud as she can.`),
