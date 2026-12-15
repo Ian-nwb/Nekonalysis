@@ -4,7 +4,7 @@ import { AppState } from './state';
 import type { LocationId } from './content/storyWorld';
 
 // Unlockable cats. Meng is the original; the others unlock by learning.
-export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro' | 'lily' | 'marble' | 'dyno' | 'muning' | 'panda' | 'pastilan' | 'yellow' | 'scout' | 'mendiola' | 'bridge' | 'tori';
+export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro' | 'lily' | 'marble' | 'dyno' | 'muning' | 'panda' | 'pastilan' | 'yellow' | 'scout' | 'mendiola' | 'bridge' | 'motmot' | 'tori';
 
 export type CatLook = {
   fur: string; // head + body base
@@ -63,6 +63,8 @@ export type CatLook = {
   spots?: string[];
   /** a colored patch around her left eye (Pastilan) */
   eyePatch?: string;
+  /** a shaggy fringe covering both eyes (Motmot) */
+  fringe?: boolean;
   /** tiny round glasses (Kiko) */
   glasses?: boolean;
 };
@@ -287,6 +289,13 @@ export const CATS: Cat[] = [
     alt: { label: 'Rescue Bridge at Bridgetowne in Story Mode', done: (s) => storyCleared(s, 'bridgetowne') },
     unlock: { label: 'Finish 120 lessons', progress: (s) => [lessonsDone(s), 120] },
     look: { fur: '#3A2A24', shade: '#2C1F1A', earL: '#3A2A24', earR: '#3A2A24', innerEar: '#6B4A4E', tail: '#3A2A24', feet: '#3A2A24', patches: 'none', collar: null, iris: '#8FD36A', nose: '#2E2020', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, tom: true },
+  },
+  {
+    id: 'motmot',
+    name: 'Motmot',
+    blurb: 'The fluffiest cat anyone has ever seen: a big orange cloud of fur with a fringe so long it covers his eyes. Nobody knows how he finds his way. He always does.',
+    unlock: { label: 'Finish 150 lessons', progress: (s) => [lessonsDone(s), 150] },
+    look: { fur: ORANGE, shade: '#E4924C', earL: ORANGE, earR: ORANGE, innerEar: PINK, tail: ORANGE, feet: ORANGE, patches: 'none', collar: null, iris: '#8FCB5A', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, fluff: '#FBC88E', muzzle: '#FBD9A8', fringe: true },
   },
   {
     id: 'tori',

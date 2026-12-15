@@ -287,6 +287,15 @@ export const TALES: Partial<Record<CatId, Tale>> = {
       p('His rule is simple: nobody crosses without saying hi. Most people say it twice.', ['bridge'], 'cheer'),
     ],
   },
+  motmot: {
+    title: 'Motmot: All fluff',
+    pages: [
+      p('Motmot is an orange cat. At least, everyone thinks so. Mostly he is fluff.', ['motmot'], 'happy'),
+      p('His fringe is so long it covers his eyes completely. He walks into doors, gently. The doors forgive him.', ['motmot'], 'dizzy'),
+      p('Somehow he always finds the sunniest window, the softest blanket and the exact moment the treat bag opens.', ['motmot'], 'eat'),
+      p('Meng says nobody can find their way without looking. Motmot says you just follow the warm spots. He has never been lost.', ['motmot', 'meng'], 'love'),
+    ],
+  },
   tori: {
     title: 'Tori: A little every day',
     pages: [

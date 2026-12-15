@@ -467,6 +467,14 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
         </>
       )}
 
+      {L.fringe ? (
+        // a shaggy fringe from the top of the head down over both eyes (Motmot), clipped to the head
+        <G clipPath={`url(#${clip})`}>
+          <Path d="M20 0 H180 V120 L184 124 Q177 134 170 120 Q163 128 156 124 Q149 134 142 120 Q135 128 128 124 Q121 134 114 120 Q107 128 100 124 Q93 134 86 120 Q79 128 72 124 Q65 134 58 120 Q51 128 44 124 Q37 134 30 122 L20 120Z" fill={L.fur} />
+          <Path d="M62 70 q4 26 0 52 M82 64 q3 30 -1 60 M100 62 q1 32 -2 64 M118 64 q-3 30 1 60 M138 70 q-4 26 0 52" stroke={L.fluff ?? L.shade} strokeWidth={5} fill="none" strokeLinecap="round" />
+          <Path d="M30 122 Q37 134 44 124 Q51 128 58 120 Q65 134 72 124 Q79 128 86 120 Q93 134 100 124 Q107 128 114 120 Q121 134 128 124 Q135 128 142 120 Q149 134 156 124 Q163 128 170 120 Q177 134 184 124" stroke={L.shade} strokeWidth={3} fill="none" strokeLinecap="round" />
+        </G>
+      ) : null}
       {L.glasses && mood !== 'sleep' ? (
         <Path d="M54 108 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M110 108 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M90 106 q10 -6 20 0" stroke="#C9B8F0" strokeWidth={3} fill="none" />
       ) : null}

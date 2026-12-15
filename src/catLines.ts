@@ -121,6 +121,11 @@ export const CAT_LINES: Record<string, CatLines> = {
     pet: ['Hmph. Tough cats don\'t purr. …purr.', 'Nobody crosses my bridge without a scritch.', 'Fine. Behind the ears. Fine.'],
     greet: ['Bridge walks in like he owns the place, then sits politely.', 'Bridge: "Nobody crosses without saying hi. Hi."'],
   },
+  motmot: {
+    pet: ['Mrrf. Is that you? It sounds like you.', 'Purr… deeper… you found the fluff.', 'Careful, you might lose a hand in here.'],
+    greet: ['A big orange cloud of fur bumps gently into the doorway. It is Motmot.', 'Motmot: "Hello! I think. Is this the right room?"'],
+    food: ['I can smell it. I can\'t see it. Mine.', '*munch* Somewhere in this fluff is a happy cat.'],
+  },
   tori: {
     pet: ['Mm. One more page, then pets. Okay, pets first.', 'Purr. I learned something new today. Want to hear it?', 'A little every day. That includes scritches.'],
     greet: ['Tori walks in with her notebook and sits right next to you.', 'Tori: "I saved you a seat. And my notes."'],

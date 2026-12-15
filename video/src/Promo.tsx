@@ -108,8 +108,8 @@ function Split({ len, left, phone }: { len: number; left: React.ReactNode; phone
   );
 }
 
-const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'daro', 'lily', 'muning', 'marble', 'dyno', 'panda', 'pastilan', 'yellow', 'scout', 'mendiola', 'bridge', 'tori', 'secret', 'secret2'];
-const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', daro: 'Daro', lily: 'Lily', muning: 'Muning', marble: 'Marble', dyno: 'Dyno', panda: 'Panda', pastilan: 'Pastilan', yellow: 'Yellow', scout: 'Scout', mendiola: 'Mendiola', bridge: 'Bridge', tori: 'Tori', secret: '???', secret2: '???' };
+const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'daro', 'lily', 'muning', 'marble', 'dyno', 'panda', 'pastilan', 'yellow', 'scout', 'mendiola', 'bridge', 'motmot', 'tori', 'secret', 'secret2'];
+const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', daro: 'Daro', lily: 'Lily', muning: 'Muning', marble: 'Marble', dyno: 'Dyno', panda: 'Panda', pastilan: 'Pastilan', yellow: 'Yellow', scout: 'Scout', mendiola: 'Mendiola', bridge: 'Bridge', motmot: 'Motmot', tori: 'Tori', secret: '???', secret2: '???' };
 
 // ---------- scenes ----------
 function Intro({ len }: { len: number }) {
@@ -240,7 +240,7 @@ function Cats({ len }: { len: number }) {
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', paddingTop: 90 }}>
       <Kicker>Friends you'll meet</Kicker>
-      <Title size={96}>27 cats to unlock</Title>
+      <Title size={96}>28 cats to unlock</Title>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1720, marginTop: 10, gap: '0px 4px' }}>
         {CATS.map((c, i) => {
           const p = spring({ frame: f - 18 - i * 3, fps, config: { damping: 11, stiffness: 150 } });
@@ -390,7 +390,7 @@ function Stats({ len }: { len: number }) {
         <Count to={409} delay={8} label="bite-size lessons" color={C.brand} />
         <Count to={15} delay={14} label="stages" color={C.brand} />
         <Count to={101} delay={20} label="SQL challenges" color={C.brand} />
-        <Count to={27} delay={26} label="cats" color={C.warm} />
+        <Count to={28} delay={26} label="cats" color={C.warm} />
       </div>
     </AbsoluteFill>
   );

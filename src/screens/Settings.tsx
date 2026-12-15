@@ -242,7 +242,7 @@ function VoicePicker() {
 const WHATS_NEW = [
   "Nekonalysis 1.2: Story Mode is now the Great Cat Rescue. Meng sets out with Orangina and Tuxedo to rescue a cat at every stop, from Taguig to Malabon",
   'Ten new places: Bridgetowne, Ayala Triangle, Quezon Memorial Circle, the Ninoy Aquino wildlife center, SM Fairview, TriNoma, Fusion Alley in España, Luneta Park, the National Museum and SM Manila, each with its own questions',
-  'Meet Panda, Pastilan, Yellow, Scout, Mendiola and Bridge, six new cats to rescue, each with a power. And at the very end of the road: Tori, the final cat to unlock',
+  'Meet Panda, Pastilan, Yellow, Scout, Mendiola and Bridge, six new cats to rescue, each with a power. Plus Motmot, the fluffiest cat ever, and at the very end: Tori, the final cat to unlock',
   'The Story Mode map is now a real map of the road, with the bay, the river and every stop. Tap any cat in Cats to read their story',
   'Nekonalysis 1.1: 9 new Apps Script lessons in Sheets & Excel: if and loops, onEdit timestamps, finding bugs, working across tabs, dates, pulling web data, safe scripts and a weekly summary project',
   'Nekonalysis 1.0: 15 new lessons (400 in total): percentage points, Simpson\'s paradox, cohort retention, SQL practice sets, pandas merge and more',
