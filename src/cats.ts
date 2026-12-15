@@ -291,10 +291,10 @@ export const CATS: Cat[] = [
   {
     id: 'tori',
     name: 'Tori',
-    blurb: 'The last cat of all: a soft cream cat with a brown cap, round glasses and a lilac collar. She studies a little every day and remembers everything she learns.',
+    blurb: 'The last cat of all: a calico with round glasses, green eyes and a lilac collar. She studies a little every day and remembers everything she learns.',
     // the final cat: she moves in once every other cat has
     unlock: { label: 'Unlock every other cat', progress: (s) => { const others = CATS.filter((c) => !c.secret && c.id !== 'tori'); return [others.filter((c) => isUnlocked(s, c)).length, others.length]; } },
-    look: { fur: '#F6EBDD', shade: '#E6D6C4', earL: '#5A4438', earR: '#5A4438', innerEar: PINK, tail: '#5A4438', feet: '#F6EBDD', patches: 'cap', cap: '#5A4438', collar: '#E5A2F2', iris: '#C9A25A', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, glasses: true },
+    look: { fur: WHITE, shade: '#EADFEA', earL: ORANGE, earR: BLACK, innerEar: PINK, tail: ORANGE, feet: WHITE, patches: 'calico', collar: '#E5A2F2', iris: '#9BD36A', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, glasses: true, spots: [BLACK, ORANGE] },
   },
   {
     id: 'octocat',

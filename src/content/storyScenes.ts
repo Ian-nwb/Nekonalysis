@@ -307,7 +307,7 @@ export const SCENES: Record<SceneId, ScenePage[]> = {
   // ---------- The National Museum: Tori, the last cat ----------
   'museum-intro': [
     p(['meng'], 'think', `The National Museum. Old paintings, quiet halls and a long, polished floor. The last cat on the map is here.`),
-    p(['tori'], 'think', `On a bench in the paintings hall sits a cream cat with round glasses and a lilac collar, writing tiny numbers in a notebook. "I'm Tori," she says. "I study here. A little every day."`),
+    p(['tori'], 'think', `On a bench in the paintings hall sits a calico with round glasses and a lilac collar, writing tiny numbers in a notebook. "I'm Tori," she says. "I study here. A little every day."`),
     p('Adobo', 'happy', `Adobo stands by a wall covered in notes: every cat's home and every secret nap spot. "Data! Useful data! And Tori stays to keep it organized."`),
     p(['meng'], 'dizzy', `Meng finds her own note on the wall: "Trisha's feet, on the couch." Nobody was supposed to know that.`),
   ],
