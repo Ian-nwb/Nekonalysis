@@ -1,8 +1,8 @@
 import type { CatLook } from './cats';
 import type { LocationId } from './content/storyWorld';
 
-// Story Mode NPCs: Chubbs' crew. Three fixed named cats (Siopao, Bruno, Kiko) and
-// random street cats with a random name and look, seeded so they stay the same for a duel.
+// Story Mode NPCs: Chubbs' crew. Fixed named captains (Siopao, Bruno, Kiko, Pancit, Adobo, Lumpia,
+// Chicharon, Halo-halo) who guard the cats, and random street cats with a random name and look, seeded so they stay the same for a duel.
 export type Npc = { name: string; look: CatLook; fixed?: boolean };
 
 const PLUM = '#4A3550';
@@ -18,9 +18,14 @@ export const FIXED_NPCS: Record<string, Npc> = {
   Siopao: { name: 'Siopao', fixed: true, look: base({ fur: '#FFFDF9', shade: '#EADFEA', earL: '#F6AE68', earR: '#F6AE68', tail: '#F6AE68', patches: 'cap', cap: '#F6AE68', tom: true, iris: '#E8B23A' }) },
   Bruno: { name: 'Bruno', fixed: true, look: base({ fur: '#8F8A95', shade: '#77727E', patches: 'tabby', stripe: '#4E4A56', muzzle: '#B9B4BF', tom: true, iris: '#E3C24A' }) },
   Kiko: { name: 'Kiko', fixed: true, look: base({ fur: '#26212B', shade: '#1E1922', feet: '#FFFDF9', patches: 'tuxedo', iris: '#9BD36A', line: LIGHT_LINE, ink: SOFT, lid: SOFT, whisker: SOFT, glasses: true }) },
+  Pancit: { name: 'Pancit', fixed: true, look: base({ fur: '#E8D9C4', shade: '#D6C3A8', patches: 'tabby', stripe: '#A88A66', muzzle: '#F6EDE0', iris: '#E39A4B', tom: true }) },
+  Adobo: { name: 'Adobo', fixed: true, look: base({ fur: '#5A3E30', shade: '#473024', patches: 'none', iris: '#F2D14B', line: LIGHT_LINE, ink: SOFT, lid: SOFT, whisker: SOFT, tom: true }) },
+  Lumpia: { name: 'Lumpia', fixed: true, look: base({ fur: '#F2C27E', shade: '#DFA862', patches: 'tabby', stripe: '#C98B3E', muzzle: '#FBE6C8', iris: '#9BD36A' }) },
+  Chicharon: { name: 'Chicharon', fixed: true, look: base({ fur: '#2E2428', shade: '#231B1F', patches: 'tortie', earR: '#E0893E', cap: '#E0893E', stripe: '#C46E2A', iris: '#E8B23A', line: LIGHT_LINE, ink: SOFT, lid: SOFT, whisker: SOFT, tom: true }) },
+  'Halo-halo': { name: 'Halo-halo', fixed: true, look: base({ fur: '#FFFDF9', shade: '#EADFEA', patches: 'cap', earL: '#8F8A95', earR: '#8F8A95', tail: '#8F8A95', cap: '#8F8A95', iris: '#7FB7FF' }) },
 };
 
-const NAMES = ['Mingming', 'Puspin', 'Kuting', 'Ube', 'Mochi', 'Turon', 'Biko', 'Taho', 'Bibingka', 'Kape', 'Tisoy', 'Lumpia', 'Pandesal', 'Calamansi', 'Champorado', 'Polvoron', 'Suman', 'Kutsinta', 'Leche', 'Yema', 'Pastillas', 'Sago', 'Gulaman', 'Adobo', 'Tinapay', 'Kalabasa', 'Chicharon', 'Pancit', 'Ensaymada', 'Halo-halo', 'Kakanin', 'Sinigang'];
+const NAMES = ['Mingming', 'Puspin', 'Kuting', 'Turnip', 'Bibingka', 'Tisoy', 'Pandesal', 'Calamansi', 'Champorado', 'Polvoron', 'Suman', 'Kutsinta', 'Leche', 'Yema', 'Pastillas', 'Sago', 'Gulaman', 'Tinapay', 'Kalabasa', 'Ensaymada', 'Kakanin', 'Sinigang', 'Bagoong', 'Monggo', 'Itlog', 'Barako', 'Kesong', 'Puto', 'Sapin', 'Tsokolate'];
 
 type Palette = Partial<CatLook> & Pick<CatLook, 'fur' | 'shade'>;
 const PALETTES: Palette[] = [
@@ -66,21 +71,32 @@ export const npcByName = (name: string): Npc | undefined => FIXED_NPCS[name];
 
 // ---------- lines ----------
 const pick = (a: string[], r = Math.random) => a[Math.floor(r() * a.length)];
-const INTRO = ['This is OUR turf. Chubbs says so.', 'The boss sent me. Your numbers are wrong!', 'You want the real numbers? Get past me.', "Chubbs' report is perfect. Probably."];
-const TAUNT = ["Hehe. Wrong. I'm telling everyone.", 'Ha! The boss will love this.', 'Nope! Try again, census cat.', "Wrong! Chubbs' numbers win again."];
-const BEATEN = ['Fine! Our numbers are yours!', "Okay, okay, the report was wrong. Don't tell Chubbs.", 'I need a nap. A long one.', 'You win this time, census cat!'];
+const INTRO = ['This is OUR turf. Chubbs says so.', 'The boss sent me. Nobody leaves the crew!', 'You want your friend back? Get past me.', "Chubbs' deals are perfect. Probably."];
+const TAUNT = ["Hehe. Wrong. I'm telling everyone.", 'Ha! The boss will love this.', 'Nope! Try again, rescue cat.', "Wrong! Chubbs' numbers win again."];
+const BEATEN = ['Fine! Take your friend!', "Okay, okay, the deal was wrong. Don't tell Chubbs.", 'I need a nap. A long one.', 'You win this time, rescue cat!'];
 const PLACE: Partial<Record<LocationId, string[]>> = {
+  trisha: ['Sign the flyer! It says so on the flyer!', 'Nice house. Very… guarded.'],
   bicutan: ['Lost? This is SM Bicutan, not anywhere.', 'The likes counter is OURS.'],
+  moa: ['Line goes up. Line goes up forever!', 'Next year: 1,000% more fish. It\'s in the forecast.'],
   oneayala: ['All this glass, all these sunbeams: Chubbs owns them.', 'Our spreadsheet says 300%. Spreadsheets never lie!'],
-  cubao: ['Welcome to the arcade. Game over for you!', "The average nap here is 14 hours. It's in the report."],
-  robinsons: ['These yarn balls are counted. Ten times each!', 'SELECT * FROM victory.'],
-  arroceros: ['Shh, the birds are watching. And so is the crew.', 'Our chart is TALL. That means it\'s true.'],
-  nu: ['No talking in the library! Except me.', '100% agree. We checked. Kind of.'],
-  pup: ['Forty votes! All for the boss!', 'Spelling doesn\'t count. Votes do!'],
-  smnorth: ['Look at all these charts! So many charts!', 'Belly size up 12%. A great quarter.'],
-  moa: ['Line goes up. Line goes up forever!', 'The bay will be ours next year. It\'s in the forecast.'],
-  megamall: ['Our pipeline is perfect. Rows just… leave sometimes.', 'Tests? We don\'t need tests.'],
+  ayalatriangle: ['Lunch break is over. For you.', 'Our lookup found the answer. The first answer. Close enough!'],
+  megamall: ['Our register is perfect. Rows just… leave sometimes.', 'Tests? We don\'t need tests.'],
   galleria: ['The AI said it, so it\'s true!', 'Source: trust me.'],
+  bridgetowne: ['Nobody crosses! Except the crew.', 'IF anything, THEN crew. ELSE crew.'],
+  cubao: ['Welcome to the arcade. Game over for you!', "The average nap here is 14 hours. It's in the deal."],
+  qccircle: ['Ice cream up, Daro here. Coincidence? No!', 'Lucky charms stay with the crew.'],
+  wildlife: ['Shh. The turtles are counting. So are we.', 'Same id, same animal. Obviously.'],
+  fairview: ['Our script runs every hour. Forever!', 'Automatic! No checking needed!'],
+  trinoma: ['Everyone here is crew. The JOIN says so.', 'Rooftop garden, crew garden.'],
+  smnorth: ['Look at all these charts! So many charts!', 'Belly size up 12%. A great quarter.'],
+  fusion: ['Slide 1 of 47. Get comfortable.', 'No takeaway. Just vibes.'],
+  nu: ['No talking in the library! Except me.', '100% agree. We checked. Kind of.'],
+  pup: ['Forty votes! All for the crew!', 'Spelling doesn\'t count. Votes do!'],
+  robinsons: ['These yarn balls are counted. Ten times each!', 'SELECT * FROM victory.'],
+  luneta: ['April comes before January. Alphabetically!', 'Night patrol never ends.'],
+  museum: ['Everybody\'s secrets, on one wall. Efficient!', 'Privacy? Never heard of it.'],
+  smmanila: ['100% of crew cats stay. The ones who left don\'t count!', 'Retention: perfect. Ask anyone still here.'],
+  arroceros: ['Shh, the birds are watching. And so is the crew.', 'Our chart is TALL. That means it\'s true.'],
   ian: ['Nobody gets to the boss!', 'The treat tower is OFF LIMITS.'],
 };
 

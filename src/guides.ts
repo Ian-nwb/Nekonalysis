@@ -42,8 +42,8 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
     icon: 'speaker',
     title: 'Listen mode and charts',
     body: [
-      'Story Mode: the Great Cat Census. Travel Metro Manila, answer data questions to beat Chubbs\' crew, and build a party of cats with powers. Tap Story Mode on Home.',
-      'Story Draft: the first story of Meng and Trisha, plus a tale for each cat. New chapters open as you learn. Turn Story Mode and the Story Draft off in Me if you just want to learn.',
+      'Story Mode: the Great Cat Rescue. Meng, Orangina and Tuxedo travel Metro Manila, beat Chubbs\' crew with data questions and rescue a cat at every stop. Each rescued cat joins your party with a power. Tap Story Mode on Home.',
+      'Meet the cats: open Cats and tap any cat to read their story.',
       'Your other cats sometimes visit the living room. Tap a visitor to say hi. Renji and Daro are brothers and play together.',
       'Tap Listen on any screen to hear it read aloud. Charts have their own Listen button that reads every value.',
       'The round Listen button on the side of the screen reads the whole page, wherever you have scrolled. Drag it to move it; it remembers the spot. Turn it off in Me, then Reading and voice.',

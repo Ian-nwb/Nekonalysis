@@ -108,8 +108,8 @@ function Split({ len, left, phone }: { len: number; left: React.ReactNode; phone
   );
 }
 
-const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'daro', 'lily', 'muning', 'marble', 'dyno', 'secret', 'secret2'];
-const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', daro: 'Daro', lily: 'Lily', muning: 'Muning', marble: 'Marble', dyno: 'Dyno', secret: '???', secret2: '???' };
+const CATS = ['meng', 'lori', 'tuxedo', 'orangina', 'renji', 'whitey', 'dost', 'expen', 'chubbs', 'sushi', 'tilapia', 'intra', 'bella', 'daro', 'lily', 'muning', 'marble', 'dyno', 'panda', 'pastilan', 'yellow', 'scout', 'mendiola', 'bridge', 'tori', 'secret', 'secret2'];
+const CAT_NAMES: Record<string, string> = { meng: 'Meng', lori: 'Lori', tuxedo: 'Tuxedo', orangina: 'Orangina', renji: 'Renji', whitey: 'Whitey', dost: 'Dost', expen: 'Expen', chubbs: 'Chubbs', sushi: 'Sushi', tilapia: 'Tilapia', intra: 'Intra', bella: 'Bella', daro: 'Daro', lily: 'Lily', muning: 'Muning', marble: 'Marble', dyno: 'Dyno', panda: 'Panda', pastilan: 'Pastilan', yellow: 'Yellow', scout: 'Scout', mendiola: 'Mendiola', bridge: 'Bridge', tori: 'Tori', secret: '???', secret2: '???' };
 
 // ---------- scenes ----------
 function Intro({ len }: { len: number }) {
@@ -240,14 +240,14 @@ function Cats({ len }: { len: number }) {
   return (
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', paddingTop: 90 }}>
       <Kicker>Friends you'll meet</Kicker>
-      <Title size={96}>Twenty cats to unlock</Title>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1640, marginTop: 20, gap: '0px 6px' }}>
+      <Title size={96}>27 cats to unlock</Title>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 1720, marginTop: 10, gap: '0px 4px' }}>
         {CATS.map((c, i) => {
-          const p = spring({ frame: f - 18 - i * 4, fps, config: { damping: 11, stiffness: 150 } });
+          const p = spring({ frame: f - 18 - i * 3, fps, config: { damping: 11, stiffness: 150 } });
           return (
             <div key={c} style={{ textAlign: 'center', transform: `scale(${p})` }}>
-              <Img src={staticFile(`cats/${c}.svg`)} style={{ width: 160, height: 160 }} />
-              <div style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 32, color: C.text, marginTop: -6 }}>{CAT_NAMES[c]}</div>
+              <Img src={staticFile(`cats/${c}.svg`)} style={{ width: 150, height: 150 }} />
+              <div style={{ fontFamily: HEAD, fontWeight: 800, fontSize: 28, color: C.text, marginTop: -8 }}>{CAT_NAMES[c]}</div>
             </div>
           );
         })}
@@ -313,8 +313,8 @@ function StoryScene({ len }: { len: number }) {
       left={
         <>
           <Kicker>Story Mode</Kicker>
-          <Title>The Great<br />Cat Census</Title>
-          <Line>Chubbs posted bad data all over Metro Manila. Follow one road from Taguig to Malabon, take apart each page with real data questions, and meet cats along the way.</Line>
+          <Title>The Great<br />Cat Rescue</Title>
+          <Line>Chubbs' crew is rounding up cats all over Metro Manila. Meng, Orangina and Tuxedo follow one road from Taguig to Malabon and rescue a cat at every stop with real data questions.</Line>
         </>
       }
       phone={<Phone src="shots/story-map.png" delay={6} tilt={4} />}
@@ -346,7 +346,7 @@ function Party({ len }: { len: number }) {
         <>
           <Kicker>Party powers</Kicker>
           <Title>Every cat<br />brings a power</Title>
-          <Line>Tuxedo politely asks for a hint, Orangina eats a wrong answer, and Lily pulls you out when you're down to zero.</Line>
+          <Line>Every cat you rescue joins your party. Tuxedo politely asks for a hint, Orangina eats a wrong answer, Panda's big cushion saves a heart, and Lily pulls you out when you're down to zero.</Line>
         </>
       }
       phone={<Phone src="shots/story-hint.png" delay={6} tilt={4} />}
@@ -387,10 +387,10 @@ function Stats({ len }: { len: number }) {
     <AbsoluteFill style={{ opacity: o, alignItems: 'center', justifyContent: 'center' }}>
       <Title size={88}>From zero to job-ready</Title>
       <div style={{ display: 'flex', gap: 34, marginTop: 60 }}>
-        <Count to={400} delay={8} label="bite-size lessons" color={C.brand} />
+        <Count to={409} delay={8} label="bite-size lessons" color={C.brand} />
         <Count to={15} delay={14} label="stages" color={C.brand} />
         <Count to={101} delay={20} label="SQL challenges" color={C.brand} />
-        <Count to={20} delay={26} label="cats" color={C.warm} />
+        <Count to={27} delay={26} label="cats" color={C.warm} />
       </div>
     </AbsoluteFill>
   );

@@ -152,6 +152,13 @@ const Body = () => {
       ) : null}
       {L.patches === 'tuxedo' || L.patches === 'orange' ? <Ellipse cx={100} cy={170} rx={24} ry={16} fill={WHITE} /> : null}
       {L.patches === 'orange' ? <Path d="M58 160 q-8 10 2 20 q12 0 18 -10 q-6 -10 -20 -10 z" fill={WHITE} /> : null}
+      {L.spots?.length ? (
+        <>
+          <Ellipse cx={70} cy={166} rx={14} ry={9} fill={L.spots[0]} transform="rotate(-15 70 166)" />
+          <Ellipse cx={130} cy={170} rx={13} ry={8} fill={L.spots[1 % L.spots.length]} transform="rotate(12 130 170)" />
+          {L.spots.length > 2 ? <Ellipse cx={104} cy={160} rx={8} ry={5} fill={L.spots[2]} /> : null}
+        </>
+      ) : null}
       {L.fluff ? (
         <>
           <Path d="M46 168 l-8 5 l8 2 l-5 7 l9 -1 M154 168 l8 5 l-8 2 l5 7 l-9 -1" stroke={L.line} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />
@@ -405,6 +412,7 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
       <Path d={HD} fill={`url(#${g})`} />
       <G clipPath={`url(#${clip})`}>
         <Markings />
+        {L.eyePatch ? <Ellipse cx={130} cy={104} rx={25} ry={20} fill={L.eyePatch} transform="rotate(-12 130 104)" /> : null}
         <FaceMarks />
       </G>
       {/* cheek fluff */}

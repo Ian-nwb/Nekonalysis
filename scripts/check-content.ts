@@ -12,7 +12,6 @@ import { DATASETS } from '../src/sql/datasets';
 import { evalFormula, formatValue, functionsIn, gridFrom } from '../src/sheet/formula';
 import { existsSync, readFileSync } from 'node:fs';
 import { CATS } from '../src/cats';
-import { STORIES } from '../src/content/stories';
 import { STORY_QUESTIONS } from '../src/content/storyQuestions';
 import { SCENES } from '../src/content/storyScenes';
 import { LOCATIONS } from '../src/content/storyWorld';
@@ -134,9 +133,10 @@ GLOSSARY.forEach((t) => {
     }
   }
   if (dup(met).length) problems.push(`cats met in more than one place: ${dup(met)}`);
+  for (const l of LOCATIONS) if (l.id !== 'trisha' && l.meets.length !== 1) problems.push(`${l.id}: every place rescues exactly one cat`);
 
   // scenes
-  const need = ['prologue', 'tilapiaReveal', 'ending', 'trisha-outro', ...LOCATIONS.filter((l) => l.id !== 'trisha' && l.id !== 'ian').flatMap((l) => [`${l.id}-intro`, `${l.id}-outro`]), 'ian-intro'];
+  const need = ['prologue', 'reveal', 'ending', 'trisha-outro', ...LOCATIONS.filter((l) => l.id !== 'trisha' && l.id !== 'ian').flatMap((l) => [`${l.id}-intro`, `${l.id}-outro`]), 'ian-intro'];
   for (const id of need) if (!(SCENES as any)[id]?.length) problems.push(`missing story scene ${id}`);
   for (const [id, pages] of Object.entries(SCENES))
     pages.forEach((pg, i) => {
@@ -146,12 +146,8 @@ GLOSSARY.forEach((t) => {
       if (!pg.npc && !pg.cats.length) problems.push(`scene ${id} page ${i + 1}: no cat or NPC`);
     });
 
-  // cats: alt unlocks, Marble and Dyno with tales
+  // cats: alt unlocks
   for (const c of CATS) if (c.alt && !/Story Mode/.test(c.alt.label)) problems.push(`${c.id}: alt label should name Story Mode`);
-  for (const id of ['marble', 'dyno']) {
-    if (!catIds.has(id)) problems.push(`missing cat ${id}`);
-    if (!STORIES.some((st) => st.kind === 'tale' && st.cat === id)) problems.push(`missing tale for ${id}`);
-  }
 
   // music files
   const music = readFileSync(new URL('../src/music.ts', import.meta.url), 'utf8');

@@ -1,5 +1,5 @@
 // What each cat says in their home: when petted, when visiting, and when fed.
-// Every cat keeps their own personality (see src/content/stories.ts).
+// Every cat keeps their own personality.
 export type CatLines = { pet: string[]; greet: string[]; food?: string[]; angry?: string[] };
 
 export const CAT_LINES: Record<string, CatLines> = {
@@ -23,7 +23,7 @@ export const CAT_LINES: Record<string, CatLines> = {
   },
   orangina: {
     pet: ['Pets are nice. Snacks are nicer. Any snacks?', 'I did NOT eat Meng\'s food. …okay, a little.', 'Scratch my chin and I\'ll share. Probably not.'],
-    greet: ['Orangina strolls in and checks the food bowl first.', 'Orangina: "I\'m just here for… the company. And the tuna."'],
+    greet: ['Orangina strolls in and checks the food bowl first.', 'Orangina: "I\'m just here for… the company. And the tuna."', 'Orangina sits at your feet and meows: "Trisha always says yes. Just saying."'],
     food: ["Is that for me? It's for me.", "Meng won't miss this. *gulp*", 'Mine now. Thank you!'],
   },
   whitey: {
@@ -89,6 +89,44 @@ export const CAT_LINES: Record<string, CatLines> = {
     food: ['Fine. One more snack.', '…Is that all?', 'Acceptable. Restock soon.'],
     angry: ['Buy something or move.', 'Hmph. Enough. My fur has a schedule.'],
   },
+
+
+
+
+
+  panda: {
+    pet: ['Mm. Continue. Slowly.', 'Purr… zzz… purr.', 'This is the right speed. Very slow.'],
+    greet: ['Panda strolls in, very slowly, and lies down exactly where he stopped.', 'Panda: "I came all the way from Ayala. I need a nap."'],
+    food: ['Now THIS is worth waking up for.', '*munch* …zzz.'],
+  },
+  pastilan: {
+    pet: ['Purr… sweet dreams to me.', 'Soft hands. I\'m curling up now.', 'Mm. Five more minutes, please.'],
+    greet: ['Pastilan tiptoes in and curls up into a tiny ball.', 'Pastilan: "Is it nap time? It looks like nap time."'],
+  },
+  yellow: {
+    pet: ['…okay. You can stay.', 'Purr. Quietly.', 'I trust you. Don\'t tell anyone.'],
+    greet: ['Yellow peeks around the corner, then comes in slowly.', 'Yellow waits by the door until you say his name.'],
+  },
+  scout: {
+    pet: ['Behind the ears! You found it!', 'Purr! What\'s over there? Later. Pets first.', 'Scouting report: this lap is excellent.'],
+    greet: ['Scout trots in and inspects every corner first.', 'Scout: "Hi! What\'s new? Show me everything!"'],
+    food: ['Mission complete!', '*sniff* *sniff* Approved.'],
+  },
+  mendiola: {
+    pet: ['Did you hear the one about the exam? Sit down.', 'Purr. Better than a canteen table.', 'My ears hear everything. Including that purr. Mine.'],
+    greet: ['Mendiola hops onto the table, ears up, ready for gossip.', 'Mendiola: "You will not believe what the students said today."'],
+    food: ['Canteen special! Thank you.', '*munch* Five stars.'],
+  },
+  bridge: {
+    pet: ['Hmph. Tough cats don\'t purr. …purr.', 'Nobody crosses my bridge without a scritch.', 'Fine. Behind the ears. Fine.'],
+    greet: ['Bridge walks in like he owns the place, then sits politely.', 'Bridge: "Nobody crosses without saying hi. Hi."'],
+  },
+  tori: {
+    pet: ['Mm. One more page, then pets. Okay, pets first.', 'Purr. I learned something new today. Want to hear it?', 'A little every day. That includes scritches.'],
+    greet: ['Tori walks in with her notebook and sits right next to you.', 'Tori: "I saved you a seat. And my notes."'],
+    food: ['A study snack! Thank you.', '*munch* Brain food.'],
+  },
+
   octocat: {
     pet: ['Scritches on all eight… er, five arms!', 'Blub! Merging happiness into main.', 'Purr.commit("so cozy")'],
     greet: ['Octocat waves a tentacle hello.', 'Octocat: "I swam over from the repo!"'],

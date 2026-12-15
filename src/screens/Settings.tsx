@@ -240,6 +240,10 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  "Nekonalysis 1.2: Story Mode is now the Great Cat Rescue. Meng sets out with Orangina and Tuxedo to rescue a cat at every stop, from Taguig to Malabon",
+  'Ten new places: Bridgetowne, Ayala Triangle, Quezon Memorial Circle, the Ninoy Aquino wildlife center, SM Fairview, TriNoma, Fusion Alley in España, Luneta Park, the National Museum and SM Manila, each with its own questions',
+  'Meet Panda, Pastilan, Yellow, Scout, Mendiola and Bridge, six new cats to rescue, each with a power. And at the very end of the road: Tori, the final cat to unlock',
+  'The Story Mode map is now a real map of the road, with the bay, the river and every stop. Tap any cat in Cats to read their story',
   'Nekonalysis 1.1: 9 new Apps Script lessons in Sheets & Excel: if and loops, onEdit timestamps, finding bugs, working across tabs, dates, pulling web data, safe scripts and a weekly summary project',
   'Nekonalysis 1.0: 15 new lessons (400 in total): percentage points, Simpson\'s paradox, cohort retention, SQL practice sets, pandas merge and more',
   'The tour now shows Story Mode, and the battle music is calmer and softer for long play',
@@ -254,7 +258,7 @@ const WHATS_NEW = [
   "Nekonalysis 5.0: Story Mode! The Great Cat Census: travel Metro Manila, battle Chubbs' crew with data questions, and build a party of cats with their own powers",
   'Meet Marble, the sleepy PUP cat who bites paper, and Dyno, the round craft-shop cat from Robinsons Galleria',
   'New toys: Old notes and a Paper bag. Cats now scratch or nap on the cardboard box',
-  'Cats can also move into Meng\'s home by clearing places in Story Mode. The first story lives on as the Story Draft',
+  'Cats can also move into Meng\'s home by clearing places in Story Mode.',
   'Renji is now the loudest little brother, always stealing Daro\'s snacks. New adventure and battle music',
   'Visiting cats are full size and play with your cat when you tap them, cats get a little grumpy if petted too much, the Today tab is now Home, and the item bar no longer overlaps',
   'Nekonalysis 4.0: cat stories! Meng\'s story with Trisha in 8 chapters, plus a tale for every cat. Turn them off in Me if you just want to learn',
@@ -534,9 +538,8 @@ export function SettingsScreen({ go }: { go: Go }) {
       <GroupTitle>Your cat</GroupTitle>
       <RowGroup>
         <NavRow icon="paw" title="Cats" value={`${currentCat(state).name}, ${unlockedCats(state).length} of ${CATS.length} unlocked`} onPress={() => go({ name: 'cats' })} />
-        {st.stories ?? true ? <NavRow icon="map" title="Story Mode" value="The Great Cat Census" onPress={() => go({ name: 'world' })} /> : null}
-        {st.stories ?? true ? <NavRow icon="book" title="Story Draft" value="The first story and the cat tales" onPress={() => go({ name: 'stories' })} /> : null}
-        <ToggleRow title="Story Mode and Story Draft" sub="Turn off to keep Nekonalysis just for learning" value={st.stories ?? true} onChange={(v) => set('stories', v)} />
+        {st.stories ?? true ? <NavRow icon="map" title="Story Mode" value="The Great Cat Rescue" onPress={() => go({ name: 'world' })} /> : null}
+        <ToggleRow title="Show Story Mode" sub="Turn off to keep Nekonalysis just for learning" value={st.stories ?? true} onChange={(v) => set('stories', v)} />
         {st.stories ?? true ? (
           <ToggleRow title="Story Mode map" sub={(st.storyView ?? (st.textScale >= 1.5 ? 'list' : 'map')) === 'map' ? 'Showing the map. Off shows a list' : 'Showing a list. On shows the map'} value={(st.storyView ?? (st.textScale >= 1.5 ? 'list' : 'map')) === 'map'} onChange={(v) => set('storyView', v ? 'map' : 'list')} />
         ) : null}

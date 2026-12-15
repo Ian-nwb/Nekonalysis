@@ -30,7 +30,7 @@ export type Settings = {
   reminderMinute: number;
   voiceId: string; // 'auto' = male voice if available, 'auto-female', or a voice id
   speechPitch: number; // voice tone: 0.85 lower, 1 normal, 1.15 higher
-  stories: boolean; // Story Mode + Story Draft on or off (off = just learning)
+  stories: boolean; // Story Mode on or off (off = just learning)
   storyMusic: boolean; // adventure and battle music in Story Mode
   storyView?: 'map' | 'list'; // Story Mode world: map or list (default: list at big text sizes)
   floatingListen: boolean; // a round Listen button that floats on every screen
@@ -78,11 +78,9 @@ export type AppState = {
   settings: Settings;
   /** opened the project page from Settings (unlocks a secret cat) */
   visitedRepo?: boolean;
-  /** cat stories: story id → furthest page read (0-based) */
-  storiesRead?: Record<string, number>;
   /** secret code mode: every cat, lesson, cheat sheet, story and place is open (progress itself is untouched) */
   unlockAll?: boolean;
-  /** Story Mode ("The Great Cat Census"): separate from lessons, streaks and XP */
+  /** Story Mode ("The Great Cat Rescue"): separate from lessons, streaks and XP */
   storyMode?: StoryModeState;
 };
 
@@ -102,10 +100,12 @@ export type StoryLocationState = {
 export type StoryModeState = {
   started: boolean;
   locations: Partial<Record<LocationId, StoryLocationState>>;
-  /** every Story Mode scene seen (prologue, intros, outros, tilapiaReveal, ending), for replays and the Story Draft */
+  /** every Story Mode scene seen (prologue, intros, outros, reveal, ending), for replays */
   scenesSeen: Record<string, boolean>;
   powersUsed: number;
   lilySaves: number;
+  /** script version: 2 = The Great Cat Rescue (older saves replay the new scenes once) */
+  v?: number;
 };
 
 export const defaultState: AppState = {
@@ -178,7 +178,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!raw) return;
         try {
           const saved = JSON.parse(raw);
-          set({ ...defaultState, ...saved, pet: { ...defaultState.pet, ...saved.pet }, settings: { ...defaultState.settings, ...saved.settings } });
+          set(migrateStory({ ...defaultState, ...saved, pet: { ...defaultState.pet, ...saved.pet }, settings: { ...defaultState.settings, ...saved.settings } }));
         } catch {}
       })
       .catch(() => {})
@@ -197,6 +197,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       {children}
     </AppCtx.Provider>
   );
+}
+
+/** The story was rewritten (v2): keep cleared places and wins, but let every scene play again. */
+function migrateStory(s: AppState): AppState {
+  const sm = s.storyMode;
+  if (!sm || (sm.v ?? 1) >= 2) return s;
+  const locations = Object.fromEntries(Object.entries(sm.locations ?? {}).map(([id, l]) => [id, { ...l!, introSeen: false, outroSeen: false }]));
+  return { ...s, storyMode: { ...sm, v: 2, scenesSeen: {}, locations } };
 }
 
 export function resolveTheme(t: Settings['theme'], scheme?: string | null): ThemeName {

@@ -1,59 +1,92 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, View, useWindowDimensions } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
-import { AreaBanner, AreaKind } from '../components/Backdrop';
+import { LayoutChangeEvent, Pressable, View } from 'react-native';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { PartySheet, PawStars, StoryCat } from '../components/story';
 import { BigButton, Card, Kicker, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
-import { LOCATIONS, Location } from '../content/storyWorld';
+import { catById } from '../cats';
+import { DISTRICTS, District, LOCATIONS, Location, rescueOf } from '../content/storyWorld';
 import { playScene } from '../music';
 import { Go } from '../nav';
 import { useApp } from '../state';
-import { CENSUS_TOTAL, censusCount, loc, locationOpen, lockReason, partyOf } from '../storyMode';
-import { maxWidth, radii, space } from '../theme';
+import { RESCUE_TOTAL, loc, locationOpen, lockReason, partyOf, rescuedCount } from '../storyMode';
+import { radii, space } from '../theme';
 
-// The trail, top to bottom: the start, then each area of Metro Manila, then the finale.
-const AREAS: { name: string; kind: AreaKind; ids: string[] }[] = [
-  { name: 'Start: Taguig', kind: 'home', ids: ['trisha'] },
-  { name: 'South: Bicutan and Makati', kind: 'south', ids: ['bicutan', 'oneayala'] },
-  { name: 'North: Quezon City', kind: 'north', ids: ['smnorth', 'cubao'] },
-  { name: 'Manila', kind: 'manila', ids: ['nu', 'pup', 'arroceros', 'robinsons'] },
-  { name: 'Ortigas', kind: 'ortigas', ids: ['galleria', 'megamall'] },
-  { name: 'The bay: Pasay', kind: 'bay', ids: ['moa'] },
-  { name: 'Finale: Malabon', kind: 'finale', ids: ['ian'] },
-];
+// The map's own colors (mid-tones, like the place pictures, so they work in both themes).
+const MAP = {
+  land: '#7FA874',
+  landAlt: '#8AB27C',
+  water: '#4F97BD',
+  waterEdge: '#86C1DD',
+  road: '#F3E9D2',
+  roadEdge: '#5E4A3E',
+  tree: '#3E7D4E',
+  trunk: '#6B4A32',
+  building: '#6F6A8A',
+  window: '#FFE9A8',
+  roof: '#C66B7A',
+};
+/** How wide Manila Bay is on the left edge in each part of the road (share of the map width). */
+const BAY: Record<District, number> = { taguig: 0, pasay: 0.24, makati: 0.08, ortigas: 0, qc: 0, manila: 0.14, malabon: 0.26 };
+/** What grows or stands in the empty corners of each district. */
+const DECOR: Record<District, 'houses' | 'towers' | 'trees' | 'boats'> = {
+  taguig: 'houses', pasay: 'boats', makati: 'towers', ortigas: 'towers', qc: 'trees', manila: 'houses', malabon: 'boats',
+};
 
-/** Story Mode world: a tall stylized map of Metro Manila, or the same places as one column of cards. */
+const PIN = 66;
+type Box = { y: number; h: number };
+
+/** Story Mode world: a drawn map of Metro Manila with the road from stop to stop, or the same places as a list. */
 export function WorldScreen({ go }: { go: Go }) {
   const { state, setState, colors } = useApp();
-  const { width } = useWindowDimensions();
   const [party, setParty] = useState(false);
+  const [W, setW] = useState(0);
+  const [H, setH] = useState(0);
+  const [boxes, setBoxes] = useState<Record<string, Box>>({});
   const view = state.settings.storyView ?? (state.settings.textScale >= 1.5 ? 'list' : 'map');
   const members = partyOf(state);
-  // every place shows, Ian's House last (locked until the census is done)
-  const places = LOCATIONS;
-  const count = censusCount(state);
+  const count = rescuedCount(state);
   useEffect(() => playScene('adventure'), []);
   const setView = (v: 'map' | 'list') => setState((s) => ({ ...s, settings: { ...s.settings, storyView: v } }));
+  const measure = (key: string) => (e: LayoutChangeEvent) => {
+    const { y, height } = e.nativeEvent.layout;
+    setBoxes((b) => (b[key]?.y === y && b[key]?.h === height ? b : { ...b, [key]: { y, h: height } }));
+  };
 
   const status = (l: Location) => {
     const st = loc(state, l.id);
     const open = locationOpen(state, l.id);
-    return { st, open, label: !open ? 'Locked' : st.cleared ? 'Cleared' : st.plays ? 'In progress' : 'New' };
+    const cat = rescueOf(l);
+    const who = cat ? catById(cat).name : '';
+    const label = !open
+      ? 'Locked'
+      : l.id === 'ian'
+        ? st.cleared ? 'Chubbs beaten' : 'The final stop'
+        : !cat
+          ? st.cleared ? 'Cleared' : 'Start here'
+          : st.cleared ? `${who} rescued` : `Rescue ${who}`;
+    return { st, open, label, current: open && !st.cleared };
   };
-  const face = (l: Location, size: number) =>
-    l.boss.kind === 'cat' ? <Mascot cat={l.boss.id} mood="happy" size={size} tapToMeow={false} paws={false} /> : <StoryCat npc={l.boss.name} mood="happy" size={size} />;
+  const face = (l: Location, size: number, open: boolean, cleared: boolean) => {
+    if (!open) return <Icon name="lock" size={size * 0.5} color={colors.textMuted} />;
+    const cat = rescueOf(l);
+    if (cleared && cat) return <Mascot cat={cat} mood="happy" size={size} tapToMeow={false} paws={false} />;
+    if (!cleared) return <Mascot cat="meng" mood="think" size={size} tapToMeow={false} paws={false} />;
+    return <StoryCat npc={l.boss.kind === 'npc' ? l.boss.name : undefined} mood="happy" size={size} />;
+  };
 
   // ---------- list ----------
   const card = (l: Location) => {
     const { st, open, label } = status(l);
+    const cat = rescueOf(l);
     return (
       <Card key={l.id} tone={open && !st.cleared ? 'hero' : 'plain'} style={{ alignItems: 'center', gap: space.sm }}>
         <View style={{ opacity: open ? 1 : 0.5 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {open ? face(l, 110) : <Icon name="lock" size={64} color={colors.textMuted} />}
+          {open ? cat ? <Mascot cat={cat} mood={st.cleared ? 'happy' : 'think'} size={110} tapToMeow={false} paws={false} /> : face(l, 110, open, st.cleared) : <Icon name="lock" size={64} color={colors.textMuted} />}
         </View>
         <Txt v="h2" center>{l.name}</Txt>
+        <Txt center color={colors.textMuted}>{DISTRICTS[l.district]}</Txt>
         <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
           <Icon name={!open ? 'lock' : st.cleared ? 'check' : 'sparkle'} size={24} color={st.cleared ? colors.good : colors.accent} />
           <Txt bold>{label}</Txt>
@@ -68,83 +101,207 @@ export function WorldScreen({ go }: { go: Go }) {
     );
   };
 
-  // ---------- map: a winding trail, top to bottom, grouped by area ----------
-  const W = Math.min(width, maxWidth) - space.lg * 2;
+  // ---------- map ----------
+  // rows in road order, with a district name wherever the road enters a new part of the city
+  const rows: ({ kind: 'district'; d: District } | { kind: 'stop'; l: Location; i: number })[] = [];
+  LOCATIONS.forEach((l, i) => {
+    if (i === 0 || LOCATIONS[i - 1].district !== l.district) rows.push({ kind: 'district', d: l.district });
+    rows.push({ kind: 'stop', l, i });
+  });
+  const left = (i: number) => i % 2 === 0;
+  const pad = space.md;
+  const pinX = (i: number) => (left(i) ? pad + PIN / 2 : W - pad - PIN / 2);
+  const pinY = (id: string) => (boxes[id] ? boxes[id].y + boxes[id].h / 2 : undefined);
+
   const stop = (l: Location, i: number) => {
-    const { st, open, label } = status(l);
-    const right = i % 2 === 1;
+    const { st, open, label, current } = status(l);
+    const pin = (
+      <View
+        style={{
+          width: PIN,
+          height: PIN,
+          borderRadius: PIN / 2,
+          borderWidth: current ? 4 : 3,
+          borderColor: current ? colors.brand : st.cleared ? colors.good : MAP.roadEdge,
+          backgroundColor: open ? colors.surface : colors.surfaceHi,
+          alignItems: 'center',
+          justifyContent: 'center',
+          overflow: 'hidden',
+        }}
+      >
+        {face(l, PIN - 8, open, st.cleared)}
+      </View>
+    );
+    const tag = (
+      <View
+        style={{
+          flexShrink: 1,
+          maxWidth: '66%',
+          backgroundColor: colors.surface,
+          borderRadius: radii.chip,
+          borderWidth: 2,
+          borderColor: current ? colors.brand : colors.border,
+          paddingHorizontal: space.sm,
+          paddingVertical: 6,
+          gap: 2,
+        }}
+      >
+        <Txt bold>{l.name}</Txt>
+        <Txt v="small" color={current ? colors.accent : colors.textMuted}>{label}</Txt>
+        {st.cleared ? <PawStars n={st.best} /> : null}
+      </View>
+    );
     return (
       <Pressable
         key={l.id}
+        onLayout={measure(l.id)}
         onPress={() => go({ name: 'location', id: l.id })}
         accessibilityRole="button"
-        accessibilityLabel={`${l.name}. ${label}.${!open ? ` ${lockReason(l.id)}.` : ''}`}
+        accessibilityLabel={`Stop ${i + 1}: ${l.name}, ${DISTRICTS[l.district]}. ${label}.${!open ? ` ${lockReason(l.id)}.` : ''}`}
         style={({ pressed }) => ({
-          alignSelf: right ? 'flex-end' : 'flex-start',
-          width: '64%',
-          minHeight: 96,
+          flexDirection: left(i) ? 'row' : 'row-reverse',
           alignItems: 'center',
-          padding: space.sm,
-          borderRadius: radii.card,
-          borderWidth: 2,
-          borderColor: open && !st.cleared ? colors.accent : colors.border,
-          backgroundColor: pressed ? colors.surfaceHi : colors.surface,
-          gap: 2,
+          gap: space.sm,
+          paddingHorizontal: pad,
+          paddingVertical: space.md,
+          minHeight: PIN + space.md * 2,
+          opacity: pressed ? 0.8 : 1,
         })}
       >
-        <View style={{ opacity: open ? 1 : 0.5 }}>{open ? face(l, 72) : <Icon name="lock" size={44} color={colors.textMuted} />}</View>
-        <Txt bold center>{l.name}</Txt>
-        <Txt v="small" center color={colors.textMuted}>{label}</Txt>
-        {st.cleared ? <PawStars n={st.best} /> : null}
+        {pin}
+        {tag}
       </Pressable>
     );
   };
-  // the dashed trail between two stops, from one side to the other
-  const trail = (i: number) => {
-    const inner = W - space.md * 2;
-    const a = inner * 0.32;
-    const b = inner * 0.68;
-    const [x1, x2] = i % 2 === 0 ? [a, b] : [b, a];
+  const districtRow = (d: District) => (
+    <View key={`d-${d}`} onLayout={measure(`d-${d}`)} style={{ alignItems: 'center', paddingTop: space.md, paddingBottom: 2 }} accessible accessibilityRole="header" accessibilityLabel={DISTRICTS[d]}>
+      <View style={{ backgroundColor: '#1B1420D9', borderRadius: radii.chip, paddingHorizontal: 14, paddingVertical: 6, flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+        <Icon name="map" size={20} color="#FFF6FB" />
+        <Txt bold color="#FFF6FB">{DISTRICTS[d]}</Txt>
+      </View>
+    </View>
+  );
+
+  // the drawing behind the rows: land, districts, the bay, the river, decorations and the road
+  const drawing = () => {
+    if (!W || !H) return null;
+    const districts = rows.filter((r) => r.kind === 'district').map((r) => (r as { d: District }).d);
+    const tops = districts.map((d) => boxes[`d-${d}`]?.y);
+    if (tops.some((t) => t === undefined)) return null;
+    const ranges = districts.map((d, k) => ({ d, y0: k === 0 ? 0 : (tops[k] as number), y1: k + 1 < districts.length ? (tops[k + 1] as number) : H }));
+
+    // the bay: a wavy coastline on the left, wider where the road runs by the water
+    const pts = ranges.flatMap((r) => [
+      [BAY[r.d] * W, r.y0 + 30],
+      [BAY[r.d] * W, r.y1 - 30],
+    ]);
+    let coast = `M0 0 L${pts[0][0]} 0`;
+    pts.forEach(([x, y], k) => {
+      const wob = x > 0 ? (k % 2 ? 6 : -6) : 0;
+      coast += ` L${Math.max(0, x + wob)} ${y}`;
+    });
+    coast += ` L${pts[pts.length - 1][0]} ${H} L0 ${H} Z`;
+
+    // the Pasig river: from the east edge into the bay, where the road leaves Makati
+    const ort = ranges.find((r) => r.d === 'ortigas');
+    const ry = ort ? ort.y0 + 6 : undefined;
+    const river =
+      ry !== undefined ? `M${W + 10} ${ry - 10} C${W * 0.7} ${ry + 18} ${W * 0.4} ${ry - 18} ${BAY.makati * W - 4} ${ry + 4}` : '';
+
+    // the road through every stop
+    const stops = LOCATIONS.map((l, i) => ({ x: pinX(i), y: pinY(l.id), cleared: loc(state, l.id).cleared })).filter((p) => p.y !== undefined) as { x: number; y: number; cleared: boolean }[];
+    const seg = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+      const m = (a.y + b.y) / 2;
+      return `M${a.x} ${a.y} C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.y}`;
+    };
+    const road = stops.slice(1).map((b, k) => seg(stops[k], b)).join(' ');
+    const done = stops.slice(1).map((b, k) => (stops[k].cleared ? seg(stops[k], b) : '')).join(' ');
+
+    // decorations in the empty side of each stop row
+    const deco: React.ReactNode[] = [];
+    LOCATIONS.forEach((l, i) => {
+      const b = boxes[l.id];
+      if (!b) return;
+      const x = left(i) ? W - pad - 34 : Math.max(BAY[l.district] * W + 30, pad + 34);
+      const y = b.y + b.h / 2;
+      const k = l.id;
+      const kind = DECOR[l.district];
+      if (kind === 'trees')
+        deco.push(
+          <G key={k}>
+            <Rect x={x - 2} y={y - 4} width={4} height={16} fill={MAP.trunk} />
+            <Circle cx={x} cy={y - 10} r={13} fill={MAP.tree} />
+            <Rect x={x + 18} y={y + 2} width={3} height={12} fill={MAP.trunk} />
+            <Circle cx={x + 19} cy={y - 2} r={9} fill={MAP.tree} />
+          </G>,
+        );
+      else if (kind === 'towers')
+        deco.push(
+          <G key={k}>
+            <Rect x={x - 16} y={y - 30} width={16} height={42} rx={2} fill={MAP.building} />
+            <Rect x={x + 2} y={y - 18} width={14} height={30} rx={2} fill={MAP.building} />
+            {[0, 1, 2].map((r) => (
+              <Rect key={r} x={x - 12} y={y - 24 + r * 11} width={8} height={5} fill={MAP.window} />
+            ))}
+          </G>,
+        );
+      else if (kind === 'houses')
+        deco.push(
+          <G key={k}>
+            <Rect x={x - 14} y={y - 6} width={24} height={18} fill="#EFE2CF" />
+            <Path d={`M${x - 18} ${y - 4} L${x - 2} ${y - 18} L${x + 14} ${y - 4}Z`} fill={MAP.roof} />
+            <Rect x={x - 5} y={y + 2} width={6} height={10} fill="#5A3A4A" />
+          </G>,
+        );
+      else
+        deco.push(
+          <G key={k}>
+            <Path d={`M${x - 16} ${y} L${x + 16} ${y} L${x + 10} ${y + 10} L${x - 10} ${y + 10}Z`} fill="#F3E9D2" />
+            <Path d={`M${x} ${y} L${x} ${y - 22} L${x + 13} ${y - 2}Z`} fill="#FFFDF9" />
+          </G>,
+        );
+    });
+
     return (
-      <Svg key={`t${i}`} width={inner} height={40} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Path d={`M${x1} 0 C${x1} 22 ${x2} 18 ${x2} 40`} stroke={colors.brand} strokeWidth={5} strokeDasharray="10 8" fill="none" strokeLinecap="round" />
+      <Svg width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {ranges.map((r, k) => (
+          <Rect key={r.d} x={0} y={r.y0} width={W} height={r.y1 - r.y0} fill={k % 2 ? MAP.landAlt : MAP.land} />
+        ))}
+        {ranges.slice(1).map((r) => (
+          <Path key={`b-${r.d}`} d={`M0 ${r.y0} L${W} ${r.y0}`} stroke="#00000022" strokeWidth={2} strokeDasharray="6 6" />
+        ))}
+        <Path d={coast} fill={MAP.water} stroke={MAP.waterEdge} strokeWidth={4} />
+        {river ? <Path d={river} stroke={MAP.water} strokeWidth={22} fill="none" strokeLinecap="round" /> : null}
+        {river ? <Path d={river} stroke={MAP.waterEdge} strokeWidth={3} fill="none" strokeDasharray="10 12" /> : null}
+        {deco}
+        <Path d={road} stroke={MAP.roadEdge} strokeWidth={18} fill="none" strokeLinecap="round" />
+        <Path d={road} stroke={MAP.road} strokeWidth={12} fill="none" strokeLinecap="round" />
+        <Path d={road} stroke={MAP.roadEdge} strokeWidth={2} strokeDasharray="8 10" fill="none" />
+        {done ? <Path d={done} stroke={colors.brand} strokeWidth={8} fill="none" strokeLinecap="round" /> : null}
       </Svg>
     );
   };
-  const trailMap = () => {
-    const out: React.ReactNode[] = [];
-    let n = 0;
-    for (const g of AREAS) {
-      const ls = g.ids.map((id) => places.find((p) => p.id === id)).filter(Boolean) as Location[];
-      if (!ls.length) continue;
-      out.push(
-        <View key={g.name} style={{ marginTop: n ? space.sm : 0, marginBottom: space.xs }} accessible accessibilityRole="header" accessibilityLabel={g.name}>
-          <AreaBanner
-            kind={g.kind}
-            label={
-              <View style={{ alignSelf: 'center', backgroundColor: '#1B1420E6', borderRadius: radii.chip, paddingHorizontal: 14, paddingVertical: 6 }}>
-                <Txt v="small" bold center color="#FFF6FB">{g.name}</Txt>
-              </View>
-            }
-          />
-        </View>,
-      );
-      ls.forEach((l, k) => {
-        if (k > 0) out.push(trail(n - 1));
-        out.push(stop(l, n));
-        n++;
-      });
-    }
-    return out;
-  };
+
+  const map = () => (
+    <View
+      onLayout={(e) => {
+        setW(e.nativeEvent.layout.width);
+        setH(e.nativeEvent.layout.height);
+      }}
+      style={{ borderRadius: radii.hero, overflow: 'hidden', backgroundColor: MAP.land, paddingBottom: space.md }}
+    >
+      {drawing()}
+      {rows.map((r) => (r.kind === 'district' ? districtRow(r.d) : stop(r.l, r.i)))}
+    </View>
+  );
 
   return (
     <Screen>
       <TopBar onBack={() => go({ name: 'home' })} />
       <Kicker icon="map">Story Mode</Kicker>
-      <Txt v="h1">The Great Cat Census</Txt>
-      <ProgressBar value={count / CENSUS_TOTAL} label="Census progress" />
-      <Txt center bold>Census: {count} of {CENSUS_TOTAL} counted</Txt>
+      <Txt v="h1">The Great Cat Rescue</Txt>
+      <ProgressBar value={count / RESCUE_TOTAL} label="Rescue progress" />
+      <Txt center bold>{count} of {RESCUE_TOTAL} cats rescued</Txt>
       {members.length ? (
         <Pressable
           onPress={() => setParty(true)}
@@ -162,15 +319,12 @@ export function WorldScreen({ go }: { go: Go }) {
       ) : (
         <Txt center color={colors.textMuted}>Start at Trisha's House. Orangina and Tuxedo are coming too.</Txt>
       )}
+      <BigButton label="Meet the cats" sub="Every cat's story" icon="paw" onPress={() => go({ name: 'cats' })} />
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <BigButton label="Map" icon="map" variant={view === 'map' ? 'primary' : 'secondary'} onPress={() => setView('map')} style={{ flexGrow: 1, flexBasis: 140 }} a11y={`Map view${view === 'map' ? ', selected' : ''}`} />
         <BigButton label="List" icon="text" variant={view === 'list' ? 'primary' : 'secondary'} onPress={() => setView('list')} style={{ flexGrow: 1, flexBasis: 140 }} a11y={`List view${view === 'list' ? ', selected' : ''}`} />
       </View>
-      {view === 'list' ? (
-        places.map(card)
-      ) : (
-        <View style={{ backgroundColor: colors.surfaceHi, borderRadius: radii.hero, padding: space.md, gap: 4 }}>{trailMap()}</View>
-      )}
+      {view === 'list' ? LOCATIONS.map(card) : map()}
       <PartySheet visible={party} onClose={() => setParty(false)} party={members} />
     </Screen>
   );

@@ -38,11 +38,11 @@
 - **Everything stays with you.** Finished lessons turn into notes, every stage ends with a one-page cheat sheet, and a glossary has over 220 terms.
 - **Comfortable to read.** Big, clear text with a size you choose, dark or light themes, and Listen mode that reads every lesson aloud.
 
-## Story Mode: The Great Cat Census
+## Story Mode: The Great Cat Rescue
 
-Chubbs, the self-declared boss of every cat in Metro Manila, has posted his *Alpha Report* all over the city. Every page is a different data mistake: a broken SUM, an average ruined by one outlier, a chart that doesn't start at zero, an AI that made up its numbers.
+Meng is a house cat who loves her human, Trisha, more than anything. One morning Orangina, her frenemy from next door, climbs in with news: Chubbs' crew is rounding up cats all over Metro Manila. So Meng sets out with Orangina and Tuxedo, the guest who only wanted to play, to bring every cat home.
 
-Meng sets out to count the real numbers. Follow one road from Trisha's House, through malls, parks and campuses, all the way to the final showdown at Ian's House. Answer data questions to win cozy battles with three hearts and no timers, meet new cats at every stop, and build a party where every cat brings a special power.
+Every captured cat is held by a crew captain and a bad deal built on a data mistake: a broken SUM, an average ruined by one outlier, a chart that doesn't start at zero, an AI that made up its numbers. Follow one road on a drawn map through 23 places, from Trisha's House to the final showdown at Ian's House. Answer data questions to win cozy battles with three hearts and no timers, rescue a cat at every stop, and build a party where every cat brings a special power. Tap any cat in Cats to read their story.
 
 ## A cat to come home to
 

@@ -1,9 +1,9 @@
 # Tori: Plan
 
 ## Where we are (v5, 2026-11-30)
-- **Story Mode (The Great Cat Census):** a game mode separate from Path. 13 places on one road, played in order: Trisha's House (Taguig), SM Bicutan, One Ayala, SM North EDSA, Gateway Mall Cubao, NU Manila, PUP Manila, Arroceros Forest Park, Robinsons Manila, Robinsons Galleria, SM Megamall, SM Mall of Asia, then the finale at Ian's House (Malabon). 186 questions in 13 pools, a story where each place leads to the next, 3-heart battles of 10 questions, a party of cats with once-per-visit powers, map or list view, its own music.
-- **New cats:** Marble (PUP Manila) and Dyno (Robinsons Galleria). Story Mode clears are a second way to unlock cats at home.
-- **Story Draft:** the original 8 chapters and cat tales, still readable.
+- **Story Mode (The Great Cat Rescue):** a game mode separate from Path. Meng (house cat, loves Trisha), Orangina (frenemy next door) and Tuxedo (the guest who wants to play) rescue a cat at every stop from Chubbs' crew. 23 places on one road, played in order: Trisha's House (Taguig), SM Bicutan, SM Mall of Asia, One Ayala, Ayala Triangle, SM Megamall, Robinsons Galleria, Bridgetowne, Gateway Mall Cubao, Quezon Memorial Circle, Ninoy Aquino Parks and Wildlife, SM Fairview, TriNoma, SM North EDSA, Fusion Alley (España), NU Manila, PUP Manila, Robinsons Manila, Luneta Park, National Museum, SM Manila, Arroceros Forest Park, then the finale at Ian's House (Malabon). 336 questions in 23 pools, each place guarded by a crew captain, 3-heart battles of 10 questions, a party of cats with once-per-visit powers, a drawn map or list view, its own music.
+- **New cats:** Marble, Dyno, then Panda, Pastilan, Yellow, Scout, Mendiola, Bridge (drawn from photos in assets/new_cats, which stays out of git) and Tori, the final cat (unlocks after every other cat). Story Mode rescues are a second way to unlock cats at home.
+- **Cat stories:** the original chapters and tales live on as each cat's background (Cats, tap a cat). The Story Draft screen is gone.
 - **Meng's home:** Old notes and Paper bag toys; the box is a scratch or a nap.
 - TODO (v5.1): SQL and sheet sandbox questions in battles, harder replays, a daily street-cat visitor.
 

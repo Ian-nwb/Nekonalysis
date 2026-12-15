@@ -12,12 +12,10 @@ import { lessonById } from './content';
 import { addBugs, addLessonCards, addTreats, bossOf, dayStr, levelFor, markDayDone, newLessonsToday, refreshFreezes, tickPet, XP } from './engine';
 import { MengScreen } from './screens/Meng';
 import { LibraryScreen, ReaderScreen, StudyScreen } from './screens/Library';
-import { CatsScreen } from './screens/Cats';
+import { CatBioScreen, CatsScreen } from './screens/Cats';
 import { CATS, unlockedCats } from './cats';
 import { earnedIds } from './achievements';
 import { AchievementsScreen } from './screens/Achievements';
-import { StoriesScreen, StoryScreen } from './screens/Stories';
-import { openStoryIds, storiesOn } from './storyLogic';
 import { Finish, Route } from './nav';
 import * as Notifications from 'expo-notifications';
 import { syncReminders } from './reminders';
@@ -113,7 +111,6 @@ function Root() {
     let s = refreshFreezes(state);
     const catsBefore = unlockedCats(s);
     const badgesBefore = earnedIds(s);
-    const storiesBefore = openStoryIds(s);
     const before = levelFor(s.xp).title;
     const lesson = lessonId ? lessonById(lessonId) : undefined;
     const firstTime = !!lesson && !s.completed.includes(lesson.id);
@@ -151,7 +148,6 @@ function Root() {
       treats,
       newCat: newCat ? CATS.find((c) => c.id === newCat)!.id : null,
       newBadges: earnedIds(s).filter((id) => !badgesBefore.includes(id)),
-      newStories: storiesOn(s) ? openStoryIds(s).filter((id) => !storiesBefore.includes(id)) : [],
     });
   };
 
@@ -203,14 +199,11 @@ function Root() {
       case 'cats':
         screen = <CatsScreen go={go} />;
         break;
+      case 'bio':
+        screen = <CatBioScreen key={route.id} id={route.id} go={go} />;
+        break;
       case 'achievements':
         screen = <AchievementsScreen go={go} />;
-        break;
-      case 'stories':
-        screen = <StoriesScreen go={go} />;
-        break;
-      case 'story':
-        screen = <StoryScreen key={route.id} id={route.id} go={go} />;
         break;
       case 'world':
         screen = <WorldScreen go={go} />;

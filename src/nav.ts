@@ -35,9 +35,8 @@ export type Route =
   | { name: 'reader'; id: string }
   | { name: 'study'; stage: number }
   | { name: 'cats' }
+  | { name: 'bio'; id: string }
   | { name: 'achievements' }
-  | { name: 'stories' }
-  | { name: 'story'; id: string }
   | { name: 'world' }
   /** after: 'outro' plays the outro (and any follow-up scene) right after a first clear */
   | { name: 'location'; id: LocationId; after?: 'outro' }

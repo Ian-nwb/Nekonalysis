@@ -15,7 +15,7 @@ import { playScene, playSting } from '../music';
 import { Go } from '../nav';
 import { playSfx } from '../sfx';
 import { AppState, useApp } from '../state';
-import { EMPTY_LOC, MAX_HEARTS, Power, PowerId, Visit, citiesCleared, drawQuestions, loc, partyOf, story, swapQuestion, visitTreats } from '../storyMode';
+import { BasePowerId, EMPTY_LOC, MAX_HEARTS, Power, PowerId, Visit, citiesCleared, drawQuestions, loc, partyOf, story, swapQuestion, visitTreats } from '../storyMode';
 import { npcLine, rng } from '../storyNpcs';
 import { space } from '../theme';
 
@@ -208,7 +208,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   const status = (p: Power, forMystery = false): PowerState => {
     if (phase !== 'q') return { ok: false, why: 'Works during a question' };
     const fresh = answered === null;
-    switch (p.id) {
+    switch ((p.like ?? p.id) as BasePowerId) {
       case 'snack':
         if (!choiceLike) return { ok: false, why: 'Only works on multiple choice' };
         return fresh && wrongIdx(r.q.step, removed).length >= 2 ? { ok: true } : { ok: false, why: fresh ? 'Not enough answers left to eat' : 'Use it before you answer' };
@@ -246,7 +246,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   };
   const mysteryPool = () => POWER_IDS.filter((pid) => pid !== 'mystery' && pid !== 'supply' && pid !== 'escape' && status({ id: pid } as Power, true).ok);
 
-  const apply = (pid: PowerId): string => {
+  const apply = (pid: BasePowerId): string => {
     switch (pid) {
       case 'snack':
       case 'night': {
@@ -324,7 +324,8 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
     setUsed((u) => [...u, p.id]);
     setPowerCount((n) => n + 1);
     buzz('light');
-    setLine(`${p.cats.filter((c) => party.includes(c)).map((c) => catById(c).name).join(' and ')}: ${apply(p.id)}`);
+    const said = apply(p.like ?? (p.id as BasePowerId));
+    setLine(`${p.cats.filter((c) => party.includes(c)).map((c) => catById(c).name).join(' and ')}: ${p.like ? p.say : said}`);
   };
 
   // ---------- screens ----------
@@ -350,11 +351,11 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
         <View style={{ alignItems: 'center' }}>
           <Mascot cat="meng" mood={won ? 'cheer' : 'sleep'} size={190} />
         </View>
-        <Txt v="h1" center>{won ? (finale ? 'You beat Chubbs!' : `${place.name} counted!`) : 'Meng needs a nap'}</Txt>
+        <Txt v="h1" center>{won ? (finale ? 'You beat Chubbs!' : `${place.meets[0] ? catById(place.meets[0]).name : 'Siopao'} ${place.meets[0] ? 'rescued' : 'beaten'}!`) : 'Meng needs a nap'}</Txt>
         {won ? (
           <>
             <PawStars n={Math.min(3, hearts)} />
-            <Txt center>{hearts} {hearts === 1 ? 'heart' : 'hearts'} left. The real numbers are in the census.</Txt>
+            <Txt center>{hearts} {hearts === 1 ? 'heart' : 'hearts'} left. Real data beats a bad deal.</Txt>
           </>
         ) : (
           <Txt center>That was a lot of numbers. A quick nap, a snack, and she's ready again. Nothing is lost.</Txt>
@@ -470,8 +471,8 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   );
 }
 
-const POWER_IDS: PowerId[] = ['lucky', 'snack', 'ask', 'roll', 'combo', 'tangle', 'night', 'lap', 'budge', 'supply', 'escape', 'mystery', 'catch', 'roar'];
-const POWER_NAMES: Record<PowerId, string> = {
+const POWER_IDS: BasePowerId[] = ['lucky', 'snack', 'ask', 'roll', 'combo', 'tangle', 'night', 'lap', 'budge', 'supply', 'escape', 'mystery', 'catch', 'roar'];
+const POWER_NAMES: Record<BasePowerId, string> = {
   lucky: 'Lucky Paw',
   snack: 'Snack Inspector', ask: 'Polite Ask', roll: 'Belly Roll', combo: 'Brothers Combo', tangle: 'Yarn Tangle', night: 'Night Shift',
   lap: 'Warm Lap', budge: "Won't Budge", supply: 'Supply Run', escape: 'Great Escape', mystery: '???', catch: 'Big Catch', roar: 'Alpha Roar',

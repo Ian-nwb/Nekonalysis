@@ -1,17 +1,17 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
+import { ScenePlayer } from '../components/story';
+import { TALES } from '../content/catTales';
 import { BigButton, Card, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
-import { CATS, currentCat, isUnlocked } from '../cats';
-import { STORIES } from '../content/stories';
-import { storiesOn } from '../storyLogic';
+import { CATS, CatId, catById, currentCat, isUnlocked } from '../cats';
 import { buzz } from '../haptics';
 import { Go } from '../nav';
 import { playSfx } from '../sfx';
 import { useApp } from '../state';
 import { LOCATIONS } from '../content/storyWorld';
-import { partyOf } from '../storyMode';
+import { POWERS, partyOf, storiesOn } from '../storyMode';
 
 const STORY_CATS = LOCATIONS.flatMap((l) => l.meets);
 import { space } from '../theme';
@@ -23,13 +23,83 @@ export function CatsScreen({ go }: { go: Go }) {
     <Screen>
       <TopBar onBack={() => go({ name: 'meng' })} backLabel={`${currentCat(state).name}'s home`} />
       <Txt v="h1">Cats</Txt>
-      <CatPicker onStory={(id) => go({ name: 'story', id })} />
+      <CastGrid onPick={(id) => go({ name: 'bio', id })} />
+      <CatPicker onRead={(id) => go({ name: 'bio', id })} />
+    </Screen>
+  );
+}
+
+/** Character select: every cat's face; tap one to read their story. Secret cats stay hidden until found. */
+function CastGrid({ onPick }: { onPick: (id: CatId) => void }) {
+  const { state, colors } = useApp();
+  const cast = CATS.filter((c) => !c.secret || isUnlocked(state, c));
+  return (
+    <Card style={{ gap: space.sm }}>
+      <Txt v="h2">Meet the cats</Txt>
+      <Txt color={colors.textMuted}>Tap a cat to read their story.</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm }}>
+        {cast.map((c) => (
+          <Pressable
+            key={c.id}
+            onPress={() => onPick(c.id)}
+            accessibilityRole="button"
+            accessibilityLabel={`${c.name}. Read ${c.name}'s story`}
+            style={({ pressed }) => ({ width: 104, minHeight: 120, alignItems: 'center', borderRadius: 16, padding: 4, backgroundColor: pressed ? colors.surfaceHi : 'transparent' })}
+          >
+            <View style={{ opacity: isUnlocked(state, c) ? 1 : 0.6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Mascot cat={c.id} mood="happy" size={84} tapToMeow={false} paws={false} />
+            </View>
+            <Txt v="small" bold center>{c.name}</Txt>
+          </Pressable>
+        ))}
+      </View>
+    </Card>
+  );
+}
+
+/** One cat's background: who they are, where Story Mode rescues them, their power, then their story pages. */
+export function CatBioScreen({ id, go }: { id: string; go: Go }) {
+  const { state, colors } = useApp();
+  const c = catById(id);
+  const tale = TALES[c.id];
+  const place = LOCATIONS.find((l) => l.meets.includes(c.id));
+  const power = POWERS.find((p) => p.cats.includes(c.id));
+  const [reading, setReading] = React.useState(false);
+  if (reading && tale) {
+    return (
+      <Screen key="read">
+        <TopBar onBack={() => setReading(false)} backLabel={c.name} />
+        <ScenePlayer title={tale.title} pages={tale.pages} doneLabel={`Back to ${c.name}`} onDone={() => setReading(false)} />
+      </Screen>
+    );
+  }
+  return (
+    <Screen>
+      <TopBar onBack={() => go({ name: 'cats' })} backLabel="Cats" />
+      <Card tone="hero" style={{ alignItems: 'center', gap: space.sm }}>
+        <Mascot cat={c.id} mood="wave" size={170} tapToMeow={isUnlocked(state, c)} />
+        <Txt v="h1" center>{c.name}</Txt>
+        <Txt center>{c.blurb}</Txt>
+      </Card>
+      {storiesOn(state) && (place || power || c.id === 'meng') ? (
+        <Card style={{ gap: space.xs }}>
+          <Txt bold>In Story Mode</Txt>
+          {c.id === 'meng' ? <Txt>The hero: she sets out to rescue every cat, and to be home with Trisha by dinner.</Txt> : null}
+          {c.id === 'orangina' || c.id === 'tuxedo' ? <Txt>Travels with Meng from the very start.</Txt> : null}
+          {place ? <Txt>{place.id === 'ian' ? `Waits at the end of the road: ${place.name}.` : `Rescued at ${place.name}.`}</Txt> : null}
+          {power ? <Txt>Power: <Txt bold>{power.name}</Txt>. {power.effect}.</Txt> : null}
+        </Card>
+      ) : null}
+      {tale ? (
+        <BigButton label={`Read ${c.name}'s story`} sub={tale.title} icon="book" variant="primary" onPress={() => setReading(true)} />
+      ) : null}
+      <BigButton label="Back to cats" icon="paw" onPress={() => go({ name: 'cats' })} />
     </Screen>
   );
 }
 
 /** The list of cats with unlock progress and a Choose button (used in the cat's home and the Cats screen). */
-export function CatPicker({ onChosen, onStory }: { onChosen?: () => void; onStory?: (id: string) => void }) {
+export function CatPicker({ onChosen, onRead }: { onChosen?: () => void; onRead?: (id: CatId) => void }) {
   const { state, setState, colors } = useApp();
   const chosen = currentCat(state).id;
   const open = CATS.filter((c) => isUnlocked(state, c)).length;
@@ -85,13 +155,11 @@ export function CatPicker({ onChosen, onStory }: { onChosen?: () => void; onStor
                 ) : null}
               </View>
             )}
+            {onRead && TALES[c.id] && (!c.secret || unlocked) ? <BigButton label={`Read ${c.name}'s story`} icon="book" onPress={() => onRead(c.id)} /> : null}
             {unlocked && storiesOn(state) && STORY_CATS.includes(c.id) && !partyOf(state).includes(c.id) ? (
               <Txt v="small" center color={colors.textMuted}>
-                Party: meet {c.name} in Story Mode at {LOCATIONS.find((l) => l.meets.includes(c.id))!.name}
+                Party: rescue {c.name} in Story Mode at {LOCATIONS.find((l) => l.meets.includes(c.id))!.name}
               </Txt>
-            ) : null}
-            {unlocked && onStory && storiesOn(state) && STORIES.some((x) => x.kind === 'tale' && x.cat === c.id) ? (
-              <BigButton label={`Read ${c.name}'s story`} icon="book" onPress={() => onStory(STORIES.find((x) => x.kind === 'tale' && x.cat === c.id)!.id)} />
             ) : null}
           </Card>
         );

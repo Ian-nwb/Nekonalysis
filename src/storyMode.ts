@@ -8,16 +8,18 @@ import { FIXED_NPCS, Npc, randomNpc, rng } from './storyNpcs';
 // Story Mode rules: which places are open, who's in the party, and what a visit looks like.
 // Fully separate from lessons: no XP, streak, Bug Book or lesson stats.
 
-export const EMPTY_STORY: StoryModeState = { started: false, locations: {}, scenesSeen: {}, powersUsed: 0, lilySaves: 0 };
+export const EMPTY_STORY: StoryModeState = { started: false, locations: {}, scenesSeen: {}, powersUsed: 0, lilySaves: 0, v: 2 };
+/** Story Mode on or off (Settings: off keeps the app just for learning). */
+export const storiesOn = (s: AppState) => s.settings.stories ?? true;
 export const story = (s: AppState): StoryModeState => ({ ...EMPTY_STORY, ...(s.storyMode ?? {}) });
 export const EMPTY_LOC: StoryLocationState = { cleared: false, best: 0, wins: 0, plays: 0, losses: 0, introSeen: false, outroSeen: false, recent: [] };
 export const loc = (s: AppState, id: LocationId): StoryLocationState => ({ ...EMPTY_LOC, ...(s.storyMode?.locations?.[id] ?? {}) });
 export const isCleared = (s: AppState, id: LocationId) => !!s.storyMode?.locations?.[id]?.cleared;
 
 export const citiesCleared = (s: AppState) => CITY_IDS.filter((id) => isCleared(s, id)).length;
-/** Census: Trisha's House + the eleven city locations. */
-export const censusCount = (s: AppState) => (isCleared(s, 'trisha') ? 1 : 0) + citiesCleared(s);
-export const CENSUS_TOTAL = 12;
+/** Cats rescued: one per city place. */
+export const rescuedCount = citiesCleared;
+export const RESCUE_TOTAL = CITY_IDS.length;
 
 export function locationOpen(s: AppState, id: LocationId) {
   if (s.unlockAll) return true;
@@ -103,7 +105,7 @@ export function drawQuestions(s: AppState, id: LocationId, seed = Date.now()): V
   const pool = STORY_QUESTIONS[id as PoolId];
   const names: string[] = [];
   for (let i = 0; i < 3; i++) {
-    const npc = id === 'galleria' && i === 2 ? FIXED_NPCS.Kiko : crew(i, names);
+    const npc = crew(i, names);
     names.push(npc.name);
     opponents.push(fromNpc(npc));
   }
@@ -123,8 +125,10 @@ export function swapQuestion(v: Visit, round: number): StoryQ | null {
 }
 
 // ---------- party powers (each once per visit) ----------
-export type PowerId = 'snack' | 'ask' | 'roll' | 'combo' | 'tangle' | 'night' | 'lap' | 'budge' | 'supply' | 'escape' | 'mystery' | 'catch' | 'roar' | 'lucky';
-export type Power = { id: PowerId; cats: CatId[]; name: string; effect: string; say: string };
+export type BasePowerId = 'snack' | 'ask' | 'roll' | 'combo' | 'tangle' | 'night' | 'lap' | 'budge' | 'supply' | 'escape' | 'mystery' | 'catch' | 'roar' | 'lucky';
+export type PowerId = BasePowerId | 'cushion' | 'sweet' | 'quiet' | 'scoutahead' | 'tabletalk' | 'stare' | 'rewind';
+/** `like`: works exactly like that power (a second copy, so both can be used in one visit). */
+export type Power = { id: PowerId; cats: CatId[]; name: string; effect: string; say: string; like?: BasePowerId };
 export const POWERS: Power[] = [
   { id: 'snack', cats: ['orangina'], name: 'Snack Inspector', effect: 'Eats one wrong answer', say: 'Inspected. Not a snack. Gone.' },
   { id: 'ask', cats: ['tuxedo'], name: 'Polite Ask', effect: 'Shows a hint', say: 'Excuse me, may we have a hint?' },
@@ -139,6 +143,13 @@ export const POWERS: Power[] = [
   { id: 'mystery', cats: ['expen'], name: '???', effect: 'Something good happens', say: '…' },
   { id: 'lucky', cats: ['muning'], name: 'Lucky Paw', effect: 'Your next right answer heals 1 heart', say: 'I saw how this ends. You get it right.' },
   { id: 'catch', cats: ['tilapia'], name: 'Big Catch', effect: 'Heal to full hearts', say: 'Fresh fish for everyone!' },
+  { id: 'cushion', cats: ['panda'], name: 'Big Cushion', effect: 'Your next wrong answer costs no heart', say: 'Land on me. I\'m soft.', like: 'roll' },
+  { id: 'sweet', cats: ['pastilan'], name: 'Sweet Dreams', effect: 'Heal 1 heart', say: 'Curl up for a second. Better?', like: 'lap' },
+  { id: 'quiet', cats: ['yellow'], name: 'Quiet Focus', effect: 'Your next right answer heals 1 heart', say: '…you know this one.', like: 'lucky' },
+  { id: 'scoutahead', cats: ['scout'], name: 'Scout Ahead', effect: 'Shows a hint', say: 'I checked ahead. Look here.', like: 'ask' },
+  { id: 'tabletalk', cats: ['mendiola'], name: 'Table Talk', effect: 'Eats one wrong answer', say: 'Overheard it: that one\'s wrong.', like: 'snack' },
+  { id: 'stare', cats: ['bridge'], name: 'Tough Stare', effect: 'Beats this crew cat at once (not on bosses)', say: 'Nobody crosses. Move along.', like: 'roar' },
+  { id: 'rewind', cats: ['tori'], name: 'Study Notes', effect: 'Undo a wrong answer: heart back, try again', say: 'Let me check my notes. Try again.', like: 'budge' },
   { id: 'roar', cats: ['chubbs'], name: 'Alpha Roar', effect: 'Beats this crew cat at once (not on bosses)', say: 'ROAR. …Sorry. Habit.' },
 ];
 export const partyPowers = (party: CatId[]) => POWERS.filter((p) => p.cats.some((c) => party.includes(c)));

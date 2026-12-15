@@ -7,7 +7,7 @@ import { PawStars, ScenePlayer, StoryCat } from '../components/story';
 import { BigButton, Card, Kicker, Screen, TopBar, Txt } from '../components/ui';
 import { catById } from '../cats';
 import { SceneId, scenePages } from '../content/storyScenes';
-import { CITY_IDS, LocationId, locationById } from '../content/storyWorld';
+import { CITY_IDS, LAST_CITY, LocationId, locationById, rescueOf } from '../content/storyWorld';
 import { playScene } from '../music';
 import { Go } from '../nav';
 import { useApp } from '../state';
@@ -28,7 +28,7 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
     if (after === 'outro') {
       const q: SceneId[] = [];
       if (!sceneSeen(state, outroScene(id))) q.push(outroScene(id));
-      if (id !== 'ian' && citiesCleared(state) === CITY_IDS.length && !sceneSeen(state, 'tilapiaReveal')) q.push('tilapiaReveal');
+      if (id !== 'ian' && citiesCleared(state) === CITY_IDS.length && !sceneSeen(state, 'reveal')) q.push('reveal');
       return q;
     }
     return l.introSeen ? [] : [introScene(id)];
@@ -57,11 +57,11 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
     return (
       <Screen key={sid}>
         <TopBar onBack={() => go({ name: 'world' })} backLabel="Map" />
-        <Kicker icon="book">{sid === 'tilapiaReveal' ? 'The census' : place.name}</Kicker>
+        <Kicker icon="book">{sid === 'reveal' ? 'The Great Cat Rescue' : place.name}</Kicker>
         <ScenePlayer
-          title={sid === 'prologue' ? 'The Alpha Report' : sid === 'tilapiaReveal' ? "Tilapia's secret" : sid === 'ending' ? 'The census is complete' : place.name}
+          title={sid === 'prologue' ? 'Meng and Trisha' : sid === 'reveal' ? 'Where is Chubbs?' : sid === 'ending' ? 'Every cat is home' : place.name}
           pages={scenePages(sid, state)}
-          place={sid === 'tilapiaReveal' ? 'moa' : id}
+          place={sid === 'reveal' ? LAST_CITY : id}
           doneLabel={queue.length > 1 ? 'Continue' : sid === introScene(id) ? 'To battle' : 'Done'}
           onDone={() => {
             seen(sid);
@@ -74,7 +74,9 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
   }
 
   const open = locationOpen(state, id);
-  const face = place.boss.kind === 'cat' ? <Mascot cat={place.boss.id} mood={l.cleared ? 'happy' : 'think'} size={170} tapToMeow={false} /> : <StoryCat npc={place.boss.name} mood="happy" size={170} />;
+  // the cat to rescue (Siopao at Trisha's House, Chubbs at the finale)
+  const rescue = rescueOf(place);
+  const face = rescue ? <Mascot cat={rescue} mood={l.cleared ? 'happy' : 'think'} size={170} tapToMeow={false} /> : place.boss.kind === 'npc' ? <StoryCat npc={place.boss.name} mood="happy" size={170} /> : null;
   const bossName = place.boss.kind === 'cat' ? catById(place.boss.id).name : place.boss.name;
   return (
     <Screen>
@@ -94,7 +96,8 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
       ) : (
         <>
           <Card style={{ gap: space.xs }}>
-            <Txt bold>The Alpha Report here:</Txt>
+            {rescue && id !== 'ian' ? <Txt bold>{l.cleared ? `${catById(rescue).name} is free and in your party.` : `Rescue ${catById(rescue).name} from ${bossName}.`}</Txt> : null}
+            <Txt bold>The crew's deal here:</Txt>
             <Txt>{place.page}</Txt>
             <Txt v="small" color={colors.textMuted}>Questions about: {place.theme}{place.pairsWith ? `. Pairs well with ${place.pairsWith}` : ''}</Txt>
           </Card>
@@ -116,7 +119,7 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
           </Txt>
           {l.introSeen || sceneSeen(state, introScene(id)) ? <BigButton label="Replay intro" icon="book" onPress={() => setQueue([introScene(id)])} /> : null}
           {sceneSeen(state, outroScene(id)) ? <BigButton label={id === 'ian' ? 'Replay the ending' : 'Replay outro'} icon="book" onPress={() => setQueue([outroScene(id)])} /> : null}
-          {id === 'moa' && sceneSeen(state, 'tilapiaReveal') ? <BigButton label="Replay Tilapia's secret" icon="book" onPress={() => setQueue(['tilapiaReveal'])} /> : null}
+          {id === LAST_CITY && sceneSeen(state, 'reveal') ? <BigButton label="Replay: where is Chubbs?" icon="book" onPress={() => setQueue(['reveal'])} /> : null}
         </>
       )}
       <BigButton label="Back to map" icon="map" onPress={() => go({ name: 'world' })} />
