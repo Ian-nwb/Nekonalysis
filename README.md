@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Learn data analysis in five calm minutes a day.</b><br/>
-  From "what is a row?" all the way to job-ready, with a cat named Meng cheering you on.
+  From "what is a row?" all the way to data analyst cat enjoyer, with a cat named Meng cheering you on.
 </p>
 
 <p align="center">
