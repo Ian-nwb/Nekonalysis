@@ -125,24 +125,24 @@ export const stage6y = [
   ], [rc('Flatten nested JSON in pandas:', ['pd.json_normalize()', 'pd.flatten()', 'pd.read_csv()'])]),
 ];
 
-// Stage 8 (BI) additions
+// Stage 10 (BI) additions
 export const stage8y = [
-  L('s8y1', 8, 'DAX context: row vs. filter', 6, [
+  L('s8y1', 10, 'DAX context: row vs. filter', 6, [
     ex('Why the same measure shows different numbers', 'Filter context: the filters around a visual (this month, this store) decide which rows a measure sees. Row context: a calculated column works row by row. CALCULATE changes the filter context on purpose.', fx('Pro Revenue = CALCULATE(SUM(Sales[Amount]), Customers[Plan] = "Pro")', 'Revenue from Pro customers, whatever else is filtered')),
     mc('A Revenue card shows a different number when you click "June". Why?', ['The filter context changed', 'DAX is broken', 'The data was deleted'], 'Measures recalculate for every filter.'),
     mc('Tableau\'s cousin of CALCULATE-style fixed calculations:', ['LOD expressions like FIXED', 'VLOOKUP', 'Pivot charts'], '{FIXED [Customer] : SUM([Sales])} ignores other dimensions.'),
   ], [rc('In DAX, change the filter context with...', ['CALCULATE', 'SUMX', 'FILTERALL'])]),
 
-  L('s8y2', 8, 'Dashboard UX', 5, [
+  L('s8y2', 10, 'Dashboard UX', 5, [
     ex('Designing for real people', 'Cross-filtering: clicking one chart filters the others. Drill-down: click a year to see months. Mobile layouts: phones need a single column, big KPI cards, and fewer charts.'),
     mc('Your boss checks the dashboard on a phone. You should...', ['Build a mobile layout with stacked KPI cards', 'Hope they zoom', 'Add more charts'], 'Power BI and Looker Studio both support phone layouts.'),
     mc('Clicking "Austin" on a map filters every other chart. That\'s...', ['Cross-filtering', 'Drill-through', 'Refresh'], 'One click, the whole page responds.'),
   ], [rc('Clicking one chart filters others:', ['Cross-filtering', 'Refreshing', 'Exporting'])]),
 ];
 
-// Stage 11 (Career) additions
+// Stage 17 (Career) additions
 export const stage11y = [
-  L('s11y1', 14, 'Domain fluency', 5, [
+  L('s11y1', 17, 'Domain fluency', 5, [
     ex('Speak the business language', 'Each industry has its favorite metrics. Knowing them makes you sound like you belong.', list([
       'E-commerce: conversion rate, AOV, CAC, LTV, churn',
       'SaaS (subscriptions): MRR, retention, net revenue retention',
@@ -153,7 +153,7 @@ export const stage11y = [
     mc('Before a job interview at a shop, learn...', ['Their likely metrics (AOV, conversion, CAC)', 'Their logo colors', 'Nothing'], 'Domain fluency stands out.'),
   ], [rc('MRR stands for...', ['Monthly recurring revenue', 'Max revenue rate', 'Market risk ratio'])]),
 
-  L('s11y2', 14, 'Saying no (nicely)', 5, [
+  L('s11y2', 17, 'Saying no (nicely)', 5, [
     ex('Push back with a better option', 'Sometimes a boss asks for a vanity metric ("show total signups ever!"). Don\'t just say no: offer something more useful. "Happy to! Could we also show weekly active users? It tells us if people stay."'),
     mc('Your boss wants a chart that hides a bad month. You...', ['Explain the risk and offer an honest version', 'Do it silently', 'Quit'], 'Trust is an analyst\'s most valuable asset.'),
     ord('A good pushback, in order.', ['Acknowledge the goal', 'Explain the concern', 'Offer a better metric', 'Let them decide'], 'Respectful, clear, helpful.'),

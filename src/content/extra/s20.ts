@@ -101,42 +101,42 @@ export const stage6t = [
   ], [rc('Turn text into numbers in pandas with...', ['pd.to_numeric()', 'pd.read_csv()', 'df.melt()'])]),
 ];
 
-// ---------- Stage 9 ----------
+// ---------- Stage 11 ----------
 export const stage9t = [
-  L('s9t1', 9, 'Writing summaries with AI, safely', 4, [
+  L('s9t1', 11, 'Writing summaries with AI, safely', 4, [
     ex('Let AI draft, you decide', 'AI is great at turning your verified numbers into a clear paragraph. Give it the numbers and the audience, then check every number it writes against yours.'),
     ord('Order: an AI-assisted summary.', ['Calculate the numbers yourself', 'Give AI the numbers and the audience', 'Read the draft', 'Check every number', 'Edit the tone and send'], 'Your numbers in, your numbers out.'),
     tf('AI summaries: true or false?', [['AI can write a clear first draft from your numbers', true], ['If AI adds a number you didn\'t give it, keep it', false], ['You still own the final message', true]], 'Never let a new number sneak in unchecked.'),
   ], [rc('Before sending an AI-written summary, check...', ['Every number against your own', 'The font', 'The word count'])]),
 ];
 
-// ---------- Stage 10 ----------
+// ---------- Stage 12 ----------
 export const stage10t = [
-  L('s10t1', 10, 'Pareto: the 80/20 rule', 5, [
+  L('s10t1', 12, 'Pareto: the 80/20 rule', 5, [
     ex('A few things matter most', 'Often a small share of products, customers or bugs drives most of the result. A running percentage shows where the big chunk ends.', code('SUM(plays) OVER (ORDER BY plays DESC) / total', 'top 3 songs: 55% of all plays')),
     sql('For each song (most played first), show title, plays and cum_pct: the running share of all plays, rounded to 1 decimal.', 'music', 'SELECT title, plays, ROUND(100.0 * SUM(plays) OVER (ORDER BY plays DESC) / (SELECT SUM(plays) FROM songs), 1) AS cum_pct FROM songs ORDER BY plays DESC', 'Running SUM(plays) OVER (ORDER BY plays DESC), divided by the total, times 100.0.', 'The top 3 songs are 55% of plays; the top 5 are 77%.'),
     mc('20% of customers bring 75% of revenue. What does that suggest?', ['Look after those customers carefully', 'Ignore them', 'Raise prices for everyone'], 'Know your vital few.'),
   ], [rc('The idea that a few causes drive most results is the...', ['Pareto principle', 'Base rate', 'Null hypothesis'])]),
 
-  L('s10t2', 10, 'Mini case: the slow Wednesday', 5, [
+  L('s10t2', 12, 'Mini case: the slow Wednesday', 5, [
     ex('The brief', 'The café owner says Wednesdays feel slow. Check the top-priced sale each day to see if big orders are missing.', rec('Question', [['Metric', 'Highest sale per day'], ['Data', 'One week of sales'], ['Decision', 'Whether to run a Wednesday special']])),
     sql('Highest price per day: day and top_price, highest first, then by day.', 'coffee', 'SELECT day, MAX(price) AS top_price FROM sales GROUP BY day ORDER BY top_price DESC, day', 'GROUP BY day with MAX(price) AS top_price.', 'Wednesday\'s biggest sale is only 4.50: no large drinks at all.'),
     mc('What would you suggest?', ['A Wednesday deal on large drinks, then compare next month', 'Close on Wednesdays', 'Do nothing'], 'A small test, measured properly.'),
   ], [rc('A good recommendation includes...', ['A way to measure if it worked', 'A long apology', 'Every query you ran'])]),
 ];
 
-// ---------- Stage 12 ----------
+// ---------- Stage 15 ----------
 export const stage12t = [
-  L('s12t1', 12, 'Restaurants: covers and table turns', 4, [
+  L('s12t1', 15, 'Restaurants: covers and table turns', 4, [
     ex('How restaurants count', 'Covers = guests served. Table turns = how many times a table is used in a shift. Average check = revenue ÷ covers.', fx('=Revenue / Covers', 'Average check', '$3,000 from 120 guests = $25')),
     mc('$3,000 revenue, 120 covers. Average check?', ['$25', '$120', '$36'], '3000 ÷ 120 = 25.'),
     mc('20 tables, 60 tables used tonight. Table turns?', ['3', '20', '60'], 'Each table was used 3 times on average.'),
   ], [rc('In a restaurant, "covers" means...', ['Guests served', 'Tablecloths', 'Menus printed'])]),
 ];
 
-// ---------- Stage 14 ----------
+// ---------- Stage 17 ----------
 export const stage14t = [
-  L('s14t1', 14, 'Freelance and remote analyst work', 4, [
+  L('s14t1', 17, 'Freelance and remote analyst work', 4, [
     ex('Not every analyst job is an office job', 'Small businesses often need a dashboard or a monthly report but not a full-time analyst. Freelance and remote work can be a great way to build experience and a portfolio.', list(['Start with a portfolio project that matches their problem', 'Offer one clear deliverable: "a weekly sales dashboard"', 'Agree on data access, deadlines and price up front'])),
     sort('Good first freelance offer or not?', ['Good offer', 'Too vague'], [['A monthly sales dashboard in Looker Studio', 0], ['"I can do data stuff"', 1], ['Clean up your customer list and remove duplicates', 0], ['"Analytics, whatever you need"', 1]], 'Specific offers win clients.'),
     mc('A client sends their customer data by email. You should...', ['Ask for a safer way to share it, and only what you need', 'Post it in a public folder', 'Forward it to friends'], 'Data care matters even more when you work on your own.'),

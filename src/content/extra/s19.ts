@@ -137,18 +137,18 @@ export const stage6s = [
   ], [rc('Relabel values in a column using a dictionary with...', ['map()', 'merge()', 'resample()'])]),
 ];
 
-// ---------- Stage 10: Business Analytics ----------
+// ---------- Stage 12: Business Analytics ----------
 export const stage10s = [
-  L('s10s1', 10, 'Primary and guardrail metrics', 4, [
+  L('s10s1', 12, 'Primary and guardrail metrics', 4, [
     ex('Win without breaking things', 'An A/B test has one primary metric (what you want to improve) and a few guardrail metrics (what must not get worse). A pop-up can raise sign-ups while hurting page speed or refunds.', rec('Checkout test', [['Primary', 'Purchase conversion'], ['Guardrail', 'Refund rate'], ['Guardrail', 'Page load time'], ['Guardrail', 'Support tickets']])),
     sort('Primary or guardrail? (test: a bigger "Buy" button)', ['Primary', 'Guardrail'], [['Purchase conversion', 0], ['Refund rate', 1], ['Page load time', 1], ['Customer complaints', 1]], 'One goal, a few safety checks.'),
     mc('Conversion +4%, but refunds +30%. Ship it?', ['Not yet: the guardrail failed, so investigate', 'Yes, conversion went up', 'Yes, refunds don\'t matter'], 'Guardrails stop "wins" that cost more than they earn.'),
   ], [rc('A metric that must not get worse during a test is a...', ['Guardrail metric', 'Vanity metric', 'Lagging indicator'])]),
 ];
 
-// ---------- Stage 13: Real-World Projects ----------
+// ---------- Stage 16: Real-World Projects ----------
 export const stage13s = [
-  L('s13s1', 13, 'Mini case: sizes and upselling', 6, [
+  L('s13s1', 16, 'Mini case: sizes and upselling', 6, [
     ex('The brief', 'The café owner asks: "Should baristas suggest a bigger size?" Look at cups and revenue by size first.'),
     sql('Cups and revenue by size: size, cups, revenue, highest revenue first.', 'coffee', 'SELECT size, COUNT(*) AS cups, SUM(price) AS revenue FROM sales GROUP BY size ORDER BY revenue DESC', 'GROUP BY size with COUNT(*) AS cups and SUM(price) AS revenue.', 'Large: 6 cups, 31.25. Medium: 7 cups, 31.00. Small: 3 cups, 8.50.'),
     chartpick('Which size earns the most per cup?', 'Average price per cup', [['Small', 2.83], ['Medium', 4.43], ['Large', 5.21]], 'Large', 'About $0.78 more per cup than Medium.', '$'),
@@ -156,9 +156,9 @@ export const stage13s = [
   ], [rc('Revenue per cup by size is...', ['SUM(price) ÷ COUNT(*) for each size', 'COUNT(*) only', 'MAX(price)'])]),
 ];
 
-// ---------- Stage 14: Career ----------
+// ---------- Stage 17: Career ----------
 export const stage14s = [
-  L('s14s1', 14, 'Explaining results to non-technical people', 4, [
+  L('s14s1', 17, 'Explaining results to non-technical people', 4, [
     ex('Translate, don\'t simplify the truth', 'Skip the jargon, keep the meaning. Swap technical words for everyday ones, use one concrete example, and say what it means for them.'),
     match('Swap the jargon for plain words.', [['Statistically significant', 'Very unlikely to be luck'], ['Median', 'The typical value'], ['Churn', 'Customers who left'], ['Correlation', 'They tend to move together']], 'Plain words, same meaning.'),
     mc('Which explanation works best for a store manager?', ['"Most customers spend about $6; a few big orders make the average look like $9."', '"The distribution is right-skewed, so the mean exceeds the median."', '"See the attached histogram."'], 'Concrete numbers, no jargon, same truth.'),

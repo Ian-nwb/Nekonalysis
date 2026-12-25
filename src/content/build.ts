@@ -1,3 +1,4 @@
+import type { DatasetId } from '../sql/datasets';
 import { Example, Lesson, ReviewCard, Step } from './types';
 
 // Compact helpers for writing lessons. In mc/bl/rc the CORRECT option is
@@ -20,11 +21,22 @@ export const ord = (prompt: string, items: string[], why: string): Step => ({ ki
 
 export const sql = (
   prompt: string,
-  dataset: 'coffee' | 'shop' | 'music' | 'app',
+  dataset: DatasetId,
   answer: string,
   hint: string,
   why: string,
 ): Step => ({ kind: 'sql', prompt, dataset, answer, hint, why });
+
+/** A SQL step that starts with part of the query already written, for the long ones. */
+export const sqlFrom = (prompt: string, dataset: DatasetId, starter: string, answer: string, hint: string, why: string): Step => ({
+  kind: 'sql',
+  prompt,
+  dataset,
+  answer,
+  hint,
+  why,
+  starter,
+});
 
 export const sheet = (
   prompt: string,

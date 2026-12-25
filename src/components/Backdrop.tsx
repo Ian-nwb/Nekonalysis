@@ -446,7 +446,8 @@ const SCENES: Record<LocationId, Scene> = {
 };
 
 /** The place's picture with the cats (children) standing on its floor. */
-export function PlaceBackdrop({ id, height, children }: { id: LocationId; height: number; children?: React.ReactNode }) {
+/** `night`: the same place after dark, with a moon and a few stars. */
+export function PlaceBackdrop({ id, height, night, children }: { id: LocationId; height: number; night?: boolean; children?: React.ReactNode }) {
   const sc = SCENES[id];
   return (
     <View style={{ height, borderRadius: radii.card, overflow: 'hidden', justifyContent: 'flex-end' }}>
@@ -468,6 +469,16 @@ export function PlaceBackdrop({ id, height, children }: { id: LocationId; height
         <Rect x={0} y={0} width={VB_W} height={VB_H} fill={`url(#sky-${id})`} />
         <Rect x={0} y={180} width={VB_W} height={VB_H - 180} fill={sc.floor} />
         {sc.art}
+        {night ? (
+          <>
+            <Rect x={0} y={0} width={VB_W} height={VB_H} fill="#0D0B26" opacity={0.66} />
+            {[[48, 34, 2.2], [96, 62, 1.6], [150, 28, 1.8], [212, 52, 1.4], [258, 24, 2.2], [372, 82, 1.6], [24, 88, 1.4]].map(([x, y, r]) => (
+              <Circle key={`${x}`} cx={x} cy={y} r={r} fill="#FFF3C9" />
+            ))}
+            <Circle cx={326} cy={46} r={20} fill="#FFF3C9" />
+            <Circle cx={334} cy={40} r={17} fill="#221C40" />
+          </>
+        ) : null}
       </Svg>
       {children}
     </View>

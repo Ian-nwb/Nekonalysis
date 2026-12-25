@@ -1,11 +1,11 @@
 import { Lesson } from './types';
 
-// Stage 8: Career: portfolio, resume, interviews.
+// Stage 17: Career: portfolio, resume, interviews.
 
 export const stage8: Lesson[] = [
   {
     id: 's8l1',
-    stage: 14,
+    stage: 17,
     title: 'Your portfolio',
     minutes: 5,
     steps: [
@@ -45,7 +45,7 @@ export const stage8: Lesson[] = [
   },
   {
     id: 's8l2',
-    stage: 14,
+    stage: 17,
     title: 'Writing your resume',
     minutes: 5,
     steps: [
@@ -89,7 +89,7 @@ export const stage8: Lesson[] = [
   },
   {
     id: 's8l3',
-    stage: 14,
+    stage: 17,
     title: 'Behavioral interviews',
     minutes: 5,
     steps: [
@@ -121,7 +121,7 @@ export const stage8: Lesson[] = [
   },
   {
     id: 's8l4',
-    stage: 14,
+    stage: 17,
     title: 'SQL interview questions',
     minutes: 6,
     steps: [
@@ -159,7 +159,7 @@ export const stage8: Lesson[] = [
   },
   {
     id: 's8l5',
-    stage: 14,
+    stage: 17,
     title: 'Case interviews',
     minutes: 5,
     steps: [
@@ -196,7 +196,7 @@ export const stage8: Lesson[] = [
   },
   {
     id: 's8l6',
-    stage: 14,
+    stage: 17,
     title: 'Take-home tests',
     minutes: 4,
     steps: [
@@ -226,7 +226,7 @@ export const stage8: Lesson[] = [
   },
   {
     id: 's8l7',
-    stage: 14,
+    stage: 17,
     title: 'Final boss: you\'re an analyst',
     minutes: 5,
     steps: [

@@ -104,8 +104,10 @@ export type StoryModeState = {
   scenesSeen: Record<string, boolean>;
   powersUsed: number;
   lilySaves: number;
-  /** script version: 2 = The Great Cat Rescue (older saves replay the new scenes once) */
+  /** script version: 3 = the story from Monday to Sunday (older saves keep every cleared place) */
   v?: number;
+  /** the story was rewritten while she was in the middle of it: the map offers to read it from the start */
+  rewritten?: boolean;
 };
 
 export const defaultState: AppState = {
@@ -199,12 +201,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The story was rewritten (v2): keep cleared places and wins, but let every scene play again. */
+/**
+ * The story was rewritten (v3). Cleared places, wins and the party stay. Old places don't play their new scenes
+ * by themselves: she can read them in Meng's notebook. The place she is at now starts with its new intro.
+ */
 function migrateStory(s: AppState): AppState {
   const sm = s.storyMode;
-  if (!sm || (sm.v ?? 1) >= 2) return s;
-  const locations = Object.fromEntries(Object.entries(sm.locations ?? {}).map(([id, l]) => [id, { ...l!, introSeen: false, outroSeen: false }]));
-  return { ...s, storyMode: { ...sm, v: 2, scenesSeen: {}, locations } };
+  if (!sm || (sm.v ?? 1) >= 3) return s;
+  const locations = Object.fromEntries(Object.entries(sm.locations ?? {}).map(([id, l]) => [id, { ...l!, introSeen: !!l!.cleared, outroSeen: !!l!.cleared }]));
+  return { ...s, storyMode: { ...sm, v: 3, scenesSeen: {}, locations, rewritten: Object.values(locations).some((l) => l.cleared) } };
 }
 
 export function resolveTheme(t: Settings['theme'], scheme?: string | null): ThemeName {

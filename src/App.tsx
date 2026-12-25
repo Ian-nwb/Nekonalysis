@@ -33,6 +33,7 @@ import { setHapticsEnabled } from './haptics';
 import { setAnimationsEnabled } from './motion';
 import { playScene, setMusic } from './music';
 import { BattleScreen } from './screens/Battle';
+import { NotebookScreen } from './screens/Notebook';
 import { LocationScreen } from './screens/StoryLocation';
 import { WorldScreen } from './screens/World';
 import { preloadSfx, setMeowsEnabled, setSfxEnabled } from './sfx';
@@ -207,6 +208,9 @@ function Root() {
         break;
       case 'world':
         screen = <WorldScreen go={go} />;
+        break;
+      case 'notebook':
+        screen = <NotebookScreen go={go} />;
         break;
       case 'location':
         screen = <LocationScreen key={route.id + (route.after ?? '')} id={route.id} after={route.after} go={go} />;

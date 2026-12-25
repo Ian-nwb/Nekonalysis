@@ -46,6 +46,7 @@ export const STUDY_GUIDES: Guide[] = [
       { heading: 'Relationships', body: ['Correlation measures how two numbers move together, from −1 to +1. It does not prove cause. A hidden confounder, like hot weather, can make two things rise together.'] },
       { heading: 'Experiments', body: ['A/B tests split people randomly so the change is the only difference. A p-value under 0.05 is commonly called significant, but also check whether the effect is big enough to matter, and report a confidence interval.'] },
       { heading: 'Traps to avoid', body: ['Sampling bias (asking only some people), survivorship bias (only seeing winners), and Simpson\'s paradox (a trend that flips when groups are combined). Always ask: who is missing from this data?'] },
+      { heading: 'How sure are you?', body: ['A sample average is always a little off. The standard error says by how much, and the average plus or minus two of them makes a 95% range. Bigger samples make it narrower, but slowly: four times the people for half the width.'] },
     ],
     takeaways: ['Use the median with skewed data', 'Correlation is not causation', 'Random experiments prove cause', 'Significant is not the same as important'],
   },
@@ -58,6 +59,7 @@ export const STUDY_GUIDES: Guide[] = [
       { heading: 'Joining tables', body: ['JOIN connects rows using matching keys. LEFT JOIN keeps every row from the first table, so it can find "who never ordered" with WHERE right_table.id IS NULL. Always compare row counts before and after a join to catch duplicates.'] },
       { heading: 'Real-world messiness', body: ['NULL is not equal to anything, so use IS NULL and COALESCE. WHERE col != \'x\' silently drops NULL rows. Group dates by month with DATE_TRUNC in warehouses (strftime in SQLite). Remove duplicates by keeping ROW_NUMBER() = 1 within each group.'] },
       { heading: 'Window functions', body: ['Window functions calculate across rows while keeping every row: RANK for leaderboards, LAG for day-over-day change, SUM(...) OVER () for percent of total, and moving averages with ROWS BETWEEN 6 PRECEDING AND CURRENT ROW.'] },
+      { heading: 'Bigger questions, small steps', body: ['Real questions need several tables. Join them one at a time, count the rows after each join, and build long queries from named steps with WITH. Test every step before you write the next one.'] },
     ],
     takeaways: ['Know the clause order', 'Check row counts after joins', 'Treat NULL carefully', 'Window functions keep every row'],
   },
@@ -85,6 +87,30 @@ export const STUDY_GUIDES: Guide[] = [
   },
   {
     stage: 7,
+    title: 'Cleaning data you can trust',
+    intro: 'Most real tables were typed by busy people. Cleaning is not a boring first step: it decides whether every later number is right.',
+    sections: [
+      { heading: 'Protect and count', body: ['Keep the original file untouched and work on a copy. Write down how many rows you start with. At the end, explain every row that disappeared: 125 sign-ups minus 5 repeats is 120 people.'] },
+      { heading: 'Text first', body: ['Spaces, capitals and spellings split one city into fourteen. TRIM, LOWER and a small mapping table bring them back together. Do this before you look for duplicates, because "RAFA@MAIL.COM" and "rafa@mail.com" are the same person.'] },
+      { heading: 'Numbers and dates that are text', body: ['"P1,200" is not a number yet. Remove the letters and commas, then convert. For dates, find out who writes the day first and who the month. One date like 13/06 settles it for the whole column.'] },
+      { heading: 'Gaps, outliers and repeats', body: ['Ask why a value is missing before you fill it. Look at the whole row before you remove an outlier: an age of 230 is a typing mistake, but a 24-hour bike trip is a lost bike. Remove duplicates last, and only by a key that really identifies one thing.'] },
+    ],
+    takeaways: ['Raw stays raw', 'Tidy text before you compare', 'Decide, then write it down', 'Explain every missing row'],
+  },
+  {
+    stage: 8,
+    title: 'Exploring data without getting lost',
+    intro: 'Exploring means looking around before you answer. You are collecting questions, not proving points.',
+    sections: [
+      { heading: 'One column, two columns, time', body: ['Start with what one row is. Then look at each column alone: counts and shares for categories, smallest, biggest and typical for numbers. After that, look at pairs, and finally at time: the trend, the shape of a week and the shape of a day.'] },
+      { heading: 'Fair comparisons', body: ['A branch that opened a month later will always have fewer sales. Use rates: per open day, per customer, per square meter. Next to every average, show how many cases are behind it.'] },
+      { heading: 'Follow the strange things', body: ['Averages are for normal days, spikes are for detectives. Which day, which place, which product, which hour? 43 candles in one evening tell you about a power cut that no column mentions.'] },
+      { heading: 'Do not fool yourself', body: ['If you look at enough things, one will look special by luck. And two things that move together may both follow a third, like rain. Compare similar days with similar days, then test the idea on new data.'] },
+    ],
+    takeaways: ['What is one row?', 'Rates, not totals', 'Split before you explain', 'A pattern is a question'],
+  },
+  {
+    stage: 9,
     title: 'The modern data stack',
     intro: 'At most companies, data travels a pipeline before you ever query it.',
     sections: [
@@ -95,7 +121,7 @@ export const STUDY_GUIDES: Guide[] = [
     takeaways: ['Know the pipeline end to end', 'Query only what you need', 'Test your data', 'One definition per metric'],
   },
   {
-    stage: 8,
+    stage: 10,
     title: 'Dashboards people actually use',
     intro: 'A good dashboard answers a few important questions quickly and stays fresh on its own.',
     sections: [
@@ -106,7 +132,7 @@ export const STUDY_GUIDES: Guide[] = [
     takeaways: ['KPIs first, details last', 'Star schemas keep things fast', 'Show freshness', 'Design for decisions'],
   },
   {
-    stage: 9,
+    stage: 11,
     title: 'Working with AI, safely',
     intro: 'AI assistants speed up analysis when you give them context and verify everything they produce.',
     sections: [
@@ -117,18 +143,31 @@ export const STUDY_GUIDES: Guide[] = [
     takeaways: ['Context in, better code out', 'Verify before you trust', 'Structure, not secrets', 'You own the final answer'],
   },
   {
-    stage: 10,
+    stage: 12,
     title: 'Thinking like the business',
     intro: 'Business analytics connects your numbers to money, customers and decisions.',
     sections: [
       { heading: 'Customer journeys', body: ['Funnels show where people drop off between steps. Cohorts show whether customers who started at the same time keep coming back. RFM groups customers by recency, frequency and money spent.'] },
       { heading: 'Unit economics', body: ['CAC is what it costs to win a customer. LTV is what a customer brings in over time. Churn is the share of customers lost. A healthy business usually has LTV of at least three times CAC.'] },
       { heading: 'When a number drops', body: ['First check for data or tracking problems, then external events, then split by segment (platform, region, product), then use the metric tree to see which part moved.'] },
+      { heading: 'Money, step by step', body: ['Every sale leaves something after its own costs. Divide the rent and wages by that and you know how many sales it takes to survive. Discounts eat this part first, which is why 20% off can cost more than a third of what you keep.'] },
     ],
     takeaways: ['Funnels find drop-offs', 'LTV ≥ 3× CAC', 'Seasonality: compare year over year', 'Rule out data bugs first'],
   },
   {
-    stage: 11,
+    stage: 13,
+    title: 'Experiments you can believe',
+    intro: 'A fair test is the best way to find out whether a change really works. Most of the work happens before it starts.',
+    sections: [
+      { heading: 'Plan it', body: ['Write down one idea, one main number and an end date. Split people at random, so that everything except your change is the same in both groups. Small changes need many people: half the effect needs four times the crowd.'] },
+      { heading: 'Read it', body: ['First count the people per group. If the split is wrong, stop there. Then compare rates, work out the lift, and put a range around the difference. If the range includes zero, "no change" is still possible.'] },
+      { heading: 'Common traps', body: ['Looking every day and stopping at the first win crowns about one false winner in five. Cutting the result into many slices does the same. New things get extra clicks for a while just because they are new.'] },
+      { heading: 'Decide', body: ['A result can be real and still too small to matter, or promising and still not proven. Say which one it is, write five lines about it, and name the next step.'] },
+    ],
+    takeaways: ['Plan before you peek', 'Check the split first', 'Give a range, not a number', '"Not sure yet" is an honest answer'],
+  },
+  {
+    stage: 14,
     title: 'How data teams work',
     intro: 'Modern analysts borrow habits from software teams so that their work is fast, reviewed and reliable.',
     sections: [
@@ -140,7 +179,7 @@ export const STUDY_GUIDES: Guide[] = [
     takeaways: ['Branch → commit → pull request', 'Watch freshness, volume and schema', 'Check lineage before changing tables', 'Agree on a tracking plan'],
   },
   {
-    stage: 12,
+    stage: 15,
     title: 'Speaking each industry\'s language',
     intro: 'Every industry has a few metrics it lives by. Knowing them helps you ask better questions from day one.',
     sections: [
@@ -151,7 +190,7 @@ export const STUDY_GUIDES: Guide[] = [
     takeaways: ['Learn the 3 core metrics of your target industry', 'Ratios need clear definitions', 'Sensitive data stays aggregated'],
   },
   {
-    stage: 13,
+    stage: 16,
     title: 'Working real projects',
     intro: 'Projects are where skills turn into proof. Every project follows the same shape.',
     sections: [
@@ -159,11 +198,12 @@ export const STUDY_GUIDES: Guide[] = [
       { heading: 'Clean and document', body: ['Keep the raw data, clean a copy, and write a short cleaning log: what you removed, filled or fixed, and why.'] },
       { heading: 'Analyze, then decide', body: ['Use the simplest tool that answers the question: a pivot table, a SQL GROUP BY, a moving average. Then turn numbers into one recommendation someone can act on.'] },
       { heading: 'Share it', body: ['Lead with the finding, show one to three clear charts, and mention limits honestly. Put it on GitHub or Tableau Public so it becomes part of your portfolio.'] },
+      { heading: 'The case files', body: ['Each case starts with a person and a problem, never with a table. Look at the total, split it, compare like with like, and end with one recommendation and a date to check it. The most useful answer is often not the one people expected.'] },
     ],
     takeaways: ['One-sentence brief', 'Keep a cleaning log', 'Simplest tool that works', 'End with a recommendation'],
   },
   {
-    stage: 14,
+    stage: 17,
     title: 'From learner to analyst',
     intro: 'Getting hired is about showing your thinking, not knowing everything.',
     sections: [

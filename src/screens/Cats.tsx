@@ -11,7 +11,7 @@ import { Go } from '../nav';
 import { playSfx } from '../sfx';
 import { useApp } from '../state';
 import { LOCATIONS } from '../content/storyWorld';
-import { POWERS, partyOf, storiesOn } from '../storyMode';
+import { POWERS, isCleared, partyOf, storiesOn } from '../storyMode';
 
 const STORY_CATS = LOCATIONS.flatMap((l) => l.meets);
 import { space } from '../theme';
@@ -65,11 +65,13 @@ export function CatBioScreen({ id, go }: { id: string; go: Go }) {
   const place = LOCATIONS.find((l) => l.meets.includes(c.id));
   const power = POWERS.find((p) => p.cats.includes(c.id));
   const [reading, setReading] = React.useState(false);
+  // once the story is over, every tale goes on for a page or two
+  const after = isCleared(state, 'ian') ? tale?.after ?? [] : [];
   if (reading && tale) {
     return (
       <Screen key="read">
         <TopBar onBack={() => setReading(false)} backLabel={c.name} />
-        <ScenePlayer title={tale.title} pages={tale.pages} doneLabel={`Back to ${c.name}`} onDone={() => setReading(false)} />
+        <ScenePlayer title={tale.title} pages={[...tale.pages, ...after]} doneLabel={`Back to ${c.name}`} onDone={() => setReading(false)} />
       </Screen>
     );
   }
@@ -84,14 +86,14 @@ export function CatBioScreen({ id, go }: { id: string; go: Go }) {
       {storiesOn(state) && (place || power || c.id === 'meng') ? (
         <Card style={{ gap: space.xs }}>
           <Txt bold>In Story Mode</Txt>
-          {c.id === 'meng' ? <Txt>The hero: she sets out to rescue every cat, and to be home with Trisha by dinner.</Txt> : null}
+          {c.id === 'meng' ? <Txt>The hero: she sets out to free every cat, and to be home before Trisha opens the gate on Sunday.</Txt> : null}
           {c.id === 'orangina' || c.id === 'tuxedo' ? <Txt>Travels with Meng from the very start.</Txt> : null}
           {place ? <Txt>{place.id === 'ian' ? `Waits at the end of the road: ${place.name}.` : `Rescued at ${place.name}.`}</Txt> : null}
           {power ? <Txt>Power: <Txt bold>{power.name}</Txt>. {power.effect}.</Txt> : null}
         </Card>
       ) : null}
       {tale ? (
-        <BigButton label={`Read ${c.name}'s story`} sub={tale.title} icon="book" variant="primary" onPress={() => setReading(true)} />
+        <BigButton label={`Read ${c.name}'s story`} sub={after.length ? `${tale.title}. With a new ending` : tale.title} icon="book" variant="primary" onPress={() => setReading(true)} />
       ) : null}
       <BigButton label="Back to cats" icon="paw" onPress={() => go({ name: 'cats' })} />
     </Screen>

@@ -1,3 +1,5 @@
+import type { DatasetId } from '../sql/datasets';
+
 export type Example =
   | { kind: 'record'; title: string; fields: [string, string][] }
   | { kind: 'list'; title?: string; items: string[] }
@@ -33,7 +35,7 @@ export type Step =
   | { kind: 'odd'; prompt: string; items: string[]; answer: number; why: string }
   // tap the bar that answers the question
   | { kind: 'chartpick'; prompt: string; title: string; data: [string, number][]; answer: string; unit?: string; why: string }
-  | { kind: 'sql'; prompt: string; dataset: 'coffee' | 'shop' | 'music' | 'app'; answer: string; hint: string; why: string; starter?: string };
+  | { kind: 'sql'; prompt: string; dataset: DatasetId; answer: string; hint: string; why: string; starter?: string };
 
 export type ReviewCard = { id: string; front: string; options: string[]; answer: number };
 

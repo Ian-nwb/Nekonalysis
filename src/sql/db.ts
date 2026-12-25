@@ -1,31 +1,34 @@
 import * as SQLite from 'expo-sqlite';
 import { DATASETS, DatasetId } from './datasets';
 
-// One sandbox database, re-seeded on first use each launch so earlier
-// experiments can never leave the data in a weird state.
+// One sandbox database. Each dataset is re-seeded the first time it's used after a launch, so earlier
+// experiments can never leave the data in a weird state, and the bigger ones don't slow down start-up.
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+const seeding: Partial<Record<DatasetId, Promise<void>>> = {};
 
-function getDb() {
-  if (!dbPromise) {
-    dbPromise = (async () => {
-      const db = await SQLite.openDatabaseAsync('sandbox.db');
-      for (const d of Object.values(DATASETS)) await db.execAsync(d.sql);
-      return db;
-    })();
-  }
-  return dbPromise;
+const getDb = () => (dbPromise ??= SQLite.openDatabaseAsync('sandbox.db'));
+
+function seed(id: DatasetId) {
+  return (seeding[id] ??= (async () => {
+    const db = await getDb();
+    await db.execAsync(`BEGIN;\n${DATASETS[id].sql}COMMIT;`);
+  })().catch((e) => {
+    delete seeding[id]; // try again next time
+    throw e;
+  }));
 }
 
 export type Row = Record<string, string | number | null>;
 export type RunResult = { ok: true; rows: Row[] } | { ok: false; error: string };
 
-export async function runQuery(query: string, _dataset?: DatasetId): Promise<RunResult> {
+export async function runQuery(query: string, dataset?: DatasetId): Promise<RunResult> {
   const q = query.trim().replace(/;+\s*$/, '');
   if (!q) return { ok: false, error: 'Type a query first.' };
   if (!/^(select|with)\b/i.test(q)) return { ok: false, error: 'Queries here start with SELECT.' };
   if (q.includes(';')) return { ok: false, error: 'One query at a time, please.' };
   try {
     const db = await getDb();
+    if (dataset) await seed(dataset);
     const rows = await db.getAllAsync<Row>(q);
     return { ok: true, rows };
   } catch (e: unknown) {

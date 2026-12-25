@@ -689,7 +689,7 @@ export const stage2: Lesson[] = [
             'Power Query: clean and combine data with a few clicks, repeat it anytime',
             'Handles much bigger files',
             'PivotCharts and the Data Model for advanced reports',
-            'Connects to Power BI, a top dashboard tool (Stage 8!)',
+            'Connects to Power BI, a top dashboard tool (Stage 10!)',
           ],
         },
       },

@@ -72,7 +72,7 @@ export const STORY_QUESTIONS: Record<PoolId, StoryQ[]> = {
   // ---------- Gateway Mall Cubao: statistics ----------
   cubao: pool('cubao', [
     [mc('Nap hours this week: 2, 3, 2, 3, 14 (Daro). Which number best shows a typical nap?', ['Median (3)', 'Mean (4.8)', 'Max (14)', 'Sum (24)'], "Daro's 14-hour nap drags the mean up. The median ignores outliers."), 'One nap is much longer than the rest.'],
-    [mc('"Crew cats nap 14 hours a day on average." Four nap 2–3 hours and one (Daro) naps 40. What happened?', ['One outlier pulled the mean way up', 'Crew cats are very tired', 'The median is 14', 'Nothing, it\'s right'], 'Use the median when one value is extreme.'), 'Look at the 40.'],
+    [mc('"Crew cats nap 10 hours on average." Four napped 2 or 3 hours and one (Daro) napped 40. What happened?', ['One outlier pulled the mean way up', 'Crew cats are very tired', 'The median is 10', 'Nothing, it\'s right'], 'Use the median when one value is extreme.'), 'Look at the 40.'],
     [mc('What is the median of 2, 3, 3, 4, 40?', ['3', '10.4', '40', '4'], 'Line them up: the middle one is 3.'), 'Middle value.'],
     [mc('Renji\'s claw-machine wins: 1, 2, 2, 2, 3. The mode is...', ['2', '1', '3', '10'], 'Mode = the most common value.'), 'Which appears most?'],
     [mc('The brothers test tuna vs chicken bowls. Why pick which cat gets which bowl at random?', ['So the bowl is the only difference', 'It\'s more fun', 'To save food', 'Random is faster'], 'Random groups make A/B tests fair.'), 'Fair test.'],
@@ -432,11 +432,14 @@ export const STORY_QUESTIONS: Record<PoolId, StoryQ[]> = {
 
   // ---------- Chubbs (finale, by phase) ----------
   chubbs: pool('chubbs', [
-    [mc('Phase 1: Chubbs\' best chart starts its y-axis at 95 so his bar looks 5× taller. Your move?', ['Redraw it from zero', 'Agree it\'s perfect', 'Add 3D', 'Make it bigger'], 'Bars start at zero. The gap shrinks to the truth.'), 'Where should bars start?', 1],
-    [tf('Phase 1: Chubbs\' charts. True or false?', [['A pie with 12 slices is easy to read', false], ['A cut axis can exaggerate', true], ['A good title says the takeaway', true]], 'Honest, simple, clear.'), 'Would it fool you?', 1],
-    [mc('Phase 2: "I own 300% of the snacks!" The sheet summed the total row. Which fix?', ['Sum only the item rows, not the total', 'Add another total row', 'Multiply by 3', 'Delete the sheet'], 'Parts add to 100%. Never sum the total too.'), 'What\'s in the last row?', 2],
-    [mc('Phase 2: "The average crew cat eats 9 fish a day!" One cat (Chubbs) eats 40. Which middle is fair?', ['The median', 'The mean', 'The max', 'Chubbs\' number'], 'One outlier, so use the median.'), 'Who\'s the outlier?', 2],
-    [mc('Phase 3: Chubbs\' deals used one cat\'s 5,000 clicks, duplicate votes, a biased filter and AI-invented numbers. What fixes them?', ['Clean the data, check every number and count each cat once', 'A bigger font', 'More charts', 'Asking Chubbs nicely'], 'Every bad deal had a data fix. That\'s how every cat got free.'), 'Think back over the whole road.', 3],
-    [mc('Phase 3: "…My belly is huge." Is that claim true?', ['Yes: the one true number in every deal', 'No, it\'s an outlier', 'It\'s a vanity metric', 'It\'s missing data'], 'Some data is just true. Measured, checked, very round.'), 'Look at Chubbs.', 3],
+    [mc("Chubbs' best chart starts its y-axis at 95, so his bar looks 5 times taller. Your move?", ['Redraw it from zero', "Agree it's perfect", 'Add 3D', 'Make it bigger'], 'Bars start at zero. The gap shrinks to the truth.'), 'Where should bars start?', 1],
+    [tf("Chubbs' charts: true or false?", [['A pie with 12 slices is easy to read', false], ['A cut axis can exaggerate', true], ['A good title says the takeaway', true]], 'Honest, simple, clear.'), 'Would it fool you?', 1],
+    [mc('Chubbs shows only the three weeks in which the crew grew. What do you ask for?', ['All of the weeks', 'A brighter color', 'The best week again', 'A longer title'], 'Three good weeks can hide thirty bad ones.'), 'What is he not showing?', 1],
+    [mc('"I own 300% of the snacks!" The sheet summed the total row. Which fix?', ['Sum only the item rows, not the total', 'Add another total row', 'Multiply by 3', 'Delete the sheet'], 'Parts add to 100%. Never sum the total too.'), "What's in the last row?", 2],
+    [mc('"The average crew cat eats 9 fish a day!" One cat (Chubbs) eats 40. Which middle is fair?', ['The median', 'The mean', 'The max', "Chubbs' number"], 'One outlier, so use the median.'), "Who's the outlier?", 2],
+    [mc('"…And my belly is huge." Is that claim true?', ['Yes: the one true number in every deal', "No, it's an outlier", "It's a vanity metric", "It's missing data"], 'Some data is just true. Measured, checked, very round.'), 'Look at Chubbs.', 2],
+    [mc('A card says "Dinner on 05/06". On which day is the dinner?', ['You can\'t tell, so ask', 'On May 6, for sure', 'On June 5, for sure', 'On the 56th'], 'Some people write the month first, others the day. Both are sure they are right.'), 'Month first, or day first?', 3],
+    [mc('Which date can nobody read wrongly?', ['5 June', '05/06', '5/6', '06/05'], 'Write the month as a word, or use year-month-day in files.'), 'Which one uses a word?', 3],
+    [mc('Three friends say "we came". Chubbs says "nobody came". Both are honest. What do you compare first?', ['The day each of them means', 'How loudly they say it', 'Who has more friends', 'Whose handwriting is nicer'], 'When two true stories do not fit, check the definitions. Here: the date.'), 'What could they have understood differently?', 3],
   ]),
 };

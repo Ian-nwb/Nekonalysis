@@ -1,6 +1,6 @@
 import { bar, code, ex, L, list, mc, ord, rc, reflect, sheet, sql } from '../build';
 
-// More skills across stages + Stage 13: Real-World Projects. SQL answers verified with sqlite3.
+// More skills across stages + Stage 16: Real-World Projects. SQL answers verified with sqlite3.
 
 const REPS: (string | number)[][] = [
   ['Rep', 'Region', 'Q1', 'Q2'],
@@ -146,16 +146,16 @@ export const stage6z = [
   ], [rc('Fill missing values in pandas with...', ['fillna()', 'dropna()', 'isna()'])]),
 ];
 
-// ---------- Stage 13: Real-World Projects ----------
+// ---------- Stage 16: Real-World Projects ----------
 export const stage13 = [
-  L('s13l1', 13, 'Project: the café weekly review', 7, [
+  L('s13l1', 16, 'Project: the café weekly review', 7, [
     ex('Your brief', 'Bean There Coffee wants a quick weekly review: best days, best morning drinks, and one recommendation.'),
     sql('Revenue per day, best day first (call it revenue).', 'coffee', 'SELECT day, SUM(price) AS revenue FROM sales GROUP BY day ORDER BY revenue DESC', 'GROUP BY day ORDER BY revenue DESC', 'Monday leads with 17.75; Thursday is quietest.'),
-    sql('Most popular drinks before noon (hour < 12): drink and cups, most first.', 'coffee', 'SELECT drink, COUNT(*) AS cups FROM sales WHERE hour < 12 GROUP BY drink ORDER BY cups DESC', 'WHERE hour < 12 … GROUP BY drink ORDER BY cups DESC', 'Lattes rule the mornings (4 cups).'),
+    sql('Most popular drinks before noon (hour < 12): drink and cups, most first, then by drink name.', 'coffee', 'SELECT drink, COUNT(*) AS cups FROM sales WHERE hour < 12 GROUP BY drink ORDER BY cups DESC, drink', 'WHERE hour < 12 … GROUP BY drink ORDER BY cups DESC, drink', 'Lattes rule the mornings (4 cups).'),
     mc('Best recommendation from these results?', ['Run a Thursday latte deal to lift the quietest day', 'Close on Mondays', 'Stop selling lattes'], 'Pair the weakest day with the most loved morning drink.'),
   ], [rc('A weekly review should end with...', ['A recommendation', 'Raw data', 'Only charts'])]),
 
-  L('s13l2', 13, 'Project: subscription health', 7, [
+  L('s13l2', 16, 'Project: subscription health', 7, [
     ex('Your brief', 'The study app team asks: how many users pay, who stays active, and what is our churn?'),
     sql('Count users per plan.', 'app', 'SELECT plan, COUNT(*) FROM users GROUP BY plan', 'GROUP BY plan', 'Half free, half pro: 4 and 4.'),
     sql('How many different users logged in during March 2026 (login_date on or after 2026-03-01)?', 'app', "SELECT COUNT(DISTINCT user_id) FROM logins WHERE login_date >= '2026-03-01'", "COUNT(DISTINCT user_id) … WHERE login_date >= '2026-03-01'", '5 active users in March.'),
@@ -163,21 +163,21 @@ export const stage13 = [
     mc('Best next step?', ['Check which plan and signup month the churned users came from', 'Celebrate and stop', 'Delete inactive users'], 'Segmenting churn shows where to act.'),
   ], [rc('Active users are usually counted with...', ['COUNT(DISTINCT user_id)', 'COUNT(*)', 'SUM(user_id)'])]),
 
-  L('s13l3', 13, 'Project: the marketing budget', 6, [
+  L('s13l3', 16, 'Project: the marketing budget', 6, [
     ex('Your brief', 'Marketing has $1,000 more to spend. Which channel should get it?'),
     sheet('ROAS for Search (row 3): revenue ÷ spend.', [['Channel', 'Spend', 'Revenue'], ['Social', 600, 1500], ['Search', 400, 1600], ['Email', 100, 700]], '=C3/B3', 'C3/B3.', 'Search returns 4 for every 1 spent.'),
     sheet('ROAS for Email (row 4).', [['Channel', 'Spend', 'Revenue'], ['Social', 600, 1500], ['Search', 400, 1600], ['Email', 100, 700]], '=C4/B4', 'C4/B4.', 'Email: 7! Small but mighty.'),
     mc('Email has the best ROAS but only 100 spend. Smart move?', ['Test a bigger email budget and watch if ROAS holds', 'Move all money to email immediately', 'Cut email'], 'Returns often shrink as spend grows. Test, measure, then scale.'),
   ], [rc('ROAS = ...', ['Revenue ÷ ad spend', 'Spend ÷ revenue', 'Clicks ÷ views'])]),
 
-  L('s13l4', 13, 'Project: music library insights', 6, [
+  L('s13l4', 16, 'Project: music library insights', 6, [
     ex('Your brief', 'A music app wants to know which genre to feature on the home screen.'),
     sql('Total plays per genre, most first (call it total).', 'music', 'SELECT genre, SUM(plays) AS total FROM songs GROUP BY genre ORDER BY total DESC', 'GROUP BY genre ORDER BY total DESC', 'Pop leads with 970 plays.'),
     sql('Average song length per genre, rounded to 2 decimals.', 'music', 'SELECT genre, ROUND(AVG(minutes), 2) FROM songs GROUP BY genre', 'ROUND(AVG(minutes), 2) … GROUP BY genre', 'Lo-fi songs are shortest (2.8 min): great for quick study sessions.'),
     mc('Pop has the most plays, but Lo-fi has the single most-played song. What do you recommend?', ['Feature Pop, plus a "Study Lo-fi" playlist', 'Feature only Rock', 'Feature nothing'], 'Good analysts combine findings into one clear recommendation.'),
   ], [rc('Pick a featured genre by...', ['Total plays (and context)', 'Alphabetical order', 'Random choice'])]),
 
-  L('s13l5', 13, 'Boss level: your portfolio project', 8, [
+  L('s13l5', 16, 'Boss level: your portfolio project', 8, [
     ex('Put it all together', 'Your final project: pick a public dataset, answer a real question, and present it. This is exactly what goes in your portfolio.'),
     ord('Order your project steps.', ['Pick a question you care about', 'Find and save the raw data', 'Clean and document', 'Analyze with SQL or formulas', 'Build 1–3 clear charts', 'Write the recommendation'], 'Ask → Prepare → Process → Analyze → Share → Act. Full circle!'),
     mc('Where should the project live so recruiters can see it?', ['GitHub, Tableau Public or a simple website, linked on your resume', 'Only on your laptop', 'In an email draft'], 'Make it one click away.'),

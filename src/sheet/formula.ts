@@ -272,6 +272,65 @@ const round = (x: number, d: number) => {
   return Math.round(x * f + (x >= 0 ? 1e-9 : -1e-9)) / f;
 };
 
+const mean = (n: number[]) => n.reduce((s, x) => s + x, 0) / n.length;
+/** Sum of squared distances from the mean. */
+const squares = (n: number[]) => n.reduce((s, x) => s + (x - mean(n)) ** 2, 0);
+const needNumbers = (vals: Val[], least: number, what: string) => {
+  const n = numbersIn(vals);
+  if (n.length < least) throw err('#DIV/0!', `${what} needs at least ${least} ${least === 1 ? 'number' : 'numbers'}.`);
+  return n;
+};
+/** The value a share p (0 to 1) of the way through the sorted numbers, like PERCENTILE.INC. */
+function percentile(vals: Val[], p: number) {
+  if (p < 0 || p > 1) throw err('#NUM!', 'The percentile must be between 0 and 1, like 0.9.');
+  const n = needNumbers(vals, 1, 'This function').sort((x, y) => x - y);
+  const at = (n.length - 1) * p;
+  const lo = Math.floor(at);
+  return n[lo] + (n[Math.min(n.length - 1, lo + 1)] - n[lo]) * (at - lo);
+}
+/** Pairs of numbers from two ranges of the same size (rows with a gap are skipped). */
+function numberPairs(a: Val, b: Val) {
+  const A = flat(a);
+  const B = flat(b);
+  if (A.length !== B.length) throw err('#N/A', 'Both ranges must be the same size.');
+  const pairs = A.map((x, i) => [x, B[i]]).filter((p): p is [number, number] => typeof p[0] === 'number' && typeof p[1] === 'number');
+  if (pairs.length < 2) throw err('#DIV/0!', 'This function needs at least 2 pairs of numbers.');
+  return pairs;
+}
+/** Line of best fit for y (first range) from x (second range), like SLOPE and INTERCEPT. */
+function fit(ys: Val, xs: Val) {
+  const pairs = numberPairs(ys, xs);
+  const my = mean(pairs.map((p) => p[0]));
+  const mx = mean(pairs.map((p) => p[1]));
+  const sxx = pairs.reduce((s, [, x]) => s + (x - mx) ** 2, 0);
+  if (!sxx) throw err('#DIV/0!', 'All the x values are the same, so there is no line to fit.');
+  const slope = pairs.reduce((s, [y, x]) => s + (y - my) * (x - mx), 0) / sxx;
+  return { slope, intercept: my - slope * mx };
+}
+const ranked = (r: Val, k: Val, dir: 1 | -1) => {
+  const n = numbersIn([r]).sort((x, y) => dir * (x - y));
+  const i = num(k);
+  if (i < 1 || i > n.length) throw err('#NUM!', `There is no number ${i} in that range.`);
+  return n[i - 1];
+};
+/** Rows where every (range, rule) pair matches, for AVERAGEIFS, MAXIFS and MINIFS. */
+const matching = (args: Val[]) => {
+  const pairs = ifsPairs(args, 1);
+  return flat(args[0]).filter((v, i): v is number => typeof v === 'number' && pairs.every((p) => p.test(p.range[i])));
+};
+const stdev = (a: (() => Val)[]) => {
+  const n = needNumbers(ev(a), 2, 'STDEV');
+  return Math.sqrt(squares(n) / (n.length - 1));
+};
+const quartile = (a: (() => Val)[]) => {
+  const [r, q] = ev(a);
+  return percentile([r], num(q) / 4);
+};
+const percentileOf = (a: (() => Val)[]) => {
+  const [r, p] = ev(a);
+  return percentile([r], num(p));
+};
+
 type Fn = (args: (() => Val)[]) => Val;
 const ev = (args: (() => Val)[]) => args.map((a) => a());
 
@@ -423,6 +482,71 @@ const FUNCS: Record<string, Fn> = {
       .map((x) => str(x))
       .join(str(d));
   },
+  SUBSTITUTE: (a) => {
+    const [t, from, to] = ev(a);
+    return str(from) === '' ? str(t) : str(t).split(str(from)).join(str(to));
+  },
+  FIND: (a) => {
+    const [what, inside] = ev(a);
+    const i = str(inside).indexOf(str(what));
+    if (i < 0) throw err('#VALUE!', `"${str(what)}" isn't in that text.`);
+    return i + 1;
+  },
+  VALUE: (a) => num(a[0]()),
+  ISBLANK: (a) => isBlank(scalar(a[0]())),
+  ISNUMBER: (a) => typeof scalar(a[0]()) === 'number',
+  AVERAGEIFS: (a) => {
+    const n = matching(ev(a));
+    if (!n.length) throw err('#DIV/0!', 'No rows matched, so there is nothing to average.');
+    return mean(n);
+  },
+  MAXIFS: (a) => Math.max(0, ...matching(ev(a))),
+  MINIFS: (a) => {
+    const n = matching(ev(a));
+    return n.length ? Math.min(...n) : 0;
+  },
+  COUNTUNIQUE: (a) => new Set(ev(a).flatMap(flat).filter((x) => !isBlank(x)).map((x) => String(x).toLowerCase())).size,
+  LARGE: (a) => ranked(a[0](), a[1](), -1),
+  SMALL: (a) => ranked(a[0](), a[1](), 1),
+  RANK: (a) => {
+    const x = num(a[0]());
+    return numbersIn([a[1]()]).filter((v) => v > x).length + 1;
+  },
+  INT: (a) => Math.floor(num(a[0]())),
+  MOD: (a) => {
+    const [x, d] = ev(a).map(num);
+    if (!d) throw err('#DIV/0!', "You can't divide by zero.");
+    return x - d * Math.floor(x / d);
+  },
+  SQRT: (a) => {
+    const x = num(a[0]());
+    if (x < 0) throw err('#NUM!', "A negative number has no square root here.");
+    return Math.sqrt(x);
+  },
+  POWER: (a) => {
+    const [x, y] = ev(a).map(num);
+    return Math.pow(x, y);
+  },
+  STDEV: stdev,
+  'STDEV.S': stdev,
+  VAR: (a) => {
+    const n = needNumbers(ev(a), 2, 'VAR');
+    return squares(n) / (n.length - 1);
+  },
+  QUARTILE: quartile,
+  'QUARTILE.INC': quartile,
+  PERCENTILE: percentileOf,
+  'PERCENTILE.INC': percentileOf,
+  CORREL: (a) => {
+    const pairs = numberPairs(a[0](), a[1]());
+    const xs = pairs.map((p) => p[0]);
+    const ys = pairs.map((p) => p[1]);
+    const d = Math.sqrt(squares(xs) * squares(ys));
+    if (!d) throw err('#DIV/0!', 'One of the ranges never changes, so there is no correlation.');
+    return pairs.reduce((s, [x, y]) => s + (x - mean(xs)) * (y - mean(ys)), 0) / d;
+  },
+  SLOPE: (a) => fit(a[0](), a[1]()).slope,
+  INTERCEPT: (a) => fit(a[0](), a[1]()).intercept,
 };
 
 export const SUPPORTED_FUNCTIONS = Object.keys(FUNCS);

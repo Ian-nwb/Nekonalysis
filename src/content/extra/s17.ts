@@ -137,9 +137,9 @@ export const stage6q = [
   ], [rc('To count missing values per column in pandas, use...', ['df.isna().sum()', 'df.count_blank()', 'df.dropna()'])]),
 ];
 
-// ---------- Stage 9: AI-Assisted Analytics ----------
+// ---------- Stage 11: AI-Assisted Analytics ----------
 export const stage9q = [
-  L('s9q1', 9, 'Checking AI\'s math', 4, [
+  L('s9q1', 11, 'Checking AI\'s math', 4, [
     ex('Trust, then verify', 'AI tools can write great summaries and still get a number wrong. Re-run any number that matters yourself: a quick SUM, a COUNT, or the query it wrote.', list([
       'Ask for the query or formula, not just the answer',
       'Re-run it on the real data',
@@ -150,33 +150,33 @@ export const stage9q = [
   ], [rc('Before sharing a number from an AI tool, you should...', ['Recalculate it yourself', 'Round it up', 'Add more decimals'])]),
 ];
 
-// ---------- Stage 10: Business Analytics ----------
+// ---------- Stage 12: Business Analytics ----------
 export const stage10q = [
-  L('s10q1', 10, 'Cannibalization', 4, [
+  L('s10q1', 12, 'Cannibalization', 4, [
     ex('When a new product eats an old one', 'Cannibalization is when a new product steals sales from your own existing products. A new Iced Mocha selling 200 cups looks great, unless Mocha sales dropped by 150 cups at the same time.'),
     mc('Iced Mocha sold 200 cups. Mocha dropped from 500 to 350. What is the real gain?', ['50 cups', '200 cups', '350 cups'], '200 new cups minus the 150 lost from Mocha = 50.'),
     tf('Cannibalization: true or false?', [['Always check what happened to similar products', true], ['New product sales are always all new sales', false], ['Some cannibalization can still be fine if margins are better', true]], 'Look at the total, not just the new thing.'),
   ], [rc('A new product taking sales from your own older product is...', ['Cannibalization', 'Churn', 'Seasonality'])]),
 ];
 
-// ---------- Stage 12: Industry Packs ----------
+// ---------- Stage 15: Industry Packs ----------
 export const stage12q = [
-  L('s12q1', 12, 'Retail: basket analysis', 5, [
+  L('s12q1', 15, 'Retail: basket analysis', 5, [
     ex('What sells together?', 'Basket analysis finds items bought together. Support: how often the pair appears. Confidence: of baskets with A, how many also have B. Lift above 1 means they really go together, more than chance.', rec('Croissant and Latte', [['Support', '12% of all baskets'], ['Confidence', '60% of croissant baskets include a latte'], ['Lift', '1.8 (they really go together)']])),
     match('Match each term.', [['Support', 'How often the pair appears'], ['Confidence', 'Of baskets with A, share that also have B'], ['Lift', 'Above 1 means more than chance']], 'Lift is the one that says "this is a real pattern".'),
     mc('Lift for Tea + Cookie is 0.9. What should the shop do?', ['Not bother with a bundle; they don\'t go together more than chance', 'Launch a bundle right away', 'Stop selling tea'], 'A lift below 1 means no special link.'),
   ], [rc('In basket analysis, a lift above 1 means...', ['The items are bought together more than chance', 'Sales went down', 'The basket is empty'])]),
 
-  L('s12q2', 12, 'Hospitality: occupancy and RevPAR', 4, [
+  L('s12q2', 15, 'Hospitality: occupancy and RevPAR', 4, [
     ex('Hotel metrics', 'Occupancy = rooms sold / rooms available. ADR (average daily rate) = room revenue / rooms sold. RevPAR = room revenue / rooms available, or occupancy x ADR. RevPAR is the one hotels watch most.', fx('=Revenue / RoomsAvailable', 'RevPAR', '100 rooms, 80 sold at $120: RevPAR = $96')),
     mc('100 rooms, 80 sold at $120 each. What is the occupancy?', ['80%', '120%', '96%'], '80 sold out of 100 available.'),
     mc('Same hotel: what is RevPAR?', ['$96', '$120', '$80'], '$9,600 revenue / 100 rooms = $96. Or 80% x $120.'),
   ], [rc('RevPAR equals...', ['Occupancy x ADR', 'Rooms sold x 2', 'ADR / occupancy'])]),
 ];
 
-// ---------- Stage 14: Career ----------
+// ---------- Stage 17: Career ----------
 export const stage14q = [
-  L('s14q1', 14, 'Talking about your projects', 4, [
+  L('s14q1', 17, 'Talking about your projects', 4, [
     ex('The 60-second project story', 'Interviewers love a short, clear story: the question, the data, what you did, what you found, and what someone should do about it. End with an impact.', list([
       'Question: "Why did café sales drop on Mondays?"',
       'Data: 3 months of sales in Google Sheets',

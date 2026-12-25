@@ -33,16 +33,16 @@
 
 - **A little every day.** Each visit is a quick warm-up, one new lesson and a reward. No cramming, no countdown timers, and missing a day never costs you anything.
 - **It feels like play.** Lessons are mixed with games: match the pairs, build the answer from tiles, true or false, sort into groups, find the bug and tap the right bar on a chart.
-- **Real skills, not just quizzes.** Write real SQL on real data and type real spreadsheet formulas. If your answer works, it counts, just like at work.
+- **Real skills, not just quizzes.** Write real SQL, up to three joined tables with hundreds of rows, and type real spreadsheet formulas. If your answer works, it counts, just like at work.
 - **It remembers what was tricky.** Missed questions come back a week later in the Bug Book, and weak topics show up a little more often until they click.
-- **Everything stays with you.** Finished lessons turn into notes, every stage ends with a one-page cheat sheet, and a glossary has over 220 terms.
+- **Everything stays with you.** Finished lessons turn into notes, every stage ends with a one-page cheat sheet, and a glossary has over 270 terms.
 - **Comfortable to read.** Big, clear text with a size you choose, dark or light themes, and Listen mode that reads every lesson aloud.
 
 ## Story Mode: The Great Cat Rescue
 
-Meng is a house cat who loves her human, Trisha, more than anything. One morning Orangina, her frenemy from next door, climbs in with news: Chubbs' crew is rounding up cats all over Metro Manila. So Meng sets out with Orangina and Tuxedo, the guest who only wanted to play, to bring every cat home.
+Meng is a house cat who loves her human, Trisha, more than anything. She would never say so. On Monday, Trisha leaves to see her Lola until Sunday, and Orangina, the frenemy from next door, climbs in with news: cats all over Metro Manila are stuck in deals with Chubbs' crew, and on Sunday at midnight the deals become final. So Meng sets out with Orangina and Tuxedo, the guest who only wanted to play, and with one promise: to be home before Trisha opens the gate.
 
-Every captured cat is held by a crew captain and a bad deal built on a data mistake: a broken SUM, an average ruined by one outlier, a chart that doesn't start at zero, an AI that made up its numbers. Follow one road on a drawn map through 23 places, from Trisha's House to the final showdown at Ian's House. Answer data questions to win cozy battles with three hearts and no timers, rescue a cat at every stop, and build a party where every cat brings a special power. Tap any cat in Cats to read their story.
+One story in seven chapters, from Monday to Sunday, along one road through 23 places. Every deal is built on a data mistake: a broken SUM, an average ruined by one outlier, a chart that doesn't start at zero, an AI that made up its numbers. Prove it wrong in a cozy battle (three hearts, no timers) and the cat is free, joins your party and brings a power. At every stop Meng writes a clue into her notebook. Because one question stays open until the end: why does Chubbs want every cat in the city?
 
 ## A cat to come home to
 
@@ -58,13 +58,15 @@ Learning earns treats for **Meng's home**, a little virtual pet with a living ro
   <img src="docs/cats/lily.svg" alt="Lily" width="90" />
 </p>
 
-**Twenty cats** join as you learn, each with a personality and a story of their own: sleepy Marble who bites paper, loud little Renji and his calm big brother Daro, Muning who sees everything at the food court, and a couple of secret ones to find.
+**Twenty-eight cats** join as you learn, each with a personality and a story of their own: sleepy Marble who bites paper, loud little Renji and his calm big brother Daro, Muning who sees everything at the food court, and a couple of secret ones to find.
 
 ## What you'll learn
 
-**409 bite-size lessons in 15 stages**, each ending with a boss level and an "Explain it like I'm your boss" summary:
+**600 bite-size lessons in 18 stages**, each ending with a boss level and an "Explain it like I'm your boss" summary:
 
-Data foundations · Thinking in data · Google Sheets and Excel · Statistics · SQL · Charts and storytelling · Python and pandas · The modern data stack · Dashboards and BI · AI-assisted analytics · Business analytics · Industry workflows · Industry packs · Real-world projects · Career and interviews
+Data foundations · Thinking in data · Google Sheets and Excel · Statistics · SQL · Charts and storytelling · Python and pandas · Cleaning data · Exploring data · The modern data stack · Dashboards and BI · AI-assisted analytics · Business analytics · Experiments and A/B tests · Industry workflows · Industry packs · Real-world projects · Career and interviews
+
+The data grows with you: from a coffee shop with 16 sales to a grocery with 450 receipts, a bike share with two months of trips and weather, a messy sign-up list for a cat fair, and two A/B tests. Twenty case files take you from "we are out of small bills again" to a recommendation.
 
 ## Get it
 

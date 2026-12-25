@@ -1,12 +1,16 @@
-// Small, fun datasets for the SQL sandbox. Keep them small enough that
-// every answer is checkable by eye, and deterministic (no dates like "now").
+import { bikesSql, fairSql, grocerySql, testsSql } from './bigData';
 
-export type DatasetId = 'coffee' | 'shop' | 'music' | 'app';
+// Datasets for the SQL sandbox, all deterministic (no dates like "now"). The first four are small enough
+// to check every answer by eye. The last four are bigger and have patterns to find (see bigData.ts).
+
+export type DatasetId = 'coffee' | 'shop' | 'music' | 'app' | 'grocery' | 'bikes' | 'fair' | 'tests';
 
 export type Dataset = {
   id: DatasetId;
   title: string;
-  tables: { name: string; columns: string[] }[];
+  /** `rows`: how many rows it has. `note`: values worth knowing before writing a filter. */
+  tables: { name: string; columns: string[]; rows: number; note?: string }[];
+  /** SQL that (re)creates the tables. Bigger datasets build it when they are first opened. */
   sql: string;
 };
 
@@ -14,7 +18,7 @@ export const DATASETS: Record<DatasetId, Dataset> = {
   coffee: {
     id: 'coffee',
     title: 'Bean There Coffee',
-    tables: [{ name: 'sales', columns: ['id', 'day', 'hour', 'drink', 'size', 'price'] }],
+    tables: [{ name: 'sales', columns: ['id', 'day', 'hour', 'drink', 'size', 'price'], rows: 16 }],
     sql: `
 DROP TABLE IF EXISTS sales;
 CREATE TABLE sales (id INTEGER, day TEXT, hour INTEGER, drink TEXT, size TEXT, price REAL);
@@ -41,8 +45,8 @@ INSERT INTO sales VALUES
     id: 'shop',
     title: 'Online plant shop',
     tables: [
-      { name: 'customers', columns: ['id', 'name', 'city'] },
-      { name: 'orders', columns: ['id', 'customer_id', 'item', 'total'] },
+      { name: 'customers', columns: ['id', 'name', 'city'], rows: 5 },
+      { name: 'orders', columns: ['id', 'customer_id', 'item', 'total'], rows: 8 },
     ],
     sql: `
 DROP TABLE IF EXISTS customers;
@@ -60,7 +64,7 @@ INSERT INTO orders VALUES
   music: {
     id: 'music',
     title: 'Your music library',
-    tables: [{ name: 'songs', columns: ['id', 'title', 'artist', 'genre', 'plays', 'minutes'] }],
+    tables: [{ name: 'songs', columns: ['id', 'title', 'artist', 'genre', 'plays', 'minutes'], rows: 10 }],
     sql: `
 DROP TABLE IF EXISTS songs;
 CREATE TABLE songs (id INTEGER, title TEXT, artist TEXT, genre TEXT, plays INTEGER, minutes REAL);
@@ -81,10 +85,10 @@ INSERT INTO songs VALUES
     id: 'app',
     title: 'Study app (messy, real-world)',
     tables: [
-      { name: 'users', columns: ['id', 'name', 'signup_date', 'plan', 'referrer'] },
-      { name: 'logins', columns: ['user_id', 'login_date'] },
-      { name: 'payments', columns: ['id', 'user_id', 'paid_on', 'amount'] },
-      { name: 'daily_sales', columns: ['day', 'sales'] },
+      { name: 'users', columns: ['id', 'name', 'signup_date', 'plan', 'referrer'], rows: 8 },
+      { name: 'logins', columns: ['user_id', 'login_date'], rows: 10 },
+      { name: 'payments', columns: ['id', 'user_id', 'paid_on', 'amount'], rows: 8 },
+      { name: 'daily_sales', columns: ['day', 'sales'], rows: 10 },
     ],
     sql: `
 DROP TABLE IF EXISTS users;
@@ -107,5 +111,49 @@ INSERT INTO payments VALUES
 (5,5,'2026-02-14',12.0),(6,7,'2026-03-03',12.0),(7,5,'2026-03-14',12.0),(8,7,'2026-03-03',12.0);
 INSERT INTO daily_sales VALUES (1,100),(2,140),(3,90),(4,160),(5,120),(6,200),(7,180),(8,150),(9,210),(10,170);
 `,
+  },
+  grocery: {
+    id: 'grocery',
+    title: "Nena's Grocery, January to March 2026",
+    tables: [
+      { name: 'receipts', columns: ['id', 'sold_on', 'hour', 'branch', 'payment'], rows: 450, note: 'branch is Cubao, Taguig or Malabon. payment is cash, card or e-wallet.' },
+      { name: 'items', columns: ['receipt_id', 'product_id', 'qty'], rows: 922 },
+      { name: 'products', columns: ['id', 'name', 'category', 'cost', 'price'], rows: 24, note: 'category is Drinks, Snacks, Canned, Household, Fresh or Staples.' },
+    ],
+    get sql() {
+      return grocerySql();
+    },
+  },
+  bikes: {
+    id: 'bikes',
+    title: 'Bay Loop bike share, May and June 2026',
+    tables: [
+      { name: 'trips', columns: ['id', 'day', 'hour', 'start_id', 'end_id', 'rider', 'minutes', 'km'], rows: 546, note: 'rider is member or casual. start_id and end_id point to stations.' },
+      { name: 'weather', columns: ['day', 'temp_c', 'rain_mm'], rows: 61, note: 'One row per day. rain_mm is 0 on dry days.' },
+      { name: 'stations', columns: ['id', 'name', 'area'], rows: 8 },
+    ],
+    get sql() {
+      return bikesSql();
+    },
+  },
+  fair: {
+    id: 'fair',
+    title: 'Cat Fair sign-ups (typed by hand, very messy)',
+    tables: [
+      { name: 'signups', columns: ['id', 'full_name', 'email', 'city', 'signed_up', 'age', 'ticket', 'paid'], rows: 125, note: 'Every column except id is text, exactly as people typed it.' },
+    ],
+    get sql() {
+      return fairSql();
+    },
+  },
+  tests: {
+    id: 'tests',
+    title: 'Café app experiments',
+    tables: [
+      { name: 'tests', columns: ['user_id', 'test', 'variant', 'device', 'day', 'ordered', 'spend'], rows: 1580, note: 'test is button or reminder. variant is A or B. device is phone or laptop. ordered is 1 or 0.' },
+    ],
+    get sql() {
+      return testsSql();
+    },
   },
 };

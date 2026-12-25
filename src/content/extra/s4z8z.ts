@@ -46,15 +46,15 @@ export const stage4z = [
   ], [rc('A CTE that refers to itself is...', ['Recursive', 'Correlated', 'Materialized'])]),
 ];
 
-// Stage 8: deeper Power BI
+// Stage 10: deeper Power BI
 export const stage8z = [
-  L('s8z1', 8, 'Power BI: relationships', 5, [
+  L('s8z1', 10, 'Power BI: relationships', 5, [
     ex('Connecting tables', 'In Model view, drag a key (Products[id]) onto its match (Sales[product_id]). Most relationships are one-to-many: one product, many sales. Filters flow from the "one" side to the "many" side.'),
     mc('Products (one) → Sales (many). Filtering Category = "Plants" filters...', ['Sales for plant products', 'Nothing', 'The Products table only'], 'Filters flow along the relationship.'),
     mc('Two tables can\'t be related because the keys don\'t match types (text vs. number). Fix?', ['Change the types in Power Query', 'Delete one table', 'Use a pie chart'], 'Keys must match exactly, types included.'),
   ], [rc('Most Power BI relationships are...', ['One-to-many', 'Many-to-many', 'None'])]),
 
-  L('s8z2', 8, 'DAX patterns you\'ll use daily', 6, [
+  L('s8z2', 10, 'DAX patterns you\'ll use daily', 6, [
     ex('The essential five', 'These cover most dashboards.', list([
       'Total Sales = SUM(Sales[Amount])',
       'Avg Order = DIVIDE([Total Sales], DISTINCTCOUNT(Sales[OrderID]))  (DIVIDE avoids divide-by-zero errors)',
@@ -67,7 +67,7 @@ export const stage8z = [
     mc('Compare with the same period last year:', ['SAMEPERIODLASTYEAR', 'LASTYEAR()', 'YEARAGO'], 'Wrap it in CALCULATE.'),
   ], [rc('DAX function that avoids divide-by-zero errors:', ['DIVIDE', 'SAFE', 'IFERROR only'])]),
 
-  L('s8z3', 8, 'Power BI visuals that shine', 5, [
+  L('s8z3', 10, 'Power BI visuals that shine', 5, [
     ex('Beyond bar charts', 'Power BI visuals people love.', list([
       'Card / multi-row card: KPIs',
       'Matrix: a pivot table with drill-down',
@@ -80,7 +80,7 @@ export const stage8z = [
     mc('Right-click a store to open its detail page:', ['Drill-through', 'Bookmark', 'Slicer'], 'Great for "show me more about this one".'),
   ], [rc('Power BI\'s pivot-table-like visual:', ['Matrix', 'Card', 'Map'])]),
 
-  L('s8z4', 8, 'Power BI Service', 5, [
+  L('s8z4', 10, 'Power BI Service', 5, [
     ex('From your laptop to the company', 'Publish from Desktop to the Power BI Service (the website). Reports live in workspaces; an App bundles reports for an audience; a gateway lets the cloud refresh data from company servers; scheduled refresh keeps it fresh.'),
     ord('Order: sharing a report.', ['Build in Power BI Desktop', 'Publish to a workspace', 'Set scheduled refresh', 'Share it in an App'], 'Desktop → Service → refresh → audience.'),
     mc('The data lives on a server inside the office. What lets the cloud refresh it?', ['An on-premises data gateway', 'A USB stick', 'A slicer'], 'The gateway is the bridge.'),

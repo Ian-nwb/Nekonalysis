@@ -71,7 +71,7 @@ export const npcByName = (name: string): Npc | undefined => FIXED_NPCS[name];
 
 // ---------- lines ----------
 const pick = (a: string[], r = Math.random) => a[Math.floor(r() * a.length)];
-const INTRO = ['This is OUR turf. Chubbs says so.', 'The boss sent me. Nobody leaves the crew!', 'You want your friend back? Get past me.', "Chubbs' deals are perfect. Probably."];
+const INTRO = ['This is OUR turf. Chubbs says so.', 'A deal is a deal. Prove it wrong, if you can!', 'You want your friend back? Get past me.', "Chubbs' deals are perfect. Probably."];
 const TAUNT = ["Hehe. Wrong. I'm telling everyone.", 'Ha! The boss will love this.', 'Nope! Try again, rescue cat.', "Wrong! Chubbs' numbers win again."];
 const BEATEN = ['Fine! Take your friend!', "Okay, okay, the deal was wrong. Don't tell Chubbs.", 'I need a nap. A long one.', 'You win this time, rescue cat!'];
 const PLACE: Partial<Record<LocationId, string[]>> = {
@@ -83,7 +83,7 @@ const PLACE: Partial<Record<LocationId, string[]>> = {
   megamall: ['Our register is perfect. Rows just… leave sometimes.', 'Tests? We don\'t need tests.'],
   galleria: ['The AI said it, so it\'s true!', 'Source: trust me.'],
   bridgetowne: ['Nobody crosses! Except the crew.', 'IF anything, THEN crew. ELSE crew.'],
-  cubao: ['Welcome to the arcade. Game over for you!', "The average nap here is 14 hours. It's in the deal."],
+  cubao: ['Welcome to the arcade. Game over for you!', "The average nap here is 10 hours. It's on the poster."],
   qccircle: ['Ice cream up, Daro here. Coincidence? No!', 'Lucky charms stay with the crew.'],
   wildlife: ['Shh. The turtles are counting. So are we.', 'Same id, same animal. Obviously.'],
   fairview: ['Our script runs every hour. Forever!', 'Automatic! No checking needed!'],
@@ -93,11 +93,11 @@ const PLACE: Partial<Record<LocationId, string[]>> = {
   nu: ['No talking in the library! Except me.', '100% agree. We checked. Kind of.'],
   pup: ['Forty votes! All for the crew!', 'Spelling doesn\'t count. Votes do!'],
   robinsons: ['These yarn balls are counted. Ten times each!', 'SELECT * FROM victory.'],
-  luneta: ['April comes before January. Alphabetically!', 'Night patrol never ends.'],
-  museum: ['Everybody\'s secrets, on one wall. Efficient!', 'Privacy? Never heard of it.'],
+  luneta: ['April comes before January. Alphabetically!', "Bruno says nobody sleeps. So nobody sleeps."],
+  museum: ['Everybody\'s secrets, on one wall. Efficient!', "If we know where everyone sleeps, nobody gets lost."],
   smmanila: ['100% of crew cats stay. The ones who left don\'t count!', 'Retention: perfect. Ask anyone still here.'],
   arroceros: ['Shh, the birds are watching. And so is the crew.', 'Our chart is TALL. That means it\'s true.'],
-  ian: ['Nobody gets to the boss!', 'The treat tower is OFF LIMITS.'],
+  ian: ["The captains gave up. I didn't!", 'The treat tower is OFF LIMITS.', 'Final at midnight! That means you too!'],
 };
 
 export function npcLine(kind: 'intro' | 'taunt' | 'beaten', loc: LocationId, r = Math.random) {

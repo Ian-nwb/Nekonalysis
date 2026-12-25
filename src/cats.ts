@@ -165,7 +165,7 @@ export const CATS: Cat[] = [
   {
     id: 'renji',
     name: 'Renji',
-    blurb: "Daro's little brother: a pure orange cat with the loudest meow in the house, who keeps stealing his big brother's food.",
+    blurb: "Daro's little brother: a pure orange cat with the loudest meow in Cubao, who keeps stealing his big brother's food.",
     alt: { label: 'Rescue Renji at Gateway Mall Cubao in Story Mode', done: (s) => storyCleared(s, 'cubao') },
     unlock: { label: 'Finish 20 lessons', progress: (s) => [lessonsDone(s), 20] },
     look: { fur: ORANGE, shade: '#E4924C', earL: ORANGE, earR: ORANGE, innerEar: PINK, tail: ORANGE, feet: ORANGE, patches: 'none', collar: null, iris: '#A7CF5A', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM },

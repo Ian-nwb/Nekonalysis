@@ -369,7 +369,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
               <Card key={c} tone="hero" style={{ alignItems: 'center', gap: space.sm }}>
                 <Mascot cat={c} mood="cheer" size={130} tapToMeow={false} />
                 <Txt v="h2" center>
-                  {res?.newHome.includes(c) ? `${catById(c).name} joined your party and moved into Meng's home!` : `${catById(c).name} joined your party!`}
+                  {res?.newHome.includes(c) ? `${catById(c).name} joined your party, and can visit Meng's home now!` : `${catById(c).name} joined your party!`}
                 </Txt>
                 {res?.newHome.includes(c) ? <BigButton label="Visit" icon="home" onPress={() => go({ name: 'meng' })} /> : null}
               </Card>
@@ -381,7 +381,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
               .map((c) => (
                 <Card key={c} tone="hero" style={{ alignItems: 'center', gap: space.sm }}>
                   <Mascot cat={c} mood="cheer" size={130} tapToMeow={false} />
-                  <Txt v="h2" center>{catById(c).name} moved into Meng's home!</Txt>
+                  <Txt v="h2" center>{catById(c).name} can visit Meng's home now!</Txt>
                   <BigButton label="Visit" icon="home" onPress={() => go({ name: 'meng' })} />
                 </Card>
               ))

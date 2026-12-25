@@ -6,7 +6,7 @@ import { Mascot } from '../components/Mascot';
 import { BigButton, Card, Kicker, ProgressBar, Screen, Txt } from '../components/ui';
 import { lessonsInStage, STAGES } from '../content';
 import { Lesson } from '../content/types';
-import { accuracy, canStartNew, nextLesson, ReviewItem, sheetOpen, shuffle, stageBeaten } from '../engine';
+import { accuracy, bonusLessons, canStartNew, nextLesson, ReviewItem, sheetOpen, shuffle, stageBeaten } from '../engine';
 import { useReducedMotion } from '../motion';
 import { Go } from '../nav';
 import { useApp } from '../state';
@@ -65,6 +65,7 @@ export function PathScreen({ go }: { go: Go }) {
   const reduced = useReducedMotion();
   const next = nextLesson(state);
   const canNew = canStartNew(state);
+  const bonus = bonusLessons(state);
   const [open, setOpen] = useState<number | null>(next?.stage ?? 0);
   const [sel, setSel] = useState<string | null>(null);
   const [w, setW] = useState(0);
@@ -135,6 +136,13 @@ export function PathScreen({ go }: { go: Go }) {
               playable = true;
               isCurrent = true;
               status = 'Up next';
+            } else if (bonus.includes(n.lesson)) {
+              icon = 'sparkle';
+              fill = colors.surface;
+              fg = colors.accent;
+              border = colors.accent;
+              playable = true;
+              status = 'New';
             } else if (state.unlockAll) {
               // secret code: every lesson is open
               icon = n.boss ? 'crown' : 'play';
@@ -281,13 +289,14 @@ export function PathScreen({ go }: { go: Go }) {
         const isOpen = open === st.n;
         const current = next?.stage === st.n;
         const beaten = stageBeaten(state, st.n);
+        const fresh = bonus.filter((l) => l.stage === st.n).length;
         return (
           <View key={st.n} style={{ gap: space.xs }}>
             <Card tone={current ? 'hero' : 'plain'}>
               <Pressable
                 onPress={() => setOpen(isOpen ? null : st.n)}
                 accessibilityRole="button"
-                accessibilityLabel={`Stage ${st.n}: ${st.title}. ${done} of ${lessons.length} lessons. ${isOpen ? 'Hide' : 'Show'} path`}
+                accessibilityLabel={`Stage ${st.n}: ${st.title}. ${done} of ${lessons.length} lessons.${fresh ? ` ${fresh} new ones to play.` : ''} ${isOpen ? 'Hide' : 'Show'} path`}
                 style={{ gap: space.sm }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -311,6 +320,12 @@ export function PathScreen({ go }: { go: Go }) {
                   </View>
                 </View>
                 <Txt v="small" color={colors.textMuted}>{st.blurb}</Txt>
+                {fresh ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Icon name="sparkle" size={20} color={colors.accent} />
+                    <Txt v="small" bold color={colors.accent}>{fresh} new {fresh === 1 ? 'lesson' : 'lessons'} to play</Txt>
+                  </View>
+                ) : null}
                 <ProgressBar value={lessons.length ? done / lessons.length : 0} height={12} label={`${st.title} progress`} />
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Txt v="small" bold color={colors.accent}>

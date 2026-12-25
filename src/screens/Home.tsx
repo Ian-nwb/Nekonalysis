@@ -7,6 +7,7 @@ import { LESSONS, lessonsInStage, STAGES } from '../content';
 import {
   addDays,
   arcadeItems,
+  bonusLessons,
   shortcutItems,
   canStartNew,
   currentStreak,
@@ -73,6 +74,7 @@ export function HomeScreen({ go }: { go: Go }) {
   const stageDone = stageLessons.filter((l) => state.completed.includes(l.id)).length;
   const hasReviews = Object.keys(state.reviews).length > 0;
   const weak = weakLessons(state, 1)[0];
+  const bonus = bonusLessons(state);
   const now = new Date();
   const dateLabel = `${WEEKDAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
 
@@ -198,6 +200,17 @@ export function HomeScreen({ go }: { go: Go }) {
             <Txt bold>{weak.title}</Txt>
             <Txt v="small" color={colors.textMuted}>This one's been a little tricky. A quick focus round makes it click!</Txt>
             <BigButton label="Practice this topic" icon="refresh" onPress={() => go({ name: 'review', items: focusItems(state, weak.id), then: null, mode: 'focus' })} />
+          </Card>
+        ) : null}
+
+        {bonus.length && next && !bonus.includes(next) ? (
+          <Card>
+            <Kicker icon="sparkle">New in stages you finished</Kicker>
+            <Txt bold>{bonus[0].title}</Txt>
+            <Txt v="small" color={colors.textMuted}>
+              {bonus.length} new {bonus.length === 1 ? 'lesson is' : 'lessons are'} waiting on your path. Play them whenever you like: your next lesson stays where it is.
+            </Txt>
+            <BigButton label="Play a new one" icon="play" onPress={() => go({ name: 'lesson', id: bonus[0].id, xpSoFar: 0 })} />
           </Card>
         ) : null}
 

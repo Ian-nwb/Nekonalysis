@@ -53,7 +53,7 @@ export const stage1x = [
     ])),
     mc('"Average order size by month". What is the metric?', ['Average order size', 'Month', 'Order'], 'The number you calculate is the metric.'),
     mc('In that same question, what is the dimension?', ['Month', 'Average order size', 'Sales'], 'Month is how you split the metric.'),
-    bl('"Visits by country": country is a ___.', ['dimension', 'metric', 'formula'], 'You\'ll use these words constantly in dashboards (Stage 8).'),
+    bl('"Visits by country": country is a ___.', ['dimension', 'metric', 'formula'], 'You\'ll use these words constantly in dashboards (Stage 10).'),
   ], [rc('"Revenue by region": region is the...', ['Dimension', 'Metric', 'Formula']), rc('"Revenue by region": revenue is the...', ['Metric', 'Dimension', 'Row'])]),
 
   L('s1x6', 1, 'Fair questions', 4, [

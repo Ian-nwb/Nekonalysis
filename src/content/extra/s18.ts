@@ -163,15 +163,15 @@ export const stage6r = [
   ], [rc('pd.merge(..., how="left") is like SQL\'s...', ['LEFT JOIN', 'GROUP BY', 'UNION'])]),
 ];
 
-// ---------- Stage 10: Business Analytics ----------
+// ---------- Stage 12: Business Analytics ----------
 export const stage10r = [
-  L('s10r1', 10, 'Reading a cohort table', 5, [
+  L('s10r1', 12, 'Reading a cohort table', 5, [
     ex('Group by start month', 'A cohort table groups customers by the month they joined, then shows what share is still active each month after. Read across a row to follow one group; read down a column to compare groups at the same age.', rec('January cohort', [['Month 0', '100%'], ['Month 1', '60%'], ['Month 2', '45%'], ['Month 3', '40%']])),
     mc('February\'s cohort keeps 70% at month 1; January kept 60%. What happened?', ['Newer customers are sticking around better', 'February had more customers', 'Nothing changed'], 'Comparing cohorts at the same age shows if retention is improving.'),
     tf('Cohorts: true or false?', [['Each row is a group of customers who started together', true], ['Retention usually drops fastest in the first month', true], ['Reading down a column compares cohorts at the same age', true], ['A cohort table shows revenue by product', false]], 'Cohorts answer "are we keeping people better than before?"'),
   ], [rc('A cohort groups customers by...', ['When they started', 'Their name', 'Their favorite product'])]),
 
-  L('s10r2', 10, 'Why did sales drop? A checklist', 5, [
+  L('s10r2', 12, 'Why did sales drop? A checklist', 5, [
     ex('Calm, step by step', 'When a number drops, check the boring things first, then split the data to find where the drop lives.', list([
       '1. Is the data right? (late loads, tracking bugs)',
       '2. Is it seasonal? (same time last year)',
@@ -184,25 +184,25 @@ export const stage10r = [
   ], [rc('The first step when a metric drops is...', ['Check the data is right', 'Blame marketing', 'Make a new dashboard'])]),
 ];
 
-// ---------- Stage 13: Real-World Projects ----------
+// ---------- Stage 16: Real-World Projects ----------
 export const stage13r = [
-  L('s13r1', 13, 'Mini case: which plants to stock?', 6, [
+  L('s13r1', 16, 'Mini case: which plants to stock?', 6, [
     ex('The brief', 'The plant shop owner asks: "Which plants should I stock more of?" You have orders by item, price and quantity. Think revenue, popularity and margins.', rec('Item summary', [['Pothos', '7 sold at $18 = $126'], ['Cactus', '9 sold at $12 = $108'], ['Monstera', '3 sold at $45 = $135'], ['Fig', '2 sold at $60 = $120']])),
     chartpick('Which plant earned the most revenue?', 'Revenue by plant', [['Pothos', 126], ['Cactus', 108], ['Monstera', 135], ['Fig', 120]], 'Monstera', 'Monstera earns the most, even with only 3 sold.', '$'),
     mc('Cactus sells the most units but earns less. What should you check next?', ['Profit margin per plant', 'The plant colors', 'Nothing, stock only cactus'], 'Revenue isn\'t profit. A cheap plant with a big margin can still win.'),
     ord('Order your recommendation.', ['Answer: stock more Monstera and Pothos', 'Evidence: top revenue and steady sales', 'Caveat: margins not included yet', 'Next step: get cost data'], 'Answer first, then evidence, caveats and next steps.'),
   ], [rc('A recommendation should start with...', ['The answer', 'The data cleaning steps', 'A long intro'])]),
 
-  L('s13r2', 13, 'Mini case: the weekend experiment', 5, [
+  L('s13r2', 16, 'Mini case: the weekend experiment', 5, [
     ex('The brief', 'The café tried a "2nd drink half price" offer on Saturdays for 4 weeks. Saturday revenue rose 15%. The owner asks: "Did it work?"'),
     sort('Helps answer the question, or not?', ['Useful', 'Not useful'], [['Saturday revenue in the 4 weeks before', 0], ['Revenue on Saturdays last year', 0], ['Whether the weather was unusual', 0], ['The color of the flyer', 1], ['The barista\'s favorite drink', 1]], 'You need a fair comparison and possible other causes.'),
     mc('Revenue rose 15%, but every other day also rose 12%. What is the offer\'s real effect?', ['About 3 points: most of the rise happened anyway', '15%', '27%'], 'Compare against a baseline that didn\'t get the offer.'),
   ], [rc('To judge an experiment, compare against...', ['A fair baseline without the change', 'Your hopes', 'The biggest day ever'])]),
 ];
 
-// ---------- Stage 14: Career ----------
+// ---------- Stage 17: Career ----------
 export const stage14r = [
-  L('s14r1', 14, 'Take-home tests: structure your answer', 4, [
+  L('s14r1', 17, 'Take-home tests: structure your answer', 4, [
     ex('What reviewers look for', 'Take-home tests aren\'t only about the right answer. Reviewers look for clear thinking: stated assumptions, clean steps, honest caveats and a short summary at the top.', list([
       'Summary first: 3 bullet points of findings',
       'Assumptions you made, written down',

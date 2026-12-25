@@ -1,4 +1,4 @@
-import { cardById, lessonById, lessonOfCard, LESSONS, lessonsInStage } from './content';
+import { cardById, isAddedLesson, lessonById, lessonOfCard, LESSONS, lessonsInStage, STAGES } from './content';
 import { GLOSSARY } from './content/glossary';
 import { SHORTCUT_STEPS } from './content/shortcuts';
 import { Lesson, ReviewCard, Step } from './content/types';
@@ -134,7 +134,25 @@ export const dailyLimit = (s: AppState) => s.settings.dailyGoal || DAILY_NEW_LIM
 /** No daily cap: the daily goal is only a target, she can keep going as long as she likes. */
 export const canStartNew = (_s: AppState) => true;
 
-export const nextLesson = (s: AppState) => LESSONS.find((l) => !s.completed.includes(l.id)) ?? null;
+/**
+ * Lessons that were added to stages she has already finished or walked past. They are open to play at any time,
+ * but they don't pull her back: her path goes on where she was.
+ */
+export function bonusLessons(s: AppState): Lesson[] {
+  const done = new Set(s.completed);
+  const furthest = Math.max(-1, ...LESSONS.filter((l) => done.has(l.id)).map((l) => l.stage));
+  return STAGES.flatMap((st) => {
+    const left = lessonsInStage(st.n).filter((l) => !done.has(l.id));
+    const passed = furthest > st.n || stageBeaten(s, st.n);
+    return passed && left.every(isAddedLesson) ? left : [];
+  });
+}
+
+/** The next lesson on her path. The added ones come up again once everything else is done. */
+export function nextLesson(s: AppState): Lesson | null {
+  const skip = new Set([...s.completed, ...bonusLessons(s).map((l) => l.id)]);
+  return LESSONS.find((l) => !skip.has(l.id)) ?? LESSONS.find((l) => !s.completed.includes(l.id)) ?? null;
+}
 
 export function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];

@@ -7,15 +7,12 @@ import { PawStars, ScenePlayer, StoryCat } from '../components/story';
 import { BigButton, Card, Kicker, Screen, TopBar, Txt } from '../components/ui';
 import { catById } from '../cats';
 import { SceneId, scenePages } from '../content/storyScenes';
-import { CITY_IDS, LAST_CITY, LocationId, locationById, rescueOf } from '../content/storyWorld';
+import { LAST_CITY, LocationId, locationById, rescueOf } from '../content/storyWorld';
 import { playScene } from '../music';
 import { Go } from '../nav';
 import { useApp } from '../state';
-import { EMPTY_LOC, citiesCleared, loc, locationOpen, lockReason, sceneSeen, story } from '../storyMode';
+import { EMPTY_LOC, introScene, loc, locationOpen, lockReason, nightScene, outroScene, sceneSeen, sceneTitle, scenesAfter, story } from '../storyMode';
 import { space } from '../theme';
-
-export const introScene = (id: LocationId): SceneId => (id === 'trisha' ? 'prologue' : `${id}-intro`);
-export const outroScene = (id: LocationId): SceneId => (id === 'ian' ? 'ending' : `${id}-outro`);
 
 /** A place on the map: its intro scene the first time, then the Battle button, replays and the outro. */
 export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'outro'; go: Go }) {
@@ -25,12 +22,7 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
   // the scenes still to play, in order
   const [queue, setQueue] = useState<SceneId[]>(() => {
     if (!locationOpen(state, id)) return [];
-    if (after === 'outro') {
-      const q: SceneId[] = [];
-      if (!sceneSeen(state, outroScene(id))) q.push(outroScene(id));
-      if (id !== 'ian' && citiesCleared(state) === CITY_IDS.length && !sceneSeen(state, 'reveal')) q.push('reveal');
-      return q;
-    }
+    if (after === 'outro') return scenesAfter(state, id).filter((sid) => !sceneSeen(state, sid));
     return l.introSeen ? [] : [introScene(id)];
   });
   useEffect(() => playScene(id === 'ian' ? 'party' : 'adventure'), [id]);
@@ -59,9 +51,10 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
         <TopBar onBack={() => go({ name: 'world' })} backLabel="Map" />
         <Kicker icon="book">{sid === 'reveal' ? 'The Great Cat Rescue' : place.name}</Kicker>
         <ScenePlayer
-          title={sid === 'prologue' ? 'Meng and Trisha' : sid === 'reveal' ? 'Where is Chubbs?' : sid === 'ending' ? 'Every cat is home' : place.name}
+          title={sceneTitle(sid, id)}
           pages={scenePages(sid, state)}
           place={sid === 'reveal' ? LAST_CITY : id}
+          night={sid.startsWith('night-')}
           doneLabel={queue.length > 1 ? 'Continue' : sid === introScene(id) ? 'To battle' : 'Done'}
           onDone={() => {
             seen(sid);
@@ -118,8 +111,9 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
             10 questions. A wrong answer costs a heart. Run out and Meng takes a nap: nothing is lost.
           </Txt>
           {l.introSeen || sceneSeen(state, introScene(id)) ? <BigButton label="Replay intro" icon="book" onPress={() => setQueue([introScene(id)])} /> : null}
-          {sceneSeen(state, outroScene(id)) ? <BigButton label={id === 'ian' ? 'Replay the ending' : 'Replay outro'} icon="book" onPress={() => setQueue([outroScene(id)])} /> : null}
-          {id === LAST_CITY && sceneSeen(state, 'reveal') ? <BigButton label="Replay: where is Chubbs?" icon="book" onPress={() => setQueue(['reveal'])} /> : null}
+          {l.cleared ? <BigButton label={id === 'ian' ? 'Replay the ending' : 'Replay outro'} icon="book" onPress={() => setQueue([outroScene(id)])} /> : null}
+          {id === LAST_CITY && scenesAfter(state, id).includes('reveal') ? <BigButton label="Replay: what really happened" icon="book" onPress={() => setQueue(['reveal'])} /> : null}
+          {l.cleared && nightScene(id) ? <BigButton label={`Replay: ${sceneTitle(nightScene(id)!, id)}`} icon="moon" onPress={() => setQueue([nightScene(id)!])} /> : null}
         </>
       )}
       <BigButton label="Back to map" icon="map" onPress={() => go({ name: 'world' })} />

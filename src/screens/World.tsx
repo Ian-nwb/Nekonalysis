@@ -6,11 +6,11 @@ import { Mascot } from '../components/Mascot';
 import { PartySheet, PawStars, StoryCat } from '../components/story';
 import { BigButton, Card, Kicker, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
 import { catById } from '../cats';
-import { DISTRICTS, District, LOCATIONS, Location, rescueOf } from '../content/storyWorld';
+import { CHAPTERS, DISTRICTS, District, LOCATIONS, Location, chapterOf, rescueOf } from '../content/storyWorld';
 import { playScene } from '../music';
 import { Go } from '../nav';
 import { useApp } from '../state';
-import { RESCUE_TOTAL, loc, locationOpen, lockReason, partyOf, rescuedCount } from '../storyMode';
+import { RESCUE_TOTAL, cluesFound, loc, locationOpen, lockReason, nextStop, partyOf, rescuedCount, story } from '../storyMode';
 import { radii, space } from '../theme';
 
 // The map's own colors (mid-tones, like the place pictures, so they work in both themes).
@@ -47,6 +47,10 @@ export function WorldScreen({ go }: { go: Go }) {
   const view = state.settings.storyView ?? (state.settings.textScale >= 1.5 ? 'list' : 'map');
   const members = partyOf(state);
   const count = rescuedCount(state);
+  const next = nextStop(state);
+  const clues = cluesFound(state);
+  const started = story(state).started;
+  const okRewritten = () => setState((s) => ({ ...s, storyMode: { ...story(s), rewritten: false } }));
   useEffect(() => playScene('adventure'), []);
   const setView = (v: 'map' | 'list') => setState((s) => ({ ...s, settings: { ...s.settings, storyView: v } }));
   const measure = (key: string) => (e: LayoutChangeEvent) => {
@@ -174,10 +178,10 @@ export function WorldScreen({ go }: { go: Go }) {
     );
   };
   const districtRow = (d: District) => (
-    <View key={`d-${d}`} onLayout={measure(`d-${d}`)} style={{ alignItems: 'center', paddingTop: space.md, paddingBottom: 2 }} accessible accessibilityRole="header" accessibilityLabel={DISTRICTS[d]}>
+    <View key={`d-${d}`} onLayout={measure(`d-${d}`)} style={{ alignItems: 'center', paddingTop: space.md, paddingBottom: 2 }} accessible accessibilityRole="header" accessibilityLabel={`${chapterOf(d).day}: ${DISTRICTS[d]}`}>
       <View style={{ backgroundColor: '#1B1420D9', borderRadius: radii.chip, paddingHorizontal: 14, paddingVertical: 6, flexDirection: 'row', gap: 6, alignItems: 'center' }}>
         <Icon name="map" size={20} color="#FFF6FB" />
-        <Txt bold color="#FFF6FB">{DISTRICTS[d]}</Txt>
+        <Txt bold color="#FFF6FB" style={{ flexShrink: 1 }}>{chapterOf(d).day}: {DISTRICTS[d]}</Txt>
       </View>
     </View>
   );
@@ -302,6 +306,31 @@ export function WorldScreen({ go }: { go: Go }) {
       <Txt v="h1">The Great Cat Rescue</Txt>
       <ProgressBar value={count / RESCUE_TOTAL} label="Rescue progress" />
       <Txt center bold>{count} of {RESCUE_TOTAL} cats rescued</Txt>
+      {story(state).rewritten ? (
+        <Card tone="hero" style={{ gap: space.sm }}>
+          <Kicker icon="sparkle">The story is new</Kicker>
+          <Txt>Same places, same cats, and now one story from Monday to Sunday. Everything you cleared stays cleared. You can read what happened so far, or just go on.</Txt>
+          <BigButton label="Read it from the start" icon="book" variant="primary" onPress={() => { okRewritten(); go({ name: 'notebook' }); }} />
+          <BigButton label="Just go on" icon="next" onPress={okRewritten} />
+        </Card>
+      ) : null}
+      {next ? (
+        <Card tone="hero" style={{ gap: space.xs }}>
+          <Kicker icon="clock">Chapter {next.n} of {CHAPTERS.length}. {next.chapter.day}</Kicker>
+          <Txt v="h2">{next.chapter.title}</Txt>
+          <Txt>
+            Next stop: {next.place.name}.{' '}
+            {next.daysLeft > 1 ? `${next.daysLeft} days until the List is final.` : next.daysLeft === 1 ? 'The List is final tomorrow at midnight.' : 'The List is final at midnight.'}
+          </Txt>
+          <BigButton label={started ? 'Go on' : 'Start the story'} sub={next.place.name} icon="play" variant="primary" onPress={() => go({ name: 'location', id: next.place.id })} />
+        </Card>
+      ) : (
+        <Card tone="hero" style={{ gap: space.xs }}>
+          <Kicker icon="heart">The end</Kicker>
+          <Txt>Every cat is home, and dinner is on Sunday. Read the whole story again in Meng's notebook, or visit any place.</Txt>
+        </Card>
+      )}
+      <BigButton label="Meng's notebook" sub={clues ? `${clues} of ${LOCATIONS.length} clues, and the story so far` : 'Clues, and the story so far'} icon="book" onPress={() => go({ name: 'notebook' })} />
       {members.length ? (
         <Pressable
           onPress={() => setParty(true)}

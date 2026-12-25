@@ -1,9 +1,10 @@
 import { stopSpeaking } from '../voice';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Step } from '../content/types';
 import { DATASETS, DatasetId } from '../sql/datasets';
 import { Row, runQuery, sameResult } from '../sql/db';
+import { layoutSql, shortNames } from '../sql/layout';
 import { useApp } from '../state';
 import { radius, space, type } from '../theme';
 import { BigButton, Card, Feedback, ListenButton, Txt, useAutoRead } from './ui';
@@ -12,6 +13,12 @@ const KEYWORDS = [
   'SELECT', '*', 'FROM', 'WHERE', '=', '>', '<', ',', "'", 'AND', 'OR',
   'ORDER BY', 'DESC', 'LIMIT', 'COUNT(*)', 'SUM(', 'AVG(', 'MAX(', 'MIN(', ')',
   'GROUP BY', 'HAVING', 'AS', 'JOIN', 'ON', 'DISTINCT',
+];
+/** For the later SQL lessons; tucked behind a button so the first ones stay simple. */
+const MORE_KEYWORDS = [
+  'LEFT JOIN', 'IN (', 'BETWEEN', 'LIKE', '%', 'IS NULL', 'IS NOT NULL', 'CASE WHEN', 'THEN', 'ELSE', 'END',
+  'WITH', 'AS (', 'OVER (', 'PARTITION BY', 'ROW_NUMBER()', 'RANK()', 'LAG(', 'ROWS BETWEEN', 'PRECEDING AND CURRENT ROW', 'NOT IN (', 'ROUND(', 'COALESCE(', 'NULLIF(',
+  'CAST(', 'AS INTEGER)', 'TRIM(', 'LOWER(', 'REPLACE(', 'SUBSTR(', "strftime('%Y-%m',", '100.0 *', '/', '+', '-', '>=', '<=', '<>',
 ];
 
 export function Chip({ label, onPress }: { label: string; onPress: () => void }) {
@@ -71,16 +78,32 @@ export function ResultsView({ rows }: { rows: Row[] }) {
   );
 }
 
+/** The tables of a dataset: size, columns, handy values, and a peek at the first rows. */
 export function TablesCard({ dataset }: { dataset: DatasetId }) {
   const { colors } = useApp();
   const d = DATASETS[dataset];
+  const [peek, setPeek] = useState<{ table: string; rows: Row[] } | null>(null);
+  useEffect(() => setPeek(null), [dataset]);
+  const show = async (table: string) => {
+    if (peek?.table === table) return setPeek(null);
+    const res = await runQuery(`SELECT * FROM ${table} LIMIT 3`, dataset);
+    if (res.ok) setPeek({ table, rows: res.rows });
+  };
   return (
     <Card>
       <Txt v="small" color={colors.textMuted}>{d.title}</Txt>
       {d.tables.map((t) => (
-        <View key={t.name}>
-          <Txt bold color={colors.accent}>Table: {t.name}</Txt>
+        <View key={t.name} style={{ gap: space.xs }}>
+          <Txt bold color={colors.accent}>Table: {t.name} ({t.rows.toLocaleString()} rows)</Txt>
           <Txt>Columns: {t.columns.join(', ')}</Txt>
+          {t.note ? <Txt v="small" color={colors.textMuted}>{t.note}</Txt> : null}
+          <BigButton
+            label={peek?.table === t.name ? 'Hide the peek' : `Peek at ${t.name}`}
+            icon="database"
+            a11y={peek?.table === t.name ? `Hide the first rows of ${t.name}` : `Show the first 3 rows of ${t.name}`}
+            onPress={() => show(t.name)}
+          />
+          {peek?.table === t.name ? <ResultsView rows={peek.rows} /> : null}
         </View>
       ))}
     </Card>
@@ -94,22 +117,29 @@ export function SqlEditor({
   setQuery,
   onRun,
   extraButtons,
+  starter = '',
+  short = [],
 }: {
   dataset: DatasetId;
   query: string;
   setQuery: (q: string) => void;
   onRun: () => void;
   extraButtons?: React.ReactNode;
+  /** The given start of the query, if there is one: "Start over" goes back to it. */
+  starter?: string;
+  /** Short table names like "p.", to tap in front of a column. */
+  short?: string[];
 }) {
   const { colors, state } = useApp();
   const [sel, setSel] = useState({ start: query.length, end: query.length });
+  const [more, setMore] = useState(false);
   const names = DATASETS[dataset].tables.flatMap((t) => [t.name, ...t.columns]);
   const uniqueNames = names.filter((n, i) => names.indexOf(n) === i);
 
   const insert = (word: string) => {
     const before = query.slice(0, sel.start);
     const after = query.slice(sel.end);
-    const glue = before && !/[\s(]$/.test(before) && !/^[,)]/.test(word) ? ' ' : '';
+    const glue = before && !/[\s(.]$/.test(before) && !/^[,)]/.test(word) ? ' ' : '';
     const text = glue + word + (/[('.]$/.test(word) ? '' : ' ');
     const next = before + text + after;
     const pos = before.length + text.length;
@@ -155,18 +185,22 @@ export function SqlEditor({
       {extraButtons}
       <Txt v="small" color={colors.textMuted}>Tap to add</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {short.map((n) => (
+          <Chip key={'s' + n} label={n} onPress={() => insert(n)} />
+        ))}
         {uniqueNames.map((n) => (
           <Chip key={'n' + n} label={n} onPress={() => insert(n)} />
         ))}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {KEYWORDS.map((k) => (
+        {[...KEYWORDS, ...(more ? MORE_KEYWORDS : [])].map((k) => (
           <Chip key={k} label={k} onPress={() => insert(k)} />
         ))}
       </View>
+      <BigButton label={more ? 'Fewer words' : 'More words'} icon={more ? 'minus' : 'plus'} onPress={() => setMore(!more)} a11y={more ? 'Show fewer SQL words' : 'Show more SQL words, like LEFT JOIN, CASE and OVER'} />
       <View style={{ gap: space.sm }}>
         <BigButton label="Delete last word" icon="⌫" onPress={deleteWord} />
-        <BigButton label="Clear" icon="✕" onPress={() => { setQuery(''); setSel({ start: 0, end: 0 }); }} />
+        <BigButton label={starter ? 'Start over' : 'Clear'} icon="✕" onPress={() => { setQuery(starter); setSel({ start: starter.length, end: starter.length }); }} />
       </View>
     </View>
   );
@@ -184,7 +218,9 @@ export function SqlStep({
   onContinue: () => void;
 }) {
   const { colors } = useApp();
-  const [query, setQuery] = useState(step.starter ?? '');
+  const starter = useMemo(() => (step.starter ? layoutSql(step.starter) : ''), [step]);
+  const answer = useMemo(() => layoutSql(step.answer), [step]);
+  const [query, setQuery] = useState(starter);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>('idle');
@@ -225,6 +261,8 @@ export function SqlStep({
         query={query}
         setQuery={setQuery}
         onRun={() => run()}
+        starter={starter}
+        short={shortNames(step.answer)}
         extraButtons={
           !done ? (
             <View style={{ gap: space.sm }}>
@@ -234,8 +272,8 @@ export function SqlStep({
                   label="Show me the answer"
                   icon="👀"
                   onPress={() => {
-                    setQuery(step.answer);
-                    run(step.answer, true);
+                    setQuery(answer);
+                    run(answer, true);
                   }}
                 />
               ) : null}
@@ -265,7 +303,7 @@ export function SqlStep({
       {done ? (
         <Feedback
           correct={status === 'right'}
-          detail={status === 'right' ? step.why : `Here's one way to write it: ${step.answer}. ${step.why}`}
+          detail={status === 'right' ? step.why : `One way to write it is in the query box now. ${step.why}`}
           onContinue={onContinue}
         />
       ) : null}
@@ -280,7 +318,6 @@ export function SqlPlayground() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { colors } = useApp();
-  const first: Record<DatasetId, string> = { coffee: 'sales', shop: 'customers', music: 'songs', app: 'users' };
   const run = async () => {
     const res = await runQuery(query, dataset);
     if (res.ok) {
@@ -302,7 +339,7 @@ export function SqlPlayground() {
           state={id === dataset ? 'selected' : 'normal'}
           onPress={() => {
             setDataset(id);
-            setQuery(`SELECT * FROM ${first[id]}`);
+            setQuery(`SELECT * FROM ${DATASETS[id].tables[0].name}`);
             setRows(null);
             setError(null);
           }}

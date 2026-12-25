@@ -2,19 +2,25 @@
 // - lesson & review-card ids unique, stages in order, one boss per stage with a reflect step + cheat sheet
 // - no duplicate answer options
 // - every spreadsheet step's reference formula evaluates (and uses its mustUse functions)
-// - every SQL step's answer runs against the sandbox datasets (Node's built-in sqlite)
+// - every SQL step's answer runs against the sandbox datasets (Node's built-in sqlite), sorts without ties,
+//   starts with its given start, and gives the same result once it is laid out over several lines
+// - at least 3 questions per lesson, table sizes shown in the app are right
+// - a new learner's path visits every lesson in order
 import { DatabaseSync } from 'node:sqlite';
 import { LESSONS, STAGES, lessonsInStage } from '../src/content';
 import { SHEETS } from '../src/content/cheatsheets';
 import { GLOSSARY } from '../src/content/glossary';
 import { STUDY_GUIDES } from '../src/content/studyguides';
+import { nextLesson } from '../src/engine';
 import { DATASETS } from '../src/sql/datasets';
+import { layoutSql } from '../src/sql/layout';
 import { evalFormula, formatValue, functionsIn, gridFrom } from '../src/sheet/formula';
 import { existsSync, readFileSync } from 'node:fs';
 import { CATS } from '../src/cats';
 import { STORY_QUESTIONS } from '../src/content/storyQuestions';
 import { SCENES } from '../src/content/storyScenes';
-import { LOCATIONS } from '../src/content/storyWorld';
+import { TALES } from '../src/content/catTales';
+import { CHAPTERS, CLUES, LOCATIONS, placesIn } from '../src/content/storyWorld';
 import { FIXED_NPCS } from '../src/storyNpcs';
 
 const problems: string[] = [];
@@ -38,10 +44,34 @@ for (const s of STAGES) {
 
 const db = new DatabaseSync(':memory:');
 for (const d of Object.values(DATASETS)) db.exec(d.sql);
+for (const d of Object.values(DATASETS))
+  for (const t of d.tables) {
+    const { n } = db.prepare(`SELECT COUNT(*) AS n FROM ${t.name}`).get() as { n: number };
+    if (n !== t.rows) problems.push(`table ${t.name} has ${n} rows, the app says ${t.rows}`);
+    const cols = (db.prepare(`PRAGMA table_info(${t.name})`).all() as { name: string }[]).map((c) => c.name);
+    if (cols.join() !== t.columns.join()) problems.push(`table ${t.name} has the columns ${cols}, the app says ${t.columns}`);
+  }
+
+/** The first tie among the rows an ORDER BY returns, if the sort columns are part of the result. */
+function sortTie(answer: string): string | null {
+  const m = /order\s+by\s+([^()]+?)(?:\s+limit\s+(\d+))?\s*$/i.exec(answer);
+  if (!m) return null;
+  const keys = m[1].split(',').map((k) => k.trim().replace(/\s+(desc|asc)$/i, '').replace(/^\w+\./, ''));
+  const rows = db.prepare(answer.replace(/\s+limit\s+\d+\s*$/i, '')).all() as Record<string, unknown>[];
+  if (!rows.length || !keys.every((k) => k in rows[0])) return null;
+  const at = rows.map((r) => keys.map((k) => r[k]).join(' | '));
+  const until = m[2] ? Math.min(Number(m[2]), rows.length - 1) : rows.length - 1;
+  for (let i = 0; i < until; i++)
+    if (at[i] === at[i + 1] && JSON.stringify(rows[i]) !== JSON.stringify(rows[i + 1])) return at[i];
+  return null;
+}
+const letters = (q: string) => q.replace(/\s+/g, '');
 
 let sheetCount = 0;
 let sqlCount = 0;
 for (const l of LESSONS) {
+  const questions = l.steps.filter((st) => st.kind !== 'explain' && st.kind !== 'reflect').length;
+  if (questions < 3) problems.push(`${l.id} has only ${questions} questions`);
   l.steps.forEach((st, i) => {
     const where = `${l.id} step ${i + 1}`;
     if ((st.kind === 'choice' || st.kind === 'blank') && new Set(st.options).size !== st.options.length) problems.push(`${where}: duplicate options`);
@@ -77,6 +107,12 @@ for (const l of LESSONS) {
       try {
         const rows = db.prepare(st.answer).all();
         if (process.argv.includes('-v')) console.log(`  ${where}: ${rows.length} rows`);
+        if (!rows.length) problems.push(`${where}: the answer returns no rows`);
+        if (st.starter && !st.answer.startsWith(st.starter)) problems.push(`${where}: the answer does not begin with the given start`);
+        const laidOut = layoutSql(st.answer);
+        if (letters(laidOut) !== letters(st.answer) || JSON.stringify(db.prepare(laidOut).all()) !== JSON.stringify(rows)) problems.push(`${where}: layoutSql changes the query`);
+        const tie = sortTie(st.answer);
+        if (tie) problems.push(`${where}: rows tie on ${tie}, so their order is not fixed`);
       } catch (e) {
         problems.push(`${where}: SQL fails: ${(e as Error).message}`);
       }
@@ -85,6 +121,19 @@ for (const l of LESSONS) {
   l.review.forEach((c) => {
     if (new Set(c.options).size !== c.options.length) problems.push(`card ${c.id}: duplicate options`);
   });
+}
+
+// A new learner is led through every lesson, in order.
+{
+  const completed: string[] = [];
+  for (const l of LESSONS) {
+    const next = nextLesson({ completed } as unknown as Parameters<typeof nextLesson>[0]);
+    if (next?.id !== l.id) {
+      problems.push(`path: after ${completed.length} lessons the next one is ${next?.id}, not ${l.id}`);
+      break;
+    }
+    completed.push(l.id);
+  }
 }
 
 const termNames = GLOSSARY.map((t) => t.term.toLowerCase());
@@ -138,8 +187,30 @@ GLOSSARY.forEach((t) => {
   // scenes
   const need = ['prologue', 'reveal', 'ending', 'trisha-outro', ...LOCATIONS.filter((l) => l.id !== 'trisha' && l.id !== 'ian').flatMap((l) => [`${l.id}-intro`, `${l.id}-outro`]), 'ian-intro'];
   for (const id of need) if (!(SCENES as any)[id]?.length) problems.push(`missing story scene ${id}`);
+  for (const c of CHAPTERS) {
+    const places = placesIn(c.district);
+    const opening = (SCENES as any)[places[0].id === 'trisha' ? 'prologue' : `${places[0].id}-intro`];
+    if (opening?.[0]?.chapter !== c.district) problems.push(`${c.day}: the first scene has no title card`);
+    if (c.district !== 'malabon' && !(SCENES as any)[`night-${c.district}`]?.length) problems.push(`${c.day} has no night scene`);
+  }
+  if (LOCATIONS.some((l, i) => CHAPTERS.findIndex((c) => c.district === l.district) < CHAPTERS.findIndex((c) => c.district === LOCATIONS[Math.max(0, i - 1)].district))) problems.push('the places are not in chapter order');
+  for (const l of LOCATIONS) {
+    if (!CLUES[l.id]) problems.push(`${l.id} has no clue for the notebook`);
+    // the captain she battles is the one who shows up in the scenes there
+    if (l.boss.kind === 'npc') {
+      const boss = l.boss.name;
+      const here = [...((SCENES as any)[l.id === 'trisha' ? 'prologue' : `${l.id}-intro`] ?? []), ...((SCENES as any)[`${l.id}-outro`] ?? [])];
+      if (!here.some((pg: any) => pg.npc === boss)) problems.push(`${l.id}: ${boss} never appears in the scenes there`);
+      const stranger = here.find((pg: any) => pg.npc && pg.npc !== boss);
+      if (stranger) problems.push(`${l.id}: ${stranger.npc} is in the scenes, but ${boss} is the captain there`);
+    }
+    for (const c of l.meets) if (!TALES[c]?.after?.length) problems.push(`${c} has no tale page for after the ending`);
+  }
+  for (const [id, tale] of Object.entries(TALES)) for (const pg of [...tale!.pages, ...(tale!.after ?? [])]) for (const c of pg.cats) if (!catIds.has(c)) problems.push(`tale of ${id}: unknown cat ${c}`);
   for (const [id, pages] of Object.entries(SCENES))
     pages.forEach((pg, i) => {
+      if (pg.text.length > 430) problems.push(`scene ${id} page ${i + 1} is too long for one page (${pg.text.length} letters)`);
+      if (pg.cats.length > 3) problems.push(`scene ${id} page ${i + 1}: more than 3 cats`);
       if (pg.npc && !FIXED_NPCS[pg.npc]) problems.push(`scene ${id} page ${i + 1}: unknown NPC ${pg.npc}`);
       for (const c of pg.cats) if (!catIds.has(c)) problems.push(`scene ${id} page ${i + 1}: unknown cat ${c}`);
       if (pg.cats.some((c) => c === 'mengv1' || c === 'octocat')) problems.push(`scene ${id}: secret cats stay out of Story Mode`);

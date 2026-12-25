@@ -36,6 +36,8 @@ export const SHEETS: Sheet[] = [
       { heading: 'Center', lines: ['Mean: pulled by outliers', 'Median: the middle; use with skewed data', 'Mode: most common value'] },
       { heading: 'Spread', lines: ['Range = max − min', 'IQR = Q3 − Q1', 'SD: small = consistent · 68-95-99.7 rule', 'z = (value − mean) ÷ SD; |z| > 3 = outlier'] },
       { heading: 'Traps', lines: ['Correlation ≠ causation (watch for confounders)', 'Sampling and survivorship bias', 'Simpson\'s paradox: check inside groups', 'Statistically significant ≠ useful'] },
+      { heading: 'How sure am I?', lines: ['Standard error = SD ÷ √n', '95% range = average ± 1.96 × standard error', 'p90 = 9 out of 10 are at or below it', 'Power = chance to notice a real effect', 'Expected value = chance × value, added up'] },
+      { heading: 'Percents', lines: ['+10% twice = +21%', 'Points subtract, percent divides', 'Yearly growth = (end ÷ start)^(1/years) − 1'] },
     ],
   },
   {
@@ -45,6 +47,7 @@ export const SHEETS: Sheet[] = [
       { heading: 'Write it in this order', lines: ['SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT'] },
       { heading: 'SQL runs it in this order', lines: ['FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT'] },
       { heading: 'Patterns', lines: ['Top N: GROUP BY + ORDER BY ... DESC + LIMIT', 'Who\'s missing: LEFT JOIN + WHERE id IS NULL', 'Buckets: CASE WHEN ... THEN ... END', 'Rank: RANK() OVER (PARTITION BY ... ORDER BY ...)', 'Dedupe: ROW_NUMBER() ... keep row 1', 'NULL: use IS NULL / COALESCE, never = NULL'] },
+      { heading: 'Bigger questions', lines: ['Money: SUM(qty * price) after a JOIN', 'After a JOIN: COUNT(DISTINCT id), not COUNT(*)', 'Count some rows: SUM(CASE WHEN ... THEN 1 ELSE 0 END)', 'LEFT JOIN: filter the second table in ON', 'Growth: LAG(x) OVER (ORDER BY month)', 'Running total: SUM(x) OVER (ORDER BY day)', 'Top 2 per group: ROW_NUMBER() in a CTE, then n <= 2', 'Days with nothing: start from a full list of days'] },
     ],
   },
   {
@@ -67,6 +70,26 @@ export const SHEETS: Sheet[] = [
   },
   {
     stage: 7,
+    title: 'Cleaning Data',
+    sections: [
+      { heading: 'Always in this order', lines: ['1. Keep the raw file, work on a copy', '2. Count the rows and write it down', '3. Text: spaces, capitals, spellings', '4. Types: numbers and dates that are text', '5. Gaps and impossible values', '6. Duplicates, last of all', '7. Count again and explain the difference'] },
+      { heading: 'In a spreadsheet', lines: ['=PROPER(TRIM(A2)) · =LOWER(B2)', '=VALUE(SUBSTITUTE(B3,"P",""))', '=IF(ISBLANK(B3),"Missing",B3)', '=IF(OR(B3<0,B3>110),"Check","OK")', '=COUNTUNIQUE(A2:A100) (Excel: COUNTA(UNIQUE(...)))'] },
+      { heading: 'In SQL', lines: ['LOWER(TRIM(email)) before you compare', "CAST(REPLACE(REPLACE(paid, 'P', ''), ',', '') AS INTEGER)", 'CASE WHEN ... to map many spellings to one', 'ROW_NUMBER() OVER (PARTITION BY key ORDER BY id) = 1', "WHERE x IS NULL OR TRIM(x) = ''"] },
+      { heading: 'Decide, then write it down', lines: ['Drop: a few rows, missing by chance', 'Fill: a sensible value from a similar group', 'Flag: keep the row, mark it "Unknown"', 'Never fix a value you cannot check'] },
+    ],
+  },
+  {
+    stage: 8,
+    title: 'Exploring Data',
+    sections: [
+      { heading: 'First ten minutes', lines: ['What is one row?', 'How many rows, from when to when?', 'Smallest, biggest, average, median', 'Counts and shares of every category', 'Gaps: how many, and where?'] },
+      { heading: 'Then ask', lines: ['Shape: one hump, two humps, long tail?', 'Time: trend, week, day', 'Groups: per person, per open day, not totals', 'Two categories: cross table (% of what?)', 'Two numbers: scatter plot, then CORREL'] },
+      { heading: 'Handy SQL', lines: ['Bins: (minutes / 10) * 10', "Weekday: strftime('%w', day), 0 = Sunday", 'Share: 100.0 * COUNT(*) / total', 'Lift = share with both ÷ share of all'] },
+      { heading: 'Stay honest', lines: ['Look for a hidden third thing', 'Compare similar days with similar days', 'Look at 20 things and one looks special', 'A pattern is a question until you test it'] },
+    ],
+  },
+  {
+    stage: 9,
     title: 'Modern Data Stack',
     sections: [
       { heading: 'The pipeline', lines: ['Sources (apps, Stripe, Shopify) → ingestion (Fivetran, Airbyte) → warehouse (BigQuery, Snowflake) → dbt models → dashboards', 'Reverse ETL (Hightouch): warehouse → marketing tools'] },
@@ -75,7 +98,7 @@ export const SHEETS: Sheet[] = [
     ],
   },
   {
-    stage: 8,
+    stage: 10,
     title: 'Dashboards & BI',
     sections: [
       { heading: 'Layout', lines: ['Top: 3–5 KPI cards with comparisons', 'Middle: main trend', 'Bottom: breakdowns and details', 'Always show "last updated"'] },
@@ -84,7 +107,7 @@ export const SHEETS: Sheet[] = [
     ],
   },
   {
-    stage: 9,
+    stage: 11,
     title: 'AI-Assisted Analytics',
     sections: [
       { heading: 'Good prompts', lines: ['Give context: table names, columns, what you want', 'Ask for one step at a time', 'Ask it to explain its code'] },
@@ -93,16 +116,28 @@ export const SHEETS: Sheet[] = [
     ],
   },
   {
-    stage: 10,
+    stage: 12,
     title: 'Business Metrics',
     sections: [
       { heading: 'Formulas', lines: ['Revenue = Traffic × Conversion × AOV', 'CAC = marketing spend ÷ new customers', 'LTV ≈ avg order × orders per year × years', 'Churn = customers lost ÷ customers at start', 'Healthy: LTV at least 3× CAC'] },
       { heading: 'Analyses', lines: ['Funnel: where do people drop off?', 'Cohorts: do newer customers stay longer?', 'RFM: Recency, Frequency, Monetary'] },
       { heading: '"Why did it drop?"', lines: ['1. Tracking bug?', '2. External event (holiday, outage)?', '3. One segment or platform?', '4. Which part of the metric moved?'] },
+      { heading: 'Money', lines: ['Left per sale = price − its own costs', 'Break-even = fixed costs ÷ left per sale', 'Elasticity = % change in units ÷ % change in price', 'LTV = left per month ÷ share that leaves per month', 'Reorder at: sales per day × days to wait + safety stock'] },
+      { heading: 'Fair comparisons', lines: ['New shop: per open day', 'Big and small shop: per square meter', 'Growth: same shops in both periods', 'Season: divide by the seasonal index'] },
     ],
   },
   {
-    stage: 11,
+    stage: 13,
+    title: 'Experiments & A/B Tests',
+    sections: [
+      { heading: 'Before', lines: ['One idea, one main number, one end date', 'Split people, not visits', 'Guardrails: what must not get worse', 'People per group: 16 × rate × (1 − rate) ÷ change²', 'Run whole weeks'] },
+      { heading: 'After', lines: ['1. Is the split what you planned?', '2. Rates, then lift = (new − old) ÷ old', '3. Range = difference ± 1.96 × standard error', '4. Does the range include 0? Then: not proven', '5. Is it big enough to matter?'] },
+      { heading: 'Do not', lines: ['Stop at the first good day', 'Choose the main number afterwards', 'Trust one lucky slice', 'Read "not significant" as "no effect"'] },
+      { heading: 'No random groups?', lines: ['Compare the change here with the change in a similar place', '(after − before) here − (after − before) there'] },
+    ],
+  },
+  {
+    stage: 14,
     title: 'Industry Workflows',
     sections: [
       { heading: 'Files & speed', lines: ['Parquet: columnar, compressed, typed. Beats CSV', 'DuckDB: SQL on local files · Polars: fast DataFrames', 'Select fewer columns → scan less → pay less'] },
@@ -112,7 +147,7 @@ export const SHEETS: Sheet[] = [
     ],
   },
   {
-    stage: 12,
+    stage: 15,
     title: 'Industry Metrics',
     sections: [
       { heading: 'Marketing', lines: ['CTR = clicks ÷ impressions', 'CPC = spend ÷ clicks', 'ROAS = revenue ÷ ad spend'] },
@@ -122,16 +157,17 @@ export const SHEETS: Sheet[] = [
     ],
   },
   {
-    stage: 13,
+    stage: 16,
     title: 'Project Playbook',
     sections: [
       { heading: 'Every project', lines: ['Brief: question + who will use it', 'Save raw data; clean a copy', 'Cleaning log: what changed and why', 'Analyze with the simplest tool', '1–3 charts with takeaway titles', 'One clear recommendation'] },
       { heading: 'Useful patterns', lines: ['Top N: GROUP BY + ORDER BY DESC + LIMIT', 'Second highest: LIMIT 1 OFFSET 1', 'Growth: (new − old) ÷ old', 'Baseline forecast: average of last 3 periods'] },
       { heading: 'Sharing', lines: ['README: question, finding, recommendation first', 'GitHub or Tableau Public link on your resume'] },
+      { heading: 'Case files', lines: ['Who has the problem, and what will they decide?', 'Look at the total, then split it', 'Compare like with like', 'Give one recommendation with a number', 'Say when you will check it again'] },
     ],
   },
   {
-    stage: 14,
+    stage: 17,
     title: 'Career',
     sections: [
       { heading: 'Portfolio', lines: ['3 projects: spreadsheet, SQL, dashboard', 'Clear question → clean work → recommendation'] },

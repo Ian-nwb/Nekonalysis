@@ -1,11 +1,11 @@
 import { Lesson } from './types';
 
-// Stage 7: Dashboards & BI tools (Power BI with Excel, Looker Studio with Google Sheets, Tableau).
+// Stage 9: Dashboards & BI tools (Power BI with Excel, Looker Studio with Google Sheets, Tableau).
 
 export const stage7: Lesson[] = [
   {
     id: 's7l1',
-    stage: 8,
+    stage: 10,
     title: 'What is a dashboard?',
     minutes: 4,
     steps: [
@@ -46,7 +46,7 @@ export const stage7: Lesson[] = [
   },
   {
     id: 's7l2',
-    stage: 8,
+    stage: 10,
     title: 'KPIs',
     minutes: 4,
     steps: [
@@ -89,7 +89,7 @@ export const stage7: Lesson[] = [
   },
   {
     id: 's7l3',
-    stage: 8,
+    stage: 10,
     title: 'Data models',
     minutes: 5,
     steps: [
@@ -119,7 +119,7 @@ export const stage7: Lesson[] = [
   },
   {
     id: 's7l4',
-    stage: 8,
+    stage: 10,
     title: 'Measures and DAX',
     minutes: 5,
     steps: [
@@ -146,7 +146,7 @@ export const stage7: Lesson[] = [
   },
   {
     id: 's7l5',
-    stage: 8,
+    stage: 10,
     title: 'Filters and interactivity',
     minutes: 4,
     steps: [
@@ -172,7 +172,7 @@ export const stage7: Lesson[] = [
   },
   {
     id: 's7l6',
-    stage: 8,
+    stage: 10,
     title: 'Dashboard design',
     minutes: 5,
     steps: [
@@ -210,7 +210,7 @@ export const stage7: Lesson[] = [
   },
   {
     id: 's7l7',
-    stage: 8,
+    stage: 10,
     title: 'Boss level: design a dashboard',
     minutes: 6,
     steps: [
@@ -237,7 +237,7 @@ export const stage7: Lesson[] = [
         kind: 'order',
         prompt: 'Order the dashboard from top to bottom.',
         items: ['KPI cards', 'Revenue trend line', 'Sales by plant (bars)', 'Detail table'],
-        why: 'Summary first, details last. You designed a real dashboard! Stage 8 conquered! 📊',
+        why: 'Summary first, details last. You designed a real dashboard! Stage 10 conquered! 📊',
       },
     ],
     review: [{ id: 's7l7c1', front: 'Free Google dashboard tool:', options: ['Looker Studio', 'Power BI Pro', 'Access'], answer: 0 }],

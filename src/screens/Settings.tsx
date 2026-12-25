@@ -240,6 +240,12 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Nekonalysis 1.3: 191 new lessons, 600 in total. Three new stages: Cleaning Data, Exploring Data, and Experiments & A/B Tests, plus 20 case files that go from a problem to a recommendation',
+  'Bigger data to play with: a grocery with 450 receipts, a bike share with its weather, a messy sign-up list for a cat fair, and two A/B tests. Peek at the first rows of any table before you write a query',
+  'More practice in the lessons you know: every lesson now has at least three questions, and long SQL queries come with a start',
+  "New lessons in stages you finished wait on your path with a New sign. Your next lesson stays where it is",
+  "Story Mode has a new story on the same road: seven days, 23 places, one question. Why does Chubbs want every cat in the city? Meng collects the clues in her notebook",
+  'Every cat has a new background story, and after the last chapter each one goes on a little',
   "Nekonalysis 1.2: Story Mode is now the Great Cat Rescue. Meng sets out with Orangina and Tuxedo to rescue a cat at every stop, from Taguig to Malabon",
   'Ten new places: Bridgetowne, Ayala Triangle, Quezon Memorial Circle, the Ninoy Aquino wildlife center, SM Fairview, TriNoma, Fusion Alley in España, Luneta Park, the National Museum and SM Manila, each with its own questions',
   'Meet Panda, Pastilan, Yellow, Scout, Mendiola and Bridge, six new cats to rescue, each with a power. Plus Motmot, the fluffiest cat ever, and at the very end: Tori, the final cat to unlock',

@@ -6,7 +6,7 @@ import { useApp } from '../state';
 import { POWERS, Power, PowerId } from '../storyMode';
 import { npcByName } from '../storyNpcs';
 import { radii, space } from '../theme';
-import type { LocationId } from '../content/storyWorld';
+import { CHAPTERS, DISTRICTS, LocationId, chapterOf } from '../content/storyWorld';
 import { PlaceBackdrop } from './Backdrop';
 import { Icon } from './Icon';
 import { Sheet } from './kit';
@@ -22,11 +22,13 @@ export function StoryCat({ cat, npc, mood = 'happy', size }: { cat?: CatId; npc?
 }
 
 /** Scene pages, one at a time, Next and Previous. Nothing moves on its own. */
-export function ScenePlayer({ title, pages, onDone, doneLabel, place }: { title: string; pages: ScenePage[]; onDone: () => void; doneLabel: string; place?: LocationId }) {
+export function ScenePlayer({ title, pages, onDone, doneLabel, place, night }: { title: string; pages: ScenePage[]; onDone: () => void; doneLabel: string; place?: LocationId; night?: boolean }) {
   const { colors } = useApp();
   const [page, setPage] = useState(0);
   const pg = pages[Math.min(page, pages.length - 1)];
-  useAutoRead(pg?.text ?? '');
+  const chapter = pg?.chapter ? chapterOf(pg.chapter) : null;
+  const spoken = chapter ? `${chapter.day}. ${chapter.title}. ${pg.text}` : pg?.text ?? '';
+  useAutoRead(spoken);
   if (!pg) return <BigButton label={doneLabel} variant="primary" onPress={onDone} />;
   const last = page >= pages.length - 1;
   const [first, second, third] = pg.cats;
@@ -35,6 +37,13 @@ export function ScenePlayer({ title, pages, onDone, doneLabel, place }: { title:
       <Txt v="h1">{title}</Txt>
       <ProgressBar value={(page + 1) / pages.length} label="Scene progress" />
       <Txt v="small" center color={colors.textMuted}>Page {page + 1} of {pages.length}</Txt>
+      {chapter ? (
+        <Card tone="hero" style={{ alignItems: 'center', gap: 2 }}>
+          <Txt v="small" bold center color={colors.accent}>Chapter {CHAPTERS.indexOf(chapter) + 1} of {CHAPTERS.length}. {DISTRICTS[chapter.district]}</Txt>
+          <Txt v="h1" center>{chapter.day}</Txt>
+          <Txt v="h2" center>{chapter.title}</Txt>
+        </Card>
+      ) : null}
       {(() => {
         const cats = (
           <View style={{ alignItems: 'center', paddingBottom: place ? 6 : 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -47,13 +56,13 @@ export function ScenePlayer({ title, pages, onDone, doneLabel, place }: { title:
             ) : null}
           </View>
         );
-        return place ? <PlaceBackdrop id={place} height={second ? 310 : 220}>{cats}</PlaceBackdrop> : cats;
+        return place ? <PlaceBackdrop id={place} night={night} height={second ? 310 : 220}>{cats}</PlaceBackdrop> : cats;
       })()}
       {pg.npc ? <Txt v="small" bold center color={colors.textMuted}>{pg.npc}</Txt> : null}
       <Card>
         <Txt>{pg.text}</Txt>
       </Card>
-      <ListenButton text={pg.text} />
+      <ListenButton text={spoken} />
       {last ? <BigButton label={doneLabel} icon="next" variant="primary" onPress={onDone} /> : <BigButton label="Next page" icon="next" variant="primary" onPress={() => setPage(page + 1)} />}
       {page > 0 ? <BigButton label="Previous page" icon="back" onPress={() => setPage(page - 1)} /> : null}
     </View>

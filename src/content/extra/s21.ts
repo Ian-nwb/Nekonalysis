@@ -46,17 +46,19 @@ export const stage2n = [
 
 // ---------- Stage 3 ----------
 export const stage3n = [
-  L('s3n1', 3, 'Percent change vs. percentage points', 4, [
-    ex('Two ways to say "up"', 'If a rate goes from 10% to 15%, it rose by 5 percentage points. In percent change, that\'s a 50% increase (5 ÷ 10). Both are true, but they sound very different, so say which one you mean.', list(['From 10% to 15%: +5 percentage points', 'From 10% to 15%: +50% percent change', 'Percent change = (new − old) ÷ old'])),
-    mc('Conversion went from 2% to 3%. Which is correct?', ['+1 percentage point, or +50%', '+1%', '+3 percentage points'], '3 − 2 = 1 point. 1 ÷ 2 = 50% change.'),
-    mc('Sales went from 200 to 250. Percent change?', ['+25%', '+50%', '+20%'], '(250 − 200) ÷ 200 = 0.25.'),
-  ], [rc('A rate moving from 10% to 12% rose by 2...', ['Percentage points', 'Percent', 'Units'])]),
+  L('s3n1', 3, 'Percent on top of percent', 5, [
+    ex('20% off, then 10% off', 'That is not 30% off. The second discount is taken from the smaller price. 100 becomes 80, and 10% of 80 is only 8, so you pay 72: 28% off. Percents are multiplied, not added.', list(['After 20% off you pay 0.8 of the price', 'After 10% off you pay 0.9 of that', '0.8 × 0.9 = 0.72'])),
+    mc('Sales grew 10% in May and 10% in June. How much is that together?', ['21%', '20%', '100%'], '1.1 × 1.1 = 1.21. The second 10% also grows the first one.'),
+    mc('A price goes up by 25% and then down by 25%. Where does it end?', ['A little below the start', 'Exactly at the start', 'A little above the start'], '100 → 125 → 93.75. The second 25% is taken from a bigger number.'),
+    sheet('A plant costs 500. It gets 20% off, then another 10% off. What do you pay?', [['What', 'Value'], ['Price', 500], ['First discount', 0.2], ['Second discount', 0.1]], '=B2*(1-B3)*(1-B4)', 'Price × (1 − first) × (1 − second).', '360 pesos, not 350.'),
+  ], [rc('+10% twice in a row makes...', ['+21%', '+20%', '+100%'])]),
 
-  L('s3n2', 3, "Simpson's paradox", 5, [
-    ex('When the total lies', 'A trend can flip when you split the data into groups. A clinic can look worse overall but be better in every group, because it treats more hard cases. Always check the groups before trusting a total.'),
-    mc('Shop A has a better conversion rate than Shop B for both mobile and desktop visitors. Overall, B looks better. What\'s likely happening?', ['A gets far more mobile visitors, who convert less', 'A\'s data is fake', 'B is better at everything'], 'The mix of groups is different. That\'s Simpson\'s paradox.'),
-    tf("Simpson's paradox: true or false?", [['Group results can disagree with the total', true], ['Splitting by a key group can reveal it', true], ['Totals are always enough', false]], 'Look inside the total.'),
-  ], [rc('A trend that flips when data is split into groups is...', ["Simpson's paradox", 'An outlier', 'Seasonality'])]),
+  L('s3n2', 3, 'Groups are not people', 5, [
+    ex('What the average hides about one person', 'Rich cities may buy more coffee. That does not mean that rich PEOPLE drink more coffee: maybe it is the tourists there. What is true for a group on average may be wrong for the people inside it. To talk about people, you need data about people.'),
+    mc('Branches near schools sell more bubble tea. Can you say that students buy it?', ['Not yet, it could be teachers, parents or people passing by', 'Yes, because schools are always full of hungry students', 'Yes, because the branches are closer to the students'], 'Likely, but the branch data does not say who bought it.'),
+    tf('Groups and people: true or false?', [['An average customer may not exist at all', true], ['Data per city tells you about every single person', false], ['To learn about people, count people', true]], 'Look at the level you want to talk about.'),
+    sort('Which data answers a question about single customers?', ['Yes', 'No'], [['One row per customer', 0], ['Average age per branch', 1], ['A survey with one answer per person', 0], ['Total sales per city', 1]], 'One row per person, one answer per person.'),
+  ], [rc('A pattern between cities may be wrong for...', ['The people in them', 'The map', 'The averages'])]),
 ];
 
 // ---------- Stage 4 ----------
@@ -85,49 +87,51 @@ export const stage5n = [
 
 // ---------- Stage 6 ----------
 export const stage6n = [
-  L('s6n1', 6, 'pandas: merge like a JOIN', 5, [
-    ex('Two tables, one answer', 'pd.merge joins two DataFrames on a shared column, just like SQL. how="left" keeps every row from the left table.', code('orders.merge(customers, on="customer_id", how="left")')),
-    match('Match the merge to the SQL join.', [['how="inner"', 'INNER JOIN'], ['how="left"', 'LEFT JOIN'], ['how="outer"', 'FULL OUTER JOIN']], 'Same ideas, different words.'),
-    build('Build: add customer details to every order.', ['orders.merge(', 'customers,', 'on="customer_id",', 'how="left")'], ['how="inner")', 'on="order_id",'], 'Left keeps every order, even if a customer is missing.'),
-  ], [rc('Keep every row from the left table with...', ['how="left"', 'how="inner"', 'how="cross"'])]),
+  L('s6n1', 6, 'pandas: check your merge', 5, [
+    ex('Did it really work?', 'A merge never complains. It can lose rows or double them without a word. Two options watch over it: indicator=True adds a column that says where each row came from, and validate="many_to_one" stops if the right table has a key twice.', code('out = orders.merge(\n    customers, on="customer_id", how="left",\n    indicator=True, validate="many_to_one",\n)\nprint(out["_merge"].value_counts())')),
+    match('Match the word in _merge to its meaning.', [['both', 'Found in both tables'], ['left_only', 'An order without a customer'], ['right_only', 'A customer without an order']], 'left_only rows are the ones to look into.'),
+    build('Build a merge that keeps every order and checks the keys.', ['orders.merge(', 'customers, on="customer_id",', 'how="left",', 'validate="many_to_one")'], ['how="inner",', 'on="order_id",'], 'Many orders can belong to one customer, never the other way round.'),
+    mc('You had 1,000 orders. After the merge there are 1,040 rows. What happened?', ['Some customers are in the table twice', 'Some orders had no customer at all', 'Forty new orders came in meanwhile'], 'Every double customer doubles all of their orders.'),
+  ], [rc('Which merge option adds a column that shows where a row came from?', ['indicator=True', 'validate=True', 'how="left"'])]),
 ];
 
-// ---------- Stage 9 ----------
+// ---------- Stage 11 ----------
 export const stage9n = [
-  L('s9n1', 9, 'Reviewing AI-written SQL', 4, [
+  L('s9n1', 11, 'Reviewing AI-written SQL', 4, [
     ex('Trust, then verify', 'AI can write a query in seconds. Your job is to check it: right table, right filters, right joins, and a result that makes sense. Run it on a small case you can count by hand.'),
     ord('Order: checking an AI query.', ['Read what each line does', 'Check the tables and filters match the question', 'Run it and look at a few rows', 'Compare one total to a number you trust'], 'Read, check, run, compare.'),
     odd('Which is NOT a good check?', ['It ran without errors, so it\'s right', 'Counting rows before and after a join', 'Testing on a tiny example', 'Comparing a total to a known report'], 'A query can run perfectly and still answer the wrong question.'),
   ], [rc('A query that runs without errors is...', ['Not proof it\'s correct', 'Always correct', 'Always slow'])]),
 ];
 
-// ---------- Stage 10 ----------
+// ---------- Stage 12 ----------
 export const stage10n = [
-  L('s10n1', 10, 'Cohort retention, read slowly', 5, [
-    ex('Follow each group over time', 'A cohort is everyone who joined in the same month. A retention table shows what share of each cohort is still active 1, 2, 3 months later. Read across a row to follow one cohort; read down a column to compare cohorts.', list(['Row: the January joiners over time', 'Column: month 1 for every cohort', 'Improving columns mean the product is getting stickier'])),
-    mc('Month-1 retention: January 40%, February 45%, March 52%. What\'s happening?', ['Newer users are sticking around better', 'Fewer people are joining', 'The data is wrong'], 'Read down the column: it\'s improving.'),
-    tf('Cohorts: true or false?', [['A cohort shares a start month', true], ['Reading across a row follows one cohort', true], ['Retention can be above 100%', false]], 'Rows are cohorts, columns are months since joining.'),
-  ], [rc('A group of users who joined in the same month is a...', ['Cohort', 'Funnel', 'Segment of one'])]),
+  L('s10n1', 12, 'Profit is not cash', 5, [
+    ex('Rich on paper, empty till', 'A caterer earns a profit of 50,000 on a wedding. But the couple pays in 60 days, and the cook and the food must be paid today. Many good businesses fail because of this gap. Profit says if it was worth it. Cash says if you can pay the bills this week.', list(['Profit: sales minus costs', 'Cash: money that really came in or went out', 'The gap: when people pay you, and when you pay'])),
+    mc('Sales doubled this month, and suddenly there is no money for the wages. How can that be?', ['You paid for the goods now, but customers pay later', 'You made a loss, because sales grew far too quickly', 'You counted all of the sales two times by accident'], 'Fast growth eats cash first.'),
+    tf('Profit and cash: true or false?', [['A profitable shop can run out of cash', true], ['A bill that is not paid yet is already cash', false], ['A loan brings cash, but it is not profit', true]], 'Watch both numbers.'),
+    sheet('You start with 30,000 pesos. This week 12,000 come in and 35,000 go out. How much is left?', [['What', 'Pesos'], ['Start', 30000], ['In', 12000], ['Out', 35000]], '=B2+B3-B4', 'Start plus in minus out.', '7,000. One more week like this and the till is empty.'),
+  ], [rc('A business can make a profit and still run out of...', ['Cash', 'Customers', 'Ideas'])]),
 
-  L('s10n2', 10, 'Mini case: the price increase', 5, [
+  L('s10n2', 12, 'Mini case: the price increase', 5, [
     ex('Did raising the price work?', 'A café raised its latte price from 4.50 to 5.00. Cups sold went from 200 a week to 185. Revenue tells the real story.', rec('Before and after', [['Before', '200 × 4.50 = 900'], ['After', '185 × 5.00 = 925']])),
     mc('Weekly latte revenue after the change?', ['925, up 25', '900, no change', '850, down 50'], 'Fewer cups, but more money per cup.'),
     mc('What should the café watch next?', ['Whether regulars keep coming back over the next months', 'Only this week\'s revenue', 'Nothing, it worked'], 'One good week isn\'t a trend. Watch repeat customers.'),
   ], [rc('Revenue is...', ['Units × price', 'Price − cost', 'Units ÷ price'])]),
 ];
 
-// ---------- Stage 12 ----------
+// ---------- Stage 15 ----------
 export const stage12n = [
-  L('s12n1', 12, 'Clinics: wait times', 4, [
+  L('s12n1', 15, 'Clinics: wait times', 4, [
     ex('The number patients feel', 'Clinics track the time from arrival to being seen. The median shows a typical wait; the 90th percentile shows the long waits that make people unhappy.', list(['Median wait: the typical patient', '90th percentile: the slow end', 'No-show rate: booked but didn\'t come'])),
     mc('Median wait is 15 minutes, but the 90th percentile is 75. What does that mean?', ['Most waits are short, but 1 in 10 is very long', 'Everyone waits 75 minutes', 'The data is broken'], 'The tail matters: those are the complaints.'),
     sort('Clinic metric or not?', ['Clinic metric', 'Not useful'], [['Median wait time', 0], ['No-show rate', 0], ['Number of chairs in the lobby', 1], ['Color of the walls', 1]], 'Track what patients feel and what the clinic can change.'),
   ], [rc('The long waits that upset patients show up in the...', ['90th percentile', 'Median', 'Mode'])]),
 ];
 
-// ---------- Stage 14 ----------
+// ---------- Stage 17 ----------
 export const stage14n = [
-  L('s14n1', 14, 'Your first week as an analyst', 4, [
+  L('s14n1', 17, 'Your first week as an analyst', 4, [
     ex('Listen before you build', 'Your first week is for learning: who uses data, where it lives, which numbers matter, and what a "good day" looks like for your team. Write it all down.', list(['Meet the people who will ask you questions', 'Find the main tables and dashboards', 'Learn the 3 to 5 numbers everyone watches', 'Ask what decisions those numbers drive'])),
     ord('A good first week, in order.', ['Meet your team and stakeholders', 'Get access to the data and tools', 'Learn the key metrics', 'Deliver one small, useful answer'], 'Small wins build trust fast.'),
     mc('Your manager asks for a quick number on day 3. Best approach?', ['Answer it, show how you got it, and note what you\'re unsure about', 'Say you need a month', 'Guess quickly'], 'Clear, honest and quick beats perfect and late.'),

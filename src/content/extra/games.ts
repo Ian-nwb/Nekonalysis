@@ -37,20 +37,20 @@ export const GAMES: Record<string, Step[]> = {
   s6l3: [tf('Python lists: true or false?', [['The first item is at position 0', true], ['len([4, 6, 5]) is 15', false], ['sum([2, 3]) is 5', true]], 'Counting from zero takes practice!')],
   s6l5: [match('Match the pandas command to what it shows.', [['df.head()', 'First 5 rows'], ['df.shape', '(rows, columns)'], ['df.columns', 'Column names'], ['df.describe()', 'Summary stats']], 'Always look before you analyze.')],
   s6l7: [build('Build: total price per drink in pandas.', ['df.groupby("drink")', '["price"]', '.sum()'], ['.mean()', 'df.merge'], 'Group → pick column → calculate.')],
-  // Stage 7
+  // Stage 9
   s7m1: [match('Match each pipeline step to an example.', [['Source', 'The app\'s database'], ['Ingestion', 'Fivetran copies data'], ['Warehouse', 'Snowflake or BigQuery'], ['Transformation', 'dbt models']], 'Source → load → store → clean → show.')],
-  // Stage 8
+  // Stage 10
   s7l2: [tf('KPIs: true or false?', [['A KPI is most useful compared to a target or past period', true], ['A dashboard should lead with 20 KPIs', false], ['▲ 8% means up compared to before', true]], '3–5 KPIs, always with context.')],
   s7l3: [match('Match each modeling word to its meaning.', [['Fact table', 'Events, like orders'], ['Dimension table', 'Describes things, like products'], ['Star schema', 'Facts in the middle'], ['Measure', 'Recalculates with filters']], 'Facts are events; dimensions describe them.')],
-  // Stage 9
-  s9l3: [tf('Checking AI output:', [['AI can invent functions that don\'t exist', true], ['If AI sounds confident, it\'s correct', false], ['Compare totals before and after a JOIN', true]], 'Verify everything AI writes.')],
-  // Stage 10
-  s10l2: [match('Match each metric to its formula.', [['CAC', 'Spend ÷ new customers'], ['Churn', 'Lost ÷ customers at start'], ['AOV', 'Revenue ÷ orders'], ['Conversion', 'Buyers ÷ visitors']], 'These show up in every business review.')],
   // Stage 11
-  s11l3: [match('Match each Git word to its meaning.', [['Branch', 'Your own working copy'], ['Commit', 'A saved snapshot'], ['Pull request', 'Ask for review'], ['Merge', 'Combine into main']], 'Branch → commit → PR → merge.')],
+  s9l3: [tf('Checking AI output:', [['AI can invent functions that don\'t exist', true], ['If AI sounds confident, it\'s correct', false], ['Compare totals before and after a JOIN', true]], 'Verify everything AI writes.')],
   // Stage 12
+  s10l2: [match('Match each metric to its formula.', [['CAC', 'Spend ÷ new customers'], ['Churn', 'Lost ÷ customers at start'], ['AOV', 'Revenue ÷ orders'], ['Conversion', 'Buyers ÷ visitors']], 'These show up in every business review.')],
+  // Stage 14
+  s11l3: [match('Match each Git word to its meaning.', [['Branch', 'Your own working copy'], ['Commit', 'A saved snapshot'], ['Pull request', 'Ask for review'], ['Merge', 'Combine into main']], 'Branch → commit → PR → merge.')],
+  // Stage 15
   s12l1: [match('Match each marketing metric to its formula.', [['CTR', 'Clicks ÷ impressions'], ['CPC', 'Spend ÷ clicks'], ['ROAS', 'Revenue ÷ ad spend']], 'Ratios are the language of marketing.')],
-  // Stage 13 (projects)
+  // Stage 16 (projects)
   s13l1: [tf('Café review: true or false?', [['Monday had the most revenue', true], ['Tea is the top morning drink', false], ['A good review ends with a recommendation', true]], 'Facts first, then a clear next step.')],
   // Career
   s8l3: [build('Build the STAR order.', ['Situation', '→', 'Task', '→', 'Action', '→', 'Result'], ['Reason', 'Summary'], 'Set the scene, your goal, what YOU did, the result.')],

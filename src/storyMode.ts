@@ -1,14 +1,14 @@
 import { CatId, CatLook, catById } from './cats';
-import { CITY_IDS, LOCATIONS, LocationId, STARTERS, locationById } from './content/storyWorld';
+import { CHAPTERS, CITY_IDS, District, LAST_CITY, LOCATIONS, LocationId, STARTERS, chapterOf, endsChapter, locationById, placesIn } from './content/storyWorld';
 import { PoolId, STORY_QUESTIONS, StoryQ } from './content/storyQuestions';
-import type { SceneId } from './content/storyScenes';
+import { SCENES, SceneId } from './content/storyScenes';
 import type { AppState, StoryLocationState, StoryModeState } from './state';
 import { FIXED_NPCS, Npc, randomNpc, rng } from './storyNpcs';
 
 // Story Mode rules: which places are open, who's in the party, and what a visit looks like.
 // Fully separate from lessons: no XP, streak, Bug Book or lesson stats.
 
-export const EMPTY_STORY: StoryModeState = { started: false, locations: {}, scenesSeen: {}, powersUsed: 0, lilySaves: 0, v: 2 };
+export const EMPTY_STORY: StoryModeState = { started: false, locations: {}, scenesSeen: {}, powersUsed: 0, lilySaves: 0, v: 3 };
 /** Story Mode on or off (Settings: off keeps the app just for learning). */
 export const storiesOn = (s: AppState) => s.settings.stories ?? true;
 export const story = (s: AppState): StoryModeState => ({ ...EMPTY_STORY, ...(s.storyMode ?? {}) });
@@ -45,6 +45,52 @@ export function partyOf(s: AppState): CatId[] {
 
 export const sceneSeen = (s: AppState, id: SceneId) => !!s.storyMode?.scenesSeen?.[id];
 
+// ---------- scenes and chapters ----------
+export const introScene = (id: LocationId): SceneId => (id === 'trisha' ? 'prologue' : `${id}-intro`);
+export const outroScene = (id: LocationId): SceneId => (id === 'ian' ? 'ending' : `${id}-outro`);
+/** The scene that closes the day, if this place is the last one of its chapter. */
+export const nightScene = (id: LocationId): SceneId | null => {
+  const night: SceneId = `night-${locationById(id)!.district}`;
+  return endsChapter(id) && SCENES[night]?.length ? night : null;
+};
+export function sceneTitle(scene: SceneId, place: LocationId): string {
+  if (scene === 'prologue') return 'Meng and Trisha';
+  if (scene === 'reveal') return 'What really happened';
+  if (scene === 'ending') return 'Dinner';
+  if (scene.startsWith('night-')) return `${chapterOf(locationById(place)!.district).day} night`;
+  return locationById(place)!.name;
+}
+/** Everything that plays after a place is cleared, in order: its outro, the truth at the last city place, the night. */
+export function scenesAfter(s: AppState, id: LocationId): SceneId[] {
+  const out: SceneId[] = [outroScene(id)];
+  if (id !== 'ian' && citiesCleared(s) === CITY_IDS.length) out.push('reveal');
+  const night = nightScene(id);
+  if (night) out.push(night);
+  return out;
+}
+/** The scenes of one day that she has already been through, to read again. */
+export function chapterScenes(s: AppState, d: District): { scene: SceneId; place: LocationId }[] {
+  const out: { scene: SceneId; place: LocationId }[] = [];
+  for (const l of placesIn(d)) {
+    const done = isCleared(s, l.id);
+    if (done || loc(s, l.id).introSeen) out.push({ scene: introScene(l.id), place: l.id });
+    if (!done) continue;
+    out.push({ scene: outroScene(l.id), place: l.id });
+    if (l.id === LAST_CITY && citiesCleared(s) === CITY_IDS.length) out.push({ scene: 'reveal', place: l.id });
+    const night = nightScene(l.id);
+    if (night) out.push({ scene: night, place: l.id });
+  }
+  return out;
+}
+export const cluesFound = (s: AppState) => LOCATIONS.filter((l) => isCleared(s, l.id)).length;
+/** The next place on the road, and the day it belongs to. Null once the story is over. */
+export function nextStop(s: AppState) {
+  const place = LOCATIONS.find((l) => !isCleared(s, l.id));
+  if (!place) return null;
+  const chapter = chapterOf(place.district);
+  return { place, chapter, n: CHAPTERS.indexOf(chapter) + 1, daysLeft: CHAPTERS.length - 1 - CHAPTERS.indexOf(chapter) };
+}
+
 // ---------- a visit ----------
 /** Who Meng duels: a crew NPC (look) or a story cat (cat). */
 export type Opponent = { name: string; look?: CatLook; cat?: CatId; boss: boolean; phase?: 1 | 2 | 3; line?: string };
@@ -53,9 +99,9 @@ export type Round = { q: StoryQ; opp: number };
 export type Visit = { loc: LocationId; seed: number; opponents: Opponent[]; rounds: Round[] };
 
 const CHUBBS_LINES: Record<1 | 2 | 3, string> = {
-  1: 'My charts are PERFECT!',
-  2: 'My numbers are HUGE!',
-  3: "…My belly is huge. Okay. That one's true.",
+  1: 'Look at my charts! Look how TALL I am!',
+  2: 'Then look at my NUMBERS! They are so big that nobody can leave!',
+  3: '…If all of it is wrong, then tell me. Why did they go?',
 };
 
 /** Shuffle with a seeded generator. */
@@ -90,8 +136,13 @@ export function drawQuestions(s: AppState, id: LocationId, seed = Date.now()): V
   const rounds: Round[] = [];
 
   if (id === 'ian') {
-    const third = crew(3, []);
-    opponents.push(fromNpc(FIXED_NPCS.Siopao), fromNpc(FIXED_NPCS.Bruno), fromNpc(third));
+    // the captains have all changed sides by now: only the last loyal street cats are left
+    const names: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const npc = crew(i, names);
+      names.push(npc.name);
+      opponents.push(fromNpc(npc));
+    }
     const qs = pick(cityPool(), 7, recent, r, used);
     qs.forEach((q, i) => rounds.push({ q, opp: i < 3 ? 0 : i < 6 ? 1 : 2 }));
     for (const ph of [1, 2, 3] as const) {
