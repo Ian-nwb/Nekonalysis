@@ -1,8 +1,12 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+import { timeOfDay } from '../art/bits';
+import { HomeSky, skyTone } from '../art/Sky';
 import { Icon, IconName } from '../components/Icon';
 import { GroupTitle, PeekCard, TINTS, Tile } from '../components/kit';
-import { BigButton, Card, Kicker, ProgressBar, Screen, Stagger, Txt } from '../components/ui';
+import { BigButton, Card, Kicker, ProgressBar, realScale, Screen, Stagger, Txt } from '../components/ui';
 import { LESSONS, lessonsInStage, STAGES } from '../content';
 import {
   addDays,
@@ -25,10 +29,11 @@ import {
 } from '../engine';
 import { CATS, currentCat, unlockedCats } from '../cats';
 import { ACHIEVEMENTS, earnedIds } from '../achievements';
+import { Sticker, StickerName } from '../art/Sticker';
 import { Go } from '../nav';
 import { useApp } from '../state';
 import { RESCUE_TOTAL, rescuedCount, storiesOn, story } from '../storyMode';
-import { radii, space } from '../theme';
+import { edge, fade, radii, space } from '../theme';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -42,8 +47,23 @@ function greeting() {
   return 'Good evening';
 }
 
-function StatChip({ icon, value, label, children, warm }: { icon: IconName; value: string; label: string; children?: React.ReactNode; warm?: boolean }) {
+function StatChip({ icon, value, label, children, warm, short }: { icon: IconName; value: string; label: string; children?: React.ReactNode; warm?: boolean; /** Normal and Realistic: the number and one word */ short: [string, string] }) {
   const { colors } = useApp();
+  const skin = colors.skin;
+  if (skin)
+    return (
+      <View
+        accessible
+        accessibilityLabel={`${value} ${label}`}
+        style={{ flexGrow: 1, flexBasis: 100, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 6, minHeight: 100, paddingHorizontal: 4, paddingVertical: 12, borderRadius: 30, borderWidth: 2.5, borderColor: colors.border, ...fade(skin.card), ...edge(skin.edge, 6), marginBottom: 5 }}
+      >
+        <Sticker name={icon as StickerName} size={40} face={skin.look === 'normal'} />
+        <View>
+          <Txt v="h2">{short[0]}</Txt>
+          <Txt v="small" color={colors.textMuted}>{short[1]}</Txt>
+        </View>
+      </View>
+    );
   return (
     <View
       accessible
@@ -54,6 +74,28 @@ function StatChip({ icon, value, label, children, warm }: { icon: IconName; valu
       <Txt bold center>{value}</Txt>
       <Txt v="small" center color={colors.textMuted}>{label}</Txt>
       {children}
+    </View>
+  );
+}
+
+/** What the cat on the card says. */
+function Bubble({ text, say }: { text: string; say: string }) {
+  return (
+    <View accessible accessibilityLabel={say} style={{ alignSelf: 'flex-end', borderRadius: 24, backgroundColor: '#FFF3FA', paddingHorizontal: 14, paddingVertical: 13 }}>
+      <Txt v="small" bold center color="#2A1840">{text}</Txt>
+      <Svg width={24} height={20} viewBox="0 0 24 20" style={{ position: 'absolute', left: 12, bottom: -14 }}>
+        <Path d="M4 0H24Q14 6 2 18Q6 8 4 0Z" fill="#FFF3FA" />
+      </Svg>
+    </View>
+  );
+}
+/** A small rounded fact on the card. */
+function Pill({ icon, text, say }: { icon: IconName; text: string; say: string }) {
+  const { colors, state } = useApp();
+  return (
+    <View accessible accessibilityLabel={say} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.skin?.chip, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 7 }}>
+      <Icon name={icon} size={Math.round(21 * state.settings.textScale)} color={colors.accent} />
+      <Txt v="small" bold>{text}</Txt>
     </View>
   );
 }
@@ -98,35 +140,64 @@ export function HomeScreen({ go }: { go: Go }) {
       : "Ready for today's dose? Just a few minutes.";
   const progress = lvl.next ? (state.xp - lvl.base) / (lvl.next - lvl.base) : 1;
 
+  // Normal and Realistic: her cat lies on today's card under the sky, and says it in a few words
+  const skin = colors.skin;
+  const insets = useSafeAreaInsets();
+  const [time] = useState(() => timeOfDay());
+  const { width } = useWindowDimensions();
+  const [headH, setHeadH] = useState(72);
+  const skyH = insets.top + headH + 316;
+  const unit = 412 / Math.max(320, width);
+  const bubble = today ? (capped ? 'See you tomorrow!' : 'One more?') : streak > 0 ? `Day ${streak + 1}, let's go!` : `Just ${next?.minutes ?? 5} minutes!`;
+  const roomy = realScale(state.settings.textScale) <= 1.15; // the bubble fits beside her head
+  const hangs = !!skin && !currentCat(state).look.retro && !currentCat(state).look.octo;
+  const sky = skin ? skyTone(skin.look, skin.dark, time) : null;
+
   return (
-    <Screen>
+    <Screen backdrop={skin ? <HomeSky g={skin.look} time={time} dark={skin.dark} bg={colors.bg} height={skyH} h={Math.round(skyH * unit)} top={Math.round((insets.top + 20) * unit)} /> : undefined}>
       <Stagger>
         {/* greeting */}
-        <View style={{ gap: 4 }}>
-          <Txt v="small" color={colors.textMuted}>{dateLabel}</Txt>
-          <Txt v="h1">
-            {greeting()}, {state.settings.name || 'Tori'}!
-          </Txt>
-          <Txt color={colors.textMuted}>{message}</Txt>
-        </View>
+        {sky ? (
+          <View style={{ gap: 2, maxWidth: 292 }} onLayout={(e) => setHeadH(e.nativeEvent.layout.height)}>
+            <Txt v="small" color={sky.ink}>{dateLabel}</Txt>
+            <Txt v="h1" color={sky.ink}>
+              {greeting()}, {state.settings.name || 'Tori'}!
+            </Txt>
+            {roomy && hangs ? null : <Txt color={sky.ink}>{message}</Txt>}
+          </View>
+        ) : (
+          <View style={{ gap: 4 }}>
+            <Txt v="small" color={colors.textMuted}>{dateLabel}</Txt>
+            <Txt v="h1">
+              {greeting()}, {state.settings.name || 'Tori'}!
+            </Txt>
+            <Txt color={colors.textMuted}>{message}</Txt>
+          </View>
+        )}
 
         {/* today's dose */}
-        <PeekCard mood={mood}>
+        <PeekCard mood={mood} bubble={roomy && hangs ? <Bubble text={bubble} say={message} /> : null}>
           <Kicker icon={today ? 'check' : 'coffee'}>{today ? "Today's dose is done" : "Today's dose"}</Kicker>
-          {stage && !capped ? <Txt v="small" color={colors.textMuted}>Stage {stage.n}: {stage.title}</Txt> : null}
+          {stage && !capped && !skin ? <Txt v="small" color={colors.textMuted}>Stage {stage.n}: {stage.title}</Txt> : null}
           <Txt v="h1">{capped || !next ? 'Practice round' : next.title}</Txt>
+          {stage && !capped && skin ? <Txt v="small" color={colors.textMuted}>Stage {stage.n}: {stage.title}</Txt> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {capped ? (
               <Txt color={colors.textMuted}>"{next!.title}" unlocks tomorrow.</Txt>
+            ) : next && skin ? (
+              <>
+                <Pill icon="clock" text={`${next.minutes} min`} say={`About ${next.minutes} minutes`} />
+                <Pill icon="book" text={`${LESSONS.indexOf(next) + 1} of ${LESSONS.length}`} say={`Lesson ${LESSONS.indexOf(next) + 1} of ${LESSONS.length}`} />
+              </>
             ) : next ? (
               <>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 }}>
                   <Icon name="clock" size={20} color={colors.accent} />
                   <Txt v="small" bold>About {next.minutes} min</Txt>
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4, maxWidth: '100%' }}>
                   <Icon name="book" size={20} color={colors.accent} />
-                  <Txt v="small" bold>Lesson {LESSONS.indexOf(next) + 1} of {LESSONS.length}</Txt>
+                  <Txt v="small" bold style={{ flexShrink: 1 }}>Lesson {LESSONS.indexOf(next) + 1} of {LESSONS.length}</Txt>
                 </View>
               </>
             ) : (
@@ -135,22 +206,22 @@ export function HomeScreen({ go }: { go: Go }) {
           </View>
           {stage && !capped ? (
             <>
-              <ProgressBar value={stageLessons.length ? stageDone / stageLessons.length : 0} height={12} label={`${stage.title} progress`} />
+              <ProgressBar cat value={stageLessons.length ? stageDone / stageLessons.length : 0} height={skin ? 16 : 12} label={`${stage.title} progress`} />
               <Txt v="small" color={colors.textMuted}>{stageDone} of {stageLessons.length} lessons in this stage</Txt>
             </>
           ) : null}
-          <BigButton label={today ? (capped || !next ? 'Practice' : 'Keep going') : 'Start'} icon="play" variant="primary" onPress={start} />
+          <BigButton label={today ? (capped || !next ? 'Practice' : 'Keep going') : 'Start'} icon={skin ? 'paw' : 'play'} variant="primary" onPress={start} />
         </PeekCard>
 
         {/* stats */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          <StatChip icon="flame" value={`${streak}`} label="day streak" warm />
-          <StatChip icon="star" value={`Level ${lvl.level}`} label={lvl.title}>
+          <StatChip icon="flame" value={`${streak}`} label="day streak" warm short={[`${streak}`, streak === 1 ? 'day' : 'days']} />
+          <StatChip icon="star" value={`Level ${lvl.level}`} label={lvl.title} short={[`${lvl.level}`, 'level']}>
             <View style={{ alignSelf: 'stretch' }}>
               <ProgressBar value={progress} height={8} label="Level progress" />
             </View>
           </StatChip>
-          <StatChip warm icon="fish" value={`${state.pet.treats}`} label={`treats for ${currentCat(state).name}`} />
+          <StatChip warm icon="fish" value={`${state.pet.treats}`} label={`treats for ${currentCat(state).name}`} short={[`${state.pet.treats}`, 'treats']} />
         </View>
 
         {/* this week */}
@@ -226,7 +297,7 @@ export function HomeScreen({ go }: { go: Go }) {
           {storiesOn(state) ? (
             <Tile icon="map" title="Story Mode" sub={story(state).started ? `${rescuedCount(state)} of ${RESCUE_TOTAL} cats rescued` : "New: start at Trisha's House"} tint={TINTS.lavender} onPress={() => go({ name: 'world' })} />
           ) : null}
-          <Tile icon="bolt" title="Shortcuts trainer" sub="Sheets and Excel speed tricks" tint={TINTS.sky} onPress={() => go({ name: 'review', items: shortcutItems(), then: null, mode: 'shortcuts' })} />
+          <Tile icon="bolt" title="Shortcuts trainer" art="keys" sub="Sheets and Excel speed tricks" tint={TINTS.sky} onPress={() => go({ name: 'review', items: shortcutItems(), then: null, mode: 'shortcuts' })} />
           <Tile wide icon="trophy" title="Achievements" sub={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} tint={TINTS.butter} onPress={() => go({ name: 'achievements' })} />
           <Tile icon="sheet" title="Cheat sheets" sub={`${sheets} of ${STAGES.length} unlocked`} tint={TINTS.butter} onPress={() => go({ name: 'vault' })} />
           {state.completed.includes('s4l2') ? (

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nekonalysis: the fun way to become a data analyst</title>
-<meta name="description" content="Nekonalysis is a free Android app that teaches data analysis from zero to job-ready in 5 to 10 minutes a day, with real SQL, spreadsheet formulas, games, a Story Mode adventure, achievements and 28 cats to unlock.">
+<meta name="description" content="Nekonalysis is a free Android app that teaches data analysis from zero to job-ready in 5 to 10 minutes a day, with real SQL, spreadsheet formulas, games, a Story Mode adventure, a cat to play with, and 28 cats to unlock.">
 <meta property="og:title" content="Nekonalysis: the fun way to become a data analyst">
 <meta property="og:description" content="600 bite-size lessons, real SQL and formulas, games, a Story Mode adventure, achievements, and 28 cats to unlock.">
 <meta property="og:image" content="promo-poster.jpg">
@@ -114,7 +114,7 @@
   @media (max-width: 860px) { .row { grid-template-columns: 1fr; gap: 28px; text-align: center; } .row.flip .copy { order: 0; } .row ul { text-align: left; display: inline-block; } }
   .phone { width: min(330px, 80%); margin: 0 auto; border-radius: 44px; background: var(--night); padding: 11px; box-shadow: 0 26px 60px rgba(27, 20, 32, .3), 0 0 0 4px var(--brand); position: relative; }
   .phone img, .phone video { display: block; width: 100%; border-radius: 34px; aspect-ratio: 9 / 16; object-fit: cover; background: var(--night); }
-  .phone .badge { position: absolute; width: 84px; right: -70px; top: 6%; filter: drop-shadow(0 8px 12px rgba(27, 20, 32, .3)); }
+  .phone .badge { position: absolute; width: 84px; aspect-ratio: auto; object-fit: contain; border-radius: 0; background: none; right: -70px; top: 6%; filter: drop-shadow(0 8px 12px rgba(27, 20, 32, .3)); }
   .phone .badge.left { right: auto; left: -70px; top: auto; bottom: 8%; }
   @media (max-width: 860px) { .phone .badge { right: -40px; width: 64px; } .phone .badge.left { left: -40px; } }
   .bubble { display: inline-block; background: #fff; border: 3px solid #E3CDEA; border-radius: 18px; padding: 10px 18px; font: 800 1.1rem Nunito, sans-serif; color: var(--plum); margin-top: 6px; }
@@ -207,7 +207,7 @@
     <div class="wrap">
       <span class="eyebrow">See it in action</span>
       <h2>Watch the trailer</h2>
-      <p class="trailer-lead">A quick tour of Nekonalysis: bite-size lessons and games, real SQL, the Shortcuts trainer, and Story Mode, where Meng and her friends rescue cats from Chubbs' crew across Metro Manila. Every shot is the real app.</p>
+      <p class="trailer-lead">A quick tour of Nekonalysis in its Classic look: bite-size lessons and games, real SQL, the Shortcuts trainer, and Story Mode, where Meng and her friends rescue cats from Chubbs' crew across Metro Manila. Every shot is the real app.</p>
       <ul class="trailer-tags" aria-label="In the trailer">
         <li>Today's dose</li><li>Real SQL</li><li>Lesson games</li><li>Shortcuts trainer</li><li>Story Mode</li><li>Battles</li><li>Party powers</li><li>Meng's home</li><li>28 cats</li>
       </ul>
@@ -239,16 +239,35 @@
 <span class="k">FROM</span> sales
 <span class="k">GROUP BY</span> drink</pre>
         </div>
-        <div class="phone"><img src="shots/sql.webp" alt="SQL query results shown one row at a time as a big card" loading="lazy"></div>
+        <div class="phone"><img src="shots/sql.webp" alt="The SQL playground with a query about a coffee shop's sales" loading="lazy"></div>
       </div>
 
       <div class="row">
         <div class="copy">
           <span class="eyebrow">Meng's home</span>
           <h2>A cat to come home to</h2>
-          <p>Learning earns treats. Spend them on real snacks and toys, then play: fling the yarn, wave the feather, hide in the paper bag, nibble the old notes. Every cat has a habit of their own, your other cats drop by to visit, and brothers Renji and Daro always play together.</p>
+          <p>Learning earns treats. Spend them in a home with five rooms: snacks in the kitchen, a bath in four steps, naps in the bedroom, and a garden where a flower grows for every day you learned. Play laser dot or hide and seek, teach six tricks, and invite the other cats over. The more you play, the better friends they become.</p>
+          <span class="bubble">Four games, no clock, no way to lose.</span>
         </div>
-        <div class="phone"><video src="clips/meng.mp4" muted loop playsinline autoplay preload="metadata" aria-label="Meng chasing a yarn ball in her living room"></video><img class="badge left" src="items/salmon.png" alt=""></div>
+        <div class="phone"><img src="shots/room.webp" alt="Meng and Orangina playing together in the living room" loading="lazy"><img class="badge left" src="items/salmon.png" alt=""></div>
+      </div>
+
+      <div class="row flip">
+        <div class="copy">
+          <span class="eyebrow">Dress up</span>
+          <h2>Yes, there is a strawberry hat</h2>
+          <p>Ten things to wear for any cat, from a bow to a crown, plus new walls, rugs and string lights for the rooms. Trying things on is always free.</p>
+        </div>
+        <div class="phone"><img src="shots/dress-up.webp" alt="Meng in the dressing corner, wearing a strawberry hat" loading="lazy"><img class="badge" src="items/ribbon.png" alt=""></div>
+      </div>
+
+      <div class="row">
+        <div class="copy">
+          <span class="eyebrow">New in 1.4</span>
+          <h2>One app, three looks</h2>
+          <p>Normal is soft and cute. Realistic has slimmer cats, more light and more detail. Classic is the look Nekonalysis always had. Switch any time; your cats and your progress stay the same.</p>
+        </div>
+        <div class="phone"><img src="shots/looks.webp" alt="Choosing between the Normal, Realistic and Classic looks" loading="lazy"><img class="badge left" src="items/butterfly.png" alt=""></div>
       </div>
 
       <div class="row flip">
@@ -258,7 +277,7 @@
           <p>Trisha is away until Sunday. By then, every cat in Metro Manila has to be free of Chubbs' deals, and Meng has to be home. One story in seven chapters, from Monday to Sunday, along one road through 23 places: malls, parks, campuses, the museum, and at last Ian's House. Every deal is built on a data mistake. Prove it wrong, free the cat, and write one more clue into Meng's notebook: why does Chubbs want every cat in the city? Battles have 3 hearts and no timers; running out just means Meng takes a nap.</p>
           <span class="bubble">Just want to learn? Story Mode switches off in one tap.</span>
         </div>
-        <div class="phone"><img src="shots/story-battle.webp" alt="A Story Mode battle: Meng against one of Chubbs' crew, with 3 hearts" loading="lazy"><img class="badge" src="items/notes.png" alt=""></div>
+        <div class="phone"><img src="shots/story.webp" alt="A page of the story: Orangina at SM Mall of Asia, by the bay" loading="lazy"><img class="badge" src="items/notes.png" alt=""></div>
       </div>
 
       <div class="row">
@@ -267,10 +286,10 @@
           <h2>Every cat brings a power</h2>
           <p>Cats you rescue join your party. Tuxedo politely asks for a hint, Orangina eats a wrong answer, Panda's big cushion saves a heart and Lily pulls you out when you're down to zero. Cats you rescue can come to visit Meng's home, too.</p>
         </div>
-        <div class="phone"><img src="shots/story-hint.webp" alt="Tuxedo's Polite Ask power showing a hint in a battle" loading="lazy"><img class="badge left" src="items/bag.png" alt=""></div>
+        <div class="phone"><img src="shots/story-battle.webp" alt="A Story Mode battle: Meng against one of Chubbs' crew, with 3 hearts" loading="lazy"><img class="badge left" src="items/bag.png" alt=""></div>
       </div>
 
-      <div class="row">
+      <div class="row flip">
         <div class="copy">
           <span class="eyebrow">Shortcuts trainer</span>
           <h2>Work faster in Sheets and Excel</h2>
@@ -300,7 +319,7 @@
             <li>Every page can be read aloud, with a male or female voice</li>
             <li>Missed questions come back later in the Bug Book</li>
             <li>Notes, study guides, cheat sheets and a glossary</li>
-            <li>Big, clear text and a cozy plum theme</li>
+            <li>Big, clear text, three looks, dark or light</li>
           </ul>
         </div>
         <div class="phone"><img src="shots/learn.webp" alt="The Learn tab with notes and study guides" loading="lazy"></div>
@@ -366,7 +385,7 @@
         <div class="cat"><img src="cats/scout.svg" alt="Scout, a curious calico with a yellow collar"><h3>Scout</h3><small>Finish 85 lessons, or rescue her at TriNoma</small></div>
         <div class="cat"><img src="cats/mendiola.svg" alt="Mendiola, a grey tabby with a white face and big ears"><h3>Mendiola</h3><small>Finish 100 lessons, or rescue him at Fusion Alley</small></div>
         <div class="cat"><img src="cats/bridge.svg" alt="Bridge, a big brownish-black tomcat with green eyes"><h3>Bridge</h3><small>Finish 120 lessons, or rescue him at Bridgetowne</small></div>
-        <div class="cat"><img src="cats/motmot.svg" alt="Motmot, a very fluffy orange cat with a fringe over his eyes"><h3>Motmot</h3><small>Finish 150 lessons</small></div>
+        <div class="cat"><img src="cats/motmot.svg" alt="Motmot, an orange cat with long, wild hair and a fringe that falls over his eyes"><h3>Motmot</h3><small>Finish 150 lessons</small></div>
         <div class="cat"><img src="cats/tori.svg" alt="Tori, a calico with round glasses and a lilac collar"><h3>Tori</h3><small>The final cat: unlock every other cat</small></div>
         <div class="cat"><img src="cats/secret.svg" alt="A dark silhouette of a mystery cat"><h3>???</h3><small>A secret cat. Can you find them?</small></div>
         <div class="cat"><img src="cats/secret2.svg" alt="Another dark silhouette of a mystery cat"><h3>???</h3><small>Another secret. Look around!</small></div>

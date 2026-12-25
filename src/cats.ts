@@ -293,7 +293,7 @@ export const CATS: Cat[] = [
   {
     id: 'motmot',
     name: 'Motmot',
-    blurb: 'The fluffiest cat anyone has ever seen: a big orange cloud of fur with a fringe so long it covers his eyes. Nobody knows how he finds his way. He always does.',
+    blurb: 'Long orange hair that has never met a brush, and a fringe that keeps falling over his eyes. Nobody knows how he finds his way. He always does.',
     unlock: { label: 'Finish 150 lessons', progress: (s) => [lessonsDone(s), 150] },
     look: { fur: ORANGE, shade: '#E4924C', earL: ORANGE, earR: ORANGE, innerEar: PINK, tail: ORANGE, feet: ORANGE, patches: 'none', collar: null, iris: '#8FCB5A', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, fluff: '#FBC88E', muzzle: '#FBD9A8', fringe: true },
   },

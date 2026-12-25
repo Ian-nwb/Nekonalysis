@@ -1,11 +1,11 @@
 import { stopSpeaking } from '../voice';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Step } from '../content/types';
 import { DATASETS, DatasetId } from '../sql/datasets';
 import { Row, runQuery, sameResult } from '../sql/db';
 import { layoutSql, shortNames } from '../sql/layout';
-import { useApp } from '../state';
+import { RoomContext, useApp } from '../state';
 import { radius, space, type } from '../theme';
 import { BigButton, Card, Feedback, ListenButton, Txt, useAutoRead } from './ui';
 
@@ -23,6 +23,9 @@ const MORE_KEYWORDS = [
 
 export function Chip({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useApp();
+  // a piece of code stays whole: in big text the longest ones get a little smaller
+  const longest = Math.max(...label.split(' ').map((w) => w.length));
+  const cap = Math.max(1, (useContext(RoomContext) - 36) / (longest * 0.602 * type.body));
   return (
     <Pressable
       onPress={onPress}
@@ -31,7 +34,9 @@ export function Chip({ label, onPress }: { label: string; onPress: () => void })
       style={({ pressed }) => ({
         minHeight: 52,
         minWidth: 52,
+        maxWidth: '100%', // a long piece of code wraps instead of running off the page
         paddingHorizontal: 14,
+        paddingVertical: 4,
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 12,
@@ -40,7 +45,7 @@ export function Chip({ label, onPress }: { label: string; onPress: () => void })
         backgroundColor: pressed ? colors.surfaceHi : colors.surface,
       })}
     >
-      <Txt bold style={{ fontFamily: 'monospace' }}>{label}</Txt>
+      <Txt bold cap={cap} style={{ fontFamily: 'monospace' }}>{label}</Txt>
     </Pressable>
   );
 }

@@ -1,11 +1,13 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { buzz } from '../haptics';
 import { currentCat } from '../cats';
 import { useApp } from '../state';
-import { fonts } from '../theme';
+import { fonts, Skin } from '../theme';
 import { Icon, IconName } from './Icon';
+import { phoneScale, realScale } from './ui';
 
 export type Tab = 'home' | 'path' | 'library' | 'meng' | 'settings';
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -20,7 +22,42 @@ export function TabBar({ active, onTab }: { active: Tab; onTab: (t: Tab) => void
   const { colors, state } = useApp();
   const catName = currentCat(state).name;
   const insets = useSafeAreaInsets();
-  const scale = Math.min(state.settings.textScale, 1.2);
+  const scale = Math.min(realScale(state.settings.textScale), 1.2);
+  const skin = colors.skin;
+  const tall = 74 + Math.round((scale - 1) * 45); // bigger words need a taller tab
+  if (skin)
+    return (
+      <View
+        accessibilityRole="tablist"
+        style={{ flexDirection: 'row', backgroundColor: skin.tab, borderTopWidth: 2, borderTopColor: skin.tabLine, paddingBottom: Math.max(insets.bottom, 6), paddingHorizontal: 4 }}
+      >
+        {TABS.map((t) => {
+          const on = t.id === active;
+          const label = t.id === 'meng' ? catName : t.label;
+          return (
+            <Pressable
+              key={t.id}
+              onPress={() => {
+                buzz('light');
+                onTab(t.id);
+              }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={label}
+              style={{ flex: 1, minHeight: tall, alignItems: 'center', justifyContent: 'center', gap: 1, paddingTop: on && skin.tabEar ? 12 : 4 }}
+            >
+              {on ? <TabShape skin={skin} h={tall - 3} /> : null}
+              <View>
+                <Icon name={t.id === 'path' ? 'route' : t.icon} size={Math.round(27 * scale)} color={on ? colors.onBrand : colors.textMuted} />
+              </View>
+              <Text numberOfLines={1} style={{ fontSize: Math.round(15 * scale) / phoneScale(), fontFamily: fonts.bold, color: on ? colors.onBrand : colors.textMuted }}>
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
   return (
     <View
       accessibilityRole="tablist"
@@ -60,12 +97,34 @@ export function TabBar({ active, onTab }: { active: Tab; onTab: (t: Tab) => void
             }}
           >
             <Icon name={t.icon} size={Math.round(28 * scale)} color={on ? colors.accent : colors.textMuted} />
-            <Text style={{ fontSize: Math.round(15 * scale), fontFamily: on ? fonts.bold : fonts.body, color: on ? colors.accent : colors.textMuted }}>
+            <Text style={{ fontSize: Math.round(15 * scale) / phoneScale(), fontFamily: on ? fonts.bold : fonts.body, color: on ? colors.accent : colors.textMuted }}>
               {t.id === 'meng' ? catName : t.label}
             </Text>
           </Pressable>
         );
       })}
     </View>
+  );
+}
+
+/** The tab she is on: a cat's head in Normal, a soft pill in Realistic. */
+function TabShape({ skin, h }: { skin: Skin; h: number }) {
+  return (
+    <Svg width={76} height={h} viewBox="0 0 80 74" preserveAspectRatio="none" style={{ position: 'absolute', top: skin.tabEar ? -1 : 2, alignSelf: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Defs>
+        <LinearGradient id="tab" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={skin.tabOn[0]} />
+          <Stop offset="1" stopColor={skin.tabOn[1]} />
+        </LinearGradient>
+      </Defs>
+      {skin.tabEar ? (
+        <>
+          <Path d="M11 24 L12 7 Q12.5 1 18 4 L34 13 H46 L62 4 Q67.5 1 68 7 L69 24 Q75 30 75 40 V52 Q75 71 56 71 H24 Q5 71 5 52 V40 Q5 30 11 24Z" fill="url(#tab)" />
+          <Path d="M18 18L19 10L27 15zM62 18L61 10L53 15z" fill={skin.tabEar} />
+        </>
+      ) : (
+        <Path d="M27 5 H53 Q75 5 75 27 V47 Q75 69 53 69 H27 Q5 69 5 47 V27 Q5 5 27 5Z" fill="url(#tab)" />
+      )}
+    </Svg>
   );
 }

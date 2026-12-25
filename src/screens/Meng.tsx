@@ -1,13 +1,24 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Modal, PanResponder, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Image, PanResponder, Pressable, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Ellipse, G, Line, Path } from 'react-native-svg';
+import { TimeOfDay, timeOfDay } from '../art/bits';
+import type { PoseName } from '../art/poses';
+import type { RoomId } from '../art/Rooms';
+import { addFriend, BATH_LINES, decorOf, friendPoints, friendship, GameId, knows, PRACTICE, saveBest, Trick, TRICKS, tries } from '../catroom';
 import { Icon, IconName } from '../components/Icon';
+import { Sheet } from '../components/kit';
 import { Mascot, Mood } from '../components/Mascot';
+import { DressUp } from '../components/room/DressUp';
+import { RoundBtn, useDark } from '../components/room/Frame';
+import { Played, RoomGame } from '../components/room/Games';
+import { ActionTile, artFit, RoomArt, RoomPanel, Shower, StatPill, TubArt } from '../components/room/RoomParts';
+import { FriendSheet, Level, PlaySheet, PracticePaws, TrickSheet } from '../components/room/Sheets';
 import { catById, CatId, currentCat, unlockedCats } from '../cats';
 import { angryLine, foodLine, greetLine, petLine } from '../catLines';
+import { dayStr, diffDays } from '../engine';
 import { CatPicker } from './Cats';
-import { BigButton, Card, Kicker, ListenButton, ProgressBar, Txt } from '../components/ui';
+import { BigButton, Card, Kicker, ListenButton, ProgressBar, realScale, Txt } from '../components/ui';
 import { buzz } from '../haptics';
 import { useReducedMotion } from '../motion';
 import { Go } from '../nav';
@@ -15,90 +26,28 @@ import { ITEM_ART } from '../itemArt';
 import { fullnessWord, happinessWord, PET_ITEMS, PetItem, playOf } from '../pet';
 import { playSfx } from '../sfx';
 import { useApp } from '../state';
-import { BRAND, palettes, space } from '../theme';
+import { BRAND, space } from '../theme';
 
-// Meng's home: one screen, three cozy rooms. A solid status band on top, the room in
-// the middle, and the item you're holding right below Meng: drag it up onto her or tap it.
+// The cat's home: five cozy rooms. Feed, play, wash, dress up, teach tricks and invite friends. In Classic the status
+// band sits on top; in the drawn looks the room fills the screen and everything floats on it.
 
-type Room = 'living' | 'kitchen' | 'bedroom';
-const ROOMS: { id: Room; name: string }[] = [
+const ROOMS: { id: RoomId; name: string }[] = [
   { id: 'living', name: 'Living room' },
   { id: 'kitchen', name: 'Kitchen' },
+  { id: 'bath', name: 'Bathroom' },
   { id: 'bedroom', name: 'Bedroom' },
+  { id: 'garden', name: 'Garden' },
 ];
 type FxKind = 'float' | 'drop' | 'fly';
 type Particle = { id: number; x: number; y: number; icon: IconName; color: string; kind: FxKind; size?: number; travel?: number; img?: string };
 type Rect4 = { x: number; y: number; w: number; h: number };
+/** dry tub, water in, all foamy, wet and waiting for the towel, clean */
+type Bath = 'dry' | 'water' | 'foamy' | 'rinse' | 'wet' | 'clean';
 const IDLE_ACTS = ['look', 'look', 'yawn', 'stretch', 'hop', 'peek', 'butterfly', 'wave', 'look', 'love'] as const;
-
-// ---------- room art (drawn only inside the room area, never under the controls) ----------
-function RoomArt({ room, w, h, dark, lightsOff }: { room: Room; w: number; h: number; dark: boolean; lightsOff: boolean }) {
-  const floorY = h * 0.6;
-  const wall = { living: dark ? '#3A2646' : '#F6E3FA', kitchen: dark ? '#3B2A35' : '#FFE9DC', bedroom: dark ? '#2B2447' : '#E6DDF8' }[room];
-  const floor = { living: dark ? '#5A3F33' : '#D9B48F', kitchen: dark ? '#4A3C4E' : '#EADBEA', bedroom: dark ? '#3E3060' : '#CFC0EE' }[room];
-  const trim = dark ? '#1B1420' : '#7A2E8C';
-  const winW = Math.min(w * 0.26, 120);
-  const winX = w - winW - w * 0.06;
-  const winY = Math.max(70, h * 0.17); // below Meng's speech bubble
-  const night = lightsOff || dark;
-  return (
-    <Svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }}>
-      <Rect x={0} y={0} width={w} height={h} fill={wall} />
-      {room === 'kitchen'
-        ? [
-            ...Array.from({ length: Math.ceil(w / 44) + 1 }, (_, i) => (
-              <Line key={`v${i}`} x1={i * 44} y1={0} x2={i * 44} y2={floorY} stroke={trim} strokeOpacity={0.1} strokeWidth={2} />
-            )),
-            ...Array.from({ length: Math.ceil(floorY / 44) }, (_, i) => (
-              <Line key={`h${i}`} x1={0} y1={i * 44} x2={w} y2={i * 44} stroke={trim} strokeOpacity={0.1} strokeWidth={2} />
-            )),
-          ]
-        : null}
-      {room === 'bedroom'
-        ? [0.12, 0.28, 0.45, 0.6].map((fx, i) => (
-            <Path key={i} d={`M${w * fx} ${h * (0.08 + (i % 2) * 0.1)} l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z`} fill={BRAND} opacity={0.4} />
-          ))
-        : null}
-      {room !== 'kitchen' ? (
-        <G>
-          <Rect x={winX} y={winY} width={winW} height={winW * 0.95} rx={12} fill={night ? '#2B3A67' : '#BFE3FF'} stroke={trim} strokeWidth={4} />
-          <Line x1={winX + winW / 2} y1={winY} x2={winX + winW / 2} y2={winY + winW * 0.95} stroke={trim} strokeWidth={3} />
-          <Line x1={winX} y1={winY + winW * 0.47} x2={winX + winW} y2={winY + winW * 0.47} stroke={trim} strokeWidth={3} />
-          <Circle cx={winX + winW * 0.73} cy={winY + winW * 0.24} r={winW * 0.1} fill={night ? '#FFF3C4' : '#FFD66B'} />
-          {/* curtain rod + curtains */}
-          <Line x1={winX - 16} y1={winY - 9} x2={winX + winW + 16} y2={winY - 9} stroke={trim} strokeWidth={4} strokeLinecap="round" />
-          <Rect x={winX - 14} y={winY - 9} width={winW * 0.2} height={winW * 1.08} rx={8} fill={BRAND} opacity={0.85} />
-          <Rect x={winX + winW + 14 - winW * 0.2} y={winY - 9} width={winW * 0.2} height={winW * 1.08} rx={8} fill={BRAND} opacity={0.85} />
-        </G>
-      ) : (
-        <G>
-          <Rect x={w * 0.06} y={Math.max(100, h * 0.3)} width={w * 0.34} height={8} rx={4} fill={trim} />
-          {[0, 1, 2].map((i) => (
-            <Rect key={i} x={w * 0.08 + i * (w * 0.11)} y={Math.max(100, h * 0.3) - 32} width={w * 0.075} height={32} rx={8} fill={[BRAND, '#F2A65A', '#8FE3A6'][i]} stroke={trim} strokeWidth={3} />
-          ))}
-        </G>
-      )}
-      {/* floor + baseboard */}
-      <Rect x={0} y={floorY} width={w} height={h - floorY} fill={floor} />
-      <Rect x={0} y={floorY - 4} width={w} height={8} fill={trim} opacity={0.3} />
-      {room === 'living' ? (
-        <G>
-          <Ellipse cx={w / 2} cy={floorY + (h - floorY) * 0.62} rx={w * 0.38} ry={(h - floorY) * 0.2} fill={BRAND} opacity={0.5} />
-          <Rect x={w * 0.05} y={floorY - h * 0.11} width={w * 0.08} height={h * 0.12} rx={6} fill="#C77B4A" stroke={trim} strokeWidth={3} />
-          <Ellipse cx={w * 0.09} cy={floorY - h * 0.13} rx={w * 0.07} ry={h * 0.05} fill="#6FBF73" stroke={trim} strokeWidth={3} />
-        </G>
-      ) : null}
-      {room === 'bedroom' ? <Ellipse cx={w / 2} cy={floorY + (h - floorY) * 0.6} rx={w * 0.34} ry={(h - floorY) * 0.24} fill="#7A2E8C" stroke={trim} strokeWidth={4} /> : null}
-      {room === 'kitchen' ? (
-        <G>
-          <Ellipse cx={w * 0.84} cy={floorY + (h - floorY) * 0.55} rx={w * 0.09} ry={(h - floorY) * 0.12} fill={BRAND} stroke={trim} strokeWidth={4} />
-          <Ellipse cx={w * 0.84} cy={floorY + (h - floorY) * 0.5} rx={w * 0.06} ry={(h - floorY) * 0.05} fill={trim} opacity={0.4} />
-        </G>
-      ) : null}
-      {lightsOff ? <Rect x={0} y={0} width={w} height={h} fill="#0B0614" opacity={0.55} /> : null}
-    </Svg>
-  );
-}
+// the drawn cats can also walk around and lie down
+const IDLE_MORE = ['stroll', 'stroll', 'loaf', 'belly'] as const;
+const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /** Little effects: hearts float up, toys drop and bounce, butterflies flutter past. */
 function Fx({ p, onDone }: { p: Particle; onDone: (id: number) => void }) {
@@ -138,44 +87,6 @@ function Fx({ p, onDone }: { p: Particle; onDone: (id: number) => void }) {
   );
 }
 
-/** Round icon button. `soft` = filled chip for the top band; `ring` = outlined, for the bottom bar. */
-function RoundBtn({ icon, label, onPress, size = 64, a11y, variant = 'ring' }: { icon: IconName; label?: string; onPress: () => void; size?: number; a11y: string; variant?: 'ring' | 'soft' }) {
-  const { colors } = useApp();
-  const soft = variant === 'soft';
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} style={{ alignItems: 'center', gap: 2, minWidth: size, flexShrink: 0 }}>
-      {({ pressed }) => (
-        <>
-          <View
-            style={{
-              width: size,
-              height: size,
-              borderRadius: size / 2,
-              backgroundColor: pressed ? colors.brand : soft ? colors.brandSoft : colors.surface,
-              borderWidth: soft ? 0 : 3,
-              borderColor: colors.brand,
-              alignItems: 'center',
-              justifyContent: 'center',
-              elevation: soft ? 0 : 3,
-              shadowColor: '#000',
-              shadowOpacity: soft ? 0 : 0.22,
-              shadowRadius: 5,
-              shadowOffset: { width: 0, height: 3 },
-            }}
-          >
-            <Icon name={icon} size={Math.round(size * 0.5)} color={pressed ? colors.onBrand : colors.accent} />
-          </View>
-          {label ? (
-            <Txt v="small" bold center>
-              {label}
-            </Txt>
-          ) : null}
-        </>
-      )}
-    </Pressable>
-  );
-}
-
 /** A small labelled meter that can shrink with the screen (never pushes into its neighbors). */
 function Meter({ icon, value, label }: { icon: IconName; value: number; label: string }) {
   const { colors } = useApp();
@@ -189,35 +100,23 @@ function Meter({ icon, value, label }: { icon: IconName; value: number; label: s
   );
 }
 
-/** A sheet that slides over the room (shop, pantry, help). */
-function Sheet({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
-  const { colors } = useApp();
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: 'rgba(10,5,20,0.55)', justifyContent: 'flex-end' }}>
-        <SafeAreaView edges={['bottom']} style={{ backgroundColor: colors.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', borderTopWidth: 3, borderColor: colors.brand }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space.md, gap: space.sm }}>
-            <Txt v="h2" style={{ flexShrink: 1 }}>{title}</Txt>
-            <RoundBtn icon="x" onPress={onClose} size={50} a11y={`Close ${title}`} variant="soft" />
-          </View>
-          <ScrollView contentContainerStyle={{ padding: space.md, paddingTop: 0, gap: space.sm }}>{children}</ScrollView>
-        </SafeAreaView>
-      </View>
-    </Modal>
-  );
-}
-
 export function MengScreen({ go }: { go: Go }) {
   const { state, setState, colors } = useApp();
-  const MASCOT_NAME = currentCat(state).name;
+  const me = currentCat(state);
+  const MASCOT_NAME = me.name;
   const reduced = useReducedMotion();
-  const dark = colors.bg === palettes.dark.bg;
+  const insets = useSafeAreaInsets();
+  const dark = useDark();
+  const skin = colors.skin;
+  // she is drawn with poses of her own (MengV1 and Octocat keep their old drawing)
+  const posed = !!skin && !me.look.retro && !me.look.octo;
   const pet = state.pet;
   const inventory = pet.inventory ?? {};
   const toys = pet.toys ?? [];
   const name = state.settings.name || 'Tori';
 
-  const [room, setRoom] = useState<Room>('living');
+  const [room, setRoom] = useState<RoomId>('living');
+  const [time, setTime] = useState<TimeOfDay>(timeOfDay);
   const [lightsOff, setLightsOff] = useState(false);
   const [dozing, setDozing] = useState(false);
   const [tempMood, setTempMood] = useState<Mood | null>(null);
@@ -227,7 +126,16 @@ export function MengScreen({ go }: { go: Go }) {
   const [idx, setIdx] = useState(0);
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const [particles, setParticles] = useState<Particle[]>([]);
-  const [sheet, setSheet] = useState<'shop' | 'items' | 'help' | 'cats' | null>(null);
+  const [sheet, setSheet] = useState<'shop' | 'items' | 'help' | 'cats' | 'play' | 'tricks' | 'friends' | null>(null);
+  const [game, setGame] = useState<GameId | null>(null);
+  const [dress, setDress] = useState<'clothes' | 'rooms' | null>(null);
+  const [training, setTraining] = useState<Trick | null>(null);
+  const [bath, setBath] = useState<Bath>('dry');
+  const [foam, setFoam] = useState(0);
+  const [pose, setPose] = useState<PoseName | undefined>();
+  const [walking, setWalking] = useState(false);
+  const [flip, setFlip] = useState(false);
+  const [frozen, setFrozen] = useState(false); // the statue trick
   const [stage, setStage] = useState({ w: 0, h: 0 });
   const [look, setLook] = useState({ x: 0, y: 0 });
   const [yawn, setYawn] = useState(false);
@@ -238,9 +146,18 @@ export function MengScreen({ go }: { go: Go }) {
   const [mouseLeft, setMouseLeft] = useState(false);
 
   const rootRef = useRef<React.ComponentRef<typeof View> | null>(null);
-  const mengRef = useRef<React.ComponentRef<typeof View> | null>(null);
   const root = useRef({ x: 0, y: 0, w: 0 });
-  const mengRect = useRef<Rect4>({ x: 0, y: 0, w: 0, h: 0 });
+  const stand = useRef({ x: 0, y: 0, s: 0 }); // her box inside the room
+  /** the same box on the screen, without the steps she took (posXv has those) */
+  const mengRect = useMemo(
+    () => ({
+      get current(): Rect4 {
+        const [o, b] = [stageO.current, stand.current];
+        return { x: o.x + b.x, y: o.y + b.y, w: b.s, h: b.s };
+      },
+    }),
+    [],
+  );
   const pid = useRef(0);
   const moodTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPurr = useRef(0);
@@ -260,6 +177,8 @@ export function MengScreen({ go }: { go: Go }) {
   const lean = useRef(new Animated.Value(0)).current;
   const shake = useRef(new Animated.Value(0)).current;
   const ghost = useRef(new Animated.Value(1)).current; // fading out and back in (Expen, Lily)
+  const spin = useRef(new Animated.Value(0)).current; // turning around: 1 is one whole turn
+  const roll = useRef(new Animated.Value(0)).current;
   // Toy play: Meng can walk left/right; toys live in room coordinates.
   const posX = useRef(new Animated.Value(0)).current;
   const posXv = useRef(0);
@@ -272,45 +191,54 @@ export function MengScreen({ go }: { go: Go }) {
   const lastSwat = useRef(0);
   const lastWalk = useRef(0);
 
-  // What the bottom bar holds depends on the room.
-  const items: PetItem[] =
-    room === 'kitchen'
-      ? PET_ITEMS.filter((x) => x.kind === 'food' && (inventory[x.id] ?? 0) > 0)
-      : room === 'living'
-        ? PET_ITEMS.filter((x) => x.kind === 'toy' && toys.includes(x.id))
-        : [];
+  // The kitchen's bar holds the pantry.
+  const items: PetItem[] = room === 'kitchen' ? PET_ITEMS.filter((x) => x.kind === 'food' && (inventory[x.id] ?? 0) > 0) : [];
   const cur = items.length ? items[((idx % items.length) + items.length) % items.length] : null;
 
   const sleeping = room === 'bedroom' && lightsOff;
   const sleepy = sleeping || dozing;
-  const baseMood: Mood = sleepy ? 'sleep' : pet.fullness < 30 ? 'hungry' : 'happy';
+  const today = dayStr();
+  const shiny = pet.bath?.[me.id] === today;
+  const inTub = room === 'bath' && bath !== 'clean';
+  // one flower for every day she learned in the last seven days
+  const flowers = Math.min(7, state.daysDone.filter((d) => diffDays(d, today) >= 0 && diffDays(d, today) < 7).length);
+  const baseMood: Mood = sleepy ? 'sleep' : room === 'bath' ? (bath === 'wet' ? 'drowsy' : bath === 'foamy' || bath === 'clean' ? 'purr' : 'happy') : pet.fullness < 30 ? 'hungry' : 'happy';
   const mood: Mood = antic ? 'eat' : tempMood ?? baseMood;
   const baseLine = sleeping
-    ? 'Zzz… goodnight. Tap the lamp to turn the lights back on.'
+    ? 'Zzz… goodnight. Turn the lights on when it is time to play.'
     : dozing
-      ? `${MASCOT_NAME} dozed off… rub her gently to wake her up.`
+      ? `${MASCOT_NAME} dozed off… rub gently to wake ${MASCOT_NAME} up.`
       : room === 'kitchen'
         ? pet.fullness < 30
           ? 'My tummy is rumbling! Something yummy? 🐟'
           : cur
             ? `Slide the ${cur.name.toLowerCase()} up to me, or just tap it.`
             : "The pantry is empty. Let's visit the shop!"
-        : room === 'bedroom'
-          ? 'Cozy time. Tap the lamp when I need a nap.'
-          : cur
-            ? 'Rub me for scritches, or toss me a toy!'
-            : 'Rub me for scritches! Toys from the shop live here.';
+        : room === 'bath'
+          ? { dry: BATH_LINES.start, water: BATH_LINES.water, foamy: BATH_LINES.rinse, rinse: 'Rain! Indoors!', wet: BATH_LINES.towel, clean: shiny ? BATH_LINES.done : 'Clean is my favorite color.' }[bath]
+          : room === 'bedroom'
+            ? 'Cozy time. Turn off the lights and I will nap.'
+            : room === 'garden'
+              ? flowers
+                ? `${flowers} ${flowers === 1 ? 'flower' : 'flowers'} this week! One for every day you learned.`
+                : 'Learn something today and a flower grows here.'
+              : toys.length
+                ? "Rub me for scritches, or let's play!"
+                : "Rub me for scritches! Then let's play.";
 
   // Values the timers need without restarting.
   const playRef = useRef<string | null>(null);
   playRef.current = playK;
-  const life = useRef({ sleeping, dozing, fullness: pet.fullness });
-  life.current = { sleeping, dozing, fullness: pet.fullness };
+  const life = useRef({ sleeping, dozing, fullness: pet.fullness, room, still: false });
+  life.current = { sleeping, dozing, fullness: pet.fullness, room, still: !!(game || dress || sheet || training) || room === 'bath' };
   // Marble sleeps more (and only half-wakes); Dyno waddles and sits on yarn.
-  const who = currentCat(state).id;
+  const who = me.id;
   const whoRef = useRef(who);
   whoRef.current = who;
   const napTaps = useRef(0);
+  const posedRef = useRef(posed);
+  posedRef.current = posed;
+  const showOff = useRef<() => boolean>(() => false);
   const [napping, setNapping] = useState(false); // napping on the box, notes or in the bag
   const [boxNap, setBoxNap] = useState(false); // this box play is a nap, not a scratch
 
@@ -367,6 +295,28 @@ export function MengScreen({ go }: { go: Go }) {
       doHop(1.1);
     }, 760);
   };
+  /** hold a pose for a moment (only the drawn cats have poses) */
+  const poseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const strike = (to: PoseName, ms: number) => {
+    if (!posed) return;
+    if (poseTimer.current) clearTimeout(poseTimer.current);
+    setPose(to);
+    poseTimer.current = setTimeout(() => setPose(undefined), ms);
+  };
+  /** turn around `turns` times; half a turn leaves her looking away for a moment */
+  const whirl = (turns: number) => {
+    if (reduced) return;
+    spin.setValue(0);
+    Animated.sequence([
+      Animated.timing(spin, { toValue: turns, duration: 520 * turns, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ...(turns % 1 ? [Animated.delay(900), Animated.timing(spin, { toValue: 0, duration: 260, useNativeDriver: true })] : []),
+    ]).start(() => spin.setValue(0));
+  };
+  const tumble = () => {
+    if (reduced) return;
+    roll.setValue(0);
+    Animated.timing(roll, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start(() => roll.setValue(0));
+  };
   const spawn = useCallback((x: number, y: number, icon: IconName, color: string, n = 1, kind: FxKind = 'float', size?: number) => {
     setParticles((ps) => [
       ...ps.slice(-16),
@@ -376,7 +326,7 @@ export function MengScreen({ go }: { go: Go }) {
   const removeParticle = useCallback((id: number) => setParticles((ps) => ps.filter((p) => p.id !== id)), []);
   const measure = () => {
     rootRef.current?.measureInWindow((x, y, w) => (root.current = { x, y, w }));
-    mengRef.current?.measureInWindow((x, y, w, h) => (mengRect.current = { x, y, w, h }));
+    stageRef.current?.measureInWindow((x, y) => (stageO.current = { x, y }));
   };
   const center = () => ({ x: mengRect.current.x - root.current.x + mengRect.current.w / 2 + posXv.current, y: mengRect.current.y - root.current.y + mengRect.current.h * 0.3 });
   const touched = () => {
@@ -390,8 +340,9 @@ export function MengScreen({ go }: { go: Go }) {
     setLine("Oh! You're back! 😸");
   };
 
-  const fns = useRef({ doHop, doWiggle, doStretch, doRumble, spawn, feel, measure });
-  fns.current = { doHop, doWiggle, doStretch, doRumble, spawn, feel, measure };
+  const strollRef = useRef(() => {});
+  const fns = useRef({ doHop, doWiggle, doStretch, doRumble, spawn, feel, measure, strike });
+  fns.current = { doHop, doWiggle, doStretch, doRumble, spawn, feel, measure, strike };
 
   // Breathing (slower when sleepy) + blinking.
   useEffect(() => {
@@ -418,6 +369,7 @@ export function MengScreen({ go }: { go: Go }) {
   useEffect(
     () => () => {
       if (moodTimer.current) clearTimeout(moodTimer.current);
+      if (poseTimer.current) clearTimeout(poseTimer.current);
     },
     [],
   );
@@ -425,6 +377,7 @@ export function MengScreen({ go }: { go: Go }) {
   // Walk in when the room changes; say hi when you arrive.
   useEffect(() => {
     setLine(null);
+    setTime(timeOfDay());
     if (reduced) return;
     enter.setValue(1);
     Animated.spring(enter, { toValue: 0, useNativeDriver: true, speed: 6, bounciness: 6 }).start();
@@ -443,8 +396,9 @@ export function MengScreen({ go }: { go: Go }) {
   useEffect(() => {
     if (reduced) return;
     const t = setInterval(() => {
-      if (busy.current || playRef.current) return;
       const L = life.current;
+      if (L.still) lastAct.current = Date.now(); // she waits while you play a game or look at a list
+      if (busy.current || playRef.current || L.still) return;
       if (L.sleeping) {
         Animated.sequence([
           Animated.timing(squash, { toValue: 0.35, duration: 900, useNativeDriver: true }),
@@ -466,12 +420,18 @@ export function MengScreen({ go }: { go: Go }) {
         return;
       }
       // about one idle beat in three is the cat's own signature move
-      if (Math.random() < 0.35) {
+      const dice = Math.random();
+      if (dice < 0.33) {
         sigRef.current();
         return;
       }
-      const a = IDLE_ACTS[Math.floor(Math.random() * IDLE_ACTS.length)];
-      if (a === 'look') {
+      // now and then she shows a trick she knows
+      if (dice < 0.4 && showOff.current()) return;
+      const a = pick<(typeof IDLE_ACTS)[number] | (typeof IDLE_MORE)[number]>(posedRef.current ? [...IDLE_ACTS, ...IDLE_MORE] : IDLE_ACTS);
+      if (a === 'stroll') strollRef.current();
+      else if (a === 'loaf') fns.current.strike('loaf', 4200);
+      else if (a === 'belly') fns.current.strike('belly', 3000);
+      else if (a === 'look') {
         setLook({ x: -1, y: 0 });
         setTimeout(() => setLook({ x: 1, y: -0.3 }), 700);
         setTimeout(() => setLook({ x: 0, y: 0 }), 1500);
@@ -549,6 +509,10 @@ export function MengScreen({ go }: { go: Go }) {
       setLine(who === 'marble' ? 'Fine. I\'m up. Mostly.' : 'Best nap spot in the house.');
       return;
     }
+    if (room === 'bath' && (bath === 'water' || bath === 'foamy')) {
+      scrub(0.09, x, y);
+      return;
+    }
     const now = Date.now();
     // Too much petting: a playful grump. She cools down after a short break (no happiness lost).
     if (now < grumpyUntil.current) return;
@@ -560,7 +524,7 @@ export function MengScreen({ go }: { go: Go }) {
       doRumble();
       playSfx('meow');
       buzz('warning');
-      setLine(angryLine(currentCat(state).id, MASCOT_NAME));
+      setLine(angryLine(me.id, MASCOT_NAME));
       return;
     }
     setState((s) => ({ ...s, pet: { ...s.pet, happiness: Math.min(100, s.pet.happiness + 2) } }));
@@ -590,7 +554,7 @@ export function MengScreen({ go }: { go: Go }) {
     if (now - lastPurr.current > 1600) {
       playSfx('purr');
       lastPurr.current = now;
-      setLine(petLine(currentCat(state).id));
+      setLine(petLine(me.id));
     }
     spawn(x, y, 'heart', '#E0457B');
   };
@@ -651,7 +615,7 @@ export function MengScreen({ go }: { go: Go }) {
       startPlay(it.id);
       return;
     }
-    setLine(foodLine(currentCat(state).id, it.line));
+    setLine(foodLine(me.id, it.line));
     // Dyno always wants another snack
     if (who === 'dyno') setTimeout(() => setLine('…Is that all?'), 6500);
   };
@@ -667,16 +631,33 @@ export function MengScreen({ go }: { go: Go }) {
     }
     return `${d}L94 6 L94 78 L6 78 Z`;
   };
-  const mengSz = Math.max(140, Math.min(stage.w * 0.66, stage.h * 0.66, 300));
-  const floorTop = stage.h * 0.62;
-  const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+  const mengSz = skin ? clamp(Math.min(stage.w * 0.68, stage.h * 0.44), 140, 330) : Math.max(140, Math.min(stage.w * 0.66, stage.h * 0.66, 300));
+  const F = artFit(stage.w, stage.h);
+  const floorTop = skin ? F.y(474) : stage.h * 0.62;
+  /** where her paws are: on the floor, in the tub, or on the bed when she sleeps */
+  const ground = skin ? F.y(inTub ? 562 : sleeping ? 472 : 606) : stage.h * (inTub ? 0.82 : 0.96);
   const measureStage = () => stageRef.current?.measureInWindow((x, y) => (stageO.current = { x, y }));
+  const shared = useRef(false);
   const moveMeng = (x: number, speed = 6) => {
     const range = Math.max(0, stage.w / 2 - mengSz * 0.42);
-    const t = clamp(x, -range, range);
+    // with a friend over she keeps to her side of the rug, and home is there
+    const t = shared.current ? stage.w * 0.24 + clamp(x * 0.25, -stage.w * 0.06, stage.w * 0.05) : clamp(x, -range, range);
     if (Math.abs(t - posXv.current) > 4) setLook({ x: t > posXv.current ? 1 : -1, y: 0.2 });
     const dist = Math.abs(t - posXv.current);
+    const goRight = t > posXv.current;
     posXv.current = t;
+    if (posedRef.current && !reduced && dist > 12) {
+      // the drawn cats really walk there, Dyno at her own speed
+      setFlip(goRight);
+      setWalking(true);
+      const ms = clamp((dist / ((whoRef.current === 'dyno' ? 1.6 : speed) * 58)) * 1000, 220, 1700);
+      Animated.timing(posX, { toValue: t, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true }).start(({ finished }) => {
+        if (!finished) return;
+        setWalking(false);
+        setFlip(false);
+      });
+      return;
+    }
     if (whoRef.current === 'dyno') {
       // a slow waddle with a little side-to-side sway
       Animated.spring(posX, { toValue: t, useNativeDriver: true, speed: Math.min(speed, 2), bounciness: 0 }).start();
@@ -686,7 +667,16 @@ export function MengScreen({ go }: { go: Go }) {
     }
     Animated.spring(posX, { toValue: t, useNativeDriver: true, speed, bounciness: 4 }).start();
   };
-  const head = () => ({ x: stage.w / 2 + posXv.current, y: stage.h * 0.96 - mengSz * 0.55 });
+  const head = () => ({ x: stage.w / 2 + posXv.current, y: ground - mengSz * 0.55 });
+  strollRef.current = () => {
+    const away = (posXv.current > 0 ? -1 : 1) * stage.w * (0.14 + Math.random() * 0.1);
+    busy.current = true;
+    moveMeng(away, 2.4);
+    setTimeout(() => {
+      busy.current = false;
+      if (!playRef.current && !life.current.still) moveMeng(0, 2.4);
+    }, 3600);
+  };
   const toyTo = (x: number, y: number, speed = 5) => {
     toyV.current = { x, y };
     Animated.parallel([
@@ -776,13 +766,13 @@ export function MengScreen({ go }: { go: Go }) {
     const k = playOf(id);
     const nm = PET_ITEMS.find((x) => x.id === id)?.name.toLowerCase() ?? 'toy';
     if (k === 'fling') {
-      toySet(stage.w / 2 + mengSz * 0.55, stage.h * 0.86);
+      toySet(stage.w / 2 + mengSz * 0.55, ground - stage.h * 0.1);
       setLine(`Fling the ${nm} with your finger! I'll chase it`);
     } else if (k === 'wand') {
       toySet(stage.w * 0.78, stage.h * 0.3);
       setLine(`Wave the ${nm} around… I'm watching it 👀`);
     } else if (k === 'scurry') {
-      toySet(stage.w * 0.18, stage.h * 0.9);
+      toySet(stage.w * 0.18, ground - stage.h * 0.06);
       setLine('A mouse!! Tap it to make it run 🐭');
     } else if (k === 'flutter') {
       toySet(stage.w * 0.2, stage.h * 0.4);
@@ -1055,6 +1045,72 @@ export function MengScreen({ go }: { go: Go }) {
         feel('happy', 1800);
         say('Hm.');
         break;
+      case 'panda': // one whole step, then a rest
+        moveMeng(posXv.current + stage.w * 0.05, 1.2);
+        setTimeout(() => {
+          strike('loaf', 3200);
+          feel('drowsy', 3000);
+        }, 900);
+        say('I moved one whole step today. Enough.');
+        break;
+      case 'pastilan': // rolls up like a little shell
+        strike('curl', 3600);
+        feel('purr', 3400);
+        spawn(c.x, c.y - 20, 'heart', '#F5B3C8', 1);
+        say('Tiny ball mode. Do not unroll.');
+        break;
+      case 'yellow': // goes and hides, then peeks out
+        moveMeng(-stage.w * 0.5, 4);
+        fade(0, 700);
+        setTimeout(() => {
+          fade(1, 500);
+          glance(1, -0.1, 1500);
+          say('…is it only you? Okay. Good.');
+        }, 1500);
+        setTimeout(() => moveMeng(0, 2.2), 2700);
+        break;
+      case 'scout': // checks every corner and reports back
+        moveMeng(-stage.w * 0.24, 6);
+        setTimeout(() => glance(-1, 0.6, 500), 500);
+        setTimeout(() => moveMeng(stage.w * 0.24, 6), 1100);
+        setTimeout(() => glance(1, -0.6, 500), 1900);
+        setTimeout(() => {
+          moveMeng(0, 6);
+          say('Report: left corner, fine. Right corner, one sock.');
+        }, 2500);
+        say('Going on a mission!');
+        break;
+      case 'mendiola': // his ears catch every story in the building
+        glance(-1, -0.7, 900);
+        setTimeout(() => glance(1, -0.7, 1200), 1000);
+        spawn(c.x + 40, c.y - 40, 'text', '#F6E08F', 2);
+        setTimeout(() => feel('cheer', 1200), 2300);
+        say('Shh. The neighbors are telling the good part.');
+        break;
+      case 'bridge': // tough for exactly one second
+        feel('angry', 1300);
+        setTimeout(() => {
+          feel('love', 1600);
+          say('…fine. You can sit here too.');
+        }, 1500);
+        say('This is my spot. Nobody sits here.');
+        break;
+      case 'motmot': // cannot see a thing through all that hair
+        moveMeng(stage.w * 0.2, 3);
+        setTimeout(() => {
+          doRumble();
+          playSfx('squeak');
+          say('Oh! Sorry. …that was the wall.');
+        }, 1100);
+        setTimeout(() => moveMeng(0, 3), 2500);
+        say('I know this room by heart. Watch.');
+        break;
+      case 'tori': // goes over her notes one more time
+        glance(0, 0.9, 1700);
+        spawn(c.x + 30, c.y + 10, 'book', '#E5A2F2', 1);
+        setTimeout(() => feel('cheer', 1400), 1900);
+        say('One more page… done! Now we can play.');
+        break;
       case 'octocat': // wiggles every tentacle
         doWiggle(1);
         setTimeout(() => doWiggle(0.8), 600);
@@ -1067,6 +1123,197 @@ export function MengScreen({ go }: { go: Go }) {
         say('Still here, since version one!');
     }
   };
+  /** How a trick looks: when it works, and the two times it doesn't. */
+  const perform = (t: Trick, ok: boolean, miss: number) => {
+    const c = center();
+    const cheer = () => {
+      spawn(c.x, c.y - 30, 'star', '#F6E08F', 3);
+      playSfx('boing');
+      buzz('light');
+    };
+    if (t === 'highfive') {
+      if (ok) {
+        strike('wave', 1900);
+        feel('wave', 1900);
+        doHop(0.5);
+        cheer();
+      } else if (!miss) glance(0.6, 1, 1500);
+      else {
+        feel('think', 1500);
+        doWiggle(0.4);
+      }
+    } else if (t === 'spin') {
+      if (ok) {
+        whirl(2);
+        doHop(0.6);
+        setTimeout(() => {
+          feel('cheer', 1300);
+          cheer();
+        }, 1000);
+      } else if (!miss) glance(-1, 0, 1500);
+      else whirl(0.5);
+    } else if (t === 'jump') {
+      if (ok) {
+        feel('cheer', 1500);
+        doHop(4.2);
+        cheer();
+      } else if (!miss) doStretch();
+      else doHop(0.35);
+    } else if (t === 'stretch') {
+      if (ok) {
+        strike('stretch', 2400);
+        feel('happy', 2400);
+        if (!posed) doStretch();
+        setTimeout(cheer, 500);
+      } else if (!miss) {
+        setYawn(true);
+        setTimeout(() => setYawn(false), 1400);
+      } else doStretch();
+    } else if (t === 'roll') {
+      if (ok) {
+        strike('belly', 2300);
+        tumble();
+        setTimeout(() => {
+          feel('love', 1500);
+          cheer();
+        }, 900);
+      } else if (!miss) {
+        strike('loaf', 2200);
+        doSquish();
+      } else {
+        strike('belly', 2200);
+        doWiggle(0.5);
+      }
+    } else if (ok) {
+      // the statue: nothing moves at all
+      setFrozen(true);
+      setTimeout(() => {
+        setFrozen(false);
+        doHop(0.5);
+        cheer();
+      }, 2600);
+    } else if (!miss) doWiggle(0.35);
+    else {
+      glance(1, -1, 700);
+      setTimeout(() => doHop(1.4), 500);
+    }
+  };
+  /** One try: two funny misses, then the trick is hers for good. */
+  const command = (t: Trick) => {
+    const T = TRICKS.find((x) => x.id === t)!;
+    const before = tries(state, t);
+    touched();
+    setDozing(false);
+    busy.current = true;
+    const ok = before + 1 >= PRACTICE;
+    playSfx('tap');
+    if (before < PRACTICE)
+      setState((s) => ({ ...s, pet: { ...s.pet, tricks: { ...(s.pet.tricks ?? {}), [t]: before + 1 }, happiness: Math.min(100, s.pet.happiness + 2) } }));
+    setTimeout(() => {
+      perform(t, ok, before);
+      if (before + 1 === PRACTICE) {
+        setTimeout(() => {
+          setLine(T.done);
+          playSfx('levelup');
+          buzz('success');
+          setState((s) => addFriend(s, me.id));
+        }, t === 'statue' ? 2700 : 700);
+        if (t === 'statue') setLine('…');
+      } else setLine(ok ? pick(T.again) : T.tries[before]);
+    }, 350);
+    setTimeout(() => (busy.current = false), 3200);
+  };
+  showOff.current = () => {
+    const known = TRICKS.filter((t) => knows(state, t.id));
+    if (!known.length) return false;
+    const t = pick(known);
+    busy.current = true;
+    perform(t.id, true, 0);
+    setLine(pick(t.again));
+    setTimeout(() => (busy.current = false), 3200);
+    return true;
+  };
+
+  /** Bubbles: rub her, or tap Scrub. */
+  const scrub = (n: number, x: number, y: number) => {
+    const next = Math.min(1, foam + n);
+    setFoam(next);
+    feel('purr', 1400);
+    buzz('light');
+    spawn(x, y, 'sparkle', '#CFF1FF', 2);
+    const now = Date.now();
+    if (now - lastPurr.current > 1500) {
+      lastPurr.current = now;
+      playSfx('purr');
+      setLine(pick(BATH_LINES.scrub));
+    }
+    if (next >= 1) {
+      setBath('foamy');
+      setLine(BATH_LINES.rinse);
+    }
+  };
+  const bathStep = () => {
+    touched();
+    const c = center();
+    if (bath === 'dry' || bath === 'clean') {
+      setFoam(0);
+      setBath('water');
+      setLine(BATH_LINES.water);
+      playSfx('boing');
+    } else if (bath === 'water') scrub(0.26, c.x + (Math.random() - 0.5) * 90, c.y + 20);
+    else if (bath === 'foamy') {
+      setBath('rinse');
+      moveMeng(stage.w * 0.13, 3); // under the shower
+      setLine(null);
+      playSfx('scratch');
+      feel('dizzy', 2300);
+      [500, 1000, 1500, 2000].forEach((ms, i) => setTimeout(() => setFoam(0.75 - i * 0.25), ms));
+      setTimeout(() => {
+        setBath('wet');
+        moveMeng(0, 3);
+        doRumble();
+        setLine(BATH_LINES.towel);
+      }, 2400);
+    } else if (bath === 'wet') {
+      doWiggle(1);
+      setTimeout(() => doWiggle(0.8), 600);
+      playSfx('scratch');
+      setTimeout(() => {
+        setBath('clean');
+        setPose(undefined);
+        feel('love', 2600);
+        doHop(1);
+        playSfx('complete');
+        buzz('success');
+        spawn(c.x, c.y - 10, 'sparkle', '#FFFFFF', 5);
+        setLine(BATH_LINES.done);
+        setState((s) => ({ ...s, pet: { ...s.pet, bath: { ...(s.pet.bath ?? {}), [me.id]: dayStr() }, happiness: Math.min(100, s.pet.happiness + 12) } }));
+      }, 1300);
+    }
+  };
+  const waterFlowers = () => {
+    touched();
+    playSfx('purr');
+    buzz('light');
+    [0, 1, 2, 3].forEach((i) => setTimeout(() => spawn(stage.w * (0.14 + i * 0.24), stageO.current.y - root.current.y + F.y(470), 'sparkle', '#9FE0FF', 2, 'drop', 20), i * 220));
+    setLine(flowers >= 7 ? 'Seven flowers! The whole week is in bloom.' : flowers ? `Drip drip. ${flowers} of 7 flowers this week. One for every day you learn.` : 'Drip drip. Learn something today and a flower comes up.');
+  };
+  /** A game is over: keep her best, and maybe they are better friends now. */
+  const played = (r: Played) => {
+    setGame(null);
+    touched();
+    if (!r.score && !r.happy) return;
+    const was = friendship(friendPoints(state, me.id));
+    const now = friendship(friendPoints(state, me.id) + r.friend);
+    setState((s) => {
+      const t = addFriend(saveBest(s, r.game, r.score), me.id, r.friend);
+      return { ...t, pet: { ...t.pet, happiness: Math.min(100, t.pet.happiness + r.happy) } };
+    });
+    feel('love', 2400);
+    doHop();
+    setLine(now.level > was.level ? `You and ${MASCOT_NAME}: ${now.name}! 💕` : pick(['That was so much fun!', 'Again tomorrow? Or now?', 'Best game ever. Until the next one.']));
+  };
+
   const sigRef = useRef(signature);
   sigRef.current = signature;
   const fns2 = useRef({ moveMeng, caught, head });
@@ -1135,14 +1382,15 @@ export function MengScreen({ go }: { go: Go }) {
     }),
   ).current;
 
-  const latest = useRef({ petTick, give, measure, cur, hopTap: () => {}, track: (_x: number, _y: number) => {}, endTrack: () => {} });
+  const latest = useRef({ petTick, give, measure, cur, greet: () => {}, hopTap: () => {}, track: (_x: number, _y: number) => {}, endTrack: () => {} });
   latest.current = {
     petTick,
     give,
     measure,
     cur,
+    greet: () => greetVisitor(),
     hopTap: () => {
-      if (sleeping || dozing) return;
+      if (sleeping || dozing || inTub) return;
       doSquish();
       const now = Date.now();
       recentTaps.current = [...recentTaps.current.filter((t) => now - t < 2000), now];
@@ -1256,29 +1504,37 @@ export function MengScreen({ go }: { go: Go }) {
   const roomI = ROOMS.findIndex((r) => r.id === room);
   // ---------- visiting cats ----------
   // Now and then another unlocked cat drops by the living room. Renji and Daro are brothers:
-  // when one is home, the other always visits, and they play together.
+  // when one is home, the other always visits, and they play together. Cats she invites stay until she says goodbye.
   const BROTHERS: Record<string, string> = { renji: 'daro', daro: 'renji' };
   const [visitor, setVisitor] = useState<string | null>(null);
+  const [invited, setInvited] = useState(false);
+  const [visitorWalk, setVisitorWalk] = useState<'in' | 'out' | null>(null);
   const visitorHop = useRef(new Animated.Value(0)).current;
-  const homeCat = currentCat(state).id;
+  const homeCat = me.id;
   const brothers = !!visitor && BROTHERS[homeCat] === visitor;
+  const here = !!visitor && (room === 'living' || (invited && room === 'garden')) && !play && !training;
+  shared.current = here;
+  const visitorLook = visitor ? catById(visitor).look : null;
+  const visitorWalks = !!skin && !!visitorLook && !visitorLook.retro && !visitorLook.octo && !reduced;
   useEffect(() => {
+    if (invited && visitor && visitor !== homeCat) return;
+    setInvited(false);
     if (room !== 'living') {
       setVisitor(null);
       return;
     }
     const others = unlockedCats(state).filter((id) => id !== homeCat);
     const bro = BROTHERS[homeCat];
-    const pick: string | null = bro && (others as string[]).includes(bro) ? bro : others.length && Math.random() < 0.6 ? others[Math.floor(Math.random() * others.length)] : null;
-    setVisitor(pick);
-    if (!pick) return;
+    const next: string | null = bro && (others as string[]).includes(bro) ? bro : others.length && Math.random() < 0.6 ? pick(others) : null;
+    setVisitor(next);
+    if (!next) return;
     // after the "Hi!" greeting, announce the visitor (the line stays until something else happens)
     const t = setTimeout(
       () =>
         setLine(
-          BROTHERS[homeCat] === pick
-            ? `${catById(pick).name} came over to see his brother! Tap ${catById(pick).name} so they can play 💕`
-            : `${greetLine(pick)} Tap them to play together.`,
+          BROTHERS[homeCat] === next
+            ? `${catById(next).name} came over to see his brother! Tap ${catById(next).name} so they can play 💕`
+            : `${greetLine(next)} Tap them to play together.`,
         ),
       2600,
     );
@@ -1293,12 +1549,25 @@ export function MengScreen({ go }: { go: Go }) {
       Animated.spring(visitorHop, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 12 }),
     ]).start();
   };
-  const visitorSpot = () => ({ x: stageO.current.x - root.current.x + stage.w * 0.26, y: stageO.current.y - root.current.y + stage.h * 0.6 });
-  // Tap the visitor: both cats play together for a few seconds, then the visitor waves and heads home.
+  const visitorSpot = () => ({ x: stageO.current.x - root.current.x + stage.w * 0.26, y: stageO.current.y - root.current.y + ground - stage.h * 0.36 });
   const visitorX = useRef(new Animated.Value(0)).current;
   const [visitorPlaying, setVisitorPlaying] = useState(false);
+  /** the visitor heads home */
+  const leave = () => {
+    const done = () => {
+      setVisitor(null);
+      setInvited(false);
+      setVisitorPlaying(false);
+      setVisitorWalk(null);
+      busy.current = false;
+    };
+    if (reduced) return done();
+    if (visitorWalks) setVisitorWalk('out');
+    Animated.timing(visitorX, { toValue: -stage.w, duration: visitorWalks ? 1700 : 1100, easing: visitorWalks ? Easing.linear : Easing.in(Easing.quad), useNativeDriver: true }).start(done);
+  };
+  // Tap the visitor: both cats play together for a few seconds. A cat who just dropped by then waves and heads home.
   const greetVisitor = () => {
-    if (!visitor || visitorPlaying) return;
+    if (!visitor || visitorPlaying || visitorWalk) return;
     touched();
     setVisitorPlaying(true);
     busy.current = true;
@@ -1308,7 +1577,13 @@ export function MengScreen({ go }: { go: Go }) {
     const lines = brothers
       ? [`${name} and ${MASCOT_NAME} wrestle, then cuddle. Brothers!`, `${name} tags ${MASCOT_NAME}. You're it!`, `The brothers chase each other's tails 🐾`]
       : [`${name}: "${petLine(visitor)}"`, `${name} and ${MASCOT_NAME} play tag!`];
-    setLine(lines[Math.floor(Math.random() * lines.length)]);
+    setLine(pick(lines));
+    const was = friendship(friendPoints(state, visitor));
+    const now = friendship(friendPoints(state, visitor) + 1);
+    setState((s) => {
+      const t = addFriend(s, visitor);
+      return { ...t, pet: { ...t.pet, happiness: Math.min(100, t.pet.happiness + 4) } };
+    });
     const v = visitorSpot();
     const c = center();
     [0, 800, 1600].forEach((ms, i) =>
@@ -1320,44 +1595,103 @@ export function MengScreen({ go }: { go: Go }) {
     );
     feel('cheer', 2400);
     setTimeout(() => {
-      setLine(`${name} waves goodbye. See you soon! 👋`);
-      const done = () => {
-        setVisitor(null);
+      const up = now.level > was.level ? `${name} and ${MASCOT_NAME}: ${now.name}! 💕` : null;
+      if (invited) {
+        setLine(up ?? `${name} is not tired yet. Again?`);
         setVisitorPlaying(false);
         busy.current = false;
-        visitorX.setValue(0);
-        moveMeng(0);
-      };
-      if (reduced) return done();
-      Animated.timing(visitorX, { toValue: -stage.w, duration: 1100, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(done);
+        return;
+      }
+      setLine(up ?? `${name} waves goodbye. See you soon! 👋`);
+      leave();
     }, 2700);
   };
-  // While a cat visits, both sit side by side at the same size.
-  const pairSize = Math.min(Math.max(140, Math.min(stage.w * 0.66, stage.h * 0.66, 300)), stage.w * 0.48);
-  useEffect(() => {
-    if (!stage.w) return;
-    visitorX.setValue(0);
-    if (visitor && !play) moveMeng(stage.w * 0.24);
-    else if (!play) moveMeng(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visitor, play, stage.w]);
-
-  const switchRoom = (d: number) => {
+  const invite = (id: string) => {
+    setSheet(null);
     touched();
-    setRoom(ROOMS[(roomI + d + ROOMS.length) % ROOMS.length].id);
-    setIdx(0);
-    if (play) {
-      setPlay(null);
-      moveMeng(0);
-    }
-    setDozing(false);
-    if (room === 'bedroom') setLightsOff(false);
+    if (room !== 'living' && room !== 'garden') goRoom('living');
+    setInvited(true);
+    setVisitor(id);
+    playSfx('meow');
+    setTimeout(() => setLine(`${greetLine(id)} Tap ${catById(id).name} to play together.`), 500);
   };
+  const sayBye = () => {
+    setSheet(null);
+    if (!visitor) return;
+    setLine(`${catById(visitor).name} waves goodbye. See you soon! 👋`);
+    leave();
+  };
+  // While a cat visits, both sit side by side at the same size.
+  const pairSize = Math.min(mengSz, stage.w * 0.48);
+  useEffect(() => {
+    if (stage.w) moveMeng(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [here, !!play, stage.w]);
+  useEffect(() => {
+    if (!stage.w || !visitor) return;
+    if (!visitorWalks) {
+      visitorX.setValue(0);
+      return;
+    }
+    visitorX.setValue(-stage.w * 0.8);
+    setVisitorWalk('in');
+    Animated.timing(visitorX, { toValue: 0, duration: 1500, easing: Easing.out(Easing.sin), useNativeDriver: true }).start(({ finished }) => finished && setVisitorWalk(null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visitor, stage.w]);
+  // somebody else naps on the cat tree: a different cat every day
+  const lounger = useMemo(() => {
+    const free = unlockedCats(state).filter((id) => id !== homeCat && id !== visitor && !catById(id).look.retro && !catById(id).look.octo);
+    return free.length ? catById(free[diffDays('2026-01-01', today) % free.length]).look : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeCat, visitor, today, state.completed.length]);
+  const decor = useMemo(() => decorOf(state), [pet.decor]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function goRoom(id: RoomId) {
+    if (id === room) return;
+    touched();
+    setRoom(id);
+    setIdx(0);
+    if (play) setPlay(null);
+    setTraining(null);
+    setDozing(false);
+    setNapping(false);
+    setPose(undefined);
+    setTempMood(null);
+    busy.current = false;
+    setLightsOff(false);
+    if (id === 'bath') {
+      setBath(shiny ? 'clean' : 'dry');
+      setFoam(0);
+    }
+  }
+  const near = (d: number) => ROOMS[(roomI + d + ROOMS.length) % ROOMS.length];
+  const switchRoom = (d: number) => goRoom(near(d).id);
+  /** toys are played with where there is a floor to run on */
+  const openToy = (id: string) => {
+    setSheet(null);
+    const far = room !== 'living' && room !== 'garden';
+    if (far) goRoom('living');
+    setTimeout(() => latest.current.give(PET_ITEMS.find((x) => x.id === id)!), far ? 420 : 60);
+  };
+  const teach = (t: Trick) => {
+    setSheet(null);
+    const far = room !== 'living' && room !== 'garden';
+    if (far) goRoom('living');
+    setTimeout(() => {
+      setTraining(t);
+      setLine(TRICKS.find((x) => x.id === t)!.ask);
+    }, far ? 420 : 0);
+    setTimeout(() => again.current(t), far ? 1500 : 900);
+  };
+  const again = useRef(command);
+  again.current = command;
   const toggleLights = () => {
     touched();
     const off = !lightsOff;
     setLightsOff(off);
     setDozing(false);
+    setTempMood(null);
+    setPose(undefined);
     playSfx(off ? 'purr' : 'meow');
     if (off) setState((s) => ({ ...s, pet: { ...s.pet, happiness: Math.min(100, s.pet.happiness + 5) } }));
     else {
@@ -1368,39 +1702,154 @@ export function MengScreen({ go }: { go: Go }) {
     setLine(null);
   };
 
-  const mengSize = Math.max(140, Math.min(stage.w * 0.66, stage.h * 0.66, 300));
+  const mengSize = here ? pairSize : inTub && skin ? F.k * 246 : mengSz; // in the tub she fits the tub
+  stand.current = { x: stage.w / 2 - mengSize / 2, y: ground - mengSize, s: mengSize };
   const scale = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, sleepy ? 1.04 : 1.025] });
-  const leftBtn = room === 'kitchen' ? { icon: 'bowl' as IconName, label: 'Pantry' } : room === 'living' ? { icon: 'box' as IconName, label: 'Toys' } : null;
+  const trick = training ? TRICKS.find((t) => t.id === training)! : null;
+
+  // ---------- what the panel under the room offers ----------
+  const playTile = <ActionTile art="feather" icon="feather" label="Play" onPress={() => setSheet('play')} a11y={`Play with ${MASCOT_NAME}`} />;
+  const dressTile = <ActionTile art="bow" icon="bow" label="Dress up" onPress={() => setDress('clothes')} />;
+  const row = (children: React.ReactNode) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>;
+  const STEP: Record<Bath, { n: number; label: string; icon: IconName; sub?: string }> = {
+    dry: { n: 1, label: 'Fill the tub', icon: 'bath' },
+    water: { n: 2, label: 'Scrub', icon: 'sparkle', sub: `Or rub ${MASCOT_NAME} with your finger` },
+    foamy: { n: 3, label: 'Rinse', icon: 'refresh' },
+    rinse: { n: 3, label: 'Rinsing…', icon: 'refresh' },
+    wet: { n: 4, label: 'Dry with the towel', icon: 'heart' },
+    clean: { n: 4, label: 'Another bath', icon: 'bath', sub: 'All clean until tomorrow' },
+  };
+  const step = STEP[bath];
+  const bar = play ? (
+    skin ? (
+      <BigButton label="Put the toy away" icon="box" onPress={endPlay} />
+    ) : (
+      <View style={{ alignItems: 'center' }}>
+        <RoundBtn icon="box" label="Put away" onPress={endPlay} size={62} a11y="Put the toy away" />
+      </View>
+    )
+  ) : trick ? (
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <Txt bold>{trick.name}</Txt>
+        <PracticePaws n={tries(state, trick.id)} />
+        <Txt v="small" color={colors.textMuted}>{knows(state, trick.id) ? 'Learned!' : `${tries(state, trick.id)} of ${PRACTICE}`}</Txt>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <BigButton label={trick.ask} icon="paw" variant="primary" onPress={() => command(trick.id)} style={{ flexGrow: 2, flexBasis: 170 * realScale(state.settings.textScale) }} />
+        <BigButton label="Done" icon="check" onPress={() => setTraining(null)} style={{ flexGrow: 1, flexBasis: 116 * realScale(state.settings.textScale) }} />
+      </View>
+    </View>
+  ) : room === 'living' ? (
+    row(
+      <>
+        <ActionTile art="fish" icon="bowl" label="Feed" onPress={() => goRoom('kitchen')} a11y="Feed. Go to the kitchen" />
+        {playTile}
+        <ActionTile art="bath" icon="bath" label="Wash" onPress={() => goRoom('bath')} a11y="Wash. Go to the bathroom" />
+        {dressTile}
+      </>,
+    )
+  ) : room === 'bedroom' ? (
+    row(
+      <>
+        <ActionTile art={lightsOff ? 'bulb' : 'moon'} icon={lightsOff ? 'bulb' : 'moon'} label={lightsOff ? 'Lights on' : 'Lights off'} on={lightsOff} onPress={toggleLights} a11y={lightsOff ? 'Turn the lights on' : 'Turn the lights off for a nap'} />
+        {dressTile}
+        <ActionTile art="paint" icon="home" label="Decorate" onPress={() => setDress('rooms')} a11y="Decorate the rooms" />
+      </>,
+    )
+  ) : room === 'garden' ? (
+    row(
+      <>
+        {playTile}
+        <ActionTile art="friends" icon="heart" label={invited ? 'Friend' : 'Invite'} onPress={() => setSheet('friends')} a11y={invited && visitor ? `${catById(visitor).name} is here` : 'Invite a friend'} />
+        <ActionTile art="garden" icon="butterfly" label="Water" onPress={waterFlowers} a11y="Water the flowers" />
+      </>,
+    )
+  ) : room === 'bath' ? (
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Txt v="small" bold color={colors.textMuted}>{bath === 'clean' ? 'Sparkling!' : `Step ${step.n} of 4`}</Txt>
+        <View style={{ flex: 1 }}>
+          <ProgressBar value={bath === 'clean' ? 1 : (step.n - 1 + (bath === 'water' ? foam : 0)) / 4} height={14} label="Bath time" />
+        </View>
+      </View>
+      <BigButton label={step.label} sub={step.sub} icon={step.icon} variant={bath === 'clean' ? 'secondary' : 'primary'} disabled={bath === 'rinse'} onPress={bathStep} />
+    </View>
+  ) : (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs }}>
+      <RoundBtn icon="bowl" label="Pantry" onPress={() => setSheet('items')} a11y="Open Pantry" size={58} />
+      <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
+        {cur ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'stretch' }}>
+            <RoundBtn icon="back" onPress={() => setIdx((i) => i - 1)} size={42} a11y="Previous snack" variant="soft" />
+            <View
+              {...itemResponder.panHandlers}
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={`${cur.name}, ${inventory[cur.id]} left. Tap to give it to ${MASCOT_NAME}, or drag it up`}
+              style={{ flex: 1, minWidth: 0, alignItems: 'center', opacity: drag ? 0.35 : 1 }}
+            >
+              <Image source={ITEM_ART[cur.id]} style={{ width: 72, height: 72 }} resizeMode="contain" />
+              <Txt v="small" bold center>
+                {cur.name} ×{inventory[cur.id]}
+              </Txt>
+            </View>
+            <RoundBtn icon="next" onPress={() => setIdx((i) => i + 1)} size={42} a11y="Next snack" variant="soft" />
+          </View>
+        ) : (
+          <Txt v="small" center color={colors.textMuted}>Pantry is empty</Txt>
+        )}
+      </View>
+      <RoundBtn icon="sparkle" label="Shop" onPress={() => setSheet('shop')} a11y="Open the shop" size={58} />
+    </View>
+  );
+  const switcher = (size: number) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <RoundBtn icon="back" onPress={() => switchRoom(-1)} size={size} a11y={`Go to ${near(-1).name}`} variant="soft" />
+      <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
+        <Txt v="h2" center>{ROOMS[roomI].name}</Txt>
+      </View>
+      <RoundBtn icon="next" onPress={() => switchRoom(1)} size={size} a11y={`Go to ${near(1).name}`} variant="soft" />
+    </View>
+  );
+  // she sits in the tub, or stands in front of it when she is done
+  const rim = inTub ? (skin ? F.x(24) : stage.w * 0.1) : 0;
+  const tub = room === 'bath' && stage.w > 0 ? <TubArt w={stage.w} h={stage.h} water={inTub && bath !== 'dry'} foam={inTub ? foam : 0} /> : null;
+  // her words are as big as the setting says, unless they would cover her face: then a little smaller
+  const words = line ?? baseLine;
+  const space4her = ground - mengSize * 0.9 - (insets.top + 76);
+  const bubbleCap = [1.75, 1.6, 1.45, 1.3, 1.15].find((c) => {
+    const fs = 21 * Math.min(c, realScale(state.settings.textScale));
+    return Math.ceil((words.length * fs * 0.53) / Math.max(120, stage.w - 124)) * fs * 1.4 + 18 <= space4her;
+  }) ?? 1;
+  const treatsA11y = `${pet.treats} treats. Open the shop`;
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.surface }}>
+    <SafeAreaView edges={skin ? [] : ['top']} style={{ flex: 1, backgroundColor: skin ? colors.bg : colors.surface }}>
       <View ref={rootRef} style={{ flex: 1 }} onLayout={() => measure()}>
-        {/* status band: treats · meters · help, then the room switcher */}
-        <View style={{ backgroundColor: colors.surface, borderBottomWidth: 2, borderBottomColor: colors.border, paddingHorizontal: space.md, paddingTop: space.xs, paddingBottom: space.sm, gap: space.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <View
-              accessible
-              accessibilityLabel={`${pet.treats} treats`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.brandSoft, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 }}
-            >
-              <Icon name="fish" size={24} color={colors.accent} />
-              <Txt bold>{pet.treats}</Txt>
+        {/* Classic: a status band with treats · meters · help, then the room switcher */}
+        {skin ? null : (
+          <View style={{ backgroundColor: colors.surface, borderBottomWidth: 2, borderBottomColor: colors.border, paddingHorizontal: space.md, paddingTop: space.xs, paddingBottom: space.sm, gap: space.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <Pressable
+                onPress={() => setSheet('shop')}
+                accessibilityRole="button"
+                accessibilityLabel={treatsA11y}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.brandSoft, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 }}
+              >
+                <Icon name="fish" size={24} color={colors.accent} />
+                <Txt bold>{pet.treats}</Txt>
+              </Pressable>
+              <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <Meter icon="bowl" value={pet.fullness} label="Tummy" />
+                <Meter icon="heart" value={pet.happiness} label="Happiness" />
+              </View>
+              <RoundBtn icon="paw" onPress={() => setSheet('cats')} size={44} a11y="Change cat" variant="soft" />
+              <RoundBtn icon="help" onPress={() => setSheet('help')} size={44} a11y="How this home works" variant="soft" />
             </View>
-            <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              <Meter icon="bowl" value={pet.fullness} label="Tummy" />
-              <Meter icon="heart" value={pet.happiness} label="Happiness" />
-            </View>
-            <RoundBtn icon="paw" onPress={() => setSheet('cats')} size={44} a11y="Change cat" variant="soft" />
-            <RoundBtn icon="help" onPress={() => setSheet('help')} size={44} a11y="How Meng's home works" variant="soft" />
+            {switcher(44)}
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <RoundBtn icon="back" onPress={() => switchRoom(-1)} size={44} a11y={`Go to ${ROOMS[(roomI + 2) % 3].name}`} variant="soft" />
-            <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
-              <Txt v="h2" center>{ROOMS[roomI].name}</Txt>
-            </View>
-            <RoundBtn icon="next" onPress={() => switchRoom(1)} size={44} a11y={`Go to ${ROOMS[(roomI + 1) % 3].name}`} variant="soft" />
-          </View>
-        </View>
+        )}
 
         {/* the room */}
         <View
@@ -1408,16 +1857,16 @@ export function MengScreen({ go }: { go: Go }) {
           style={{ flex: 1, overflow: 'hidden' }}
           onLayout={(e) => {
             setStage({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
-            measureStage();
+            measure();
           }}
         >
-          {stage.w > 0 ? <RoomArt room={room} w={stage.w} h={stage.h} dark={dark} lightsOff={lightsOff} /> : null}
+          {stage.w > 0 ? <RoomArt room={room} w={stage.w} h={stage.h} time={time} dark={dark} lightsOff={lightsOff} decor={decor} lounger={room === 'living' ? lounger : undefined} flowers={flowers} /> : null}
           {playK === 'cuddle' ? (
             <Pressable
               onPress={hugTeddy}
               accessibilityRole="button"
               accessibilityLabel="Teddy bear. Tap for a hug"
-              style={{ position: 'absolute', left: stage.w / 2 + mengSz * 0.12, bottom: stage.h * 0.04, width: mengSz * 0.5, height: mengSz * 0.5 }}
+              style={{ position: 'absolute', left: stage.w / 2 + mengSz * 0.12, bottom: stage.h - ground, width: mengSz * 0.5, height: mengSz * 0.5 }}
             >
               <Animated.View style={{ flex: 1, transformOrigin: '50% 100%', transform: [{ rotate: boxShake.interpolate({ inputRange: [-1, 1], outputRange: ['-6deg', '6deg'] }) }] }}>
                 <Image source={ITEM_ART.teddy} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
@@ -1429,7 +1878,7 @@ export function MengScreen({ go }: { go: Go }) {
               onPress={scratchBox}
               accessibilityRole="button"
               accessibilityLabel="Cardboard box. Tap for more scratching"
-              style={{ position: 'absolute', left: stage.w / 2 + mengSz * 0.12, bottom: stage.h * 0.04, width: mengSz * 0.55, height: mengSz * 0.48 }}
+              style={{ position: 'absolute', left: stage.w / 2 + mengSz * 0.12, bottom: stage.h - ground, width: mengSz * 0.55, height: mengSz * 0.48 }}
             >
               <Animated.View style={{ flex: 1, transformOrigin: '50% 100%', transform: [{ rotate: boxShake.interpolate({ inputRange: [-1, 1], outputRange: ['-3deg', '3deg'] }) }] }}>
                 <Svg width="100%" height="100%" viewBox="0 0 100 90">
@@ -1443,60 +1892,74 @@ export function MengScreen({ go }: { go: Go }) {
               </Animated.View>
             </Pressable>
           ) : null}
-          {visitor && !play && stage.w > 0 ? (
+          {here && stage.w > 0 ? (
             <Pressable
               onPress={greetVisitor}
               accessibilityRole="button"
-              accessibilityLabel={`${catById(visitor).name} is visiting. Tap to play together`}
-              style={{ position: 'absolute', left: stage.w * 0.26 - pairSize / 2, bottom: stage.h * 0.04, width: pairSize, height: pairSize }}
+              accessibilityLabel={`${catById(visitor!).name} is visiting. Tap to play together`}
+              style={{ position: 'absolute', left: stage.w * 0.26 - pairSize / 2, bottom: stage.h - ground, width: pairSize, height: pairSize }}
             >
               <Animated.View style={{ transform: [{ translateX: visitorX }, { translateY: visitorHop.interpolate({ inputRange: [0, 1], outputRange: [0, -22] }) }] }}>
-                <Mascot cat={visitor as CatId} mood={visitorPlaying ? 'cheer' : 'wave'} size={pairSize} tapToMeow={false} alive />
+                <Mascot cat={visitor as CatId} mood={visitorPlaying ? 'cheer' : visitorWalk ? 'happy' : 'wave'} size={pairSize} walking={!!visitorWalk} flip={visitorWalk === 'in'} tapToMeow={false} alive />
               </Animated.View>
             </Pressable>
           ) : null}
-          <View pointerEvents="box-none" style={{ flex: 1, alignItems: 'center', justifyContent: 'space-between', paddingTop: space.sm, paddingBottom: stage.h * 0.04 }}>
-            <View
-              style={{
-                backgroundColor: colors.surface,
-                borderRadius: 18,
-                borderWidth: 2,
-                borderColor: colors.brand,
-                paddingHorizontal: 14,
-                paddingVertical: 8,
-                marginHorizontal: space.md,
-                maxWidth: 440,
-              }}
-            >
-              <Txt center>{line ?? baseLine}</Txt>
-            </View>
-            <View ref={mengRef} {...rubResponder.panHandlers} accessible accessibilityRole="button" accessibilityLabel={`${MASCOT_NAME}. Rub or tap to pet her.`}>
+          {inTub ? null : tub}
+          {/* in the tub, nothing of her sticks out at its sides */}
+          {stage.w > 0 ? (
+            <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: rim ? stage.h - (skin ? F.y(498) : stage.h * 0.74 + 16) : 0, left: rim, right: rim, overflow: 'hidden' }}>
               <Animated.View
-                style={{
-                  opacity: ghost,
-                  transform: [
-                    { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) },
-                    { translateX: Animated.add(Animated.add(enter.interpolate({ inputRange: [0, 1], outputRange: [0, 90] }), shake.interpolate({ inputRange: [-1, 1], outputRange: [-5, 5] })), posX) },
-                    { rotate: lean.interpolate({ inputRange: [-1, 1], outputRange: ['-9deg', '9deg'] }) },
-                    { rotate: wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-7deg', '7deg'] }) },
-                    { scaleY: Animated.multiply(scale, squash.interpolate({ inputRange: [-1, 0, 1], outputRange: [1.1, 1, 0.82] })) },
-                    { scaleX: squash.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.94, 1, 1.14] }) },
-                  ],
-                }}
+                {...rubResponder.panHandlers}
+                accessible
+                accessibilityRole="button"
+                accessibilityLabel={`${MASCOT_NAME}. Rub or tap to pet.`}
+                style={{ position: 'absolute', left: stage.w / 2 - mengSize / 2 - rim, top: ground - mengSize, width: mengSize, height: mengSize, transform: [{ translateX: posX }] }}
               >
-                <View style={{ opacity: playK === 'hide' ? 0 : 1 }}>
-                  <Mascot mood={mood} size={visitor && !play ? pairSize : mengSize} blink={blink} chewOpen={chew || antic} tapToMeow={false} look={look} yawn={yawn} alive />
-                </View>
+                <Animated.View
+                  style={{
+                    opacity: ghost,
+                    transform: [
+                      { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) },
+                      { translateX: Animated.add(enter.interpolate({ inputRange: [0, 1], outputRange: [0, 90] }), shake.interpolate({ inputRange: [-1, 1], outputRange: [-5, 5] })) },
+                      { rotate: lean.interpolate({ inputRange: [-1, 1], outputRange: ['-9deg', '9deg'] }) },
+                      { rotate: wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-7deg', '7deg'] }) },
+                      { rotate: roll.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
+                      { scaleX: spin.interpolate({ inputRange: [0, 0.5, 1, 1.5, 2], outputRange: [1, -1, 1, -1, 1] }) },
+                      { scaleY: Animated.multiply(scale, squash.interpolate({ inputRange: [-1, 0, 1], outputRange: [1.1, 1, 0.82] })) },
+                      { scaleX: squash.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.94, 1, 1.14] }) },
+                    ],
+                  }}
+                >
+                  <View style={{ opacity: playK === 'hide' ? 0 : 1 }}>
+                    <Mascot
+                      mood={mood}
+                      size={mengSize}
+                      pose={inTub ? 'sit' : pose}
+                      flip={flip && !inTub}
+                      walking={walking && !inTub}
+                      wear={inTub ? null : undefined}
+                      shiny={shiny && !inTub}
+                      blink={blink}
+                      chewOpen={chew || antic}
+                      tapToMeow={false}
+                      look={look}
+                      yawn={yawn}
+                      alive={!frozen}
+                    />
+                  </View>
+                </Animated.View>
               </Animated.View>
             </View>
-          </View>
+          ) : null}
+          {inTub ? tub : null}
+          {bath === 'rinse' && room === 'bath' ? <Shower w={stage.w} h={stage.h} /> : null}
           {playK === 'box' && boxNap ? (
             // napping in the box: the box sits in front of her
             <Pressable
               onPress={() => petTick(stage.w / 2, stage.h * 0.75)}
               accessibilityRole="button"
               accessibilityLabel={`${MASCOT_NAME} is napping in the box. Tap to wake her`}
-              style={{ position: 'absolute', left: stage.w / 2 - mengSize * 0.42, bottom: stage.h * 0.03, width: mengSize * 0.84, height: mengSize * 0.36 }}
+              style={{ position: 'absolute', left: stage.w / 2 - mengSize * 0.42, bottom: stage.h * 0.99 - ground, width: mengSize * 0.84, height: mengSize * 0.36 }}
             >
               <Svg width="100%" height="100%" viewBox="0 0 100 44" preserveAspectRatio="none">
                 <Path d="M3 6 L97 6 L94 42 L6 42 Z" fill="#C98B55" stroke="#1B1420" strokeWidth={3} strokeLinejoin="round" />
@@ -1509,7 +1972,7 @@ export function MengScreen({ go }: { go: Go }) {
               onPress={() => (napping ? petTick(stage.w / 2, stage.h * 0.7) : nibble())}
               accessibilityRole="button"
               accessibilityLabel={napping ? `${MASCOT_NAME} is napping on the notes. Tap to wake her` : 'Old notes. Tap for more nibbling'}
-              style={{ position: 'absolute', left: stage.w / 2 - mengSize * 0.2, bottom: stage.h * 0.04 + (napping ? 0 : mengSize * 0.1), width: mengSize * 0.4, height: mengSize * 0.34 }}
+              style={{ position: 'absolute', left: stage.w / 2 - mengSize * 0.2, bottom: stage.h - ground + (napping ? 0 : mengSize * 0.1), width: mengSize * 0.4, height: mengSize * 0.34 }}
             >
               <Svg width="100%" height="100%" viewBox="0 0 100 84">
                 <Path d={notesPath(marks)} fill="#FFF8E6" stroke="#1B1420" strokeWidth={3} strokeLinejoin="round" />
@@ -1526,7 +1989,7 @@ export function MengScreen({ go }: { go: Go }) {
               onPress={rustleBag}
               accessibilityRole="button"
               accessibilityLabel={`${MASCOT_NAME} is hiding in the paper bag. Tap to rustle it`}
-              style={{ position: 'absolute', left: stage.w / 2 - mengSize * 0.34, bottom: stage.h * 0.04, width: mengSize * 0.68, height: mengSize * 0.78 }}
+              style={{ position: 'absolute', left: stage.w / 2 - mengSize * 0.34, bottom: stage.h - ground, width: mengSize * 0.68, height: mengSize * 0.78 }}
             >
               <Animated.View style={{ flex: 1, transformOrigin: '50% 100%', transform: [{ rotate: boxShake.interpolate({ inputRange: [-1, 1], outputRange: ['-4deg', '4deg'] }) }] }}>
                 <Svg width="100%" height="100%" viewBox="0 0 100 116">
@@ -1580,58 +2043,39 @@ export function MengScreen({ go }: { go: Go }) {
               <Image source={ITEM_ART[play]} style={{ width: 76, height: 76 }} resizeMode="contain" />
             </Animated.View>
           ) : null}
-        </View>
-
-        {/* bottom bar: pantry/toys · held item · shop */}
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingHorizontal: space.md,
-            paddingVertical: space.sm,
-            backgroundColor: colors.surface,
-            borderTopWidth: 2,
-            borderTopColor: colors.border,
-            gap: space.xs,
-          }}
-        >
-          {leftBtn ? (
-            <RoundBtn icon={leftBtn.icon} label={leftBtn.label} onPress={() => setSheet('items')} a11y={`Open ${leftBtn.label}`} size={58} />
-          ) : (
-            <View style={{ minWidth: 58 }} />
-          )}
-
-          <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
-            {play ? (
-              <RoundBtn icon="box" label="Put away" onPress={endPlay} size={62} a11y="Put the toy away" />
-            ) : room === 'bedroom' ? (
-              <RoundBtn icon={lightsOff ? 'bulb' : 'moon'} label={lightsOff ? 'Lights on' : 'Lights off'} onPress={toggleLights} size={70} a11y={lightsOff ? 'Turn the lights on' : 'Turn the lights off for a nap'} />
-            ) : cur ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'stretch' }}>
-                <RoundBtn icon="back" onPress={() => setIdx((i) => i - 1)} size={42} a11y="Previous item" variant="soft" />
-                <View
-                  {...itemResponder.panHandlers}
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel={`${cur.name}${cur.kind === 'food' ? `, ${inventory[cur.id]} left` : ''}. Tap to give it to ${MASCOT_NAME}, or drag it onto them`}
-                  style={{ flex: 1, minWidth: 0, alignItems: 'center', opacity: drag ? 0.35 : 1 }}
-                >
-                  <Image source={ITEM_ART[cur.id]} style={{ width: 72, height: 72 }} resizeMode="contain" />
-                  <Txt v="small" bold center>
-                    {cur.name}
-                    {cur.kind === 'food' ? ` ×${inventory[cur.id]}` : ''}
-                  </Txt>
-                </View>
-                <RoundBtn icon="next" onPress={() => setIdx((i) => i + 1)} size={42} a11y="Next item" variant="soft" />
+          {skin ? (
+            <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 8, gap: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <StatPill art="fish" label={treatsA11y} text={String(pet.treats)} onPress={() => setSheet('shop')} />
+                <StatPill art="bowl" label={`Tummy: ${pet.fullness} out of 100`} value={pet.fullness} color={pet.fullness < 30 ? '#FF9E6B' : '#FFC98F'} />
+                <StatPill art="heart" label={`Happiness: ${pet.happiness} out of 100`} value={pet.happiness} color="#FF9EC4" />
               </View>
-            ) : (
-              <Txt v="small" center color={colors.textMuted}>{room === 'kitchen' ? 'Pantry is empty' : 'No toys yet'}</Txt>
-            )}
-          </View>
-
-          <RoundBtn icon="sparkle" label="Shop" onPress={() => setSheet('shop')} a11y="Open the shop" size={58} />
+              <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+                <View pointerEvents="none" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
+                  <View style={{ backgroundColor: '#FFF8FD', borderRadius: 24, paddingHorizontal: 16, paddingVertical: 9, maxWidth: 440 }}>
+                    <Txt center color="#2A1840" cap={bubbleCap}>{line ?? baseLine}</Txt>
+                  </View>
+                  <View style={{ width: 18, height: 18, marginTop: -10, backgroundColor: '#FFF8FD', borderBottomRightRadius: 5, transform: [{ rotate: '45deg' }] }} />
+                </View>
+                <View style={{ gap: 10 }}>
+                  <RoundBtn icon="paw" onPress={() => setSheet('cats')} size={54} a11y="Change cat" />
+                  <RoundBtn icon="help" onPress={() => setSheet('help')} size={54} a11y="How this home works" />
+                </View>
+              </View>
+            </View>
+          ) : (
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: space.sm, alignItems: 'center' }}>
+              <View style={{ backgroundColor: colors.surface, borderRadius: 18, borderWidth: 2, borderColor: colors.brand, paddingHorizontal: 14, paddingVertical: 8, marginHorizontal: space.md, maxWidth: 440 }}>
+                <Txt center>{line ?? baseLine}</Txt>
+              </View>
+            </View>
+          )}
         </View>
+
+        <RoomPanel>
+          {skin && !play && !trick ? switcher(54) : null}
+          {bar}
+        </RoomPanel>
 
         {particles.map((p) => (
           <Fx key={p.id} p={p} onDone={removeParticle} />
@@ -1656,12 +2100,13 @@ export function MengScreen({ go }: { go: Go }) {
             label={it.name}
             sub={`${it.cost} ${it.cost === 1 ? 'treat' : 'treats'}, +${it.full} tummy. You have ${inventory[it.id] ?? 0}`}
             icon={it.icon}
+            image={skin ? ITEM_ART[it.id] : undefined}
             state={pet.treats < it.cost ? 'dim' : 'normal'}
             disabled={pet.treats < it.cost}
             onPress={() => buy(it)}
           />
         ))}
-        <Kicker icon="box">Toys (live in the living room, yours forever)</Kicker>
+        <Kicker icon="box">Toys (yours forever)</Kicker>
         {PET_ITEMS.filter((x) => x.kind === 'toy').map((it) => {
           const owned = toys.includes(it.id);
           return (
@@ -1677,15 +2122,34 @@ export function MengScreen({ go }: { go: Go }) {
             />
           );
         })}
+        <Kicker icon="bow">Clothes and new things for the rooms</Kicker>
+        <BigButton
+          label="Dress up"
+          sub={`Hats, bows and more for ${MASCOT_NAME}`}
+          icon="bow"
+          onPress={() => {
+            setSheet(null);
+            setDress('clothes');
+          }}
+        />
+        <BigButton
+          label="Decorate"
+          sub="New walls and rugs"
+          icon="home"
+          onPress={() => {
+            setSheet(null);
+            setDress('rooms');
+          }}
+        />
       </Sheet>
 
-      <Sheet visible={sheet === 'items'} title={room === 'kitchen' ? 'Pantry' : 'Toy box'} onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === 'items'} title="Pantry" onClose={() => setSheet(null)}>
         {items.length ? (
           items.map((it, i) => (
             <BigButton
               key={it.id}
               label={it.name}
-              sub={it.kind === 'food' ? `${inventory[it.id]} left, +${it.full} tummy` : `+${it.happy} happiness`}
+              sub={`${inventory[it.id]} left, +${it.full} tummy`}
               icon={it.icon}
               image={ITEM_ART[it.id]}
               state={cur?.id === it.id ? 'selected' : 'normal'}
@@ -1697,11 +2161,43 @@ export function MengScreen({ go }: { go: Go }) {
           ))
         ) : (
           <>
-            <Txt>{room === 'kitchen' ? 'The pantry is empty.' : 'No toys yet.'}</Txt>
+            <Txt>The pantry is empty.</Txt>
             <BigButton label="Go to the shop" icon="sparkle" variant="primary" onPress={() => setSheet('shop')} />
           </>
         )}
       </Sheet>
+
+      <PlaySheet
+        visible={sheet === 'play'}
+        onClose={() => setSheet(null)}
+        guest={invited ? visitor : null}
+        onGame={(g) => {
+          setSheet(null);
+          touched();
+          setGame(g);
+        }}
+        onToy={openToy}
+        onTricks={() => setSheet('tricks')}
+        onFriends={() => setSheet('friends')}
+        onShop={() => setSheet('shop')}
+      />
+      <TrickSheet visible={sheet === 'tricks'} onClose={() => setSheet(null)} onTrick={teach} />
+      <FriendSheet
+        visible={sheet === 'friends'}
+        onClose={() => setSheet(null)}
+        guest={invited ? visitor : null}
+        onInvite={invite}
+        onBye={sayBye}
+        onPlay={() => {
+          setSheet(null);
+          if (room !== 'living' && room !== 'garden') goRoom('living');
+          setTraining(null);
+          if (play) endPlay();
+          setTimeout(() => latest.current.greet(), 500);
+        }}
+      />
+      {game ? <RoomGame game={game} onClose={played} /> : null}
+      {dress ? <DressUp start={dress} onClose={() => setDress(null)} /> : null}
 
       <Sheet visible={sheet === 'cats'} title="Change cat" onClose={() => setSheet(null)}>
         <CatPicker onChosen={() => setSheet(null)} />
@@ -1709,23 +2205,37 @@ export function MengScreen({ go }: { go: Go }) {
       <Sheet visible={sheet === 'help'} title={`${MASCOT_NAME}'s home`} onClose={() => setSheet(null)}>
         <BigButton label="Change cat" sub="Unlock new cats as you learn" icon="paw" onPress={() => setSheet('cats')} />
         <Card>
-          <Txt>• <Txt bold>Change cat:</Txt> tap the paw button at the top to pick another cat you've unlocked.</Txt>
-          <Txt>• <Txt bold>Pet:</Txt> rub {MASCOT_NAME} with your finger (or tap her). She purrs and kneads!</Txt>
-          <Txt>• <Txt bold>Feed:</Txt> in the Kitchen, slide the snack at the bottom up onto her, or just tap it. Use ‹ › to pick another snack.</Txt>
-          <Txt>• <Txt bold>Play:</Txt> in the Living room, give her a toy, then play! Fling the yarn or ball, wave a wand near her, tap the mouse or butterfly to make it run, give her a teddy to hug, or watch her scratch the box.</Txt>
-          <Txt>• <Txt bold>Nap:</Txt> in the Bedroom, tap the lamp.</Txt>
-          <Txt>• <Txt bold>Shop:</Txt> spend the treats you earn from lessons.</Txt>
-          <Txt>• <Txt bold>Her own life:</Txt> she stretches, yawns, chases butterflies, and dozes off if you leave her alone for a while.</Txt>
-          <Txt>• <Txt bold>Secrets:</Txt> rub really fast, pet her for a long time, or tap her a few times quickly…</Txt>
-        </Card>
-        <Card>
           <Kicker icon="bowl">Tummy: {fullnessWord(pet.fullness)} ({pet.fullness}/100)</Kicker>
           <ProgressBar value={pet.fullness / 100} height={14} label="Tummy" />
           <Kicker icon="heart">Happiness: {happinessWord(pet.happiness)} ({pet.happiness}/100)</Kicker>
           <ProgressBar value={pet.happiness / 100} height={14} label="Happiness" />
+          <Kicker icon="paw">You and {MASCOT_NAME}</Kicker>
+          <Level cat={me.id} />
         </Card>
-        <ListenButton text={`Rub ${MASCOT_NAME} to pet her. In the kitchen, slide a snack up onto her or tap it. In the living room, toss her a toy. In the bedroom, tap the lamp for a nap. Spend treats from lessons in the shop.`} />
+        <Card>
+          {HOW.map(([k, t]) => (
+            <Txt key={k}>
+              • <Txt bold>{k}:</Txt> {t(MASCOT_NAME)}
+            </Txt>
+          ))}
+        </Card>
+        <ListenButton text={HOW.map(([k, t]) => `${k}: ${t(MASCOT_NAME)}`).join(' ')} />
       </Sheet>
     </SafeAreaView>
   );
 }
+
+/** How everything in the home works, in one place. */
+const HOW: [string, (name: string) => string][] = [
+  ['Rooms', () => 'use the arrows next to the room\'s name. There are five: living room, kitchen, bathroom, bedroom and garden.'],
+  ['Pet', (n) => `rub ${n} with your finger, or tap.`],
+  ['Feed', (n) => `in the kitchen, slide the snack up to ${n}, or just tap it.`],
+  ['Play', () => 'four games, six tricks, your toys, and friends to invite. No clock and no way to lose.'],
+  ['Wash', () => 'fill the tub, scrub, rinse and dry. A clean cat sparkles until midnight.'],
+  ['Dress up', () => 'try on hats, bows and more, and pick new walls and rugs. Trying things on is free.'],
+  ['Friends', () => 'every game and every visit brings you closer. The hearts only ever go up.'],
+  ['Garden', () => 'one flower grows for every day you learned this week.'],
+  ['Nap', () => 'turn off the lights in the bedroom.'],
+  ['Treats', () => 'you earn them by learning. They buy snacks, toys, clothes and things for the rooms.'],
+  ['Secrets', () => 'rub really fast, pet for a long time, or tap a few times quickly…'],
+];

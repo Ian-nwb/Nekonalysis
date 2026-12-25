@@ -1,12 +1,19 @@
 # Tori: Plan
 
+## Nekonalysis 1.4 (2026-12-25)
+- **Three looks** (Me, Graphics; asked once after the update): Normal (soft and cute, the default), Realistic (slimmer cats, more light and detail) and Classic (the old look, untouched). `settings.graphics` picks the palette in `src/theme.ts`; `colors.skin` is set in the two drawn looks and undefined in Classic. Everything drawn is in `src/art/` (cats with ten poses, rooms, 23 places, map, sky, small pictures) as plain vector shapes: no new images, fonts or native modules.
+- **Cat outlines:** the body shapes in `src/art/outlines.ts` are made by `scripts/build-outlines.ts` from the poses in `src/art/poses.ts`. Run it again after changing a pose. MengV1 and Octocat keep their Classic drawing in every look.
+- **Motmot** is long-haired and never brushed (`src/art/Shaggy.tsx`), the only scruffy cat.
+- **The cat's home** (`src/screens/Meng.tsx`, `src/components/room/`, data in `src/catroom.ts`): bathroom and garden, four games without a clock, six tricks, invited friends with friendship levels, ten outfits, walls, rugs, corners and lights. Treats still come from learning only; games give happiness and friendship.
+- **Big text:** headings, buttons and rows know how much room a line has (`RoomContext`, `fit` in `src/components/ui.tsx`) and shrink a little before a word would break. Layouts count the phone's own font size too (`realScale`).
+- **Next:** more outfits and room pieces, a cat of the day, and a new trailer in the new look.
+
 ## Nekonalysis 1.3 (2026-12-25)
 - **Curriculum:** 600 lessons in 18 stages, about 1,980 questions, at least 3 per lesson. New stages: 7 Cleaning Data, 8 Exploring Data, 13 Experiments & A/B Tests. Deeper statistics, SQL, business, charts, Python and formula labs, and 20 case files in stage 16. Lesson ids never change; stage numbers may.
 - **Bigger tables:** grocery (450 receipts, 922 items), bikes (546 trips + weather), fair (125 messy sign-ups) and tests (1,580 users), made by `src/sql/bigData.ts` with fixed seeds.
 - **SQL order:** CASE, subqueries, CTEs and windows now come before the lessons that use them. Long queries come with a start and are laid out line by line.
 - **Path:** lessons added to stages she has finished show up as "New" and never move her next lesson back (`nextLesson`, `bonusLessons`).
 - **Story Mode, rewritten:** one plot in seven chapters, Monday to Sunday, on the same 23 places (canon at the top of `src/content/storyScenes.ts`). One captain per stretch of road, a clue per place in Meng's notebook, a night scene per day, and a new page for every cat after the ending.
-- **Next:** the new look (New or Classic graphics in Me), then more to do in the cat room.
 
 ## Where we were (v5, 2026-11-30)
 - **Story Mode (The Great Cat Rescue):** a game mode separate from Path. Meng (house cat, loves Trisha), Orangina (frenemy next door) and Tuxedo (the guest who wants to play) rescue a cat at every stop from Chubbs' crew. 23 places on one road, played in order: Trisha's House (Taguig), SM Bicutan, SM Mall of Asia, One Ayala, Ayala Triangle, SM Megamall, Robinsons Galleria, Bridgetowne, Gateway Mall Cubao, Quezon Memorial Circle, Ninoy Aquino Parks and Wildlife, SM Fairview, TriNoma, SM North EDSA, Fusion Alley (España), NU Manila, PUP Manila, Robinsons Manila, Luneta Park, National Museum, SM Manila, Arroceros Forest Park, then the finale at Ian's House (Malabon). 336 questions in 23 pools, each place guarded by a crew captain, 3-heart battles of 10 questions, a party of cats with once-per-visit powers, a drawn map or list view, its own music.

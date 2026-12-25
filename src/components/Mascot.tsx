@@ -5,9 +5,16 @@ import { popStyle, useAppear, useReducedMotion } from '../motion';
 import { V1Body, V1EarLeft, V1EarRight, V1Foot, V1Head, V1Tail } from './MascotV1';
 import { playSfx } from '../sfx';
 import { CatId, catById, CatLook, CATS, currentCat } from '../cats';
-import { useApp } from '../state';
+import type { Outfit, Rim } from '../art/Cat';
+import { CatPicture } from '../art/LiveCat';
+import type { PoseName } from '../art/poses';
+import { Wear } from '../art/Wear';
+import { RoomContext, useApp } from '../state';
 import { BRAND, space } from '../theme';
 
+// Classic look: the cats as they were drawn first. Normal and Realistic are drawn in src/art; `Mascot` picks the
+// right one, so every screen just asks for a cat and a mood.
+//
 // Meng: Tori's calico cat guide, drawn after the real Meng (white blaze,
 // black forehead spot, orange cheeks, golden eyes, dark ear and tail). Bold shapes + thick outline so she reads
 // clearly at any zoom level. With `alive`, her tail, ears, paws and little extras move on their own.
@@ -714,7 +721,8 @@ const loop = (v: Animated.Value, ms: number, from = -1, to = 1) =>
     ]),
   );
 
-function AliveCat({ size, face }: { size: number; face: Face }) {
+function AliveCat({ size, face, wear }: { size: number; face: Face; wear?: Outfit | null }) {
+  const look = useLook();
   const reduced = useReducedMotion();
   const { mood } = face;
   const tail = useRef(new Animated.Value(0)).current;
@@ -794,6 +802,7 @@ function AliveCat({ size, face }: { size: number; face: Face }) {
       </Layer>
       <Layer size={size}>
         <Body />
+        {wear ? <ClassicWear look={look} what={wear} /> : null}
         <EarRight />
       </Layer>
       <Layer size={size} style={{ transformOrigin: '36% 28%', transform: [{ rotate: ear.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-16deg'] }) }] }}>
@@ -801,6 +810,7 @@ function AliveCat({ size, face }: { size: number; face: Face }) {
       </Layer>
       <Layer size={size}>
         <Head {...face} />
+        {wear ? <ClassicWear look={look} what={wear} front /> : null}
       </Layer>
       {mood === 'scratch' ? (
         <>
@@ -857,6 +867,13 @@ function AliveCat({ size, face }: { size: number; face: Face }) {
   );
 }
 
+/** Clothes on a Classic cat (made for the drawn looks, so they are moved onto this head). */
+const ClassicWear = ({ look, what, front }: { look: CatLook; what: Outfit; front?: boolean }) => (
+  <G transform={look.retro ? 'translate(100 84) scale(0.78)' : `translate(100 ${look.tom ? 86 : 94}) scale(${look.tom || look.chonk ? 0.98 : 0.9})`}>
+    <Wear what={what} front={front} />
+  </G>
+);
+
 export function Mascot({
   mood = 'happy',
   size = 140,
@@ -870,7 +887,24 @@ export function Mascot({
   cat,
   lookOverride,
   name,
+  pose,
+  flip,
+  walking,
+  face: faceOnly,
+  rim,
+  wear,
+  shiny,
 }: {
+  /** Normal and Realistic only: a pose of its own, facing right, legs moving, just the face, light from one side */
+  pose?: PoseName;
+  flip?: boolean;
+  walking?: boolean;
+  face?: boolean;
+  rim?: Rim;
+  /** clothes; by default what this cat is wearing at home (null = nothing) */
+  wear?: Outfit | null;
+  /** sparkling clean */
+  shiny?: boolean;
   /** draw a one-off look (Story Mode NPCs) instead of a cat from CATS */
   lookOverride?: CatLook;
   /** name used in the accessibility label with lookOverride */
@@ -896,8 +930,12 @@ export function Mascot({
   const raw = useId().replace(/[^a-zA-Z0-9]/g, '');
   const face: Face = { mood, blink, chewOpen, look, yawn, clip: `head${raw}` };
   const v = useAppear(380);
-  const { state } = useApp();
+  const { state, colors } = useApp();
   const c = cat ? catById(cat) : currentCat(state);
+  const lk = lookOverride ?? c.look;
+  // MengV1 and Octocat are old friends: they keep their own drawing in every look
+  const skin = lk.retro || lk.octo ? undefined : colors.skin;
+  const outfit = wear !== undefined ? wear : lookOverride ? null : state.pet.wear?.[c.id] ?? null;
 
   return (
     <LookCtx.Provider value={lookOverride ?? c.look}>
@@ -908,15 +946,36 @@ export function Mascot({
         accessibilityRole={tapToMeow ? 'imagebutton' : 'image'}
         accessibilityLabel={tapToMeow ? `${lookOverride ? name ?? 'A cat' : c.name} the cat. Tap to say hi.` : `${lookOverride ? name ?? 'A cat' : c.name} the cat`}
       >
-        {alive ? (
-          <AliveCat size={size} face={face} />
+        {skin ? (
+          <CatPicture
+            look={lk}
+            g={skin.look}
+            mood={mood}
+            size={size}
+            pose={pose}
+            flip={flip}
+            walking={walking}
+            blink={blink}
+            chewOpen={chewOpen}
+            yawn={yawn}
+            gaze={look}
+            wear={outfit}
+            rim={rim}
+            alive={alive}
+            face={faceOnly ?? size < 78}
+            shiny={shiny}
+          />
+        ) : alive ? (
+          <AliveCat size={size} face={face} wear={outfit} />
         ) : (
           <Svg width={size} height={size} viewBox="0 0 200 200">
             <Tail />
             <Body />
+            {outfit ? <ClassicWear look={lk} what={outfit} /> : null}
             <EarLeft />
             <EarRight />
             <Head {...face} />
+            {outfit ? <ClassicWear look={lk} what={outfit} front /> : null}
             {paws ? <Paws mood={mood} /> : null}
             <Extras mood={mood} />
           </Svg>
@@ -940,6 +999,7 @@ export function MascotSays({
   children: React.ReactNode;
 }) {
   const { colors } = useApp();
+  const room = useContext(RoomContext);
   return (
     <View style={{ alignItems: 'center', gap: 0 }}>
       <Mascot mood={mood} size={size} alive={alive} />
@@ -966,7 +1026,7 @@ export function MascotSays({
           gap: space.sm,
         }}
       >
-        {children}
+        <RoomContext.Provider value={room - 44}>{children}</RoomContext.Provider>
       </View>
     </View>
   );

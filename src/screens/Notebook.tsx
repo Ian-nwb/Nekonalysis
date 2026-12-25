@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
-import { ScenePlayer } from '../components/story';
+import { StoryReader } from '../components/story';
 import { BigButton, Card, Kicker, ListenButton, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
 import { scenePages } from '../content/storyScenes';
 import { CHAPTERS, CLUES, Chapter, DISTRICTS, LOCATIONS, placesIn } from '../content/storyWorld';
@@ -23,18 +23,18 @@ export function NotebookScreen({ go }: { go: Go }) {
     const cur = scenes[reading.at];
     const last = reading.at >= scenes.length - 1;
     return (
-      <Screen key={cur.scene}>
-        <TopBar onBack={() => setReading(null)} backLabel="Notebook" />
-        <Kicker icon="book">{reading.chapter.day}, part {reading.at + 1} of {scenes.length}</Kicker>
-        <ScenePlayer
-          title={sceneTitle(cur.scene, cur.place)}
-          pages={scenePages(cur.scene, state)}
-          place={cur.place}
-          night={cur.scene.startsWith('night-')}
-          doneLabel={last ? 'Back to the notebook' : 'Keep reading'}
-          onDone={() => setReading(last ? null : { ...reading, at: reading.at + 1 })}
-        />
-      </Screen>
+      <StoryReader
+        key={cur.scene}
+        onBack={() => setReading(null)}
+        backLabel="Notebook"
+        kicker={`${reading.chapter.day}, part ${reading.at + 1} of ${scenes.length}`}
+        title={sceneTitle(cur.scene, cur.place)}
+        pages={scenePages(cur.scene, state)}
+        place={cur.place}
+        night={cur.scene.startsWith('night-')}
+        doneLabel={last ? 'Back to the notebook' : 'Keep reading'}
+        onDone={() => setReading(last ? null : { ...reading, at: reading.at + 1 })}
+      />
     );
   }
 

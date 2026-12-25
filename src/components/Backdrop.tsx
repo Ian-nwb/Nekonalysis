@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useId, useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { PlaceScene } from '../art/Places';
 import type { LocationId } from '../content/storyWorld';
+import { useApp } from '../state';
 import { radii } from '../theme';
 
-// A still picture of each Story Mode place, drawn behind the cats (battles, scenes, the place card).
+// Classic look: a still picture of each Story Mode place, drawn behind the cats (battles, scenes, the place card).
+// Normal and Realistic are drawn in src/art/Places.tsx.
 // Nothing moves. Colors are mid-tones so every cat's outline stays clear on top.
 
 const VB_W = 400;
@@ -449,6 +452,20 @@ const SCENES: Record<LocationId, Scene> = {
 /** `night`: the same place after dark, with a moon and a few stars. */
 export function PlaceBackdrop({ id, height, night, children }: { id: LocationId; height: number; night?: boolean; children?: React.ReactNode }) {
   const sc = SCENES[id];
+  const { skin, border } = useApp().colors;
+  const uid = 'b' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const [w, setW] = useState(0);
+  if (skin)
+    return (
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height, borderRadius: 30, borderWidth: 2.5, borderColor: border, overflow: 'hidden', justifyContent: 'flex-end' }}>
+        {w ? (
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
+            <PlaceScene id={id} g={skin.look} uid={uid} night={night} width={w} height={height} />
+          </View>
+        ) : null}
+        {children}
+      </View>
+    );
   return (
     <View style={{ height, borderRadius: radii.card, overflow: 'hidden', justifyContent: 'flex-end' }}>
       <Svg

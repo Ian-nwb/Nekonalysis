@@ -3,14 +3,14 @@ import { Animated, Easing, Pressable, ScrollViewInstance, View } from 'react-nat
 import Svg, { Path as SvgPath } from 'react-native-svg';
 import { Icon, IconName } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
-import { BigButton, Card, Kicker, ProgressBar, Screen, Txt } from '../components/ui';
+import { BigButton, Card, Kicker, ProgressBar, Screen, Txt, usePageRoom } from '../components/ui';
 import { lessonsInStage, STAGES } from '../content';
 import { Lesson } from '../content/types';
 import { accuracy, bonusLessons, canStartNew, nextLesson, ReviewItem, sheetOpen, shuffle, stageBeaten } from '../engine';
 import { useReducedMotion } from '../motion';
 import { Go } from '../nav';
 import { useApp } from '../state';
-import { space } from '../theme';
+import { fade, space } from '../theme';
 
 // A winding, game-style trail. Offsets stay small so the whole path fits one
 // comfortable column (no sideways panning when zoomed in).
@@ -62,6 +62,7 @@ function Pulse({ size, color }: { size: number; color: string }) {
 
 export function PathScreen({ go }: { go: Go }) {
   const { state, colors } = useApp();
+  const room = usePageRoom();
   const reduced = useReducedMotion();
   const next = nextLesson(state);
   const canNew = canStartNew(state);
@@ -180,15 +181,26 @@ export function PathScreen({ go }: { go: Go }) {
             }
           }
           const selected = sel === n.key;
+          // the drawn looks: round candy buttons with a thick edge; what is still locked lies flat
+          const skin = colors.skin;
+          const done = fill === colors.brand;
+          const h = Math.round(size * (n.kind === 'chest' ? 0.9 : 0.92));
+          const drawn = skin
+            ? done
+              ? { ...fade(skin.button), borderWidth: 0, boxShadow: `0px 7px 0px 0px ${skin.buttonEdge}` }
+              : playable || isCurrent
+                ? { ...fade(skin.hero), borderWidth: isCurrent ? 5 : 3.5, borderColor: skin.heroLine, boxShadow: `0px 7px 0px 0px ${skin.edge}` }
+                : { ...fade([skin.track, skin.track]), borderWidth: 2.5, borderColor: colors.border }
+            : null;
           return (
             <View key={n.key} style={{ width: '100%', alignItems: 'center' }}>
               {i > 0 && w > 0 ? (
-                <Svg width={w} height={34} style={{ marginVertical: 2 }}>
+                <Svg width={w} height={34} style={{ marginTop: skin ? 6 : 2, marginBottom: 2 }}>
                   <SvgPath
                     d={`M${w / 2 + px} 0 C ${w / 2 + px} 17, ${w / 2 + x} 17, ${w / 2 + x} 34`}
-                    stroke={colors.border}
-                    strokeWidth={6}
-                    strokeDasharray="1 12"
+                    stroke={skin && done ? skin.fill[0] : colors.border}
+                    strokeWidth={skin ? 8 : 6}
+                    strokeDasharray={skin ? '1 14' : '1 12'}
                     strokeLinecap="round"
                     fill="none"
                   />
@@ -197,8 +209,8 @@ export function PathScreen({ go }: { go: Go }) {
               <View style={{ alignItems: 'center', transform: [{ translateX: x }] }} ref={isCurrent ? currentRef : undefined}>
                 {isCurrent ? (
                   <View style={{ alignItems: 'center', marginBottom: 4 }}>
-                    <Mascot mood={status === 'Unlocks tomorrow' ? 'sleep' : 'wave'} size={80} />
-                    <View style={{ backgroundColor: colors.brand, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 4 }}>
+                    <Mascot mood={status === 'Unlocks tomorrow' ? 'sleep' : 'wave'} size={skin ? 104 : 80} />
+                    <View style={{ backgroundColor: colors.brand, borderRadius: skin ? 18 : 14, paddingHorizontal: skin ? 18 : 14, paddingVertical: 4 }}>
                       <Txt v="small" bold color={colors.onBrand}>{status === 'Unlocks tomorrow' ? 'Tomorrow' : 'Start'}</Txt>
                     </View>
                   </View>
@@ -211,7 +223,7 @@ export function PathScreen({ go }: { go: Go }) {
                 >
                   {isCurrent && playable ? <Pulse size={size} color={colors.accent} /> : null}
                   <View
-                    style={{
+                    style={drawn ? { width: size, height: h, borderRadius: n.kind === 'chest' ? 26 : size / 2, alignItems: 'center', justifyContent: 'center', marginBottom: size - h, ...drawn } : {
                       width: size,
                       height: size,
                       borderRadius: n.kind === 'chest' ? 22 : size / 2,
@@ -310,25 +322,26 @@ export function PathScreen({ go }: { go: Go }) {
                       borderColor: colors.brand,
                       alignItems: 'center',
                       justifyContent: 'center',
+                      ...(colors.skin ? { borderRadius: 24, ...(beaten ? fade(colors.skin.button) : fade([colors.skin.track, colors.skin.track])), borderWidth: beaten ? 0 : 2.5 } : null),
                     }}
                   >
                     {beaten ? <Icon name="trophy" size={28} color={colors.onBrand} /> : <Txt v="h2" center>{st.n}</Txt>}
                   </View>
                   <View style={{ flexShrink: 1 }}>
                     <Txt v="small" bold color={colors.accent}>STAGE {st.n}</Txt>
-                    <Txt v="h2">{st.title}</Txt>
+                    <Txt v="h2" fit={room - 58 - 56 - space.sm}>{st.title}</Txt>
                   </View>
                 </View>
                 <Txt v="small" color={colors.textMuted}>{st.blurb}</Txt>
                 {fresh ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Icon name="sparkle" size={20} color={colors.accent} />
-                    <Txt v="small" bold color={colors.accent}>{fresh} new {fresh === 1 ? 'lesson' : 'lessons'} to play</Txt>
+                    <Txt v="small" bold color={colors.accent} style={{ flexShrink: 1 }}>{fresh} new {fresh === 1 ? 'lesson' : 'lessons'} to play</Txt>
                   </View>
                 ) : null}
                 <ProgressBar value={lessons.length ? done / lessons.length : 0} height={12} label={`${st.title} progress`} />
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Txt v="small" bold color={colors.accent}>
+                  <Txt v="small" bold color={colors.accent} style={{ flexShrink: 1 }}>
                     {done} of {lessons.length} done. {isOpen ? 'Hide path' : 'Show path'}
                   </Txt>
                   <Icon name={isOpen ? 'up' : 'down'} size={20} color={colors.accent} />

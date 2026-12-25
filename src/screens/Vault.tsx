@@ -3,7 +3,7 @@ import * as Sharing from 'expo-sharing';
 import React from 'react';
 import { View } from 'react-native';
 import { MascotSays } from '../components/Mascot';
-import { BigButton, Card, Kicker, ListenButton, Screen, TopBar, Txt } from '../components/ui';
+import { BigButton, Card, Kicker, ListenButton, Screen, TopBar, Txt, usePageRoom } from '../components/ui';
 import { SHEETS } from '../content/cheatsheets';
 import { bossOf, sheetOpen } from '../engine';
 import { Go } from '../nav';
@@ -42,6 +42,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 export function SheetScreen({ stage, go }: { stage: number; go: Go }) {
   const { colors } = useApp();
+  const room = usePageRoom();
   const sh = SHEETS.find((s) => s.stage === stage)!;
   const speech = `${sh.title} cheat sheet. ` + sh.sections.map((s) => `${s.heading}. ${s.lines.join('. ')}`).join('. ');
 
@@ -76,7 +77,7 @@ export function SheetScreen({ stage, go }: { stage: number; go: Go }) {
           {s.lines.map((l) => (
             <View key={l} style={{ flexDirection: 'row', gap: 10 }}>
               <Txt bold color={colors.accent}>•</Txt>
-              <Txt style={{ flexShrink: 1 }}>{l}</Txt>
+              <Txt style={{ flexShrink: 1 }} fit={room - 74}>{l}</Txt>
             </View>
           ))}
         </Card>

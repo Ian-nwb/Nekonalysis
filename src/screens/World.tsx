@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { LayoutChangeEvent, Pressable, View } from 'react-native';
-import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
+import { Circle, G, Path, Rect } from 'react-native-svg';
+import { MapArt, MapDeco, MapRange, MapStop, Tall } from '../art/MapArt';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { PartySheet, PawStars, StoryCat } from '../components/story';
-import { BigButton, Card, Kicker, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
+import { BigButton, Card, Kicker, ProgressBar, realScale, Screen, TopBar, Txt } from '../components/ui';
 import { catById } from '../cats';
 import { CHAPTERS, DISTRICTS, District, LOCATIONS, Location, chapterOf, rescueOf } from '../content/storyWorld';
 import { playScene } from '../music';
 import { Go } from '../nav';
 import { useApp } from '../state';
 import { RESCUE_TOTAL, cluesFound, loc, locationOpen, lockReason, nextStop, partyOf, rescuedCount, story } from '../storyMode';
-import { radii, space } from '../theme';
+import { edge, fade, radii, space } from '../theme';
 
 // The map's own colors (mid-tones, like the place pictures, so they work in both themes).
 const MAP = {
@@ -40,6 +41,7 @@ type Box = { y: number; h: number };
 /** Story Mode world: a drawn map of Metro Manila with the road from stop to stop, or the same places as a list. */
 export function WorldScreen({ go }: { go: Go }) {
   const { state, setState, colors } = useApp();
+  const skin = colors.skin;
   const [party, setParty] = useState(false);
   const [W, setW] = useState(0);
   const [H, setH] = useState(0);
@@ -131,9 +133,10 @@ export function WorldScreen({ go }: { go: Go }) {
           alignItems: 'center',
           justifyContent: 'center',
           overflow: 'hidden',
+          ...(skin ? { borderWidth: 4, borderColor: current ? '#FF7BA6' : '#FFFFFF', backgroundColor: !open ? '#8E7CB8' : current ? '#FFE3EF' : skin.dark ? '#7E5FC0' : '#E9D3FB' } : null),
         }}
       >
-        {face(l, PIN - 8, open, st.cleared)}
+        {skin && !open ? <Icon name="lock" size={28} color="#FFFFFF" /> : face(l, PIN - 8, open, st.cleared)}
       </View>
     );
     const tag = (
@@ -148,9 +151,10 @@ export function WorldScreen({ go }: { go: Go }) {
           paddingHorizontal: space.sm,
           paddingVertical: 6,
           gap: 2,
+          ...(skin ? { ...fade(current ? skin.hero : skin.card), ...edge(skin.edge, 4), borderRadius: 22, borderWidth: current ? 3 : 2, borderColor: current ? skin.heroLine : colors.border, paddingHorizontal: 14, paddingVertical: 8 } : null),
         }}
       >
-        <Txt bold>{l.name}</Txt>
+        <Txt bold fit={Math.min((W - pad * 2) * 0.66, W - pad * 2 - PIN - space.sm) - 34}>{l.name}</Txt>
         <Txt v="small" color={current ? colors.accent : colors.textMuted}>{label}</Txt>
         {st.cleared ? <PawStars n={st.best} /> : null}
       </View>
@@ -179,7 +183,7 @@ export function WorldScreen({ go }: { go: Go }) {
   };
   const districtRow = (d: District) => (
     <View key={`d-${d}`} onLayout={measure(`d-${d}`)} style={{ alignItems: 'center', paddingTop: space.md, paddingBottom: 2 }} accessible accessibilityRole="header" accessibilityLabel={`${chapterOf(d).day}: ${DISTRICTS[d]}`}>
-      <View style={{ backgroundColor: '#1B1420D9', borderRadius: radii.chip, paddingHorizontal: 14, paddingVertical: 6, flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+      <View style={{ backgroundColor: skin ? '#3A2870' : '#1B1420D9', borderRadius: skin ? 22 : radii.chip, borderWidth: skin ? 3 : 0, borderColor: '#FFFFFF', paddingHorizontal: skin ? 18 : 14, paddingVertical: skin ? 8 : 6, flexDirection: 'row', gap: 6, alignItems: 'center' }}>
         <Icon name="map" size={20} color="#FFF6FB" />
         <Txt bold color="#FFF6FB" style={{ flexShrink: 1 }}>{chapterOf(d).day}: {DISTRICTS[d]}</Txt>
       </View>
@@ -193,6 +197,13 @@ export function WorldScreen({ go }: { go: Go }) {
     const tops = districts.map((d) => boxes[`d-${d}`]?.y);
     if (tops.some((t) => t === undefined)) return null;
     const ranges = districts.map((d, k) => ({ d, y0: k === 0 ? 0 : (tops[k] as number), y1: k + 1 < districts.length ? (tops[k + 1] as number) : H }));
+    if (skin) {
+      const lands: MapRange[] = ranges.map((r) => ({ ...r, bay: BAY[r.d] }));
+      const all = LOCATIONS.map((l, i) => ({ x: pinX(i), y: pinY(l.id), cleared: loc(state, l.id).cleared }));
+      if (all.some((p) => p.y === undefined)) return null;
+      const decos: MapDeco[] = LOCATIONS.map((l, i) => ({ i, kind: DECOR[l.district] === 'boats' && left(i) ? 'houses' : DECOR[l.district], x: left(i) ? W - pad - 38 : Math.max(BAY[l.district] * W + (DECOR[l.district] === 'boats' ? -44 : 34), pad + 30), y: all[i].y as number }));
+      return <MapArt g={skin.look} W={W} H={H} ranges={lands} stops={all as MapStop[]} decos={decos} river={ranges.find((r) => r.d === 'ortigas')?.y0} />;
+    }
 
     // the bay: a wavy coastline on the left, wider where the road runs by the water
     const pts = ranges.flatMap((r) => [
@@ -267,7 +278,7 @@ export function WorldScreen({ go }: { go: Go }) {
     });
 
     return (
-      <Svg width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Tall w={W} h={H}>
         {ranges.map((r, k) => (
           <Rect key={r.d} x={0} y={r.y0} width={W} height={r.y1 - r.y0} fill={k % 2 ? MAP.landAlt : MAP.land} />
         ))}
@@ -282,7 +293,7 @@ export function WorldScreen({ go }: { go: Go }) {
         <Path d={road} stroke={MAP.road} strokeWidth={12} fill="none" strokeLinecap="round" />
         <Path d={road} stroke={MAP.roadEdge} strokeWidth={2} strokeDasharray="8 10" fill="none" />
         {done ? <Path d={done} stroke={colors.brand} strokeWidth={8} fill="none" strokeLinecap="round" /> : null}
-      </Svg>
+      </Tall>
     );
   };
 
@@ -292,7 +303,7 @@ export function WorldScreen({ go }: { go: Go }) {
         setW(e.nativeEvent.layout.width);
         setH(e.nativeEvent.layout.height);
       }}
-      style={{ borderRadius: radii.hero, overflow: 'hidden', backgroundColor: MAP.land, paddingBottom: space.md }}
+      style={{ borderRadius: radii.hero, overflow: 'hidden', backgroundColor: MAP.land, paddingBottom: space.md, ...(skin ? { borderRadius: 36, borderWidth: 3, borderColor: colors.border } : null) }}
     >
       {drawing()}
       {rows.map((r) => (r.kind === 'district' ? districtRow(r.d) : stop(r.l, r.i)))}
@@ -304,7 +315,7 @@ export function WorldScreen({ go }: { go: Go }) {
       <TopBar onBack={() => go({ name: 'home' })} />
       <Kicker icon="map">Story Mode</Kicker>
       <Txt v="h1">The Great Cat Rescue</Txt>
-      <ProgressBar value={count / RESCUE_TOTAL} label="Rescue progress" />
+      <ProgressBar cat value={count / RESCUE_TOTAL} label="Rescue progress" />
       <Txt center bold>{count} of {RESCUE_TOTAL} cats rescued</Txt>
       {story(state).rewritten ? (
         <Card tone="hero" style={{ gap: space.sm }}>
@@ -350,8 +361,8 @@ export function WorldScreen({ go }: { go: Go }) {
       )}
       <BigButton label="Meet the cats" sub="Every cat's story" icon="paw" onPress={() => go({ name: 'cats' })} />
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-        <BigButton label="Map" icon="map" variant={view === 'map' ? 'primary' : 'secondary'} onPress={() => setView('map')} style={{ flexGrow: 1, flexBasis: 140 }} a11y={`Map view${view === 'map' ? ', selected' : ''}`} />
-        <BigButton label="List" icon="text" variant={view === 'list' ? 'primary' : 'secondary'} onPress={() => setView('list')} style={{ flexGrow: 1, flexBasis: 140 }} a11y={`List view${view === 'list' ? ', selected' : ''}`} />
+        <BigButton label="Map" icon="map" variant={view === 'map' ? 'primary' : 'secondary'} onPress={() => setView('map')} style={{ flexGrow: 1, flexBasis: 140 * realScale(state.settings.textScale) }} a11y={`Map view${view === 'map' ? ', selected' : ''}`} />
+        <BigButton label="List" icon="text" variant={view === 'list' ? 'primary' : 'secondary'} onPress={() => setView('list')} style={{ flexGrow: 1, flexBasis: 140 * realScale(state.settings.textScale) }} a11y={`List view${view === 'list' ? ', selected' : ''}`} />
       </View>
       {view === 'list' ? LOCATIONS.map(card) : map()}
       <PartySheet visible={party} onClose={() => setParty(false)} party={members} />

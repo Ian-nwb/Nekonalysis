@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
-import { ScenePlayer } from '../components/story';
+import { StoryReader } from '../components/story';
 import { TALES } from '../content/catTales';
-import { BigButton, Card, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
+import { BigButton, Card, ProgressBar, realScale, Screen, TopBar, Txt } from '../components/ui';
 import { CATS, CatId, catById, currentCat, isUnlocked } from '../cats';
 import { buzz } from '../haptics';
 import { Go } from '../nav';
@@ -29,25 +29,40 @@ export function CatsScreen({ go }: { go: Go }) {
   );
 }
 
+/** The page opens right away: the cats further down are drawn a moment later, one after the other. */
+function Later({ i, size, children }: { i: number; size: number; children: React.ReactNode }) {
+  const [on, setOn] = useState(i <= 0);
+  useEffect(() => {
+    if (i <= 0) return;
+    const t = setTimeout(() => setOn(true), 150 + i * 45);
+    return () => clearTimeout(t);
+  }, [i]);
+  return on ? <>{children}</> : <View style={{ width: size, height: size }} />;
+}
+
 /** Character select: every cat's face; tap one to read their story. Secret cats stay hidden until found. */
 function CastGrid({ onPick }: { onPick: (id: CatId) => void }) {
   const { state, colors } = useApp();
   const cast = CATS.filter((c) => !c.secret || isUnlocked(state, c));
+  // three in a row on most phones; wider when the words are bigger, so the names never touch
+  const cell = Math.round((colors.skin ? 100 : 104) + Math.max(0, realScale(state.settings.textScale) - 1) * 44);
   return (
     <Card style={{ gap: space.sm }}>
       <Txt v="h2">Meet the cats</Txt>
       <Txt color={colors.textMuted}>Tap a cat to read their story.</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm }}>
-        {cast.map((c) => (
+        {cast.map((c, i) => (
           <Pressable
             key={c.id}
             onPress={() => onPick(c.id)}
             accessibilityRole="button"
             accessibilityLabel={`${c.name}. Read ${c.name}'s story`}
-            style={({ pressed }) => ({ width: 104, minHeight: 120, alignItems: 'center', borderRadius: 16, padding: 4, backgroundColor: pressed ? colors.surfaceHi : 'transparent' })}
+            style={({ pressed }) => ({ width: cell, minHeight: 120, alignItems: 'center', borderRadius: 16, paddingVertical: 4, backgroundColor: pressed ? colors.surfaceHi : 'transparent' })}
           >
             <View style={{ opacity: isUnlocked(state, c) ? 1 : 0.6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Mascot cat={c.id} mood="happy" size={84} tapToMeow={false} paws={false} />
+              <Later i={i - 11} size={84}>
+                <Mascot cat={c.id} mood="happy" size={84} tapToMeow={false} paws={false} />
+              </Later>
             </View>
             <Txt v="small" bold center>{c.name}</Txt>
           </Pressable>
@@ -69,10 +84,18 @@ export function CatBioScreen({ id, go }: { id: string; go: Go }) {
   const after = isCleared(state, 'ian') ? tale?.after ?? [] : [];
   if (reading && tale) {
     return (
-      <Screen key="read">
-        <TopBar onBack={() => setReading(false)} backLabel={c.name} />
-        <ScenePlayer title={tale.title} pages={[...tale.pages, ...after]} doneLabel={`Back to ${c.name}`} onDone={() => setReading(false)} />
-      </Screen>
+      <StoryReader
+        key="read"
+        onBack={() => setReading(false)}
+        backLabel={c.name}
+        kicker=""
+        title={tale.title}
+        pages={[...tale.pages, ...after]}
+        place={place?.id ?? 'trisha'}
+        classicPlace={false}
+        doneLabel={`Back to ${c.name}`}
+        onDone={() => setReading(false)}
+      />
     );
   }
   return (
@@ -116,7 +139,7 @@ export function CatPicker({ onChosen, onRead }: { onChosen?: () => void; onRead?
       <Txt color={colors.textMuted}>
         Pick who keeps you company. New friends join as you learn. {open} of {CATS.length} unlocked.
       </Txt>
-      {CATS.map((c) => {
+      {CATS.map((c, i) => {
         const unlocked = isUnlocked(state, c);
         const on = c.id === chosen;
         const [have, need] = c.unlock ? c.unlock.progress(state) : [1, 1];
@@ -128,7 +151,9 @@ export function CatPicker({ onChosen, onRead }: { onChosen?: () => void; onRead?
                   <Icon name="help" size={90} color={colors.textMuted} />
                 </View>
               ) : (
-                <Mascot cat={c.id} mood={on ? 'wave' : unlocked ? 'happy' : 'sleep'} size={150} tapToMeow={unlocked} />
+                <Later i={i - 1} size={150}>
+                  <Mascot cat={c.id} mood={on ? 'wave' : unlocked ? 'happy' : 'sleep'} size={150} tapToMeow={unlocked} />
+                </Later>
               )}
             </View>
             <Txt v="h2" center>{c.secret && !unlocked ? 'A secret cat' : c.name}</Txt>
@@ -136,7 +161,7 @@ export function CatPicker({ onChosen, onRead }: { onChosen?: () => void; onRead?
             {on ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Icon name="check" size={26} color={colors.accent} />
-                <Txt bold color={colors.accent}>Keeping you company</Txt>
+                <Txt bold color={colors.accent} style={{ flexShrink: 1 }}>Keeping you company</Txt>
               </View>
             ) : unlocked ? (
               <BigButton label={`Choose ${c.name}`} icon="paw" variant="primary" onPress={() => choose(c.id)} />
@@ -144,7 +169,7 @@ export function CatPicker({ onChosen, onRead }: { onChosen?: () => void; onRead?
               <View style={{ alignSelf: 'stretch', gap: 6 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
                   <Icon name="lock" size={24} color={colors.textMuted} />
-                  <Txt bold>{c.secret ? 'Secret' : c.unlock!.label}</Txt>
+                  <Txt bold style={{ flexShrink: 1 }}>{c.secret ? 'Secret' : c.unlock!.label}</Txt>
                 </View>
                 <ProgressBar value={Math.min(1, have / need)} height={12} label={`${c.name} unlock progress`} />
                 <Txt v="small" center color={colors.textMuted}>

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { PlaceBackdrop } from '../components/Backdrop';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
-import { PawStars, ScenePlayer, StoryCat } from '../components/story';
+import { PawStars, StoryCat, StoryReader } from '../components/story';
 import { BigButton, Card, Kicker, Screen, TopBar, Txt } from '../components/ui';
 import { catById } from '../cats';
 import { SceneId, scenePages } from '../content/storyScenes';
@@ -47,22 +47,22 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
   if (queue.length) {
     const sid = queue[0];
     return (
-      <Screen key={sid}>
-        <TopBar onBack={() => go({ name: 'world' })} backLabel="Map" />
-        <Kicker icon="book">{sid === 'reveal' ? 'The Great Cat Rescue' : place.name}</Kicker>
-        <ScenePlayer
-          title={sceneTitle(sid, id)}
-          pages={scenePages(sid, state)}
-          place={sid === 'reveal' ? LAST_CITY : id}
-          night={sid.startsWith('night-')}
-          doneLabel={queue.length > 1 ? 'Continue' : sid === introScene(id) ? 'To battle' : 'Done'}
-          onDone={() => {
-            seen(sid);
-            if (queue.length === 1 && sid === introScene(id)) return go({ name: 'battle', id });
-            setQueue(queue.slice(1));
-          }}
-        />
-      </Screen>
+      <StoryReader
+        key={sid}
+        onBack={() => go({ name: 'world' })}
+        backLabel="Map"
+        kicker={sid === 'reveal' ? 'The Great Cat Rescue' : place.name}
+        title={sceneTitle(sid, id)}
+        pages={scenePages(sid, state)}
+        place={sid === 'reveal' ? LAST_CITY : id}
+        night={sid.startsWith('night-')}
+        doneLabel={queue.length > 1 ? 'Continue' : sid === introScene(id) ? 'To battle' : 'Done'}
+        onDone={() => {
+          seen(sid);
+          if (queue.length === 1 && sid === introScene(id)) return go({ name: 'battle', id });
+          setQueue(queue.slice(1));
+        }}
+      />
     );
   }
 
@@ -76,7 +76,7 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
       <TopBar onBack={() => go({ name: 'world' })} backLabel="Map" />
       <Kicker icon="map">Story Mode</Kicker>
       <Txt v="h1">{place.name}</Txt>
-      <PlaceBackdrop id={id} height={230}>
+      <PlaceBackdrop id={id} height={colors.skin ? 280 : 230}>
         <View style={{ alignItems: 'center', paddingBottom: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {face}
         </View>

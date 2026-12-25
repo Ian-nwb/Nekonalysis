@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Icon, IconName } from '../components/Icon';
 import { Mascot, MascotSays, MASCOT_NAME, Mood } from '../components/Mascot';
+import { LookPicker } from '../components/LookPicker';
 import { ChoiceQuestion } from '../components/questions';
 import { BigButton, Card, ListenButton, ProgressBar, Screen, Txt } from '../components/ui';
 import { STAGES } from '../content';
@@ -20,7 +21,7 @@ const TOUR: { icon: IconName; title: string; text: string }[] = [
   { icon: 'star', title: 'Game arcade', text: 'Matching, sorting, bug hunts and chart games, made from lessons you have finished. Find it on Home.' },
   { icon: 'sheet', title: 'Real formulas', text: 'In spreadsheet lessons you type real formulas. Tap the buttons to build them, then press Check formula.' },
   { icon: 'map', title: 'Story Mode', text: "Want a break from lessons? Tap Story Mode on Home. Help me free every cat in Metro Manila before Sunday, fix Chubbs' bad data with quick questions, and find out why he does it. Three hearts, no timers, and nothing is ever lost." },
-  { icon: 'fish', title: "Meng's corner", text: 'Every lesson earns treats. Share snacks and toys with me in Meng\'s corner. Tap me anytime to say hi!' },
+  { icon: 'fish', title: "Meng's home", text: 'Every lesson earns treats. Spend them in my home: snacks, toys, hats, even new walls. Play games with me, teach me tricks, or give me a bath. I like baths. Do not tell anyone.' },
   { icon: 'music', title: 'Study music', text: 'Cozy original tunes play softly while you learn. Pick a track or turn it off in Me → Music.' },
   { icon: 'speaker', title: 'Listen anytime', text: 'Tap Listen on any screen and I\'ll read it to you. Charts too!' },
 ];
@@ -30,10 +31,10 @@ export function OnboardingScreen({ first = false, onDone }: { first?: boolean; o
   const [page, setPage] = useState(0);
   const [answered, setAnswered] = useState(false);
 
-  // intro, journey, try-it, reward, tour..., [text size, reminder], finale
+  // intro, journey, try-it, reward, tour..., [text size, look, reminder], finale
   const tourStart = 4;
   const setupStart = tourStart + TOUR.length;
-  const finale = first ? setupStart + 2 : setupStart;
+  const finale = first ? setupStart + 3 : setupStart;
   const total = finale + 1;
   const next = () => setPage((p) => p + 1);
 
@@ -112,11 +113,11 @@ export function OnboardingScreen({ first = false, onDone }: { first?: boolean; o
         <Txt v="h1">That's it!</Txt>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <Icon name="sparkle" size={30} color={colors.brand} />
-          <Txt bold>Every right answer earns XP.</Txt>
+          <Txt bold style={{ flexShrink: 1 }}>Every right answer earns XP.</Txt>
         </View>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <Icon name="flame" size={30} color={colors.brand} />
-          <Txt bold>Every day you learn grows your streak.</Txt>
+          <Txt bold style={{ flexShrink: 1 }}>Every day you learn grows your streak.</Txt>
         </View>
         <Txt>Now let me show you around.</Txt>
       </>,
@@ -155,6 +156,17 @@ export function OnboardingScreen({ first = false, onDone }: { first?: boolean; o
   }
   if (first && page === setupStart + 1) {
     return (
+      <Screen key="look">
+        <ProgressBar value={page / (total - 1)} label="Setup progress" height={10} />
+        <Txt v="h1">Pick a look</Txt>
+        <Txt>Which one do you like best? You can switch any time in Me, under Graphics.</Txt>
+        <LookPicker />
+        <BigButton label="Next" icon="next" variant="primary" onPress={next} />
+      </Screen>
+    );
+  }
+  if (first && page === setupStart + 2) {
+    return (
       <Screen key="time">
         <ProgressBar value={page / (total - 1)} label="Setup progress" height={10} />
         <Txt v="h1">Pick your time</Txt>
@@ -181,7 +193,7 @@ export function OnboardingScreen({ first = false, onDone }: { first?: boolean; o
       variant="primary"
       onPress={() => {
         if (first) {
-          setState((s) => ({ ...s, onboarded: true }));
+          setState((s) => ({ ...s, onboarded: true, pickedLook: true }));
         }
         onDone();
       }}

@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { Step } from '../content/types';
 import { shuffle } from '../engine';
 import { buzz } from '../haptics';
 import { playSfx } from '../sfx';
 import { useApp } from '../state';
-import { maxWidth, space, type } from '../theme';
+import { space, type } from '../theme';
 import { Chip } from './sql';
-import { BigButton, BtnState, Card, Feedback, Kicker, ListenButton, Txt, useAutoRead } from './ui';
+import { BigButton, BtnState, Card, Feedback, fmtVal, Kicker, ListenButton, realScale, Txt, useAutoRead, usePageRoom, wordWidth } from './ui';
 
 type Answered = (ok: boolean) => void;
 
@@ -112,13 +112,13 @@ export function MatchStep({ step, onAnswer, onContinue }: { step: Extract<Step, 
  * so words never break in the middle. `inset` = extra horizontal padding around the pair (e.g. a card).
  */
 function useSideBySide(labels: string[], inset = 0) {
-  const { state } = useApp();
-  const { width, fontScale } = useWindowDimensions();
-  const content = Math.min(width - 40, maxWidth) - inset; // Screen padding is 20 on each side
-  const col = (content - space.sm) / 2 - 36 - 6 - 40; // button padding, border, room for the check icon
-  const font = type.body * (state.settings.textScale ?? 1) * fontScale;
-  const longest = Math.max(1, ...labels.flatMap((l) => l.split(/\s+/)).map((w) => w.length));
-  return longest * font * 0.64 <= col;
+  const { state, colors } = useApp();
+  const room = usePageRoom() - inset;
+  const scale = state.settings.textScale;
+  const icon = Math.round(26 * scale) + 12; // the check mark that comes with the answer
+  const col = (room - space.sm) / 2 - (colors.skin ? 48 : 44) - icon;
+  const longest = Math.max(1, ...labels.flatMap((l) => l.split(/\s+/)).map(wordWidth));
+  return longest * type.body * realScale(scale) <= col;
 }
 
 /** Build the answer from word tiles (with decoys). Tap a placed tile to send it back. */
@@ -225,6 +225,7 @@ export function SortStep({ step, onAnswer, onContinue }: { step: Extract<Step, {
   const order = useMemo(() => shuffle(step.items.map((_, i) => i)), [step.items]);
   const [pick, setPick] = useState<(number | null)[]>(() => step.items.map(() => null));
   const [checked, setChecked] = useState(false);
+  const pairs = useSideBySide(step.buckets, 2 * 22); // inside a card
   useAutoRead(`${step.prompt}. Groups: ${step.buckets.join(', ')}.`);
   const right = step.items.filter(([, b], i) => pick[i] === b).length;
   return (
@@ -243,7 +244,7 @@ export function SortStep({ step, onAnswer, onContinue }: { step: Extract<Step, {
                 <BigButton
                   key={name}
                   label={name}
-                  style={{ flexGrow: 1, flexBasis: 120 }}
+                  style={{ flexGrow: 1, flexBasis: pairs ? 120 : '100%' }}
                   disabled={checked}
                   state={checked ? (bi === b ? 'correct' : mine === bi ? 'wrong' : 'dim') : mine === bi ? 'selected' : 'normal'}
                   a11y={`${text}: ${name}${mine === bi ? ', selected' : ''}`}
@@ -297,7 +298,7 @@ export function SpotStep({ step, onAnswer, onContinue }: { step: Extract<Step, {
                 disabled={done}
                 state={done ? (isBug ? 'correct' : picked === i ? 'wrong' : 'dim') : 'normal'}
                 a11y={`Part ${i + 1}: ${t}`}
-                style={{ minWidth: size * 2 }}
+                style={{ minWidth: size * 2, maxWidth: '100%' }}
                 onPress={() => {
                   setPicked(i);
                   onAnswer(i === step.bug);
@@ -326,6 +327,7 @@ export function SpotStep({ step, onAnswer, onContinue }: { step: Extract<Step, {
 
 /** Odd one out: four tiles, one doesn't belong. */
 export function OddStep({ step, onAnswer, onContinue }: { step: Extract<Step, { kind: 'odd' }>; onAnswer: Answered; onContinue: () => void }) {
+  const pairs = useSideBySide(step.items); // or one per row, when a word wouldn't fit
   const order = useMemo(() => shuffle(step.items.map((_, i) => i)), [step.items]);
   const [picked, setPicked] = useState<number | null>(null);
   useAutoRead(`${step.prompt}. ${order.map((i) => step.items[i]).join(', ')}`);
@@ -339,7 +341,7 @@ export function OddStep({ step, onAnswer, onContinue }: { step: Extract<Step, { 
           <BigButton
             key={i}
             label={step.items[i]}
-            style={{ flexGrow: 1, flexBasis: 140, minHeight: 90 }}
+            style={{ flexGrow: 1, flexBasis: pairs ? 140 : '100%', minHeight: 90 }}
             disabled={picked !== null}
             state={picked === null ? 'normal' : i === step.answer ? 'correct' : picked === i ? 'wrong' : 'dim'}
             onPress={() => {
@@ -364,8 +366,8 @@ export function OddStep({ step, onAnswer, onContinue }: { step: Extract<Step, { 
 export function ChartPickStep({ step, onAnswer, onContinue }: { step: Extract<Step, { kind: 'chartpick' }>; onAnswer: Answered; onContinue: () => void }) {
   const { colors } = useApp();
   const [picked, setPicked] = useState<string | null>(null);
-  const max = Math.max(...step.data.map(([, v]) => v), 1);
-  const fmt = (v: number) => `${step.unit ?? ''}${v.toLocaleString()}`;
+  const max = Math.max(...step.data.map(([, v]) => Math.abs(v)), 1);
+  const fmt = (v: number) => fmtVal(v, step.unit);
   useAutoRead(`${step.prompt}. ${step.title}. ` + step.data.map(([k, v]) => `${k}: ${fmt(v)}`).join('. '));
   return (
     <View style={{ gap: space.md }}>
@@ -390,7 +392,8 @@ export function ChartPickStep({ step, onAnswer, onContinue }: { step: Extract<St
                   onAnswer(isAns);
                 }}
               />
-              <View style={{ height: 22, width: `${Math.max(4, (v / max) * 100)}%`, borderRadius: 8, backgroundColor: barColor }} />
+              {/* the bar is as long as the number is big; below zero it is hollow */}
+              <View style={{ height: 22, width: `${Math.max(4, (Math.abs(v) / max) * 100)}%`, borderRadius: 8, borderWidth: 4, borderColor: barColor, backgroundColor: v < 0 ? 'transparent' : barColor }} />
             </View>
           );
         })}

@@ -332,7 +332,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
   const meMood: Mood = answered === true ? 'cheer' : answered === false ? 'think' : 'happy';
   const oppMood: Mood = answered === true ? 'dizzy' : answered === false ? 'cheer' : opp.boss ? 'angry' : 'happy';
   const vs = (big = 120) => (
-    <PlaceBackdrop id={id} height={big + 70}>
+    <PlaceBackdrop id={id} height={big + (colors.skin ? 96 : 70)}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: space.xs, paddingBottom: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Mascot cat="meng" mood={meMood} size={big} tapToMeow={false} />
         <View style={{ backgroundColor: '#1B1420CC', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginBottom: big * 0.3 }}>

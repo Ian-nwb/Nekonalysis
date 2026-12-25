@@ -8,7 +8,7 @@ import { MascotSays } from './Mascot';
 import { BuildStep, ChartPickStep, MatchStep, OddStep, SortStep, SpotStep, TrueFalseStep } from './games';
 import { SheetStep } from './sheet';
 import { SqlStep } from './sql';
-import { BigButton, BtnState, Card, ExampleView, exampleSpeech, Feedback, ListenButton, Txt, useAutoRead } from './ui';
+import { BigButton, BtnState, Card, ExampleView, exampleSpeech, Feedback, ListenButton, Txt, useAutoRead, usePageRoom } from './ui';
 
 type Answered = (correct: boolean) => void;
 
@@ -83,6 +83,7 @@ function OrderQuestion({
   onContinue: () => void;
 }) {
   const { colors } = useApp();
+  const room = usePageRoom();
   const pool = useMemo(() => {
     let s = shuffle(items);
     if (s.every((x, i) => x === items[i])) s = [...items].reverse();
@@ -105,7 +106,7 @@ function OrderQuestion({
         <Txt v="small" color={colors.textMuted}>Your order</Txt>
         {picked.length === 0 ? <Txt color={colors.textMuted}>Nothing yet</Txt> : null}
         {picked.map((x, i) => (
-          <Txt key={x} bold color={done ? (x === items[i] ? colors.good : colors.bad) : colors.text}>
+          <Txt key={x} bold fit={room - 44} color={done ? (x === items[i] ? colors.good : colors.bad) : colors.text}>
             {i + 1}. {x} {done ? (x === items[i] ? '✓' : '✗') : ''}
           </Txt>
         ))}

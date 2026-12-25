@@ -4,8 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, Share, TextInput, View } from 'react-native';
 import { Icon, IconName } from '../components/Icon';
 import { GroupTitle, NavRow, RowGroup, Sheet, ToggleRow } from '../components/kit';
+import { LookPicker, lookName } from '../components/LookPicker';
 import { Mascot } from '../components/Mascot';
-import { BigButton, Card, Kicker, ProgressBar, Screen, Txt } from '../components/ui';
+import { BigButton, Card, Kicker, ProgressBar, realScale, Screen, Txt } from '../components/ui';
 import { levelFor } from '../engine';
 import { CATS, currentCat, unlockedCats } from '../cats';
 import { ACHIEVEMENTS, earnedIds } from '../achievements';
@@ -100,9 +101,13 @@ export function TextSizePicker() {
 }
 
 /** Any time of day: big presets plus hour / 15-minute steps. */
+/** two buttons side by side, or one under the other when the words are bigger */
+const halfRow = (textScale: number) => ({ flexGrow: 1, flexBasis: 150 * realScale(textScale) });
+
 export function ReminderPicker() {
   const { state, setState, colors } = useApp();
   const { reminderHour: h, reminderMinute: m } = state.settings;
+  const half = halfRow(state.settings.textScale);
   const setTime = (hour: number, minute: number) =>
     setState((s) => ({ ...s, settings: { ...s.settings, reminderHour: (hour + 24) % 24, reminderMinute: minute } }));
   const stepMin = (d: number) => {
@@ -113,13 +118,13 @@ export function ReminderPicker() {
     <Card>
       <Kicker icon="bell">Daily reminder from Meng</Kicker>
       <Txt v="h1" center color={colors.accent}>{fmtTime(h, m)}</Txt>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <BigButton label="Earlier" icon="minus" style={{ flex: 1 }} a11y="15 minutes earlier" onPress={() => stepMin(-15)} />
-        <BigButton label="Later" icon="plus" style={{ flex: 1 }} a11y="15 minutes later" onPress={() => stepMin(15)} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <BigButton label="Earlier" icon="minus" style={half} a11y="15 minutes earlier" onPress={() => stepMin(-15)} />
+        <BigButton label="Later" icon="plus" style={half} a11y="15 minutes later" onPress={() => stepMin(15)} />
       </View>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <BigButton label="−1 hour" style={{ flex: 1 }} onPress={() => stepMin(-60)} />
-        <BigButton label="+1 hour" style={{ flex: 1 }} onPress={() => stepMin(60)} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <BigButton label="−1 hour" style={half} onPress={() => stepMin(-60)} />
+        <BigButton label="+1 hour" style={half} onPress={() => stepMin(60)} />
       </View>
       <Txt v="small" color={colors.textMuted}>Quick picks</Txt>
       {REMINDER_TIMES.map((t) => {
@@ -135,6 +140,7 @@ export function ReminderPicker() {
 /** Music volume in 10% steps, with a level bar and a quick mute. */
 function MusicVolume() {
   const { state, setState, colors } = useApp();
+  const half = halfRow(state.settings.textScale);
   const v = Math.round(state.settings.musicVolume * 100);
   const set = (pct: number) => {
     const p = Math.max(0, Math.min(100, pct));
@@ -147,9 +153,9 @@ function MusicVolume() {
       <Txt v="h1" center color={colors.accent}>{v}%</Txt>
       <Txt center color={colors.textMuted}>{word}</Txt>
       <ProgressBar value={v / 100} height={16} label={`Music volume ${v} percent`} />
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <BigButton label="Quieter" icon="minus" style={{ flex: 1 }} disabled={v <= 0} a11y={`Quieter, music volume ${v} percent`} onPress={() => set(v - 10)} />
-        <BigButton label="Louder" icon="plus" style={{ flex: 1 }} disabled={v >= 100} a11y={`Louder, music volume ${v} percent`} onPress={() => set(v + 10)} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <BigButton label="Quieter" icon="minus" style={half} disabled={v <= 0} a11y={`Quieter, music volume ${v} percent`} onPress={() => set(v - 10)} />
+        <BigButton label="Louder" icon="plus" style={half} disabled={v >= 100} a11y={`Louder, music volume ${v} percent`} onPress={() => set(v + 10)} />
       </View>
       <BigButton label={v === 0 ? 'Unmute (back to Soft)' : 'Mute music'} icon={v === 0 ? 'music' : 'x'} onPress={() => set(v === 0 ? 30 : 0)} />
     </Card>
@@ -240,6 +246,14 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Nekonalysis 1.4: a new look, three ways! Normal is soft and cute, Realistic has slimmer cats with more light and detail, and Classic is the look you know. Switch any time in Me, under Graphics',
+  'The cats, the rooms, all 23 Story Mode places and the map are drawn again for the new looks. The cats walk, stretch, curl up and wave. Motmot has long, wild hair now',
+  "The cat's home has two new rooms: a bathroom, with a real bath in four steps, and a garden, where a flower grows for every day you learned this week",
+  'Four new games to play with your cat, with no clock and no way to lose: Laser dot, Treat catch, Hide and seek, and Copy the paws',
+  'Teach six tricks, invite any cat you unlocked, and watch your friendship grow, heart by heart',
+  'A dressing corner with ten things to wear, plus new walls, rugs, corners and string lights for the rooms. Trying things on is free',
+  'Five new badges, and idle moves for the eight newest cats',
+  'Big text fits better: words stay whole, buttons move under each other when they need the space, and charts write 40 cups instead of cups40',
   'Nekonalysis 1.3: 191 new lessons, 600 in total. Three new stages: Cleaning Data, Exploring Data, and Experiments & A/B Tests, plus 20 case files that go from a problem to a recommendation',
   'Bigger data to play with: a grocery with 450 receipts, a bike share with its weather, a messy sign-up list for a cat fair, and two A/B tests. Peek at the first rows of any table before you write a query',
   'More practice in the lessons you know: every lesson now has at least three questions, and long SQL queries come with a start',
@@ -481,7 +495,7 @@ function BackupPanel() {
   );
 }
 
-type Panel = 'name' | 'goal' | 'mastery' | 'reminders' | 'track' | 'volume' | 'voice' | 'pitch' | 'speed' | 'text' | 'theme' | 'backup' | 'guides' | 'news';
+type Panel = 'name' | 'goal' | 'mastery' | 'reminders' | 'track' | 'volume' | 'voice' | 'pitch' | 'speed' | 'text' | 'graphics' | 'theme' | 'backup' | 'guides' | 'news';
 const PANEL_TITLES: Record<Panel, string> = {
   name: 'Your name',
   goal: 'Daily goal',
@@ -493,6 +507,7 @@ const PANEL_TITLES: Record<Panel, string> = {
   speed: 'Reading speed',
   pitch: 'Voice tone',
   text: 'Text size',
+  graphics: 'Graphics',
   theme: 'Theme',
   backup: 'Back up or restore',
   guides: 'How-to guides',
@@ -595,6 +610,7 @@ export function SettingsScreen({ go }: { go: Go }) {
       <GroupTitle>Display</GroupTitle>
       <RowGroup>
         <NavRow icon="text" title="Text size" value={`Size ${sizeIdx + 1} of ${TEXT_SCALES.length}`} onPress={() => setPanel('text')} />
+        <NavRow icon="sparkle" title="Graphics" value={lookName(st.graphics)} onPress={() => setPanel('graphics')} />
         <NavRow icon="palette" title="Theme" value={themeName} onPress={() => setPanel('theme')} />
         <ToggleRow title="Bolder outlines" value={st.boldOutlines} onChange={(v) => set('boldOutlines', v)} />
         <ToggleRow title="Animations" value={st.animations} onChange={(v) => set('animations', v)} />
@@ -674,6 +690,12 @@ export function SettingsScreen({ go }: { go: Go }) {
         {panel === 'pitch' ? <Choice title="How the voice sounds" icon="music" k="speechPitch" options={[{ label: 'Lower', value: 0.85 }, { label: 'Normal', value: 1 }, { label: 'Higher', value: 1.15 }]} /> : null}
         {panel === 'speed' ? <Choice title="How fast Listen reads" icon="clock" k="speechRate" options={[{ label: 'Relaxed', value: 0.8 }, { label: 'Normal', value: 0.95 }, { label: 'Quick', value: 1.15 }]} /> : null}
         {panel === 'text' ? <TextSizePicker /> : null}
+        {panel === 'graphics' ? (
+          <>
+            <Txt>Switch any time. Your cats and your progress stay the same.</Txt>
+            <LookPicker />
+          </>
+        ) : null}
         {panel === 'theme' ? (
           <Choice title="Theme" icon="palette" k="theme" options={[{ label: 'Cozy dark', value: 'dark' }, { label: 'Warm light', value: 'light' }, { label: 'Follow my phone', value: 'system' }]} />
         ) : null}

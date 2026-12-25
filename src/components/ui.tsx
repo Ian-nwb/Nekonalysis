@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, ImageSourcePropType, PanResponder, Pressable, ScrollView, ScrollViewInstance, StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { Animated, Easing, Image, ImageSourcePropType, PanResponder, PixelRatio, Pressable, ScrollView, ScrollViewInstance, StyleProp, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
 import { Example } from '../content/types';
 import { appearStyle, popStyle, useAppear, useReducedMotion } from '../motion';
-import { useApp } from '../state';
-import { fonts, maxWidth, radius, space, type, radii } from '../theme';
+import { RoomContext, useApp } from '../state';
+import { edge, fade, fonts, maxWidth, radius, space, type, radii } from '../theme';
 import { buzz } from '../haptics';
 import { playSfx } from '../sfx';
 import { isSpeaking, onSpeakingChange, speak, stopSpeaking } from '../voice';
@@ -13,12 +13,46 @@ import { Icon, IconName, isIconName } from './Icon';
 import { Mascot } from './Mascot';
 
 // ---------- Text ----------
+/** The phone has its own font size setting, and it makes every text bigger on top of ours. */
+export const phoneScale = () => PixelRatio.getFontScale() || 1;
+/** How much bigger the words really are than the app was drawn: for layouts that have to make room. */
+export const realScale = (textScale: number) => textScale * phoneScale();
+
+/** The width of a page without its edges. */
+export const usePageRoom = () => Math.min(useWindowDimensions().width - 40, maxWidth);
+
+// How wide the letters a-z and A-Z are, in hundredths of the font size (the wider of our two bold fonts).
+const SMALL = [56, 61, 52, 61, 57, 38, 61, 59, 32, 27, 57, 33, 89, 59, 59, 61, 61, 41, 53, 40, 59, 53, 86, 56, 53, 52];
+const TALL = [75, 69, 68, 77, 60, 57, 74, 78, 46, 56, 69, 57, 88, 75, 80, 66, 80, 70, 64, 63, 74, 73, 112, 70, 69, 62];
+/** How wide a word is, in font sizes. */
+export function wordWidth(word: string) {
+  let n = 0;
+  for (const ch of word) {
+    const c = ch.charCodeAt(0);
+    n += c >= 97 && c <= 122 ? SMALL[c - 97] : c >= 65 && c <= 90 ? TALL[c - 65] : ch === "'" || ch === '’' ? 28 : 63;
+  }
+  return n / 100;
+}
+/** The longest real word in a text, in font sizes (code may break anywhere, so it doesn't count). */
+export function longestWord(text: string) {
+  let most = 0;
+  for (const w of text.split(/[\s\-–—/]+/)) {
+    const word = w.replace(/^[^A-Za-zÀ-ÿ]+|[^A-Za-zÀ-ÿ]+$/g, '');
+    if (word.length < 5 || !/^[A-Za-zÀ-ÿ'’]+$/.test(word)) continue;
+    most = Math.max(most, wordWidth(word));
+  }
+  return most;
+}
+const plain = (c: React.ReactNode): string => (typeof c === 'string' || typeof c === 'number' ? String(c) : Array.isArray(c) ? c.map(plain).join('') : '');
+
 type Variant = keyof typeof type;
 export function Txt({
   v = 'body',
   color,
   bold,
   center,
+  cap,
+  fit,
   style,
   children,
 }: {
@@ -26,12 +60,23 @@ export function Txt({
   color?: string;
   bold?: boolean;
   center?: boolean;
+  /** the most the text size setting may grow this text: for labels in places that can't grow with it */
+  cap?: number;
+  /** the space for one line, in points: big text gets a little smaller before a word would break in the middle */
+  fit?: number;
   style?: StyleProp<TextStyle>;
   children: React.ReactNode;
 }) {
   const { colors, state } = useApp();
-  const size = type[v] * state.settings.textScale;
+  const page = useContext(RoomContext);
   const heading = v === 'h1' || v === 'h2';
+  const phone = phoneScale();
+  let size = type[v] * Math.min(state.settings.textScale, (cap ?? 9) / phone);
+  const line = fit ?? (heading ? page : 0);
+  if (line > 0 && size > type[v]) {
+    const wide = longestWord(plain(children)) * size * phone;
+    if (wide > line) size = Math.max(type[v], (size * line) / wide);
+  }
   return (
     <Text
       style={[
@@ -60,14 +105,18 @@ export function Screen({
   scrollRef,
   contentRef,
   scrollEnabled = true,
+  backdrop,
 }: {
   children: React.ReactNode;
+  /** a picture behind the top of the page, all the way up under the clock (Normal and Realistic) */
+  backdrop?: React.ReactNode;
   scrollEnabled?: boolean;
   scrollRef?: React.RefObject<ScrollViewInstance | null>;
   contentRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 }) {
   const { colors, state } = useApp();
   const tabs = useContext(TabsContext);
+  const insets = useSafeAreaInsets();
   const v = useAppear(240);
   // Every Listen button on the page registers its text here, so one floating button can read the page.
   const reg = useRef(new Map<string, string>());
@@ -84,17 +133,23 @@ export function Screen({
   }).current;
   const texts = Array.from(new Set(reg.current.values()));
   const floating = (state.settings.floatingListen ?? true) && texts.length > 0;
+  const room = usePageRoom();
   return (
     <ListenCtx.Provider value={listen}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={tabs ? ['top'] : ['top', 'bottom']}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={[...(backdrop ? [] : ['top' as const]), ...(tabs ? [] : ['bottom' as const])]}>
         <ScrollView
           ref={scrollRef}
           scrollEnabled={scrollEnabled}
-          contentContainerStyle={{ padding: 20, paddingBottom: floating ? 96 : 56, alignItems: 'center' }}
+          contentContainerStyle={{ padding: 20, paddingTop: 20 + (backdrop ? insets.top : 0), paddingBottom: floating ? 96 : 56, alignItems: 'center' }}
           keyboardShouldPersistTaps="handled"
         >
+          {backdrop ? (
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0 }}>
+              {backdrop}
+            </View>
+          ) : null}
           <Animated.View ref={contentRef} style={[{ width: '100%', maxWidth, gap: space.md }, appearStyle(v)]}>
-            {children}
+            <RoomContext.Provider value={room}>{children}</RoomContext.Provider>
           </Animated.View>
         </ScrollView>
         {floating ? <FloatingListen text={texts.join('. ')} /> : null}
@@ -106,7 +161,7 @@ export function Screen({
 const ListenCtx = createContext<{ add: (id: string, text: string) => void; remove: (id: string) => void } | null>(null);
 
 /** true while anything is being read aloud (shared by every Listen button). */
-function useSpeaking() {
+export function useSpeaking() {
   const [on, setOn] = useState(isSpeaking());
   useEffect(() => onSpeakingChange(setOn), []);
   return on;
@@ -204,7 +259,7 @@ function FloatingListen({ text }: { text: string }) {
             borderRadius: FAB / 2,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: speaking ? colors.surface : colors.brand,
+            ...(colors.skin && !speaking ? fade(colors.skin.button) : { backgroundColor: speaking ? colors.surface : colors.brand }),
             borderWidth: 3,
             borderColor: speaking ? colors.brand : colors.bg,
             elevation: 6,
@@ -294,6 +349,70 @@ export function BigButton({
     state === 'correct' ? 'check' : state === 'wrong' ? 'x' : icon && isIconName(icon) ? icon : null;
   const emoji = !iconName && icon ? icon : null;
   const iconSize = Math.round(26 * app.settings.textScale);
+  const skin = colors.skin;
+  const picture = !!image && state !== 'correct' && state !== 'wrong';
+  const fit = useContext(RoomContext) - (skin ? 46 : 42) - (picture ? iconSize * 2 + 12 : iconName ? iconSize + 12 : 0);
+  if (skin) {
+    const deep = primary ? 6 : 5;
+    const soft = state === 'selected' ? skin.hero : ghost ? [skin.chip, skin.chip] : skin.card;
+    return (
+      <View style={[{ marginBottom: deep - 1 }, style]}>
+        <Pressable
+          onPress={() => {
+            if (primary) playSfx('tap');
+            onPress?.();
+          }}
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={a11y ?? (sub ? `${label}. ${sub}` : label)}
+          accessibilityState={{ disabled: !!disabled, selected: state === 'selected' }}
+          style={({ pressed }) => ({
+            minHeight: 66,
+            flexGrow: 1,
+            borderRadius: primary || ghost ? 33 : 28,
+            borderWidth: primary ? 0 : (state === 'normal' || state === 'dim' ? 2.5 : 4) + (app.settings.boldOutlines ? 1 : 0),
+            borderColor: border,
+            ...fade(primary ? skin.button : soft),
+            // she can feel it go down: the thick edge gets thin while she presses
+            transform: [{ translateY: pressed ? deep - 2 : 0 }],
+            boxShadow: `0px ${pressed ? 2 : deep}px 0px 0px ${primary ? skin.buttonEdge : skin.edge}`,
+            paddingVertical: 14,
+            paddingHorizontal: 20,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: primary || ghost ? 'center' : 'flex-start',
+            gap: 12,
+            opacity: state === 'dim' || (disabled && state === 'normal') ? 0.55 : 1,
+          })}
+        >
+          {picture ? (
+            <Image source={image} style={{ width: iconSize * 2, height: iconSize * 2 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+          ) : iconName && iconName !== 'next' ? (
+            <View style={{ flexShrink: 0 }}>
+              <Icon name={iconName} size={iconSize} color={primary || state === 'correct' || state === 'wrong' ? fg : colors.accent} />
+            </View>
+          ) : null}
+          <View style={{ flexShrink: 1 }}>
+            <Txt bold color={fg} center={primary || ghost} fit={fit} style={primary && !sub ? { fontFamily: fonts.heading } : undefined}>
+              {emoji ? `${emoji}  ` : ''}
+              {label}
+            </Txt>
+            {sub ? (
+              <Txt v="small" color={primary ? colors.onBrand : colors.textMuted} center={primary} fit={fit}>
+                {sub}
+              </Txt>
+            ) : null}
+          </View>
+          {/* an arrow points where it goes, so it comes after the words */}
+          {iconName === 'next' ? (
+            <View style={{ flexShrink: 0 }}>
+              <Icon name="next" size={iconSize} color={primary ? fg : colors.accent} />
+            </View>
+          ) : null}
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <Animated.View style={[{ transform: [{ scale }] }, style]}>
       <Pressable
@@ -327,18 +446,18 @@ export function BigButton({
           shadowOffset: { width: 0, height: 3 },
         })}
       >
-        {image && state !== 'correct' && state !== 'wrong' ? (
+        {picture ? (
           <Image source={image} style={{ width: iconSize * 2, height: iconSize * 2 }} resizeMode="contain" accessibilityIgnoresInvertColors />
         ) : iconName ? (
           <Icon name={iconName} size={iconSize} color={fg} />
         ) : null}
         <View style={{ flexShrink: 1 }}>
-          <Txt bold color={fg} center={primary}>
+          <Txt bold color={fg} center={primary} fit={fit}>
             {emoji ? `${emoji}  ` : ''}
             {label}
           </Txt>
           {sub ? (
-            <Txt v="small" color={primary ? colors.onBrand : colors.textMuted}>
+            <Txt v="small" color={primary ? colors.onBrand : colors.textMuted} fit={fit}>
               {sub}
             </Txt>
           ) : null}
@@ -360,6 +479,26 @@ export function Card({
   const { colors, state } = useApp();
   const bold = state.settings.boldOutlines;
   const bg = tone === 'hero' ? colors.brandSoft : tone === 'inset' ? colors.surfaceHi : colors.surface;
+  const skin = colors.skin;
+  const inside = <RoomContext.Provider value={useContext(RoomContext) - (tone === 'hero' ? 58 : 44)}>{children}</RoomContext.Provider>;
+  if (skin)
+    return (
+      <View
+        style={[
+          {
+            ...(tone === 'inset' ? { backgroundColor: skin.chip } : { ...fade(tone === 'hero' ? skin.hero : skin.card), ...edge(skin.edge, tone === 'hero' ? 8 : 6) }),
+            borderRadius: tone === 'hero' ? 38 : tone === 'inset' ? 22 : 30,
+            padding: tone === 'hero' ? 24 : space.md,
+            gap: space.sm,
+            borderWidth: (tone === 'hero' ? 3.5 : tone === 'inset' ? 1.5 : 2.5) + (bold ? 1 : 0),
+            borderColor: tone === 'hero' ? skin.heroLine : bold ? colors.textMuted : colors.border,
+          },
+          style,
+        ]}
+      >
+        {inside}
+      </View>
+    );
   return (
     <View
       style={[
@@ -379,7 +518,7 @@ export function Card({
         style,
       ]}
     >
-      {children}
+      {inside}
     </View>
   );
 }
@@ -397,25 +536,51 @@ export function Kicker({ icon, children }: { icon?: IconName; children: React.Re
   );
 }
 
+/** Normal and Realistic: a round back button and the page's name in a pill, on top of a picture. */
+export function PictureBar({ onBack, backLabel, title }: { onBack: () => void; backLabel: string; title: string }) {
+  const { colors } = useApp();
+  const look = { borderWidth: 2.5, borderColor: colors.border, backgroundColor: colors.surface };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={`Back to ${backLabel}`} style={({ pressed }) => ({ ...look, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
+        <Icon name="back" size={28} color={colors.text} />
+      </Pressable>
+      <View style={{ ...look, flexShrink: 1, minHeight: 56, borderRadius: 28, paddingHorizontal: 22, paddingVertical: 8, justifyContent: 'center' }}>
+        <Txt bold style={{ fontFamily: fonts.heading }}>{title}</Txt>
+      </View>
+    </View>
+  );
+}
+
 export function TopBar({ onBack, backLabel = 'Home', right }: { onBack: () => void; backLabel?: string; right?: string }) {
   const { colors, state } = useApp();
+  const skin = colors.skin;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' }}>
       <Pressable
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel={`Back to ${backLabel}`}
-        style={{ minHeight: 56, minWidth: 56, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 12 }}
+        style={{
+          minHeight: 56,
+          minWidth: 56,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: skin ? 8 : 4,
+          paddingRight: skin ? 20 : 12,
+          ...(skin ? { paddingLeft: 12, borderRadius: 28, borderWidth: 2.5, borderColor: colors.border, backgroundColor: colors.surface } : null),
+        }}
       >
-        <Icon name="back" size={Math.round(26 * state.settings.textScale)} color={colors.accent} />
-        <Txt bold color={colors.accent}>{backLabel}</Txt>
+        <Icon name="back" size={Math.round(26 * state.settings.textScale)} color={skin ? colors.text : colors.accent} />
+        <Txt bold color={skin ? colors.text : colors.accent}>{backLabel}</Txt>
       </Pressable>
       {right ? <Txt v="small" bold color={colors.textMuted}>{right}</Txt> : null}
     </View>
   );
 }
 
-export function ProgressBar({ value, label, height = 16 }: { value: number; label?: string; height?: number }) {
+/** `cat`: her cat runs along with it (Normal and Realistic). */
+export function ProgressBar({ value, label, height = 16, cat }: { value: number; label?: string; height?: number; cat?: boolean }) {
   const { colors } = useApp();
   const reduced = useReducedMotion();
   const pct = Math.max(0, Math.min(1, value));
@@ -424,6 +589,42 @@ export function ProgressBar({ value, label, height = 16 }: { value: number; labe
     if (reduced) anim.setValue(pct);
     else Animated.timing(anim, { toValue: pct, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [pct, reduced, anim]);
+  const skin = colors.skin;
+  const [w, setW] = useState(0);
+  if (skin) {
+    const h = height + 2;
+    const head = 46;
+    return (
+      <View
+        accessibilityRole="progressbar"
+        accessibilityLabel={label}
+        accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
+        onLayout={cat ? (e) => setW(e.nativeEvent.layout.width) : undefined}
+        style={cat ? { marginTop: 14, marginBottom: 12 } : undefined}
+      >
+        <View style={{ height: h, borderRadius: h / 2, backgroundColor: skin.track, overflow: 'hidden', borderWidth: 2, borderColor: colors.border }}>
+          <Animated.View
+            style={{
+              width: anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+              height: '100%',
+              borderRadius: h / 2,
+              ...fade(skin.fill, 90),
+            }}
+          />
+        </View>
+        {cat && w ? (
+          <Animated.View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ position: 'absolute', top: h / 2 - head / 2 - 1, left: anim.interpolate({ inputRange: [0, 1], outputRange: [0, w - head] }) }}
+          >
+            <Mascot size={head} face tapToMeow={false} />
+          </Animated.View>
+        ) : null}
+      </View>
+    );
+  }
   return (
     <View
       accessibilityRole="progressbar"
@@ -444,18 +645,19 @@ export function ProgressBar({ value, label, height = 16 }: { value: number; labe
 }
 
 // ---------- Listen (text to speech) ----------
-export function ListenButton({ text }: { text: string }) {
+/** `quiet`: this page has its own Listen button in reach, so no floating one. */
+export function ListenButton({ text, quiet, style }: { text: string; quiet?: boolean; style?: StyleProp<ViewStyle> }) {
   const { state } = useApp();
   const speaking = useSpeaking();
   const listen = useContext(ListenCtx);
   const id = React.useId();
   useEffect(() => {
-    listen?.add(id, text);
-  }, [listen, id, text]);
+    if (!quiet) listen?.add(id, text);
+  }, [listen, id, text, quiet]);
   useEffect(() => () => listen?.remove(id), [listen, id]);
   useEffect(() => () => stopSpeaking(), []);
   const toggle = () => (speaking ? stopSpeaking() : speak(text, { rate: state.settings.speechRate }));
-  return <BigButton label={speaking ? 'Stop' : 'Listen'} icon={speaking ? 'stop' : 'speaker'} variant="ghost" onPress={toggle} />;
+  return <BigButton label={speaking ? 'Stop' : 'Listen'} icon={speaking ? 'stop' : 'speaker'} variant="ghost" onPress={toggle} style={style} />;
 }
 
 /** Reads text aloud once when it appears, if auto-read is on. */
@@ -608,7 +810,12 @@ export function exampleSpeech(ex?: Example) {
 
 // ---------- Charts: big marks, labels right on the data ----------
 type ChartEx = Extract<Example, { kind: 'chart' }>;
-const fmtVal = (v: number, unit = '') => `${unit}${v.toLocaleString()}`;
+/** A value with its unit where people write it: $1,200, -$30, $120k, 35%, 40 cups. */
+export const fmtVal = (v: number, unit = '') => {
+  const n = v.toLocaleString();
+  if (unit.startsWith('$')) return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString()}${unit.slice(1)}`;
+  return unit === '%' ? `${n}%` : unit ? `${n} ${unit}` : n;
+};
 
 export function chartSpeech(ex: ChartEx) {
   const vals = ex.data.map(([, v]) => v);

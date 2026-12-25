@@ -1,5 +1,6 @@
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
+import { useSkin } from '../state';
 
 // Simple original line icons on a 24×24 grid.
 const PATHS = {
@@ -59,14 +60,51 @@ const PATHS = {
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   butterfly: 'M12 11c-1.5-4.5-6-7.5-8.5-5.5S3 12 8 12.5c-3.5 1-4.5 4.5-2.5 6s4.5-1 6.5-5.5c2 4.5 4.5 7 6.5 5.5s1-5-2.5-6c5-.5 7-5 4.5-7S13.5 6.5 12 11z',
   search: 'M11 18a7 7 0 1 0 0-14a7 7 0 1 0 0 14z M21 21l-5.2-5.2',
+  route: 'M6.6 20.4H15a3.9 3.9 0 0 0 0-7.800H9a3.6 3.6 0 0 1 0-7.200h6.6',
+  bow: 'M12 12C8 5 3 6 3 9.500S5 18 12 12zM12 12c4-7 9-6 9-2.500S19 18 12 12zM10 13.500L7.5 20l4.5-2 4.5 2-2.5-6.5',
+  bath: 'M3 12h18c0 5-2 8-6 8H9c-4 0-6-3-6-8zM6 12V6.500A2.5 2.5 0 0 1 10.5 5M8 20l-1 2M16 20l1 2',
   database: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
 } as const;
 
 export type IconName = keyof typeof PATHS;
+// Normal and Realistic: solid shapes for the ones she sees most, a soft tint inside the rest.
+const SOLID: Partial<Record<IconName, string>> = {
+  home: 'M3 11.700L12 3.600l9 8.100V19.800q0 1.5-1.5 1.500H15v-5.700H9v5.700H4.500Q3 21.3 3 19.800z',
+  book: 'M11.3 5.900Q7 2.9 2.7 4.700v14q4.3-1.7 8.6 1.100zM12.7 5.900q4.3-3 8.6-1.200v14q-4.3-1.7-8.6 1.100z',
+  user: 'M12 12.300a4.6 4.6 0 1 0 0-9.200a4.6 4.6 0 0 0 0 9.200zM3 21.200q.6-7.3 9-7.300t9 7.300z',
+  clock: 'M12 2.800a9.2 9.2 0 1 0 0 18.400a9.2 9.2 0 1 0 0-18.400zM10.9 6.900h2.200v4.700l3.2 2.1-1.2 1.9-4.2-2.800z',
+  coffee: 'M3.6 9.200h13.200v5a5.6 5.6 0 0 1-5.6 5.600H9.200a5.6 5.6 0 0 1-5.6-5.600zM18 10.300h.9a3.2 3.2 0 0 1 0 6.400H17.600q.6-1.2.6-2.400h.7a.8.8 0 0 0 0-1.600H18zM8 2.700q-1.6 2.3 0 4.600h1.500q-1.6-2.3 0-4.600zM12.5 2.700q-1.6 2.3 0 4.600H14q-1.6-2.3 0-4.600z',
+  heart: 'M12 20.800C6 17 2.4 13 2.4 8.9 2.4 5.9 4.6 3.7 7.4 3.700c1.9 0 3.6 1 4.6 2.6 1-1.6 2.7-2.6 4.6-2.6 2.8 0 5 2.2 5 5.2 0 4.1-3.6 8.1-9.6 11.900z',
+  lock: 'M12 2.600a5.2 5.2 0 0 0-5.2 5.200v2.400H6q-1.7 0-1.7 1.700v7.600q0 1.7 1.7 1.700h12q1.7 0 1.7-1.700v-7.600q0-1.7-1.7-1.700h-.8V7.800A5.2 5.2 0 0 0 12 2.600zM9.2 10.200V7.800a2.8 2.8 0 0 1 5.6 0v2.400z',
+  play: 'M7.6 5.500q0-2.2 1.9-1.100l10 6q1.8 1.1 0 2.200l-10 6.200q-1.9 1.1-1.9-1.100z',
+  speaker: 'M3.4 9v6h3.800l5.4 4.500v-15L7.2 9z',
+};
+SOLID.paw =
+  'M2.4 10.200a2.4 3 0 1 0 4.8 0a2.4 3 0 1 0-4.8 0zM6.9 6a2.4 3 0 1 0 4.8 0a2.4 3 0 1 0-4.8 0zM12.3 6a2.4 3 0 1 0 4.8 0a2.4 3 0 1 0-4.8 0zM16.8 10.200a2.4 3 0 1 0 4.8 0a2.4 3 0 1 0-4.8 0zM12 11.100q-4.2 0-6 4.800q-1.2 4.8 2.4 4.800q1.8 0 3.6-.9t3.6.9q3.6 0 2.4-4.800q-1.8-4.8-6-4.800z';
+const LINES: Partial<Record<IconName, string>> = { speaker: 'M15.8 8.700q2.6 3.3 0 6.600M18.7 6.200q4.8 5.8 0 11.6' };
+const OPEN: IconName[] = ['check', 'x', 'plus', 'minus', 'back', 'next', 'snow', 'refresh', 'down', 'up', 'erase', 'chart', 'text', 'link', 'save', 'code', 'search', 'music', 'gear', 'route', 'user'];
 const FILLED: IconName[] = ['play', 'stop', 'star', 'flame', 'sparkle', 'bolt', 'paw', 'butterfly'];
 
 export function Icon({ name, size = 24, color, filled }: { name: IconName; size?: number; color: string; filled?: boolean }) {
+  const skin = useSkin();
   const fill = filled ?? FILLED.includes(name);
+  const solid = skin ? SOLID[name] : undefined;
+  if (skin)
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+        {solid && filled !== false ? (
+          <>
+            <Path d={solid} fill={color} fillRule="evenodd" stroke={color} strokeWidth={0.6} strokeLinejoin="round" />
+            {LINES[name] ? <Path d={LINES[name]} stroke={color} strokeWidth={2.2} strokeLinecap="round" fill="none" /> : null}
+          </>
+        ) : (
+          <>
+            {fill || !OPEN.includes(name) ? <Path d={PATHS[name]} fill={color} fillOpacity={fill ? 1 : 0.3} /> : null}
+            <Path d={PATHS[name]} stroke={color} strokeWidth={['back', 'next', 'check', 'x', 'plus', 'route'].includes(name) ? 3.3 : 2.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </>
+        )}
+      </Svg>
+    );
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
       <Path

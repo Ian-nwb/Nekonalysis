@@ -88,7 +88,7 @@ export function RewardScreen({
         {treats > 0 ? (
           <BigButton
             label={`+${treats} ${treats === 1 ? 'treat' : 'treats'} for ${catName}!`}
-            sub="Visit the cat corner to share them"
+            sub="Spend them in the cat's home"
             icon="fish"
             onPress={() => go({ name: 'meng' })}
           />

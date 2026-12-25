@@ -4,6 +4,7 @@ import { Animated, Easing, Pressable, Text, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { useReducedMotion } from '../motion';
+import { InLook, useApp } from '../state';
 import { BRAND, palettes } from '../theme';
 
 // Looks exactly like the native splash (Meng on plum), then comes alive.
@@ -38,6 +39,8 @@ export function LoadingScreen({
   onFinish: () => void;
 }) {
   const reduced = useReducedMotion();
+  // the native splash shows the Classic Meng: she changes into the chosen look as soon as the settings are read
+  const { state, ready } = useApp();
   const bob = useRef(new Animated.Value(0)).current;
   const fade = useRef(new Animated.Value(1)).current;
   const [tip] = useState(() => TIPS[Math.floor(Math.random() * TIPS.length)]);
@@ -77,7 +80,9 @@ export function LoadingScreen({
       accessibilityLabel={done ? greeting(name) : `Loading Nekonalysis. ${tip}`}
     >
       <Animated.View style={{ transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }] }}>
-        <Mascot mood={done ? 'cheer' : 'happy'} size={200} alive tapToMeow={false} />
+        <InLook look={ready ? state.settings.graphics : 'classic'}>
+          <Mascot mood={done ? 'cheer' : 'happy'} size={200} alive tapToMeow={false} />
+        </InLook>
       </Animated.View>
       <Text style={{ color: C.text, fontSize: 48, marginTop: 8, ...font('Nunito_800ExtraBold') }}>Nekonalysis</Text>
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 20 }}>

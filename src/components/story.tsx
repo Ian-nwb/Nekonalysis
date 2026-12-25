@@ -1,24 +1,132 @@
-import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { Pressable, ScrollViewInstance, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Rim } from '../art/Cat';
+import { PlaceScene, rimOf } from '../art/Places';
+import type { PoseName } from '../art/poses';
 import { CatId, catById } from '../cats';
 import type { ScenePage } from '../content/storyScenes';
 import { useApp } from '../state';
 import { POWERS, Power, PowerId } from '../storyMode';
 import { npcByName } from '../storyNpcs';
-import { radii, space } from '../theme';
+import { fade, radii, space } from '../theme';
 import { CHAPTERS, DISTRICTS, LocationId, chapterOf } from '../content/storyWorld';
 import { PlaceBackdrop } from './Backdrop';
 import { Icon } from './Icon';
 import { Sheet } from './kit';
 import { Mascot, Mood } from './Mascot';
-import { BigButton, Card, ListenButton, ProgressBar, Txt, useAutoRead } from './ui';
+import { BigButton, Card, Kicker, ListenButton, PictureBar, ProgressBar, realScale, Screen, TopBar, Txt, useAutoRead } from './ui';
 
 // Shared Story Mode pieces: scene pages, hearts, crew paws and the party sheet.
 
 /** A story cat or a crew cat, drawn the same way. */
-export function StoryCat({ cat, npc, mood = 'happy', size }: { cat?: CatId; npc?: string; mood?: Mood; size: number }) {
+export function StoryCat({ cat, npc, mood = 'happy', size, ...how }: { cat?: CatId; npc?: string; mood?: Mood; size: number; pose?: PoseName; flip?: boolean; rim?: Rim; face?: boolean; alive?: boolean }) {
   const n = npc ? npcByName(npc) : undefined;
-  return n ? <Mascot lookOverride={n.look} name={n.name} mood={mood} size={size} tapToMeow={false} /> : <Mascot cat={cat} mood={mood} size={size} tapToMeow={false} />;
+  return n ? <Mascot lookOverride={n.look} name={n.name} mood={mood} size={size} tapToMeow={false} {...how} /> : <Mascot cat={cat} mood={mood} size={size} tapToMeow={false} {...how} />;
+}
+
+type ReaderProps = { title: string; kicker: string; pages: ScenePage[]; onDone: () => void; doneLabel: string; onBack: () => void; backLabel: string; place: LocationId; /** Classic only shows the place where it always did */ classicPlace?: boolean; night?: boolean };
+/** A whole story screen: the scene, then the page to read. */
+export function StoryReader(p: ReaderProps) {
+  const { colors } = useApp();
+  if (colors.skin) return <PicturePages {...p} />;
+  return (
+    <Screen>
+      <TopBar onBack={p.onBack} backLabel={p.backLabel} />
+      {p.kicker ? <Kicker icon="book">{p.kicker}</Kicker> : null}
+      <ScenePlayer title={p.title} pages={p.pages} place={p.classicPlace === false ? undefined : p.place} night={p.night} doneLabel={p.doneLabel} onDone={p.onDone} />
+    </Screen>
+  );
+}
+
+/** Normal and Realistic: the place fills the top of the screen, the cats stand in it, and the page lies on top. */
+function PicturePages({ title, kicker, pages, onDone, doneLabel, onBack, backLabel, place, night }: ReaderProps) {
+  const { state, colors } = useApp();
+  const skin = colors.skin!;
+  const win = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const uid = 's' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const [page, setPage] = useState(0);
+  const pg = pages[Math.min(page, pages.length - 1)];
+  const chapter = pg?.chapter ? chapterOf(pg.chapter) : null;
+  const spoken = chapter ? `${chapter.day}. ${chapter.title}. ${pg.text}` : pg?.text ?? '';
+  useAutoRead(spoken);
+  // every page starts at the top
+  const scroll = useRef<ScrollViewInstance | null>(null);
+  useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [page]);
+  const big = realScale(state.settings.textScale) > 1.3;
+  const W = win.width;
+  const H = Math.round(Math.max(300, Math.min(540, win.height * (big ? 0.42 : 0.55), W * 1.35)));
+  const lap = 38; // the page covers the bottom of the picture
+  if (!pg) return <Screen><BigButton label={doneLabel} variant="primary" onPress={onDone} /></Screen>;
+  const last = page >= pages.length - 1;
+  const who = pg.npc ?? (pg.cats[0] ? catById(pg.cats[0]).name : 'Meng');
+  const S = Math.min(H * 0.46, W * 0.56);
+  const rim = night ? undefined : rimOf(place);
+  const [, second, third] = pg.cats;
+  // friends stand a little behind, on both sides, looking at whoever is talking
+  const side = (cat: CatId, left: boolean) => {
+    const size = S * (third ? 0.74 : 0.82);
+    const pose: PoseName = (page + (left ? 0 : 1)) % 3 === 0 ? 'walk' : (page + (left ? 0 : 1)) % 3 === 1 ? 'sit' : 'loaf';
+    const x = W * (left ? (third ? 0.18 : 0.24) : 0.83);
+    return (
+      <View key={cat} style={{ position: 'absolute', left: x - size / 2, bottom: lap + 26 }}>
+        <Mascot cat={cat} mood="happy" size={size} pose={pose} flip={left} rim={rim ? { ...rim, dx: left ? -rim.dx : rim.dx } : undefined} tapToMeow={false} />
+      </View>
+    );
+  };
+  const main = pg.cats.length > 2 ? 0.5 : pg.cats.length === 2 ? 0.64 : 0.5;
+  const mainSize = pg.cats.length > 1 ? S : S * 1.1;
+  return (
+    <Screen
+      scrollRef={scroll}
+      backdrop={
+        <View style={{ height: H + insets.top, overflow: 'hidden' }}>
+          <PlaceScene id={place} g={skin.look} uid={uid} night={night} width={W} height={H + insets.top} />
+          <View key={page} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
+            {second ? side(second, true) : null}
+            {third ? side(third, false) : null}
+            <View style={{ position: 'absolute', left: W * main - mainSize / 2, bottom: lap + 8 }}>
+              <StoryCat cat={pg.cats[0]} npc={pg.npc} mood={pg.mood} size={mainSize} rim={rim} />
+            </View>
+          </View>
+        </View>
+      }
+    >
+      <View style={{ minHeight: H - 20 - lap - space.md }}>
+        <PictureBar onBack={onBack} backLabel={backLabel} title={title} />
+      </View>
+      <View
+        key={page}
+        style={{ marginHorizontal: -20, marginBottom: -56, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 + insets.bottom, gap: space.md, minHeight: win.height - H + lap - insets.top, borderTopLeftRadius: 44, borderTopRightRadius: 44, borderTopWidth: 3.5, borderColor: skin.heroLine, ...fade([skin.hero[0], colors.bg]) }}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 3.5, borderColor: skin.heroLine, backgroundColor: skin.dark ? '#7E5FC0' : '#E9D3FB', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <StoryCat cat={pg.cats[0]} npc={pg.npc} size={62} face />
+          </View>
+          <View style={{ flexShrink: 1 }}>
+            <Txt v="h2">{who}</Txt>
+            <Txt v="small" color={colors.textMuted}>
+              {kicker ? `${kicker}. ` : ''}Page {page + 1} of {pages.length}
+            </Txt>
+          </View>
+        </View>
+        {chapter ? (
+          <View style={{ gap: 2 }}>
+            <Txt v="small" bold color={colors.accent}>Chapter {CHAPTERS.indexOf(chapter) + 1} of {CHAPTERS.length}. {DISTRICTS[chapter.district]}</Txt>
+            <Txt v="h1">{chapter.day}</Txt>
+            <Txt v="h2">{chapter.title}</Txt>
+          </View>
+        ) : null}
+        <Txt>{pg.text}</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          <ListenButton text={spoken} quiet style={{ flexGrow: 1, flexBasis: 148 }} />
+          <BigButton label={last ? doneLabel : 'Next page'} icon="next" variant="primary" onPress={last ? onDone : () => setPage(page + 1)} style={{ flexGrow: 3, flexBasis: 190 }} />
+        </View>
+        {page > 0 ? <BigButton label="Previous page" icon="back" variant="ghost" onPress={() => setPage(page - 1)} /> : null}
+      </View>
+    </Screen>
+  );
 }
 
 /** Scene pages, one at a time, Next and Previous. Nothing moves on its own. */

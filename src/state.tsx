@@ -1,11 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { LocationId } from './content/storyWorld';
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
-import { Palette, palettes, ThemeName } from './theme';
+import type { Outfit } from './art/Cat';
+import { Graphics, Palette, paletteFor, ThemeName } from './theme';
 
 export type Settings = {
   theme: ThemeName | 'system';
+  /** how the cats, rooms and places are drawn */
+  graphics: Graphics;
   name: string;
   dailyGoal: number; // new lessons per day
   mastery: 'gentle' | 'standard';
@@ -55,6 +58,20 @@ export type Pet = {
   bagPlayed?: number;
   /** toys Meng owns (reusable) */
   toys: string[];
+  /** clothes and room things she owns (see src/dressup.ts) */
+  owned?: string[];
+  /** what each cat is wearing: cat id → outfit */
+  wear?: Record<string, Outfit | null>;
+  /** how the rooms are decorated */
+  decor?: Partial<Record<'wall' | 'rug' | 'corner' | 'lights', string>>;
+  /** friendship points: cat id → points, they only ever go up */
+  friends?: Record<string, number>;
+  /** tricks: trick id → times practiced */
+  tricks?: Record<string, number>;
+  /** best results in the cat room games */
+  best?: Record<string, number>;
+  /** the last day someone had a bath: cat id → day (clean cats sparkle until midnight) */
+  bath?: Record<string, string>;
 };
 
 export type AppState = {
@@ -80,6 +97,8 @@ export type AppState = {
   visitedRepo?: boolean;
   /** secret code mode: every cat, lesson, cheat sheet, story and place is open (progress itself is untouched) */
   unlockAll?: boolean;
+  /** she picked a look for the app (Normal, Realistic or Classic); asked once */
+  pickedLook?: boolean;
   /** Story Mode ("The Great Cat Rescue"): separate from lessons, streaks and XP */
   storyMode?: StoryModeState;
 };
@@ -129,6 +148,7 @@ export const defaultState: AppState = {
   pet: { treats: 3, fullness: 60, happiness: 60, day: '', fedTotal: 0, inventory: { kibble: 2, fish: 1 }, toys: [] },
   settings: {
     theme: 'dark',
+    graphics: 'normal',
     name: 'Tori',
     dailyGoal: 2,
     mastery: 'standard',
@@ -170,6 +190,9 @@ type Ctx = {
 
 const AppCtx = createContext<Ctx | null>(null);
 
+/** How wide the words may be here, in points: the page sets it, and a card inside makes it smaller. */
+export const RoomContext = createContext(320);
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, set] = useState<AppState>(defaultState);
   const [ready, setReady] = useState(false);
@@ -195,7 +218,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setState = useCallback((fn: (s: AppState) => AppState) => set(fn), []);
 
   return (
-    <AppCtx.Provider value={{ state, ready, setState, colors: palettes[resolveTheme(state.settings.theme, scheme)] }}>
+    <AppCtx.Provider value={{ state, ready, setState, colors: paletteFor(state.settings.graphics, resolveTheme(state.settings.theme, scheme)) }}>
       {children}
     </AppCtx.Provider>
   );
@@ -216,6 +239,18 @@ export function resolveTheme(t: Settings['theme'], scheme?: string | null): Them
   if (t !== 'system') return t;
   return (scheme ?? Appearance.getColorScheme()) === 'light' ? 'light' : 'dark';
 }
+
+/** Shows its children in one of the looks, whatever the setting says (the pictures you choose from). */
+export function InLook({ look, children }: { look: Graphics; children: React.ReactNode }) {
+  const c = useApp();
+  const scheme = useColorScheme();
+  const theme = resolveTheme(c.state.settings.theme, scheme);
+  const value = useMemo(() => ({ ...c, colors: paletteFor(look, theme) }), [c, look, theme]);
+  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
+}
+
+/** The drawn look's extras (Normal and Realistic), or undefined in Classic. */
+export const useSkin = () => useContext(AppCtx)?.colors.skin;
 
 export function useApp() {
   const c = useContext(AppCtx);

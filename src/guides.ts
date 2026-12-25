@@ -70,12 +70,24 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
   {
     id: 'meng',
     icon: 'fish',
-    title: "Meng's corner",
+    title: "Meng's home",
     body: [
       'Lessons earn treats: +2 for a new lesson, +1 for a replay or review, +5 for a boss level, +3 for a level-up, and +5 at streak milestones.',
-      'Meng lives in three rooms: Living room (toys), Kitchen (snacks) and Bedroom (naps). Switch rooms with the arrows at the top.',
-      'Buy snacks and toys in the Shop. The item you are holding sits at the bottom: slide it up onto Meng, or just tap it. Use the arrows to pick another.',
-      "Rub Meng with your finger to pet her (a tap works too). She purrs, blinks and shows hearts. She gets a little peckish over time, but never sad.",
+      "There are five rooms: Living room, Kitchen, Bathroom, Bedroom and Garden. Switch with the arrows next to the room's name.",
+      'Kitchen: buy snacks in the Shop, then slide one up onto Meng, or just tap it. Bathroom: fill the tub, scrub, rinse and dry. Bedroom: turn off the lights for a nap. Garden: one flower grows for every day you learned this week.',
+      'Play has four games without a clock: Laser dot, Treat catch, Hide and seek, and Copy the paws. It also has your toys, six tricks to teach, and friends to invite.',
+      'Dress up is for hats, bows and more, and for new walls and rugs. Trying things on is free. Treats buy them, and they are yours for good.',
+      'Rub Meng with your finger to pet her (a tap works too). She purrs, blinks and shows hearts. She gets a little peckish over time, but never sad.',
+    ],
+  },
+  {
+    id: 'graphics',
+    icon: 'sparkle',
+    title: 'Three looks',
+    body: [
+      'Nekonalysis comes in three looks: Normal (soft and cute), Realistic (slimmer cats, more light and detail) and Classic (the look it always had).',
+      'Switch any time in Me, under Graphics. It only changes how things look. Your cats, your lessons and your progress stay the same.',
+      'All three work with the dark and the light theme, and with every text size.',
     ],
   },
   {

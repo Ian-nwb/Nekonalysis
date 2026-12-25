@@ -323,10 +323,10 @@ export const TALES: Partial<Record<CatId, Tale>> = {
     ],
   },
   motmot: {
-    title: 'Motmot: All fluff',
+    title: 'Motmot: Never brushed',
     pages: [
-      p('Motmot is an orange cat. At least, everyone thinks so. Mostly he is fluff.', ['motmot'], 'happy'),
-      p('His fringe is so long that it covers his eyes completely. He walks into doors, gently. The doors forgive him.', ['motmot'], 'dizzy'),
+      p('Motmot is an orange cat. At least, everyone thinks so. Mostly he is hair. Long, wild hair that no brush has ever won against.', ['motmot'], 'happy'),
+      p('His fringe keeps falling over his eyes. He walks into doors, gently. The doors forgive him.', ['motmot'], 'dizzy'),
       p('Somehow he always finds the sunniest window, the softest blanket and the exact moment when the treat bag opens.', ['motmot'], 'eat'),
       p('Meng says that nobody can find their way without looking. Motmot says that you just follow the warm spots. He has never been lost.', ['motmot', 'meng'], 'love'),
     ],

@@ -22,6 +22,7 @@ import { syncReminders } from './reminders';
 import { BugBookScreen } from './screens/BugBook';
 import { GuideScreen } from './screens/Guide';
 import { HomeScreen } from './screens/Home';
+import { LookScreen } from './screens/Look';
 import { OnboardingScreen } from './screens/Onboarding';
 import { PathScreen } from './screens/Path';
 import { RewardScreen } from './screens/Reward';
@@ -156,6 +157,8 @@ function Root() {
 
   let screen: React.ReactNode;
   if (!state.onboarded) screen = <OnboardingScreen first onDone={() => go({ name: 'path' })} />;
+  // once after the update with the three looks
+  else if (!state.pickedLook) screen = <LookScreen onDone={() => setState((s) => ({ ...s, pickedLook: true }))} />;
   else
     switch (route.name) {
       case 'lesson':
@@ -235,7 +238,7 @@ function Root() {
     }
 
   const tab: Tab | null =
-    state.onboarded && (route.name === 'home' || route.name === 'path' || route.name === 'library' || route.name === 'meng' || route.name === 'settings') ? route.name : null;
+    state.onboarded && state.pickedLook && (route.name === 'home' || route.name === 'path' || route.name === 'library' || route.name === 'meng' || route.name === 'settings') ? route.name : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

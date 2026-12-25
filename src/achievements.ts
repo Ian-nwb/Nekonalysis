@@ -1,4 +1,5 @@
 import { IconName } from './components/Icon';
+import { BEST_FRIENDS, knows, OUTFITS, TRICKS } from './catroom';
 import { bossesBeaten, CATS, isUnlocked, lessonsDone } from './cats';
 import { LESSONS, STAGES } from './content';
 import { PET_ITEMS } from './pet';
@@ -44,6 +45,12 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'feed10', title: 'Snack chef', desc: 'Feed your cat 10 times', icon: 'bowl', progress: (s) => [s.pet.fedTotal, 10] },
   { id: 'feed50', title: 'Five-star kitchen', desc: 'Feed your cat 50 times', icon: 'fish', progress: (s) => [s.pet.fedTotal, 50] },
   { id: 'toysAll', title: 'Toy box full', desc: 'Buy every toy in the shop', icon: 'yarn', progress: (s) => [(s.pet.toys ?? []).length, ALL_TOYS] },
+  // the cats' home
+  { id: 'bath1', title: 'Squeaky clean', desc: 'Give your cat a bath', icon: 'bath', progress: (s) => [Object.keys(s.pet.bath ?? {}).length, 1] },
+  { id: 'tricksAll', title: 'Show cat', desc: `Teach your cat all ${TRICKS.length} tricks`, icon: 'sparkle', progress: (s) => [TRICKS.filter((t) => knows(s, t.id)).length, TRICKS.length] },
+  { id: 'wear5', title: 'Best dressed', desc: 'Own 5 things to wear', icon: 'bow', progress: (s) => [OUTFITS.filter((o) => (s.pet.owned ?? []).includes(o.id)).length, 5] },
+  { id: 'paws6', title: 'Paws to remember', desc: 'Copy 6 paws in a row', icon: 'paw', progress: (s) => [s.pet.best?.copy ?? 0, 6] },
+  { id: 'friend1', title: 'Best friends', desc: 'Become best friends with a cat', icon: 'heart', progress: (s) => [Math.max(0, ...Object.values(s.pet.friends ?? {})), BEST_FRIENDS] },
   // Story Mode (each one counts something different)
   { id: 'smStart', title: 'First steps out', desc: "Clear Trisha's House in Story Mode", icon: 'map', progress: (s) => [isCleared(s, 'trisha') ? 1 : 0, 1] },
   { id: 'sm5', title: 'Across the river', desc: 'Clear 5 places in Story Mode', icon: 'map', progress: (s) => [placesCleared(s), 5] },

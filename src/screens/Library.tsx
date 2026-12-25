@@ -4,7 +4,7 @@ import { Icon, IconName } from '../components/Icon';
 import { MascotSays } from '../components/Mascot';
 import { TINTS, Tile } from '../components/kit';
 import { SheetTable } from '../components/sheet';
-import { BigButton, Card, ExampleView, exampleSpeech, Kicker, ListenButton, Screen, TopBar, Txt } from '../components/ui';
+import { BigButton, Card, ExampleView, exampleSpeech, Kicker, ListenButton, Screen, TopBar, Txt, usePageRoom } from '../components/ui';
 import { lessonById, lessonsInStage, STAGES } from '../content';
 import { glossarySorted } from '../content/glossary';
 import { REFERENCE } from '../content/reference';
@@ -113,6 +113,7 @@ function ResourceList() {
 /** A stage study guide as a calm reading page. */
 export function StudyScreen({ stage, go }: { stage: number; go: Go }) {
   const { colors } = useApp();
+  const room = usePageRoom();
   const g = STUDY_GUIDES.find((x) => x.stage === stage)!;
   const st = STAGES.find((s) => s.n === stage);
   const speech = `${g.title}. ${g.intro} ` + g.sections.map((s) => `${s.heading}. ${s.body.join(' ')}`).join(' ') + ` Key takeaways: ${g.takeaways.join('. ')}.`;
@@ -138,7 +139,7 @@ export function StudyScreen({ stage, go }: { stage: number; go: Go }) {
         {g.takeaways.map((t) => (
           <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
             <Icon name="check" size={24} color={colors.good} />
-            <Txt style={{ flexShrink: 1 }}>{t}</Txt>
+            <Txt style={{ flexShrink: 1 }} fit={room - 78}>{t}</Txt>
           </View>
         ))}
       </Card>
@@ -176,7 +177,7 @@ function LearnHub({ q, setQ, open, go }: { q: string; setQ: (v: string) => void;
           placeholderTextColor={colors.textMuted}
           accessibilityLabel="Search everything in Learn"
           autoCorrect={false}
-          style={{ flex: 1, fontSize: size, color: colors.text, paddingVertical: 14 }}
+          style={{ flex: 1, minWidth: 0, fontSize: size, color: colors.text, paddingVertical: 14 }}
         />
         {q ? (
           <Pressable onPress={() => setQ('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ padding: 8 }}>
@@ -395,7 +396,7 @@ export function LibraryScreen({ go }: { go: Go }) {
                 </Txt>
               ) : null}
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                <Txt v="small" color={colors.textMuted}>Stage {t.stage}: {STAGES.find((s) => s.n === t.stage)?.title}</Txt>
+                <Txt v="small" color={colors.textMuted} style={{ flexShrink: 1 }}>Stage {t.stage}: {STAGES.find((s) => s.n === t.stage)?.title}</Txt>
               </View>
               <ListenButton text={`${t.term}. ${t.def}${t.example ? ` For example: ${t.example}` : ''}`} />
             </Card>

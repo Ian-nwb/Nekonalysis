@@ -20,11 +20,11 @@
 </p>
 
 <p align="center">
+  <img src="docs/shots/home.webp" alt="Home: Meng lies on today's lesson" width="230" />
+  &nbsp;
   <img src="docs/shots/game.webp" alt="A true or false game inside a lesson" width="230" />
   &nbsp;
-  <img src="docs/shots/story-battle.webp" alt="A Story Mode battle: Meng against one of Chubbs' crew" width="230" />
-  &nbsp;
-  <img src="docs/shots/learn.webp" alt="The Learn tab with notes and study guides" width="230" />
+  <img src="docs/shots/story.webp" alt="A page of the story at SM Mall of Asia" width="230" />
 </p>
 
 ---
@@ -37,6 +37,7 @@
 - **It remembers what was tricky.** Missed questions come back a week later in the Bug Book, and weak topics show up a little more often until they click.
 - **Everything stays with you.** Finished lessons turn into notes, every stage ends with a one-page cheat sheet, and a glossary has over 270 terms.
 - **Comfortable to read.** Big, clear text with a size you choose, dark or light themes, and Listen mode that reads every lesson aloud.
+- **Three looks.** Normal is soft and cute, Realistic has slimmer cats and more detail, and Classic is the look it always had. Switch any time in Me, under Graphics.
 
 ## Story Mode: The Great Cat Rescue
 
@@ -46,7 +47,17 @@ One story in seven chapters, from Monday to Sunday, along one road through 23 pl
 
 ## A cat to come home to
 
-Learning earns treats for **Meng's home**, a little virtual pet with a living room, kitchen and bedroom. Feed her snacks, play with the yarn ball, the feather wand or the paper bag, and tuck her in for naps.
+Learning earns treats for **Meng's home**, with a living room, kitchen, bathroom, bedroom and garden. Feed her snacks, give her a bath in four steps, tuck her in for naps, and watch a flower grow for every day you learned this week.
+
+There is a lot to play: a laser dot to chase, treats to catch by reading small clues, hide and seek, a paw pattern to copy, eleven toys, and six tricks to teach. None of the games has a clock, and none can be lost. Invite any cat you have unlocked and become better friends, heart by heart. And there is a dressing corner, with a strawberry hat.
+
+<p align="center">
+  <img src="docs/shots/room.webp" alt="Meng and Orangina playing together in the living room" width="230" />
+  &nbsp;
+  <img src="docs/shots/dress-up.webp" alt="Meng trying on a strawberry hat" width="230" />
+  &nbsp;
+  <img src="docs/shots/looks.webp" alt="The three looks to choose from" width="230" />
+</p>
 
 <p align="center">
   <img src="docs/cats/meng.svg" alt="Meng" width="90" />
