@@ -82,7 +82,7 @@ export function DressUp({ start = 'clothes', onClose }: { start?: Tab; onClose: 
   // three in a row, or two when the words need more space
   const third = Math.floor((Math.min(box.w, 620) - 56) / 3);
   const longest = Math.max(...[...OUTFITS, ...DECOR.flatMap((d) => d.items)].map((x) => longestWord(x.name))) * type.small * 0.97;
-  const cols = longest * realScale(state.settings.textScale) > third - 6 ? 2 : 3;
+  const cols = longest * realScale(state.settings.textScale) > third - 17 ? 2 : 3; // less its edges
   const cell = cols === 3 ? third : Math.floor((Math.min(box.w, 620) - 46) / 2);
 
   return (

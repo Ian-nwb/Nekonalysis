@@ -349,6 +349,7 @@ export function CatchGame({ onClose }: P) {
                     state={picked === s ? 'selected' : 'normal'}
                     disabled={phase !== 'ask'}
                     onPress={() => choose(s)}
+                    tight
                     style={{ flexGrow: 1, flexBasis: 104 * realScale(state.settings.textScale) }}
                   />
                 ))}

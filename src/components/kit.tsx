@@ -169,7 +169,7 @@ export function Tile({ icon, title, sub, tint, onPress, wide, art }: { icon: Ico
   const skin = colors.skin;
   // one tile per row when the words are too big for half a row, so they never break in the middle
   const room = useContext(RoomContext);
-  const half = (room - space.sm) / 2 - 44;
+  const half = (room - space.sm) / 2 - 41;
   const big = realScale(state.settings.textScale);
   const full = wide || big > 1.4 || Math.max(longestWord(title) * type.body, longestWord(sub ?? '') * type.small) * big > half;
   const basis = full ? '100%' : 150;
@@ -186,7 +186,7 @@ export function Tile({ icon, title, sub, tint, onPress, wide, art }: { icon: Ico
           flexBasis: basis,
           minHeight: 130,
           borderRadius: 30,
-          padding: space.md,
+          padding: 16,
           gap: 6,
           borderWidth: 2.5,
           borderColor: colors.border,

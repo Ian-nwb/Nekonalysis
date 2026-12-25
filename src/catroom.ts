@@ -15,7 +15,7 @@ export const OUTFITS: { id: Outfit; name: string; cost: number }[] = [
   { id: 'party', name: 'Party hat', cost: 3 },
   { id: 'star', name: 'Stars', cost: 4 },
   { id: 'beanie', name: 'Beanie', cost: 4 },
-  { id: 'headphones', name: 'Headphones', cost: 5 },
+  { id: 'headphones', name: 'Headset', cost: 5 },
   { id: 'crown', name: 'Crown', cost: 8 },
 ];
 /** What the current cat says in the mirror. */

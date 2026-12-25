@@ -6,6 +6,7 @@
 - **Motmot** is long-haired and never brushed (`src/art/Shaggy.tsx`), the only scruffy cat.
 - **The cat's home** (`src/screens/Meng.tsx`, `src/components/room/`, data in `src/catroom.ts`): bathroom and garden, four games without a clock, six tricks, invited friends with friendship levels, ten outfits, walls, rugs, corners and lights. Treats still come from learning only; games give happiness and friendship.
 - **Big text:** headings, buttons and rows know how much room a line has (`RoomContext`, `fit` in `src/components/ui.tsx`) and shrink a little before a word would break. Layouts count the phone's own font size too (`realScale`).
+- **1.4.1:** the big button is one element again. On a phone, a child with `flexGrow` inside a box without a height fills all the space it can find (a browser doesn't do that), so never give a wrapped button `flexGrow`.
 - **Next:** more outfits and room pieces, a cat of the day, and a new trailer in the new look.
 
 ## Nekonalysis 1.3 (2026-12-25)

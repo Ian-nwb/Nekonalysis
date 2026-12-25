@@ -307,6 +307,7 @@ export function BigButton({
   image,
   disabled,
   a11y,
+  tight,
   style,
 }: {
   label: string;
@@ -319,6 +320,8 @@ export function BigButton({
   icon?: IconName | string;
   disabled?: boolean;
   a11y?: string;
+  /** less space at the sides: for three buttons in a row */
+  tight?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors, state: app } = useApp();
@@ -356,19 +359,20 @@ export function BigButton({
     const deep = primary ? 6 : 5;
     const soft = state === 'selected' ? skin.hero : ghost ? [skin.chip, skin.chip] : skin.card;
     return (
-      <View style={[{ marginBottom: deep - 1 }, style]}>
-        <Pressable
-          onPress={() => {
-            if (primary) playSfx('tap');
-            onPress?.();
-          }}
-          disabled={disabled}
-          accessibilityRole="button"
-          accessibilityLabel={a11y ?? (sub ? `${label}. ${sub}` : label)}
-          accessibilityState={{ disabled: !!disabled, selected: state === 'selected' }}
-          style={({ pressed }) => ({
+      <Pressable
+        onPress={() => {
+          if (primary) playSfx('tap');
+          onPress?.();
+        }}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={a11y ?? (sub ? `${label}. ${sub}` : label)}
+        accessibilityState={{ disabled: !!disabled, selected: state === 'selected' }}
+        // every size sits on the button itself: inside a box of its own, a phone could stretch it down the whole page
+        style={({ pressed }) => [
+          {
             minHeight: 66,
-            flexGrow: 1,
+            marginBottom: deep - 1,
             borderRadius: primary || ghost ? 33 : 28,
             borderWidth: primary ? 0 : (state === 'normal' || state === 'dim' ? 2.5 : 4) + (app.settings.boldOutlines ? 1 : 0),
             borderColor: border,
@@ -377,40 +381,41 @@ export function BigButton({
             transform: [{ translateY: pressed ? deep - 2 : 0 }],
             boxShadow: `0px ${pressed ? 2 : deep}px 0px 0px ${primary ? skin.buttonEdge : skin.edge}`,
             paddingVertical: 14,
-            paddingHorizontal: 20,
+            paddingHorizontal: tight ? 8 : 20,
             flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: primary || ghost ? 'center' : 'flex-start',
+            justifyContent: primary || ghost || tight ? 'center' : 'flex-start',
             gap: 12,
             opacity: state === 'dim' || (disabled && state === 'normal') ? 0.55 : 1,
-          })}
-        >
-          {picture ? (
-            <Image source={image} style={{ width: iconSize * 2, height: iconSize * 2 }} resizeMode="contain" accessibilityIgnoresInvertColors />
-          ) : iconName && iconName !== 'next' ? (
-            <View style={{ flexShrink: 0 }}>
-              <Icon name={iconName} size={iconSize} color={primary || state === 'correct' || state === 'wrong' ? fg : colors.accent} />
-            </View>
-          ) : null}
-          <View style={{ flexShrink: 1 }}>
-            <Txt bold color={fg} center={primary || ghost} fit={fit} style={primary && !sub ? { fontFamily: fonts.heading } : undefined}>
-              {emoji ? `${emoji}  ` : ''}
-              {label}
-            </Txt>
-            {sub ? (
-              <Txt v="small" color={primary ? colors.onBrand : colors.textMuted} center={primary} fit={fit}>
-                {sub}
-              </Txt>
-            ) : null}
+          },
+          style,
+        ]}
+      >
+        {picture ? (
+          <Image source={image} style={{ width: iconSize * 2, height: iconSize * 2 }} resizeMode="contain" accessibilityIgnoresInvertColors />
+        ) : iconName && iconName !== 'next' ? (
+          <View style={{ flexShrink: 0 }}>
+            <Icon name={iconName} size={iconSize} color={primary || state === 'correct' || state === 'wrong' ? fg : colors.accent} />
           </View>
-          {/* an arrow points where it goes, so it comes after the words */}
-          {iconName === 'next' ? (
-            <View style={{ flexShrink: 0 }}>
-              <Icon name="next" size={iconSize} color={primary ? fg : colors.accent} />
-            </View>
+        ) : null}
+        <View style={{ flexShrink: 1 }}>
+          <Txt bold color={fg} center={primary || ghost} fit={fit} style={primary && !sub ? { fontFamily: fonts.heading } : undefined}>
+            {emoji ? `${emoji}  ` : ''}
+            {label}
+          </Txt>
+          {sub ? (
+            <Txt v="small" color={primary ? colors.onBrand : colors.textMuted} center={primary} fit={fit}>
+              {sub}
+            </Txt>
           ) : null}
-        </Pressable>
-      </View>
+        </View>
+        {/* an arrow points where it goes, so it comes after the words */}
+        {iconName === 'next' ? (
+          <View style={{ flexShrink: 0 }}>
+            <Icon name="next" size={iconSize} color={primary ? fg : colors.accent} />
+          </View>
+        ) : null}
+      </Pressable>
     );
   }
   return (
@@ -433,10 +438,10 @@ export function BigButton({
           borderColor: border,
           backgroundColor: pressed && !primary ? colors.surfaceHi : bg,
           paddingVertical: 14,
-          paddingHorizontal: 18,
+          paddingHorizontal: tight ? 6 : 18,
           flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: primary ? 'center' : 'flex-start',
+          justifyContent: primary || tight ? 'center' : 'flex-start',
           gap: 12,
           opacity: state === 'dim' || (disabled && state === 'normal') ? 0.5 : 1,
           elevation: primary && !pressed ? 3 : 0,

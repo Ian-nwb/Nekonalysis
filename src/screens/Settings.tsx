@@ -102,7 +102,7 @@ export function TextSizePicker() {
 
 /** Any time of day: big presets plus hour / 15-minute steps. */
 /** two buttons side by side, or one under the other when the words are bigger */
-const halfRow = (textScale: number) => ({ flexGrow: 1, flexBasis: 150 * realScale(textScale) });
+const halfRow = (textScale: number) => ({ flexGrow: 1, flexBasis: 160 * realScale(textScale) });
 
 export function ReminderPicker() {
   const { state, setState, colors } = useApp();
@@ -246,6 +246,7 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Nekonalysis 1.4.1: the button in Change cat that grew taller than the screen has its normal size again, and a few long words fit better on phones',
   'Nekonalysis 1.4: a new look, three ways! Normal is soft and cute, Realistic has slimmer cats with more light and detail, and Classic is the look you know. Switch any time in Me, under Graphics',
   'The cats, the rooms, all 23 Story Mode places and the map are drawn again for the new looks. The cats walk, stretch, curl up and wave. Motmot has long, wild hair now',
   "The cat's home has two new rooms: a bathroom, with a real bath in four steps, and a garden, where a flower grows for every day you learned this week",
