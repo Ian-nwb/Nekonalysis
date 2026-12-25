@@ -1,6 +1,7 @@
 import React from 'react';
 import { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import type { CatLook } from '../cats';
+import { poseOf } from './eight';
 import { blob, line, lum, mix, Pt, ribbon, symmetric } from './geom';
 import { outline } from './outlines';
 import { buildOf, isShaggy, tailPts, widthOf } from './parts';
@@ -524,10 +525,18 @@ export function Beans({ limbs, dark }: { limbs: Limb[]; dark?: boolean }) {
   );
 }
 
+const Toes = ({ limbs, E }: { limbs: Limb[]; E: string }) => (
+  <>
+    {limbs.filter((l) => !l.up).map((l, i) => (
+      <Path key={i} d={toesOf(l)} stroke={E} strokeWidth={2.8} strokeLinecap="round" fill="none" opacity={0.72} />
+    ))}
+  </>
+);
+
 export function CatTail(c: Draw) {
   const { L, g, pose, id, rim } = c;
   if (isShaggy(L)) return <ShaggyTail {...c} />;
-  const P = POSES[g][pose];
+  const P = poseOf(g, pose, L);
   const T = TONE[g];
   if (L.git) return <ForkedTail g={g} id={id} main={outline(`${g[0]}.${pose}.slim.tail`)} tail={P.tail} ground={P.ground} fur={soften(g, L.tail)} E={edgeOf(g, L.tail)} w={T.edgeW} shade={T.shade} rim={rim} />;
   return (
@@ -541,7 +550,7 @@ export function CatTail(c: Draw) {
 
 export function CatArm(c: Draw) {
   const { L, g, pose, id, rim } = c;
-  const P = POSES[g][pose];
+  const P = poseOf(g, pose, L);
   if (!P.arm) return null;
   if (isShaggy(L)) return <ShaggyArm {...c} />;
   return (
@@ -557,7 +566,7 @@ export function CatArm(c: Draw) {
 export function CatBody(c: Draw) {
   const { L, g, pose, id, rim } = c;
   if (isShaggy(L)) return <ShaggyBody {...c} />;
-  const P = POSES[g][pose];
+  const P = poseOf(g, pose, L);
   const T = TONE[g];
   const N = g === 'normal';
   const b = buildOf(L);
@@ -567,7 +576,7 @@ export function CatBody(c: Draw) {
   const [bw, bh] = P.box;
   const feet = soften(g, L.feet);
   const wide = widthOf(g, pose, b);
-  const limbs = [...P.far, ...P.near];
+  const limbs = L.eight ? P.near : [...P.far, ...P.near];
   const shadeId = `${id}s`;
   return (
     <G>
@@ -584,6 +593,13 @@ export function CatBody(c: Draw) {
           {socked(L) ? P.far.flatMap((l) => sock(g, pose, l)).map((d) => <Path key={d} d={d} fill={mix(feet, lum(feet) < 0.32 ? T.farDark : T.far, 0.2)} />) : null}
         </Shape>
       ) : null}
+      {/* with eight legs the far paws are partly hidden, so their toes and beans go under the near ones */}
+      {L.eight ? (
+        <>
+          <Toes limbs={P.far} E={E} />
+          <Beans limbs={P.far} dark />
+        </>
+      ) : null}
       <Shape id={`${id}n`} d={outline(`${g[0]}.${pose}.${b}.near`)} fill={fur} E={E} w={T.edgeW} rim={rim}>
         <G transform={wide === 1 ? undefined : `translate(${P.shadow[0]} 0) scale(${wide} 1) translate(${-P.shadow[0]} 0)`}>
           <BodyMarks L={L} g={g} P={P} />
@@ -597,9 +613,7 @@ export function CatBody(c: Draw) {
       {P.lines.map((d) => (
         <Path key={d} d={d} stroke={E} strokeWidth={3} strokeLinecap="round" fill="none" opacity={dark ? 0.52 : 0.45} />
       ))}
-      {limbs.filter((l) => !l.up).map((l, i) => (
-        <Path key={i} d={toesOf(l)} stroke={E} strokeWidth={2.8} strokeLinecap="round" fill="none" opacity={0.72} />
-      ))}
+      <Toes limbs={limbs} E={E} />
       <Beans limbs={limbs} dark={lum(L.feet) < 0.32} />
     </G>
   );
@@ -621,7 +635,7 @@ export function CatHead(c: Draw) {
   const dress = N ? undefined : 'scale(0.84)';
   const shaggy = isShaggy(L);
   // the big chest gets shorter when the head is close to the floor
-  const { head, ground } = POSES[g][pose];
+  const { head, ground } = poseOf(g, pose, L);
   const long = Math.min(1, Math.max(0.55, ((ground - head[1]) / head[3] / (N ? 1 : 0.84) - 24) / 99));
   return (
     <G>
@@ -686,12 +700,12 @@ export const headSpot = (g: Drawn, pose: PoseName) => {
   return `translate(${x} ${y}) rotate(${r}) scale(${k})`;
 };
 export function CatShadow({ g, pose, L }: Pick<Draw, 'g' | 'pose' | 'L'>) {
-  const P = POSES[g][pose];
+  const P = poseOf(g, pose, L);
   return P.shadow[1] ? <Ellipse cx={P.shadow[0]} cy={P.ground + 2} rx={P.shadow[1] * widthOf(g, pose, buildOf(L))} ry={9} fill="#1A0E2A" opacity={0.3} /> : null;
 }
 /** The whole cat as one still drawing. */
 export function CatFigure({ shadow = true, ...c }: Draw & { shadow?: boolean }) {
-  const P = POSES[c.g][c.pose];
+  const P = poseOf(c.g, c.pose, c.L);
   return (
     <G>
       {shadow ? <CatShadow {...c} /> : null}
@@ -720,7 +734,7 @@ export const headBox = (L: CatLook, g: Drawn, wear?: Outfit | null): Box => {
 };
 /** the whole cat in one pose */
 export const catBox = (L: CatLook, g: Drawn, pose: PoseName, wear?: Outfit | null): Box => {
-  const P = POSES[g][pose];
+  const P = poseOf(g, pose, L);
   const [hx, hy, , hk] = P.head;
   const H = headBox(L, g, wear);
   const hair = isShaggy(L) ? 30 : L.fluff ? 18 : 6;

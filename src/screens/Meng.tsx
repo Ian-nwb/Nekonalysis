@@ -108,8 +108,8 @@ export function MengScreen({ go }: { go: Go }) {
   const insets = useSafeAreaInsets();
   const dark = useDark();
   const skin = colors.skin;
-  // she is drawn with poses of her own (one secret cat keeps his old drawing)
-  const posed = !!skin && !me.look.octo;
+  // she is drawn with poses of her own
+  const posed = !!skin;
   const pet = state.pet;
   const inventory = pet.inventory ?? {};
   const toys = pet.toys ?? [];
@@ -1009,7 +1009,7 @@ export function MengScreen({ go }: { go: Go }) {
         spawn(c.x, c.y - 40, 'sparkle', '#EDE6F2', 3);
         say('Fluffed. Perfect.');
         break;
-      case 'daro': // perks up his tall ears, then a slow, happy blink
+      case 'daro': // perks up his ears, then a slow, happy blink
         glance(1, -0.6, 900);
         setTimeout(() => glance(-1, -0.6, 900), 950);
         setTimeout(() => feel('purr', 1400), 1900);
@@ -1117,11 +1117,11 @@ export function MengScreen({ go }: { go: Go }) {
         setTimeout(() => spawn(c.x + 40, c.y - 10, 'code', '#FF8566', 1), 900);
         say('I chased both ends of my tail. Merge conflict.');
         break;
-      case 'octocat':
+      case 'octocat': // Otto: that many paws need a moment to agree
         doWiggle(1);
         setTimeout(() => doWiggle(0.8), 600);
         spawn(c.x, c.y - 40, 'code', '#A6E8BC', 2);
-        say('Blub! Pushing a commit.');
+        say('Left, right, left, right, left… where was I?');
         break;
       default: // MengV1 and anyone new: a happy little hop
         doHop(1);
@@ -1521,7 +1521,7 @@ export function MengScreen({ go }: { go: Go }) {
   const here = !!visitor && (room === 'living' || (invited && room === 'garden')) && !play && !training;
   shared.current = here;
   const visitorLook = visitor ? catById(visitor).look : null;
-  const visitorWalks = !!skin && !!visitorLook && !visitorLook.octo && !reduced;
+  const visitorWalks = !!skin && !!visitorLook && !reduced;
   useEffect(() => {
     if (invited && visitor && visitor !== homeCat) return;
     setInvited(false);
@@ -1646,7 +1646,7 @@ export function MengScreen({ go }: { go: Go }) {
   }, [visitor, stage.w]);
   // somebody else naps on the cat tree: a different cat every day
   const lounger = useMemo(() => {
-    const free = unlockedCats(state).filter((id) => id !== homeCat && id !== visitor && !catById(id).look.octo);
+    const free = unlockedCats(state).filter((id) => id !== homeCat && id !== visitor);
     return free.length ? catById(free[diffDays('2026-01-01', today) % free.length]).look : undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [homeCat, visitor, today, state.completed.length]);

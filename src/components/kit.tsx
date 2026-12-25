@@ -249,7 +249,7 @@ export const TINTS = { lavender: '#E5A2F2', peach: '#F7C08A', mint: '#A6E8BC', s
 export function PeekCard({ mood = 'happy', size = 150, children, bubble }: { mood?: Mood; size?: number; children: React.ReactNode; /** what she says (drawn looks only) */ bubble?: React.ReactNode }) {
   const { state, colors } = useApp();
   const look = currentCat(state).look;
-  if (colors.skin && !look.octo) return <PerchCard mood={mood} bubble={bubble}>{children}</PerchCard>;
+  if (colors.skin) return <PerchCard mood={mood} bubble={bubble}>{children}</PerchCard>;
   // Her two front paws rest on the card's top edge, toes hanging over it.
   const paw = size * (look.fluff ? 0.24 : 0.21);
   return (

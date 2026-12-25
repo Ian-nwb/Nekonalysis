@@ -80,7 +80,7 @@ export function LaserGame({ onClose }: P) {
   const [box, setBox] = useBox();
   const run = useRunner();
   const me = currentCat(state);
-  const drawn = !!colors.skin && !me.look.octo;
+  const drawn = !!colors.skin;
   const [n, setN] = useState(0);
   const [line, setLine] = useState('Drag the red dot. I will get it this time.');
   const [mood, setMood] = useState<Mood>('happy');

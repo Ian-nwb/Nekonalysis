@@ -1,14 +1,15 @@
 import type { CatLook } from '../cats';
+import { poseOf } from './eight';
 import { blob, Pt, ribbon, ribbonPts, rng, sample, walkAlong } from './geom';
 import { Drawn, HEADS, Limb, pawShape, Pose, PoseName, POSES } from './poses';
 
 // Which shapes make up one cat. The parts that touch share a single outline: scripts/build-outlines.ts merges them
 // once and writes the result to outlines.ts, so the phone only draws finished paths.
 
-/** Four body builds. Motmot is his own thing: long hair that nobody has ever brushed. */
-export type Build = 'slim' | 'tom' | 'chonk' | 'long';
-export const BUILDS: Build[] = ['slim', 'tom', 'chonk', 'long'];
-export const buildOf = (L: CatLook): Build => (L.tom ? 'tom' : L.chonk ? 'chonk' : L.fluff ? 'long' : 'slim');
+/** Five body builds ('eight' is Otto: slim, with four more legs). Motmot is his own thing: long hair that nobody has ever brushed. */
+export type Build = 'slim' | 'tom' | 'chonk' | 'long' | 'eight';
+export const BUILDS: Build[] = ['slim', 'tom', 'chonk', 'long', 'eight'];
+export const buildOf = (L: CatLook): Build => (L.eight ? 'eight' : L.tom ? 'tom' : L.chonk ? 'chonk' : L.fluff ? 'long' : 'slim');
 /** Motmot, and only Motmot, is drawn with long messy hair. */
 export const isShaggy = (L: CatLook) => !!L.fringe;
 
@@ -43,8 +44,8 @@ export const widthOf = (g: Drawn, pose: PoseName, b: Build) => {
   return 1;
 };
 const TAIL: Record<Drawn, Record<Build, number[]>> = {
-  normal: { slim: [12, 12, 12, 11.6, 11.2], chonk: [12, 12, 12, 11.6, 11.2], tom: [14, 14, 13.5, 13, 12.5], long: [12, 17, 21.5, 20, 12] },
-  realistic: { slim: [9.5, 9.5, 9, 8.5, 8], chonk: [9.5, 9.5, 9, 8.5, 8], tom: [12, 12, 11.5, 11, 10], long: [11, 16, 20, 19, 11] },
+  normal: { slim: [12, 12, 12, 11.6, 11.2], chonk: [12, 12, 12, 11.6, 11.2], tom: [14, 14, 13.5, 13, 12.5], long: [12, 17, 21.5, 20, 12], eight: [12, 12, 12, 11.6, 11.2] },
+  realistic: { slim: [9.5, 9.5, 9, 8.5, 8], chonk: [9.5, 9.5, 9, 8.5, 8], tom: [12, 12, 11.5, 11, 10], long: [11, 16, 20, 19, 11], eight: [9.5, 9.5, 9, 8.5, 8] },
 };
 
 /** Brushed long hair (Expen and Bella): the same soft points all along an edge, and never a wild one. */
@@ -84,7 +85,7 @@ function plume(g: Drawn, pose: PoseName): string[] {
 
 const limb = (g: Drawn, b: Build) => (l: Limb) => [ribbon(l.p, l.w.map((x) => x * (b === 'tom' ? 1.1 : 1)), 5), pawShape(g, l)];
 export const bodyParts = (g: Drawn, pose: PoseName, b: Build) => {
-  const P = POSES[g][pose];
+  const P = poseOf(g, pose, { eight: b === 'eight' });
   const wide = widthOf(g, pose, b);
   const tall = (b === 'tom' || b === 'chonk') && !UPRIGHT.includes(pose) ? 1.1 : 1;
   const cx = P.torso.reduce((a, q) => a + q[0], 0) / P.torso.length;

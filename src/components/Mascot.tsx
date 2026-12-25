@@ -76,12 +76,12 @@ const RUFF = ruff([66, 48], [88, 70], 7);
 const RUFF_IN = ruff([62, 44], [78, 60], 6, 90);
 // Maine Coon head: a touch longer, with a squarer jaw.
 const HEAD_COON = 'M32 110 C30 66 60 48 100 48 C140 48 170 66 168 110 C168 142 148 160 100 160 C52 160 32 142 32 110Z';
-const OCTO_LEGS = [
-  'M66 164 Q46 176 42 190 Q40 198 50 196',
-  'M82 168 Q74 184 76 194 Q78 200 86 196',
-  'M100 170 Q98 186 100 196 Q104 202 110 196',
-  'M118 168 Q126 184 124 194 Q122 200 114 196',
-  'M134 164 Q154 176 158 190 Q160 198 150 196',
+/** Otto's other four legs: out to the sides, knees up. His front paws and feet are the usual ones. [leg, paw x] */
+const MORE_LEGS: [string, number][] = [
+  ['M64 164 Q28 152 21 184', 20],
+  ['M136 164 Q172 152 179 184', 180],
+  ['M68 176 Q50 170 48 186', 48],
+  ['M132 176 Q150 170 152 186', 152],
 ];
 const MANE = 'M64 150 Q62 170 74 176 Q78 166 82 178 Q90 172 92 184 Q100 176 108 184 Q110 172 118 178 Q122 166 126 176 Q138 170 136 150 Q100 162 64 150Z';
 const MANE_STRANDS = 'M80 166 q2 6 0 10 M100 168 q2 6 0 12 M120 166 q-2 6 0 10';
@@ -103,7 +103,6 @@ const useGid = (p: string) => p + useId().replace(/[^a-zA-Z0-9]/g, '');
 const Tail = () => {
   const L = useLook();
   if (L.retro) return <V1Tail />;
-  if (L.octo) return null;
   if (L.git) {
     // Gitcat: the tail splits in two, and each end has its own color
     const both = 'M140 186 Q182 184 176 152 Q172 136 160 141 M177 162 Q180 148 191 139';
@@ -139,25 +138,19 @@ const Body = () => {
   const L = useLook();
   const g = useGid('b');
   if (L.retro) return <V1Body />;
-  if (L.octo)
-    // Octocat: five curly tentacles under a little body
-    return (
-      <>
-        {OCTO_LEGS.map((d) => (
-          <Path key={d} d={d} fill="none" stroke={L.line} strokeWidth={17} strokeLinecap="round" />
-        ))}
-        {OCTO_LEGS.map((d) => (
-          <Path key={`f${d}`} d={d} fill="none" stroke={L.fur} strokeWidth={10} strokeLinecap="round" />
-        ))}
-        <Ellipse cx={100} cy={160} rx={42} ry={20} fill={L.fur} stroke={L.line} strokeWidth={4} />
-        {[62, 81, 100, 119, 138].map((x) => (
-          <Circle key={x} cx={x} cy={178} r={2.6} fill={L.innerEar} />
-        ))}
-      </>
-    );
   return (
     <>
       <Shade id={g} />
+      {L.eight
+        ? MORE_LEGS.map(([d, x]) => (
+            <React.Fragment key={d}>
+              <Path d={d} stroke={L.line} strokeWidth={20} strokeLinecap="round" fill="none" />
+              <Path d={d} stroke={L.feet} strokeWidth={12} strokeLinecap="round" fill="none" />
+              <Path d={pawPath(x, 180, 27)} fill={L.feet} stroke={L.line} strokeWidth={3.5} strokeLinejoin="round" />
+              <Path d={toeLines(x, 180, 27)} stroke={L.line} strokeWidth={2.2} strokeLinecap="round" />
+            </React.Fragment>
+          ))
+        : null}
       <Ellipse cx={100} cy={L.tom ? 164 : L.fluff || L.chonk ? 169 : 172} rx={L.tom ? 58 : L.chonk ? 64 : L.fluff ? 56 : 50} ry={L.tom ? 32 : L.chonk ? 31 : L.fluff ? 27 : 24} fill={`url(#${g})`} stroke={L.line} strokeWidth={4} />
       {L.patches === 'calico' ? <Path d="M118 152 q28 2 30 20 q-14 10 -30 4 z" fill={ORANGE} /> : null}
       {L.patches === 'cap' ? <Path d="M120 152 q30 0 30 20 q-14 10 -30 4 z" fill={L.cap ?? L.earL} /> : null}
@@ -628,7 +621,6 @@ function Teeth({ style, open }: { style: 'buck' | 'fang' | 'grin'; open: boolean
 const Foot = ({ cx }: { cx: number }) => {
   const L = useLook();
   if (L.retro) return <V1Foot cx={cx} />;
-  if (L.octo) return null;
   const w = L.fluff ? 34 : 30;
   return (
     <>
@@ -972,8 +964,7 @@ export function Mascot({
   const { state, colors } = useApp();
   const c = cat ? catById(cat) : currentCat(state);
   const lk = lookOverride ?? c.look;
-  // one secret cat keeps his old drawing in every look
-  const skin = lk.octo ? undefined : colors.skin;
+  const skin = colors.skin;
   const outfit = wear !== undefined ? wear : lookOverride ? null : state.pet.wear?.[c.id] ?? null;
 
   return (

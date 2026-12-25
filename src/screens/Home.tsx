@@ -150,7 +150,7 @@ export function HomeScreen({ go }: { go: Go }) {
   const unit = 412 / Math.max(320, width);
   const bubble = today ? (capped ? 'See you tomorrow!' : 'One more?') : streak > 0 ? `Day ${streak + 1}, let's go!` : `Just ${next?.minutes ?? 5} minutes!`;
   const roomy = realScale(state.settings.textScale) <= 1.15; // the bubble fits beside her head
-  const hangs = !!skin && !currentCat(state).look.octo;
+  const hangs = !!skin;
   const sky = skin ? skyTone(skin.look, skin.dark, time) : null;
 
   return (

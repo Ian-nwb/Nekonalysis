@@ -5,8 +5,9 @@ import type { CatLook } from '../cats';
 import type { Mood } from '../components/Mascot';
 import { useReducedMotion } from '../motion';
 import { Box, catBox, CatArm, CatBody, CatFigure, CatHead, CatTail, Draw, Eyes, headBox, heart, headSpot, Mouth, Outfit, Rim } from './Cat';
+import { poseOf } from './eight';
 import { widthOf, buildOf, tailPts } from './parts';
-import { Drawn, PoseName, POSES } from './poses';
+import { Drawn, PoseName } from './poses';
 
 // A cat in the two drawn looks, still or alive. Alive, she is a small stack of layers (tail, arm, body, head) that
 // move on the phone's own animation thread: she breathes, her tail swings, she blinks and flicks an ear.
@@ -106,7 +107,7 @@ const Still = React.memo(function Still(p: CatProps) {
   const id = useId();
   const { act, eyes, mouth, gaze } = faceOf(p, false);
   const pose = p.pose ?? act.pose;
-  const P = POSES[p.g][pose];
+  const P = poseOf(p.g, pose, p.look);
   const b = catBox(p.look, p.g, pose, p.wear);
   const at = place(b, p.size, P.shadow[0], P.ground);
   return (
@@ -114,7 +115,7 @@ const Still = React.memo(function Still(p: CatProps) {
       <Svg style={at} width={at.width} height={at.height} viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <CatFigure L={p.look} g={p.g} pose={pose} id={id} eyes={eyes} mouth={mouth} gaze={gaze} wear={p.wear} rim={p.rim} shadow={p.shadow ?? true} />
       </Svg>
-      {p.extras === false ? null : <Extras mood={p.mood} pose={pose} g={p.g} size={p.size} flip={p.flip} shiny={p.shiny} />}
+      {p.extras === false ? null : <Extras look={p.look} mood={p.mood} pose={pose} g={p.g} size={p.size} flip={p.flip} shiny={p.shiny} />}
     </View>
   );
 });
@@ -161,7 +162,7 @@ function Alive(p: CatProps) {
   const [leg, setLeg] = useState(false);
   const { act, eyes, mouth, gaze } = faceOf(p, blinking);
   const pose: PoseName = p.walking ? (leg ? 'walk2' : 'walk') : p.pose ?? act.pose;
-  const P = POSES[g][pose];
+  const P = poseOf(g, pose, L);
   const asleep = mood === 'sleep';
   const cx = P.shadow[0];
   const k = scaleOf(size);
@@ -287,7 +288,7 @@ function Alive(p: CatProps) {
           <HeadArt {...base} eyes={eyes} mouth={mouth} gaze={gaze} wear={p.wear} flick={flick} />
         </G>
       </Layer>
-      {p.extras === false ? null : <Extras mood={mood} pose={pose} g={g} size={size} flip={p.flip} alive={!reduced} shiny={p.shiny} />}
+      {p.extras === false ? null : <Extras look={L} mood={mood} pose={pose} g={g} size={size} flip={p.flip} alive={!reduced} shiny={p.shiny} />}
     </View>
   );
 }
@@ -306,7 +307,7 @@ const star = (x: number, y: number, r: number) => {
 const zed = (x: number, y: number, k: number) => `M${x} ${y} h${13 * k} l${-13 * k} ${15 * k} h${13 * k}`;
 const shine = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z`;
 
-function Extras({ mood, pose, g, size, flip, alive, shiny }: { mood: Mood; pose: PoseName; g: Drawn; size: number; flip?: boolean; alive?: boolean; shiny?: boolean }) {
+function Extras({ look, mood, pose, g, size, flip, alive, shiny }: { look: CatLook; mood: Mood; pose: PoseName; g: Drawn; size: number; flip?: boolean; alive?: boolean; shiny?: boolean }) {
   const v = useRef(new Animated.Value(0)).current;
   const has = ['cheer', 'angry', 'think', 'sleep', 'purr', 'love', 'encourage', 'hungry', 'scratch'].includes(mood);
   useEffect(() => {
@@ -316,7 +317,7 @@ function Extras({ mood, pose, g, size, flip, alive, shiny }: { mood: Mood; pose:
     return () => a.stop();
   }, [alive, has, shiny, mood, v]);
   if (!has && !shiny) return null;
-  const P = POSES[g][pose];
+  const P = poseOf(g, pose, look);
   const [hx, hy] = P.head;
   const s = g === 'normal' ? 1 : 0.86;
   // drawn around the head: (0, 0) is its middle
