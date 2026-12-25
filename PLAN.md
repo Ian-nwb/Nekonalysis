@@ -1,8 +1,14 @@
 # Tori: Plan
 
+## Nekonalysis 1.5 (2026-12-25)
+- **MengV1** has her own drawing in Normal and Realistic now (`retro`: pointy ears, narrow pupils, the big collar with a stone). Classic keeps her very first drawing.
+- **Gitcat** (`git`), a new secret cat with a forked tail and saved dots in his fur. He shows up when she opens What's new. His parts are in `src/art/Secret.tsx`.
+- **Expen and Bella** have their long hair back in the drawn looks: a brushed ruff, a big chest and a feather tail. Motmot stays the only unbrushed one.
+- Not Octocat (once Octocat) keeps one old drawing in every look.
+
 ## Nekonalysis 1.4 (2026-12-25)
 - **Three looks** (Me, Graphics; asked once after the update): Normal (soft and cute, the default), Realistic (slimmer cats, more light and detail) and Classic (the old look, untouched). `settings.graphics` picks the palette in `src/theme.ts`; `colors.skin` is set in the two drawn looks and undefined in Classic. Everything drawn is in `src/art/` (cats with ten poses, rooms, 23 places, map, sky, small pictures) as plain vector shapes: no new images, fonts or native modules.
-- **Cat outlines:** the body shapes in `src/art/outlines.ts` are made by `scripts/build-outlines.ts` from the poses in `src/art/poses.ts`. Run it again after changing a pose. MengV1 and Octocat keep their Classic drawing in every look.
+- **Cat outlines:** the body shapes in `src/art/outlines.ts` are made by `scripts/build-outlines.ts` from the poses in `src/art/poses.ts`. Run it again after changing a pose.
 - **Motmot** is long-haired and never brushed (`src/art/Shaggy.tsx`), the only scruffy cat.
 - **The cat's home** (`src/screens/Meng.tsx`, `src/components/room/`, data in `src/catroom.ts`): bathroom and garden, four games without a clock, six tricks, invited friends with friendship levels, ten outfits, walls, rugs, corners and lights. Treats still come from learning only; games give happiness and friendship.
 - **Big text:** headings, buttons and rows know how much room a line has (`RoomContext`, `fit` in `src/components/ui.tsx`) and shrink a little before a word would break. Layouts count the phone's own font size too (`realScale`).

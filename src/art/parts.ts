@@ -1,5 +1,5 @@
 import type { CatLook } from '../cats';
-import { blob, Pt, ribbon, ribbonPts, rng, walkAlong } from './geom';
+import { blob, Pt, ribbon, ribbonPts, rng, sample, walkAlong } from './geom';
 import { Drawn, HEADS, Limb, pawShape, Pose, PoseName, POSES } from './poses';
 
 // Which shapes make up one cat. The parts that touch share a single outline: scripts/build-outlines.ts merges them
@@ -11,6 +11,28 @@ export const BUILDS: Build[] = ['slim', 'tom', 'chonk', 'long'];
 export const buildOf = (L: CatLook): Build => (L.tom ? 'tom' : L.chonk ? 'chonk' : L.fluff ? 'long' : 'slim');
 /** Motmot, and only Motmot, is drawn with long messy hair. */
 export const isShaggy = (L: CatLook) => !!L.fringe;
+
+/** Gitcat: his tail splits near its end, and the second end goes the other way (or up, when that would be the floor). */
+export const forkOf = (p: Pt[], ground: number): Pt[] => {
+  const n = p.length;
+  const [a, o, b] = [p[n - 4] ?? p[0], p[n - 3], p[n - 2]];
+  const along = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const half = (x: number) => x - Math.round(x / (Math.PI * 2)) * Math.PI * 2;
+  const angle = ([x, y]: Pt) => Math.atan2(y - o[1], x - o[0]);
+  const side = Math.sign(half(angle(p[n - 1]) - along)) || 1;
+  const end = (turned: (w: number) => number): Pt[] =>
+    [p[n - 2], p[n - 1]].map((q) => {
+      const r = Math.hypot(q[0] - o[0], q[1] - o[1]);
+      const w = turned(angle(q));
+      return [o[0] + r * Math.cos(w), o[1] + r * Math.sin(w)] as Pt;
+    });
+  const away = end((w) => along - side * Math.max(0.5, Math.abs(half(w - along))));
+  if (Math.max(away[0][1], away[1][1]) < ground - 6) return [o, ...away];
+  // lying on the floor: the second end curls up instead
+  const [up, down] = [end((w) => w + 0.85), end((w) => w - 0.85)];
+  return [o, ...(up[1][1] < down[1][1] ? up : down)];
+};
+export const tailPts = (L: CatLook, P: Pose): Pt[] => (L.git ? [...P.tail, ...forkOf(P.tail, P.ground)] : P.tail);
 
 const UPRIGHT: PoseName[] = ['sit', 'reach', 'wave'];
 /** how much wider this build is than the pose's own outline */
@@ -25,6 +47,41 @@ const TAIL: Record<Drawn, Record<Build, number[]>> = {
   realistic: { slim: [9.5, 9.5, 9, 8.5, 8], chonk: [9.5, 9.5, 9, 8.5, 8], tom: [12, 12, 11.5, 11, 10], long: [11, 16, 20, 19, 11] },
 };
 
+/** Brushed long hair (Expen and Bella): the same soft points all along an edge, and never a wild one. */
+function brushed(p: Pt[], every: number, long: number, wide: number, ground: number): string[] {
+  return walkAlong(p, every).flatMap(({ x, y, nx, ny }) => {
+    if (ny < -0.2 || y > ground - 12) return []; // smooth on top, and nothing on the floor
+    const [dx, dy] = [nx * 0.8, ny * 0.5 + 0.75];
+    const l = Math.hypot(dx, dy) || 1;
+    return [lock(x - nx * 6, y - ny * 6, x + (dx / l) * long, y + (dy / l) * long, wide, 0)];
+  });
+}
+/** A tail like a feather: thick in the middle, with points that lie along it. */
+function plume(g: Drawn, pose: PoseName): string[] {
+  const P = POSES[g][pose];
+  const k = g === 'normal' ? 1 : 0.9;
+  const w = [12, 20, 26, 23, 10].map((x) => x * k);
+  const mid = sample(P.tail, 24);
+  const n = mid.length;
+  const tip = mid[n - 1];
+  const [bx, by] = mid[n - 5];
+  const t = Math.hypot(tip[0] - bx, tip[1] - by) || 1;
+  const points = walkAlong(ribbonPts(P.tail, w, 12), 29 * k).flatMap(({ x, y, nx, ny }) => {
+    let at = 0;
+    mid.forEach(([mx, my], i) => {
+      if (Math.hypot(mx - x, my - y) < Math.hypot(mid[at][0] - x, mid[at][1] - y)) at = i;
+    });
+    if (at < 6 || at > n - 4) return [];
+    const [a, b] = [mid[at - 1], mid[Math.min(n - 1, at + 1)]];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const [dx, dy] = [nx * 0.62 + ((b[0] - a[0]) / l) * 0.95, ny * 0.62 + ((b[1] - a[1]) / l) * 0.95];
+    const [ex, ey] = [x + dx * 15 * k, y + dy * 15 * k];
+    return ey > P.ground + 4 ? [] : [lock(x - nx * 7, y - ny * 7, ex, ey, 19 * k, 0)];
+  });
+  const end = lock(bx, by, tip[0] + ((tip[0] - bx) / t) * 16 * k, tip[1] + ((tip[1] - by) / t) * 16 * k, 20 * k, 0);
+  return [ribbon(P.tail, w, 12), ...points, end];
+}
+
 const limb = (g: Drawn, b: Build) => (l: Limb) => [ribbon(l.p, l.w.map((x) => x * (b === 'tom' ? 1.1 : 1)), 5), pawShape(g, l)];
 export const bodyParts = (g: Drawn, pose: PoseName, b: Build) => {
   const P = POSES[g][pose];
@@ -34,10 +91,10 @@ export const bodyParts = (g: Drawn, pose: PoseName, b: Build) => {
   const torso = blob(P.torso.map(([x, y]) => [cx + (x - cx) * wide, P.ground + (y - P.ground) * tall] as Pt));
   const one = limb(g, b);
   return {
-    near: [torso, ...P.near.flatMap(one)],
+    near: [torso, ...(b === 'long' ? brushed(P.torso.map(([x, y]) => [cx + (x - cx) * wide, y] as Pt), 27, g === 'normal' ? 15 : 14, 14, P.ground) : []), ...P.near.flatMap(one)],
     far: P.far.flatMap(one),
     arm: P.arm ? one(P.arm) : [],
-    tail: [ribbon(P.tail, TAIL[g][b], 12)],
+    tail: b === 'long' ? plume(g, pose) : [ribbon(P.tail, TAIL[g][b], 12)],
   };
 };
 

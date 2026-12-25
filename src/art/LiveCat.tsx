@@ -5,7 +5,7 @@ import type { CatLook } from '../cats';
 import type { Mood } from '../components/Mascot';
 import { useReducedMotion } from '../motion';
 import { Box, catBox, CatArm, CatBody, CatFigure, CatHead, CatTail, Draw, Eyes, headBox, heart, headSpot, Mouth, Outfit, Rim } from './Cat';
-import { widthOf, buildOf } from './parts';
+import { widthOf, buildOf, tailPts } from './parts';
 import { Drawn, PoseName, POSES } from './poses';
 
 // A cat in the two drawn looks, still or alive. Alive, she is a small stack of layers (tail, arm, body, head) that
@@ -230,7 +230,7 @@ function Alive(p: CatProps) {
   }, [gx, gy, p.flip, reduced, lookX, lookY]);
 
   const base: Draw = { L, g, pose, id, eyes: 'open', mouth: 'smile', gaze: STILL, rim: p.rim };
-  const hair = L.fringe ? 34 : L.fluff ? 28 : 20;
+  const hair = L.fringe ? 34 : L.fluff ? 44 : 20;
   const boxes = useMemo(() => {
     const whole = catBox(L, g, pose, p.wear);
     const H = headBox(L, g, p.wear);
@@ -238,7 +238,7 @@ function Alive(p: CatProps) {
     const m = 14;
     return {
       whole,
-      tail: boxAround(P.tail as [number, number][], hair),
+      tail: boxAround(tailPts(L, P) as [number, number][], hair),
       arm: P.arm ? boxAround([...(P.arm.p as [number, number][]), [P.arm.paw[0], P.arm.paw[1]]], 26) : null,
       head: { x: hx + H.x * hk - m, y: hy + H.y * hk - m, w: H.w * hk + m * 2, h: H.h * hk + m * 2 } as Box,
       shadow: { x: P.shadow[0] - P.shadow[1] * widthOf(g, pose, buildOf(L)) - 2, y: P.ground - 9, w: P.shadow[1] * widthOf(g, pose, buildOf(L)) * 2 + 4, h: 22 } as Box,

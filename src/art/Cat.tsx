@@ -1,10 +1,11 @@
 import React from 'react';
 import { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import type { CatLook } from '../cats';
-import { blob, line, lum, mix, Pt, ribbon } from './geom';
+import { blob, line, lum, mix, Pt, ribbon, symmetric } from './geom';
 import { outline } from './outlines';
-import { buildOf, isShaggy, widthOf } from './parts';
+import { buildOf, isShaggy, tailPts, widthOf } from './parts';
 import { Drawn, HEADS, Limb, pawShape, Pose, PoseName, POSES, toesOf } from './poses';
+import { BranchBrow, BranchSide, DotTag, ForkedTail, Muzzle, POINTY, Stone } from './Secret';
 import { ShaggyArm, ShaggyBody, ShaggyHead, ShaggyTail } from './Shaggy';
 import { Wear } from './Wear';
 
@@ -148,6 +149,12 @@ function HeadMarks({ L, g }: { L: CatLook; g: Drawn }) {
   return (
     <G transform={g === 'normal' ? 'scale(1.2 1.16)' : undefined}>
       {coat()}
+      {L.git ? (
+        <>
+          <Muzzle c={T.white} />
+          <BranchBrow />
+        </>
+      ) : null}
       {/* the little things that make a cat herself: Marble's M, Dyno's eyebrows and nose */}
       {L.brow && L.browStyle === 'streaks' ? <Path d="M-12 -45 q2 10 0 19 M-4 -46 q1 12 0 22 M4 -46 q-1 12 0 22 M12 -45 q-2 10 0 19 M-37 -13 q9 -7 18 -3 M19 -16 q9 -4 18 3" stroke={L.brow} strokeWidth={3.8} fill="none" strokeLinecap="round" /> : null}
       {L.brow && L.browStyle === 'arcs' ? <Path d="M-44 -10 q15 -12 30 -4 M14 -14 q15 -8 30 4 M0 -37 v14" stroke={L.brow} strokeWidth={4.6} fill="none" strokeLinecap="round" /> : null}
@@ -170,14 +177,14 @@ export const heart = (x: number, y: number, k = 1) =>
   `M${x} ${y + 9 * k} C${x - 14 * k} ${y - 1 * k} ${x - 11 * k} ${y - 12 * k} ${x - 5 * k} ${y - 11 * k} Q${x - 1 * k} ${y - 11 * k} ${x} ${y - 6.5 * k} Q${x + 1 * k} ${y - 11 * k} ${x + 5 * k} ${y - 11 * k} C${x + 11 * k} ${y - 12 * k} ${x + 14 * k} ${y - 1 * k} ${x} ${y + 9 * k}Z`;
 
 /** One big glossy eye: dark on top, the cat's own color glowing at the bottom. */
-export function Eye({ g, x, id, gaze }: { g: Drawn; x: number; id: string; gaze: [number, number] }) {
+export function Eye({ g, x, id, gaze, narrow }: { g: Drawn; x: number; id: string; gaze: [number, number]; /** a cat's narrow pupil (MengV1) */ narrow?: boolean }) {
   const [lx, ly] = gaze;
   if (g === 'realistic')
     return (
       <G transform={`translate(${x} 9)`}>
         <Ellipse cx={0} cy={-0.6} rx={14.6} ry={16.8} fill="#21172A" />
         <Ellipse cx={lx * 0.4} cy={1.2 + ly * 0.4} rx={12.2} ry={13.6} fill={`url(#${id}i)`} />
-        <Ellipse cx={lx} cy={ly - 0.6} rx={8} ry={10.6} fill="#1A1220" />
+        <Ellipse cx={lx} cy={ly - 0.6} rx={narrow ? 4.8 : 8} ry={narrow ? 11.6 : 10.6} fill="#1A1220" />
         <Circle cx={-4 + lx * 0.7} cy={-5.6 + ly * 0.7} r={5.1} fill="#FFFFFF" />
         <Circle cx={4.6 + lx * 0.7} cy={6 + ly * 0.7} r={2.5} fill="#FFFFFF" />
       </G>
@@ -186,7 +193,7 @@ export function Eye({ g, x, id, gaze }: { g: Drawn; x: number; id: string; gaze:
     <G transform={`translate(${x} 14)`}>
       <Ellipse cx={0} cy={0} rx={16.6} ry={18.8} fill="#2A1C33" />
       <Ellipse cx={lx * 0.3} cy={1.8 + ly * 0.3} rx={14} ry={15.6} fill={`url(#${id}i)`} />
-      <Ellipse cx={lx * 0.8} cy={-2.6 + ly * 0.7} rx={10.6} ry={12} fill="#21162A" />
+      <Ellipse cx={lx * 0.8} cy={(narrow ? -0.6 : -2.6) + ly * 0.7} rx={narrow ? 6 : 10.6} ry={narrow ? 13.6 : 12} fill="#21162A" />
       <Path d={`M-9.5 ${10 + ly * 0.3} Q0 17.5 9.5 ${10 + ly * 0.3} Q0 13 -9.5 ${10 + ly * 0.3}Z`} fill="#FFFFFF" opacity={0.55} />
       <Circle cx={-5.2 + lx * 0.6} cy={-7 + ly * 0.6} r={6.3} fill="#FFFFFF" />
       <Circle cx={6.4 + lx * 0.6} cy={4.6 + ly * 0.6} r={3.1} fill="#FFFFFF" />
@@ -282,13 +289,14 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
   const E = edgeOf(g, L.fur);
   const H = HEADS[g];
   const d = shape(L.tom ? H.tom : L.chonk ? H.chonk : H.head, 1);
-  const [ear, earIn] = L.tallEars ? [H.earTall, H.earTallIn] : L.tom ? [H.earTom, H.earTomIn] : [H.ear, H.earIn];
+  const [ear, earIn] = L.retro ? POINTY[g] : L.tallEars ? [H.earTall, H.earTallIn] : L.tom ? [H.earTom, H.earTomIn] : [H.ear, H.earIn];
   const tuft = !!L.fluff && !L.plainEars;
   const inner = N ? mix(L.innerEar, '#FF9DB8', dark ? 0.35 : 0.2) : L.innerEar;
   const ink = L.patches === 'points' || (dark && L.patches !== 'tuxedo') ? '#FBF3FF' : T.ink;
   const open = eyes === 'open' || eyes === 'half' || eyes === 'grumpy';
   const { x: ex, y: ey, rx, ry } = EYE[g];
   const lids = open && (eyes !== 'open' || L.lids || L.tom);
+  const pink = L.retro ? '#E07BE8' : '#FF7BA6';
   const blush = N ? { x: 54, y: 36, rx: 17, ry: 11 } : { x: 43, y: 28, rx: 15, ry: 9 };
   return (
     <G>
@@ -303,9 +311,9 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
           <Stop offset="1" stopColor={N ? mix(fur, dark ? '#2A1C40' : L.shade, 0.75) : L.shade} />
         </LinearGradient>
         <RadialGradient id={`${id}b`} cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor="#FF7BA6" stopOpacity={N ? 0.8 : 0.72} />
-          <Stop offset="0.55" stopColor="#FF7BA6" stopOpacity={N ? 0.5 : 0.36} />
-          <Stop offset="1" stopColor="#FF7BA6" stopOpacity={0} />
+          <Stop offset="0" stopColor={pink} stopOpacity={N ? 0.8 : 0.72} />
+          <Stop offset="0.55" stopColor={pink} stopOpacity={N ? 0.5 : 0.36} />
+          <Stop offset="1" stopColor={pink} stopOpacity={0} />
         </RadialGradient>
         <RadialGradient id={`${id}g`} cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity={dark ? 0.24 : 0.5} />
@@ -328,6 +336,7 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
       <Path d={d} fill={`url(#${id}f)`} />
       <G clipPath={`url(#${id}h)`}>
         <HeadMarks L={L} g={g} />
+        {L.retro ? <Ellipse cx={N ? 27 : 22} cy={N ? 43 : 35} rx={N ? 13 : 11} ry={N ? 8 : 7} fill={T.orange} transform={N ? 'rotate(-14 27 43)' : 'rotate(-14 22 35)'} /> : null}
         {L.eyePatch ? <Ellipse cx={ex} cy={ey - 6} rx={rx * 1.72} ry={ry * 1.3} fill={soften(g, L.eyePatch)} transform={`rotate(-12 ${ex} ${ey - 6})`} /> : null}
         {/* soft shade under the cheeks, light from the upper left */}
         <Path d={CHEEK_SHADE[g]} fill={T.shade} opacity={dark ? 0.28 : 0.11} />
@@ -339,8 +348,8 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
       <Path d={d} fill="none" stroke={E} strokeWidth={2.4} strokeLinejoin="round" />
       {open ? (
         <>
-          <Eye g={g} x={-ex} id={id} gaze={gaze} />
-          <Eye g={g} x={ex} id={id} gaze={gaze} />
+          <Eye g={g} x={-ex} id={id} gaze={gaze} narrow={L.retro} />
+          <Eye g={g} x={ex} id={id} gaze={gaze} narrow={L.retro} />
         </>
       ) : (
         <OtherEyes g={g} eyes={eyes} ink={dark ? T.lidDark : T.lid} />
@@ -389,6 +398,16 @@ function BodyMarks({ L, g, P }: { L: CatLook; g: Drawn; P: Pose }) {
   const S = (c: string) => soften(g, c);
   const cap = S(L.cap ?? L.earL);
   const patch = (p: Pt[], c: string) => <Path d={shape(p)} fill={S(c)} />;
+  if (L.git)
+    return (
+      <>
+        {patch(P.bib, T.white)}
+        <G transform={`translate(${P.spot[0] - 5} ${P.spot[1] - 3}) rotate(${P.spot[4]})`}>
+          <BranchSide />
+        </G>
+      </>
+    );
+  if (L.retro) return patch(P.haunch, T.orange);
   if (L.spots?.length && L.patches !== 'calico')
     return (
       <>
@@ -510,6 +529,7 @@ export function CatTail(c: Draw) {
   if (isShaggy(L)) return <ShaggyTail {...c} />;
   const P = POSES[g][pose];
   const T = TONE[g];
+  if (L.git) return <ForkedTail g={g} id={id} main={outline(`${g[0]}.${pose}.slim.tail`)} tail={P.tail} ground={P.ground} fur={soften(g, L.tail)} E={edgeOf(g, L.tail)} w={T.edgeW} shade={T.shade} rim={rim} />;
   return (
     <Shape id={`${id}t`} d={outline(`${g[0]}.${pose}.${buildOf(L)}.tail`)} fill={soften(g, L.tail)} E={edgeOf(g, L.tail)} w={T.edgeW} rim={rim} thin>
       {ringed(L) ? <Path d={line(P.tail)} stroke={L.stripe ?? T.bars} strokeWidth={34} strokeDasharray="7 14" strokeDashoffset={-9} fill="none" /> : null}
@@ -586,7 +606,9 @@ export function CatBody(c: Draw) {
 }
 
 const COLLAR = { normal: { d: 'M-44 48 Q0 80 44 48', w: 15, bell: 68, r: 9 }, realistic: { d: 'M-40 40 Q0 70 40 40', w: 14, bell: 59, r: 8 } };
-const NECK_FLUFF = blob([[-46, 40], [-42, 66], [-24, 84], [0, 92], [24, 84], [42, 66], [46, 40], [0, 30]]);
+/** The long-haired cats: a brushed ruff around the cheeks that runs down into a big chest, the same on both sides. */
+const RUFF = blob(symmetric([[0, -20], [48, -26], [74, -12], [90, 4], [98, 23, 's'], [86, 25], [95, 40], [97, 57, 's'], [83, 55], [85, 70], [80, 87, 's'], [67, 81], [61, 95], [48, 108, 's'], [35, 97], [18, 109], [0, 119, 's']]));
+const RUFF_LINES = 'M79 8 q7 6 9 13 M-79 8 q-7 6 -9 13 M76 40 q8 6 11 12 M-76 40 q-8 6 -11 12 M64 66 q6 7 7 14 M-64 66 q-6 7 -7 14 M34 78 q5 9 6 17 M-34 78 q-5 9 -6 17 M-10 88 q3 8 2 14 M10 88 q-3 8 -2 14';
 /** The head with everything it wears, in its own space. */
 export function CatHead(c: Draw) {
   const { L, g, pose, wear } = c;
@@ -595,15 +617,25 @@ export function CatHead(c: Draw) {
   const C = COLLAR[g];
   const neck = pose !== 'curl';
   const collar = !!L.collar && neck && wear !== 'scarf';
+  const band = C.w + (L.retro ? 5 : 0); // MengV1's collar is a size too big
   const dress = N ? undefined : 'scale(0.84)';
   const shaggy = isShaggy(L);
+  // the big chest gets shorter when the head is close to the floor
+  const { head, ground } = POSES[g][pose];
+  const long = Math.min(1, Math.max(0.55, ((ground - head[1]) / head[3] / (N ? 1 : 0.84) - 24) / 99));
   return (
     <G>
-      {L.fluff && neck && !shaggy ? <Path d={NECK_FLUFF} transform={N ? undefined : 'scale(0.86)'} fill={soften(g, L.fluff)} /> : null}
+      {L.fluff && !shaggy ? (
+        <G transform={`${N ? '' : 'scale(0.84) '}translate(0 20) scale(1 ${long.toFixed(3)}) translate(0 -20)`}>
+          <Path d={RUFF} fill={edgeOf(g, L.fur)} stroke={edgeOf(g, L.fur)} strokeWidth={5.8} strokeLinejoin="round" />
+          <Path d={RUFF} fill={soften(g, L.fluff)} />
+          <Path d={RUFF_LINES} stroke={edgeOf(g, L.fur)} strokeWidth={2.8} strokeLinecap="round" fill="none" opacity={dark ? 0.6 : 0.4} />
+        </G>
+      ) : null}
       {collar ? (
         <>
-          <Path d={C.d} stroke={edgeOf(g, L.fur)} strokeWidth={C.w} fill="none" strokeLinecap="round" />
-          <Path d={C.d} stroke={L.collar!} strokeWidth={C.w - 5} fill="none" strokeLinecap="round" />
+          <Path d={C.d} stroke={edgeOf(g, L.fur)} strokeWidth={band} fill="none" strokeLinecap="round" />
+          <Path d={C.d} stroke={L.collar!} strokeWidth={band - 5} fill="none" strokeLinecap="round" />
         </>
       ) : null}
       {wear && !shaggy ? (
@@ -631,9 +663,17 @@ export function CatHead(c: Draw) {
       ) : null}
       {collar ? (
         <G transform={`translate(0 ${C.bell})`}>
-          <Circle cx={0} cy={0} r={C.r} fill="#FFDD74" stroke={dark ? '#7A6225' : '#6B4420'} strokeWidth={2.6} />
-          <Path d="M-6 -0.5 h12 M0 3 v3" stroke={dark ? '#7A6225' : '#6B4420'} strokeWidth={2.4} strokeLinecap="round" />
-          <Circle cx={-3} cy={-4} r={2.1} fill="#FFF8DC" />
+          {L.retro ? (
+            <Stone r={C.r} />
+          ) : L.git ? (
+            <DotTag />
+          ) : (
+            <>
+              <Circle cx={0} cy={0} r={C.r} fill="#FFDD74" stroke={dark ? '#7A6225' : '#6B4420'} strokeWidth={2.6} />
+              <Path d="M-6 -0.5 h12 M0 3 v3" stroke={dark ? '#7A6225' : '#6B4420'} strokeWidth={2.4} strokeLinecap="round" />
+              <Circle cx={-3} cy={-4} r={2.1} fill="#FFF8DC" />
+            </>
+          )}
         </G>
       ) : null}
     </G>
@@ -673,9 +713,9 @@ const HATS: Outfit[] = ['strawberry', 'frog', 'party', 'crown', 'beanie', 'star'
 export const headBox = (L: CatLook, g: Drawn, wear?: Outfit | null): Box => {
   const N = g === 'normal';
   const k = N ? 1 : 0.86;
-  const wide = isShaggy(L) ? 108 : wear === 'headphones' ? 98 : L.tom || L.chonk ? 94 : 88;
-  const top = wear && HATS.includes(wear) ? 124 : isShaggy(L) || (wear === 'headphones' && N) ? 104 : L.tallEars || (L.fluff && !L.plainEars) ? 98 : 82;
-  const bottom = isShaggy(L) ? 104 : wear === 'scarf' ? 114 : 84;
+  const wide = isShaggy(L) || L.fluff ? 108 : wear === 'headphones' ? 98 : L.tom || L.chonk ? 94 : 88;
+  const top = wear && HATS.includes(wear) ? 124 : isShaggy(L) || (wear === 'headphones' && N) ? 104 : L.retro ? 111 : L.tallEars || (L.fluff && !L.plainEars) ? 98 : 82;
+  const bottom = L.fluff && !isShaggy(L) ? 122 : isShaggy(L) ? 104 : wear === 'scarf' ? 114 : 84;
   return { x: -wide * k, y: -top * (N ? 1 : 0.91), w: wide * 2 * k, h: top * (N ? 1 : 0.91) + bottom * k };
 };
 /** the whole cat in one pose */
@@ -683,7 +723,7 @@ export const catBox = (L: CatLook, g: Drawn, pose: PoseName, wear?: Outfit | nul
   const P = POSES[g][pose];
   const [hx, hy, , hk] = P.head;
   const H = headBox(L, g, wear);
-  const hair = isShaggy(L) ? 30 : 6;
+  const hair = isShaggy(L) ? 30 : L.fluff ? 18 : 6;
   const wide = widthOf(g, pose, buildOf(L)) - 1;
   let [x0, y0, x1, y1] = [hx + H.x * hk - 4, hy + H.y * hk - 4, hx + (H.x + H.w) * hk + 4, P.ground + 12];
   const add = (x: number, y: number, m: number) => {
@@ -693,7 +733,7 @@ export const catBox = (L: CatLook, g: Drawn, pose: PoseName, wear?: Outfit | nul
     y1 = Math.max(y1, isShaggy(L) || y > P.ground ? y + m : Math.min(y + m, P.ground + 12));
   };
   P.torso.forEach(([x, y]) => add(x + (x - P.shadow[0]) * wide, y, 6 + hair));
-  P.tail.forEach(([x, y]) => add(x, y, 18 + (L.fluff ? 10 : 0) + (isShaggy(L) ? 18 : 0)));
+  tailPts(L, P).forEach(([x, y]) => add(x, y, 18 + (L.fluff ? 28 : 0) + (isShaggy(L) ? 2 : 0)));
   [...P.far, ...P.near, ...(P.arm ? [P.arm] : [])].forEach((l) => add(l.paw[0], l.paw[1], 24));
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 };

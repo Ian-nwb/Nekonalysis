@@ -64,7 +64,7 @@ function CastGrid({ onPick }: { onPick: (id: CatId) => void }) {
                 <Mascot cat={c.id} mood="happy" size={84} tapToMeow={false} paws={false} />
               </Later>
             </View>
-            <Txt v="small" bold center>{c.name}</Txt>
+            <Txt v="small" bold center fit={cell - 2}>{c.name}</Txt>
           </Pressable>
         ))}
       </View>

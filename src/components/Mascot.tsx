@@ -8,6 +8,7 @@ import { CatId, catById, CatLook, CATS, currentCat } from '../cats';
 import type { Outfit, Rim } from '../art/Cat';
 import { CatPicture } from '../art/LiveCat';
 import type { PoseName } from '../art/poses';
+import { BranchBrow, BranchSide, CORAL, DotTag, MINT } from '../art/Secret';
 import { Wear } from '../art/Wear';
 import { RoomContext, useApp } from '../state';
 import { BRAND, space } from '../theme';
@@ -103,6 +104,19 @@ const Tail = () => {
   const L = useLook();
   if (L.retro) return <V1Tail />;
   if (L.octo) return null;
+  if (L.git) {
+    // Gitcat: the tail splits in two, and each end has its own color
+    const both = 'M140 186 Q182 184 176 152 Q172 136 160 141 M177 162 Q180 148 191 139';
+    return (
+      <>
+        <Path d={both} fill="none" stroke={L.line} strokeWidth={16} strokeLinecap="round" />
+        <Path d={both} fill="none" stroke={L.tail} strokeWidth={9} strokeLinecap="round" />
+        <Path d="M170 139.5 Q165 138 160 141" fill="none" stroke={MINT} strokeWidth={9} strokeLinecap="round" />
+        <Path d="M186.5 143 L191 139" fill="none" stroke={CORAL} strokeWidth={9} strokeLinecap="round" />
+        <Circle cx={177} cy={160} r={3.4} fill="#FFFFFF" stroke={L.line} strokeWidth={2.2} />
+      </>
+    );
+  }
   const d = 'M140 186 Q182 184 176 150 Q172 136 160 142';
   if (L.fluff)
     return (
@@ -158,6 +172,14 @@ const Body = () => {
         <Path d="M58 158 q8 6 8 14 M66 154 q8 6 8 12 M142 158 q-8 6 -8 14 M134 154 q-8 6 -8 12" stroke={L.stripe} strokeWidth={4} fill="none" strokeLinecap="round" />
       ) : null}
       {L.patches === 'tuxedo' || L.patches === 'orange' ? <Ellipse cx={100} cy={170} rx={24} ry={16} fill={WHITE} /> : null}
+      {L.git ? (
+        <>
+          <Ellipse cx={100} cy={170} rx={24} ry={16} fill={WHITE} />
+          <G transform="translate(136 172) scale(0.72)">
+            <BranchSide />
+          </G>
+        </>
+      ) : null}
       {L.patches === 'orange' ? <Path d="M58 160 q-8 10 2 20 q12 0 18 -10 q-6 -10 -20 -10 z" fill={WHITE} /> : null}
       {L.spots?.length ? (
         <>
@@ -323,6 +345,15 @@ function Markings() {
         <Ellipse cx={146} cy={136} rx={11} ry={6} fill={L.fur} />
         <Ellipse cx={156} cy={90} rx={7} ry={5} fill={L.fur} />
         <Ellipse cx={126} cy={70} rx={6} ry={4} fill={L.stripe ?? L.fur} />
+      </>
+    );
+  if (L.git)
+    return (
+      <>
+        <Ellipse cx={100} cy={137} rx={32} ry={21} fill={WHITE} />
+        <G transform="translate(98 97) scale(1.08)">
+          <BranchBrow />
+        </G>
       </>
     );
   if (L.patches === 'tuxedo') return <Path d="M100 84 Q122 120 136 160 L64 160 Q78 120 100 84Z" fill={WHITE} />;
@@ -537,8 +568,16 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
       {L.collar ? (
         <>
           <Path d="M62 152 Q100 172 138 152" stroke={L.collar} strokeWidth={8} fill="none" strokeLinecap="round" />
-          <Circle cx={100} cy={166} r={7} fill="#F6CF3E" stroke={L.line} strokeWidth={2.5} />
-          <Path d="M95 166 h10" stroke={L.line} strokeWidth={2} />
+          {L.git ? (
+            <G transform="translate(100 165) scale(0.8)">
+              <DotTag />
+            </G>
+          ) : (
+            <>
+              <Circle cx={100} cy={166} r={7} fill="#F6CF3E" stroke={L.line} strokeWidth={2.5} />
+              <Path d="M95 166 h10" stroke={L.line} strokeWidth={2} />
+            </>
+          )}
         </>
       ) : null}
     </G>
@@ -933,8 +972,8 @@ export function Mascot({
   const { state, colors } = useApp();
   const c = cat ? catById(cat) : currentCat(state);
   const lk = lookOverride ?? c.look;
-  // MengV1 and Octocat are old friends: they keep their own drawing in every look
-  const skin = lk.retro || lk.octo ? undefined : colors.skin;
+  // one secret cat keeps his old drawing in every look
+  const skin = lk.octo ? undefined : colors.skin;
   const outfit = wear !== undefined ? wear : lookOverride ? null : state.pet.wear?.[c.id] ?? null;
 
   return (

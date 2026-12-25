@@ -213,7 +213,7 @@ GLOSSARY.forEach((t) => {
       if (pg.cats.length > 3) problems.push(`scene ${id} page ${i + 1}: more than 3 cats`);
       if (pg.npc && !FIXED_NPCS[pg.npc]) problems.push(`scene ${id} page ${i + 1}: unknown NPC ${pg.npc}`);
       for (const c of pg.cats) if (!catIds.has(c)) problems.push(`scene ${id} page ${i + 1}: unknown cat ${c}`);
-      if (pg.cats.some((c) => c === 'mengv1' || c === 'octocat')) problems.push(`scene ${id}: secret cats stay out of Story Mode`);
+      if (pg.cats.some((c) => c === 'mengv1' || c === 'gitcat' || c === 'octocat')) problems.push(`scene ${id}: secret cats stay out of Story Mode`);
       if (!pg.npc && !pg.cats.length) problems.push(`scene ${id} page ${i + 1}: no cat or NPC`);
     });
 

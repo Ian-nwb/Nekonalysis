@@ -242,12 +242,21 @@ export const TALES: Partial<Record<CatId, Tale>> = {
       p('When the app grew up, she moved into an old photo album. Now and then she pops out to say: "You\'ve come so far."', ['mengv1'], 'love'),
     ],
   },
+  gitcat: {
+    title: 'Gitcat: The tail with two ends',
+    pages: [
+      p('Gitcat lives between the versions of this app, where it is quiet. Every time something changes, he puts one more dot in his fur.', ['gitcat'], 'happy'),
+      p('His tail splits in two because he once stood at a corner and could not decide. So he took both streets. They met again at the bakery.', ['gitcat'], 'think'),
+      p('"Try things," he tells the other cats. "If it goes wrong, we go back to the last good nap." He remembers all of them.', ['gitcat'], 'purr'),
+      p('Only once did both ends of his tail want the same cushion. They still call it the big merge conflict.', ['gitcat'], 'dizzy'),
+    ],
+  },
   octocat: {
-    title: 'Octocat: Washed up from the repo',
+    title: 'Not Octocat: Washed up from the repo',
     pages: [
       p('One morning a strange cat washed up in the bathtub. Cat ears, cat face… and five curly tentacles.', ['octocat'], 'think'),
-      p('"I swam here from the place where this app is built," said Octocat. "Every new feature makes a little wave."', ['octocat'], 'happy'),
-      p('Octocat helps where he can. He fixes bugs in the Bug Book and keeps the cat stories safe.', ['octocat'], 'cheer'),
+      p('"I swam here from the place where this app is built," said Not Octocat. "Every new feature makes a little wave."', ['octocat'], 'happy'),
+      p('Not Octocat helps where he can. He fixes bugs in the Bug Book and keeps the cat stories safe.', ['octocat'], 'cheer'),
     ],
   },
   panda: {

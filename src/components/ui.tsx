@@ -39,7 +39,7 @@ export function longestWord(text: string) {
   for (const w of text.split(/[\s\-–—/]+/)) {
     const word = w.replace(/^[^A-Za-zÀ-ÿ]+|[^A-Za-zÀ-ÿ]+$/g, '');
     if (word.length < 5 || !/^[A-Za-zÀ-ÿ'’]+$/.test(word)) continue;
-    most = Math.max(most, wordWidth(word));
+    most = Math.max(most, wordWidth(word) + 0.32 * (w.length - word.length)); // and the dots and commas on it
   }
   return most;
 }

@@ -41,7 +41,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'cases', title: 'Case closed', desc: 'Solve all 20 case files', icon: 'search', progress: (s) => [s.completed.filter((id) => /^s13u\d+$/.test(id)).length, 20] },
   { id: 'explain', title: 'Explain it like I\'m your boss', desc: 'Write your first boss explanation', icon: 'pencil', progress: (s) => [Object.keys(s.reflections).length, 1] },
   { id: 'cats5', title: 'Cat collector', desc: 'Unlock 5 cats', icon: 'paw', progress: (s) => [catsOpen(s), 5] },
-  { id: 'catsAll', title: 'Cat whisperer', desc: 'Unlock every cat', icon: 'heart', progress: (s) => [catsOpen(s), CATS.length] },
+  { id: 'catsAll', title: 'Cat whisperer', desc: 'Unlock every cat', icon: 'heart', progress: (s) => [catsOpen(s) - (s.readNews || s.unlockAll ? 1 : 0), CATS.length - 1] }, // Gitcat came later: nobody loses the badge
   { id: 'feed10', title: 'Snack chef', desc: 'Feed your cat 10 times', icon: 'bowl', progress: (s) => [s.pet.fedTotal, 10] },
   { id: 'feed50', title: 'Five-star kitchen', desc: 'Feed your cat 50 times', icon: 'fish', progress: (s) => [s.pet.fedTotal, 50] },
   { id: 'toysAll', title: 'Toy box full', desc: 'Buy every toy in the shop', icon: 'yarn', progress: (s) => [(s.pet.toys ?? []).length, ALL_TOYS] },

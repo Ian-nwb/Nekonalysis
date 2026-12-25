@@ -8,7 +8,7 @@ import { LookPicker, lookName } from '../components/LookPicker';
 import { Mascot } from '../components/Mascot';
 import { BigButton, Card, Kicker, ProgressBar, realScale, Screen, Txt } from '../components/ui';
 import { levelFor } from '../engine';
-import { CATS, currentCat, unlockedCats } from '../cats';
+import { catById, CATS, currentCat, unlockedCats } from '../cats';
 import { ACHIEVEMENTS, earnedIds } from '../achievements';
 
 const REPO_URL = 'https://github.com/Ian-nwb/Nekonalysis';
@@ -246,6 +246,9 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Nekonalysis 1.5: MengV1 is drawn in the new looks too, with her pointy ears, narrow eyes and big lilac collar',
+  'Expen and Bella are real long-haired cats again: a big brushed ruff and a tail like a feather',
+  'There is a new secret cat. He likes places where versions are written down',
   'Nekonalysis 1.4.1: the button in Change cat that grew taller than the screen has its normal size again, and a few long words fit better on phones',
   'Nekonalysis 1.4: a new look, three ways! Normal is soft and cute, Realistic has slimmer cats with more light and detail, and Classic is the look you know. Switch any time in Me, under Graphics',
   'The cats, the rooms, all 23 Story Mode places and the map are drawn again for the new looks. The cats walk, stretch, curl up and wave. Motmot has long, wild hair now',
@@ -519,6 +522,7 @@ export function SettingsScreen({ go }: { go: Go }) {
   const { state, setState, colors } = useApp();
   const set = useSetting();
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [met, setMet] = useState(false); // Gitcat just showed up
   const st = state.settings;
   const version = Constants.expoConfig?.version ?? '';
   const [taps, setTaps] = useState(0);
@@ -629,7 +633,16 @@ export function SettingsScreen({ go }: { go: Go }) {
       <RowGroup>
         <NavRow icon="play" title="Replay the tour" value="Meng shows you around again" onPress={() => go({ name: 'tour' })} />
         <NavRow icon="help" title="How-to guides" value={`${GUIDES.length} topics`} onPress={() => setPanel('guides')} />
-        <NavRow icon="sparkle" title="What's new" value={`Version ${version}`} onPress={() => setPanel('news')} />
+        <NavRow
+          icon="sparkle"
+          title="What's new"
+          value={`Version ${version}`}
+          onPress={() => {
+            setMet(!state.readNews);
+            setState((s) => (s.readNews ? s : { ...s, readNews: true }));
+            setPanel('news');
+          }}
+        />
         <NavRow
           icon="code"
           title="Visit Nekonalysis on GitHub"
@@ -643,7 +656,7 @@ export function SettingsScreen({ go }: { go: Go }) {
       {state.visitedRepo ? (
         <Card tone="hero" style={{ alignItems: 'center', gap: space.sm }}>
           <Mascot cat="octocat" mood="wave" size={130} />
-          <Txt bold center>A secret friend found you: Octocat!</Txt>
+          <Txt bold center>A secret friend found you: {catById('octocat').name}!</Txt>
           <BigButton label="Meet the cats" icon="paw" onPress={() => go({ name: 'cats' })} />
         </Card>
       ) : null}
@@ -714,6 +727,13 @@ export function SettingsScreen({ go }: { go: Go }) {
               />
             ))
           : null}
+        {panel === 'news' && met ? (
+          // the first time, Gitcat comes out from between the versions
+          <Card tone="hero" style={{ alignItems: 'center', gap: space.sm }}>
+            <Mascot cat="gitcat" mood="wave" size={130} />
+            <Txt bold center>A secret friend was sitting between the versions: Gitcat!</Txt>
+          </Card>
+        ) : null}
         {panel === 'news' ? (
           <Card>
             <Kicker icon="sparkle">New in Nekonalysis</Kicker>

@@ -108,8 +108,8 @@ export function MengScreen({ go }: { go: Go }) {
   const insets = useSafeAreaInsets();
   const dark = useDark();
   const skin = colors.skin;
-  // she is drawn with poses of her own (MengV1 and Octocat keep their old drawing)
-  const posed = !!skin && !me.look.retro && !me.look.octo;
+  // she is drawn with poses of her own (one secret cat keeps his old drawing)
+  const posed = !!skin && !me.look.octo;
   const pet = state.pet;
   const inventory = pet.inventory ?? {};
   const toys = pet.toys ?? [];
@@ -1111,7 +1111,13 @@ export function MengScreen({ go }: { go: Go }) {
         setTimeout(() => feel('cheer', 1400), 1900);
         say('One more page… done! Now we can play.');
         break;
-      case 'octocat': // wiggles every tentacle
+      case 'gitcat': // both ends of his tail go their own way
+        whirl(2);
+        setTimeout(() => spawn(c.x - 40, c.y - 10, 'code', '#2FC39B', 1), 500);
+        setTimeout(() => spawn(c.x + 40, c.y - 10, 'code', '#FF8566', 1), 900);
+        say('I chased both ends of my tail. Merge conflict.');
+        break;
+      case 'octocat':
         doWiggle(1);
         setTimeout(() => doWiggle(0.8), 600);
         spawn(c.x, c.y - 40, 'code', '#A6E8BC', 2);
@@ -1515,7 +1521,7 @@ export function MengScreen({ go }: { go: Go }) {
   const here = !!visitor && (room === 'living' || (invited && room === 'garden')) && !play && !training;
   shared.current = here;
   const visitorLook = visitor ? catById(visitor).look : null;
-  const visitorWalks = !!skin && !!visitorLook && !visitorLook.retro && !visitorLook.octo && !reduced;
+  const visitorWalks = !!skin && !!visitorLook && !visitorLook.octo && !reduced;
   useEffect(() => {
     if (invited && visitor && visitor !== homeCat) return;
     setInvited(false);
@@ -1640,7 +1646,7 @@ export function MengScreen({ go }: { go: Go }) {
   }, [visitor, stage.w]);
   // somebody else naps on the cat tree: a different cat every day
   const lounger = useMemo(() => {
-    const free = unlockedCats(state).filter((id) => id !== homeCat && id !== visitor && !catById(id).look.retro && !catById(id).look.octo);
+    const free = unlockedCats(state).filter((id) => id !== homeCat && id !== visitor && !catById(id).look.octo);
     return free.length ? catById(free[diffDays('2026-01-01', today) % free.length]).look : undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [homeCat, visitor, today, state.completed.length]);
@@ -1790,7 +1796,7 @@ export function MengScreen({ go }: { go: Go }) {
               style={{ flex: 1, minWidth: 0, alignItems: 'center', opacity: drag ? 0.35 : 1 }}
             >
               <Image source={ITEM_ART[cur.id]} style={{ width: 72, height: 72 }} resizeMode="contain" />
-              <Txt v="small" bold center>
+              <Txt v="small" bold center cap={1.2}>
                 {cur.name} ×{inventory[cur.id]}
               </Txt>
             </View>

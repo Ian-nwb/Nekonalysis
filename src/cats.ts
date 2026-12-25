@@ -4,7 +4,7 @@ import { AppState } from './state';
 import type { LocationId } from './content/storyWorld';
 
 // Unlockable cats. Meng is the original; the others unlock by learning.
-export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'octocat' | 'bella' | 'daro' | 'lily' | 'marble' | 'dyno' | 'muning' | 'panda' | 'pastilan' | 'yellow' | 'scout' | 'mendiola' | 'bridge' | 'motmot' | 'tori';
+export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'gitcat' | 'octocat' | 'bella' | 'daro' | 'lily' | 'marble' | 'dyno' | 'muning' | 'panda' | 'pastilan' | 'yellow' | 'scout' | 'mendiola' | 'bridge' | 'motmot' | 'tori';
 
 export type CatLook = {
   fur: string; // head + body base
@@ -34,9 +34,11 @@ export type CatLook = {
   cap?: string;
   /** a little dark spot beside the nose */
   smudge?: string;
-  /** drawn in the original v1 style (MengV1) */
+  /** the very first Meng: her v1 drawing in Classic, pointy ears and narrow pupils in the drawn looks */
   retro?: boolean;
-  /** five curly tentacles instead of a body, paws and tail (Octocat) */
+  /** a tail that forks like a branch, and dots for everything he saved (Gitcat) */
+  git?: boolean;
+  /** keeps this one old drawing in every look */
   octo?: boolean;
   /** long fur but regular ears (no lynx tufts) */
   plainEars?: boolean;
@@ -198,7 +200,7 @@ export const CATS: Cat[] = [
     id: 'mengv1',
     name: 'MengV1',
     secret: true,
-    blurb: 'The very first Meng, exactly as she was drawn in the first version of the app.',
+    blurb: 'The very first Meng, from the first version of the app: pointy ears, narrow eyes and a big lilac collar.',
     unlock: { label: 'Finish the tour', progress: (s) => [s.onboarded ? 1 : 0, 1] },
     look: { fur: WHITE, shade: WHITE, earL: BLACK, earR: ORANGE, innerEar: WHITE, tail: BLACK, feet: WHITE, patches: 'calico', collar: '#E5A2F2', iris: '#D9B44A', nose: '#F5A9C0', line: '#1B1420', ink: '#1B1420', lid: '#1B1420', whisker: '#1B1420', retro: true },
   },
@@ -306,8 +308,16 @@ export const CATS: Cat[] = [
     look: { fur: WHITE, shade: '#EADFEA', earL: ORANGE, earR: BLACK, innerEar: PINK, tail: ORANGE, feet: WHITE, patches: 'calico', collar: '#E5A2F2', iris: '#9BD36A', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, glasses: true, spots: [BLACK, ORANGE] },
   },
   {
+    id: 'gitcat',
+    name: 'Gitcat',
+    secret: true,
+    blurb: 'A silver cat whose tail splits in two, like a road that could not decide. He remembers every version of everything.',
+    unlock: { label: 'A secret', progress: (s) => [s.readNews ? 1 : 0, 1] },
+    look: { fur: '#D9DFF0', shade: '#AEB8D8', earL: '#C3CCE4', earR: '#C3CCE4', innerEar: '#F3B7C6', tail: '#D9DFF0', feet: WHITE, patches: 'none', collar: '#6C5FD0', iris: '#2FB79A', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, git: true },
+  },
+  {
     id: 'octocat',
-    name: 'Octocat',
+    name: 'Not Octocat',
     secret: true,
     blurb: 'Half cat, half octopus, all code. Found by visiting where Nekonalysis is built.',
     unlock: { label: 'A secret', progress: (s) => [s.visitedRepo ? 1 : 0, 1] },

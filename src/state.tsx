@@ -95,6 +95,8 @@ export type AppState = {
   settings: Settings;
   /** opened the project page from Settings (unlocks a secret cat) */
   visitedRepo?: boolean;
+  /** opened "What's new", where Gitcat hides between the versions */
+  readNews?: boolean;
   /** secret code mode: every cat, lesson, cheat sheet, story and place is open (progress itself is untouched) */
   unlockAll?: boolean;
   /** she picked a look for the app (Normal, Realistic or Classic); asked once */
