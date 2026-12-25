@@ -1,7 +1,7 @@
 import type { Pt } from './geom';
 import { Drawn, Limb, Pose, PoseName, POSES } from './poses';
 
-// Otto, the cat with eight legs. They are ordinary cat legs with ordinary paws, only twice as many: every pose is the
+// Not Octocat, the cat with eight legs. They are ordinary cat legs with ordinary paws, only twice as many: every pose is the
 // normal one plus the legs it is missing. Walking on eight needs a longer cat, so his back is stretched for that.
 
 /** the back half of a cat that faces left, moved further back */
@@ -122,5 +122,5 @@ function eight(g: Drawn, name: PoseName): Pose {
 }
 
 const made: Partial<Record<string, Pose>> = {};
-/** The pose this cat takes: everyone shares the same ones, Otto has four more legs in his. */
+/** The pose this cat takes: everyone shares the same ones, Not Octocat has four more legs in his. */
 export const poseOf = (g: Drawn, pose: PoseName, L: { eight?: boolean }): Pose => (L.eight ? (made[`${g}${pose}`] ??= eight(g, pose)) : POSES[g][pose]);

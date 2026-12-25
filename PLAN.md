@@ -1,8 +1,8 @@
 # Tori: Plan
 
-## Nekonalysis 1.5.1 (2026-12-25)
-- **Dost and Daro** switched body types: `tallEars` is Dost's now.
-- **Otto** (`eight`, id still `octocat` so saves keep working) replaces Not Octocat: a black cat with eight legs, drawn in all three looks. His poses are in `src/art/eight.ts`: the shared ones plus the legs they are missing.
+## Nekonalysis 1.5.2 (2026-12-25)
+- **Dost and Daro** switched body types: `tallEars` is Dost's now (drawing only, the story stays).
+- **Not Octocat** (`eight`) is a black cat with eight legs now, drawn in all three looks. His poses are in `src/art/eight.ts`: the shared ones plus the legs they are missing. Drawing only: his name, lines and story stay.
 
 ## Nekonalysis 1.5 (2026-12-25)
 - **MengV1** has her own drawing in Normal and Realistic now (`retro`: pointy ears, narrow pupils, the big collar with a stone). Classic keeps her very first drawing.

@@ -66,7 +66,7 @@ export const TALES: Partial<Record<CatId, Tale>> = {
   renji: {
     title: 'Renji: The loudest little brother',
     pages: [
-      p('Far across town, two brothers had had enough of their old home. Daro, the big one, all black and all calm. And Renji, the little one, all orange and all noise.', ['daro', 'renji'], 'think'),
+      p('Far across town, two brothers had had enough of their old home. Daro, the big one, all black with tall ears. And Renji, the little one, all orange and all noise.', ['daro', 'renji'], 'think'),
       p('They ran away together. They sleep under cars and share every crumb. "As long as we\'re two," says Daro, "we\'re fine." Renji nods.', ['daro', 'renji'], 'encourage'),
       p('Renji has one favorite trick. When Daro looks away, Renji eats Daro\'s food. Every. Single. Time. Daro always looks away.', ['renji', 'daro'], 'eat'),
       p('At night, Renji curls up next to Daro and finally goes quiet. Well, mostly. He snores.', ['renji', 'daro'], 'sleep'),
@@ -79,7 +79,7 @@ export const TALES: Partial<Record<CatId, Tale>> = {
   daro: {
     title: 'Daro: The big brother',
     pages: [
-      p('Daro is a calm black cat with copper eyes. He used to live far across town, in a house that was never kind. One night he woke his little brother and said: "Come on."', ['daro', 'renji'], 'think'),
+      p('Daro is a calm black cat with tall ears and copper eyes. He used to live far across town, in a house that was never kind. One night he woke his little brother and said: "Come on."', ['daro', 'renji'], 'think'),
       p('Daro always jumps over the tall fence first, so that Renji can follow the safe way.', ['daro'], 'encourage'),
       p('His ears hear trouble long before it arrives. Then he stands in front of his little brother, very calm and very big.', ['daro'], 'think'),
       p('When the trouble is gone, he naps. For a long time. Renji guards him, loudly.', ['daro'], 'sleep'),
@@ -106,7 +106,7 @@ export const TALES: Partial<Record<CatId, Tale>> = {
   dost: {
     title: 'Dost: Night shift',
     pages: [
-      p('Dost grew up on the street, a black cat with tall ears who moves like a shadow.', ['dost'], 'think'),
+      p('Dost grew up on the street, a black cat who moves like a shadow.', ['dost'], 'think'),
       p('He knows every alley, every fence, and which bakery throws out the best crumbs.', ['dost'], 'happy'),
       p('He works nights. He says it\'s because of business. He used to have three partners in that business. He doesn\'t talk about it.', ['dost'], 'think'),
     ],
@@ -252,12 +252,11 @@ export const TALES: Partial<Record<CatId, Tale>> = {
     ],
   },
   octocat: {
-    title: 'Otto: Eight legs, one cat',
+    title: 'Not Octocat: Washed up from the repo',
     pages: [
-      p('Otto lives in the place where this app is built. He is a black cat like any other, until he stands up. Then you count his legs, and you count again.', ['octocat'], 'think'),
-      p('"Eight," he says. "Four for walking, two for carrying things, and two in case somebody needs a hug."', ['octocat'], 'love'),
-      p('He tests every new floor by walking over it once. With eight paws, one walk is a big sample.', ['octocat'], 'happy'),
-      p('Putting on socks takes him all morning. He has never found a matching set, and he has stopped looking.', ['octocat'], 'cheer'),
+      p('One morning a strange cat washed up in the bathtub. Cat ears, cat face… and five curly tentacles.', ['octocat'], 'think'),
+      p('"I swam here from the place where this app is built," said Not Octocat. "Every new feature makes a little wave."', ['octocat'], 'happy'),
+      p('Not Octocat helps where he can. He fixes bugs in the Bug Book and keeps the cat stories safe.', ['octocat'], 'cheer'),
     ],
   },
   panda: {

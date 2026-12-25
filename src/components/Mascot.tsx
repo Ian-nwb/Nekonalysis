@@ -76,7 +76,7 @@ const RUFF = ruff([66, 48], [88, 70], 7);
 const RUFF_IN = ruff([62, 44], [78, 60], 6, 90);
 // Maine Coon head: a touch longer, with a squarer jaw.
 const HEAD_COON = 'M32 110 C30 66 60 48 100 48 C140 48 170 66 168 110 C168 142 148 160 100 160 C52 160 32 142 32 110Z';
-/** Otto's other four legs: out to the sides, knees up. His front paws and feet are the usual ones. [leg, paw x] */
+/** Not Octocat's other four legs: out to the sides, knees up. His front paws and feet are the usual ones. [leg, paw x] */
 const MORE_LEGS: [string, number][] = [
   ['M64 164 Q28 152 21 184', 20],
   ['M136 164 Q172 152 179 184', 180],

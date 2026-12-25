@@ -246,7 +246,7 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
-  'Nekonalysis 1.5.1: one secret cat has a new name and a new drawing in all three looks. He is black, he is friendly, and you will want to count his legs',
+  'Nekonalysis 1.5.2: one secret cat has a new drawing in all three looks. You will want to count his legs',
   'Dost and Daro switched ears: Dost has the tall ones now',
   'Nekonalysis 1.5: MengV1 is drawn in the new looks too, with her pointy ears, narrow eyes and big lilac collar',
   'Expen and Bella are real long-haired cats again: a big brushed ruff and a tail like a feather',

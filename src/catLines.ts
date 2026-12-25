@@ -32,7 +32,7 @@ export const CAT_LINES: Record<string, CatLines> = {
   },
   dost: {
     pet: ["The streets didn't have scritches like this.", 'Careful… okay, fine, that\'s nice.', "Don't tell the other street cats I'm soft."],
-    greet: ['Dost slips in from the street, tall ears first, cool and quiet.', 'Dost nods once. That means hello.'],
+    greet: ['Dost slips in from the street, cool and quiet.', 'Dost nods once. That means hello.'],
   },
   expen: {
     pet: ['…', 'You found the spot. Interesting.', 'Some secrets are meant to be purred, not told.'],
@@ -49,7 +49,7 @@ export const CAT_LINES: Record<string, CatLines> = {
   },
   daro: {
     pet: ['*slow, happy blink*', "Renji says I'm the cute brother. He's right.", 'You adopted us. Best day of my life.'],
-    greet: ['Daro strolls in, takes his time, and blinks hello at everyone.', 'Daro: "Has anyone seen my little brother?"'],
+    greet: ['Daro strolls in, tall ears up, and blinks hello at everyone.', 'Daro: "Has anyone seen my little brother?"'],
   },
   sushi: {
     pet: ['Careful, I\'m holding a crochet hook.', 'I made you a tiny scarf. It is mostly knots.', 'Purr… one more row and then naps.'],
@@ -138,9 +138,8 @@ export const CAT_LINES: Record<string, CatLines> = {
     food: ['Reviewed. Approved. Eaten.', '*munch* I will save this one as "best fish".'],
   },
   octocat: {
-    pet: ['Scritches on all eight paws, please. I will wait.', 'That one is paw number five. It is ticklish.', 'Purr. All eight legs just fell asleep.'],
-    greet: ['Otto waves hello. And hello. And hello.', 'Otto: "I walked here. It only took half as long."'],
-    food: ['Eight paws, one bowl. I make it work.', '*munch* Legs like these need snacks.'],
+    pet: ['Scritches on all eight… er, five arms!', 'Blub! Merging happiness into main.', 'Purr.commit("so cozy")'],
+    greet: ['Not Octocat waves hello.', 'Not Octocat: "I swam over from the repo!"'],
   },
 };
 

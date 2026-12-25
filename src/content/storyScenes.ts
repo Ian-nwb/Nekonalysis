@@ -174,7 +174,7 @@ export const SCENES: Partial<Record<SceneId, ScenePage[]>> = {
   // ---------- Quezon Memorial Circle: Daro ----------
   'qccircle-intro': [
     p(['meng'], 'think', `Quezon Memorial Circle: a huge park, a tall monument, and ice cream carts everywhere.`),
-    p(['daro'], 'sleep', `Under the monument, a black cat is fast asleep. Renji runs. A captain with a grey cap steps in the way.`),
+    p(['daro'], 'sleep', `Under the monument, a black cat with tall ears is fast asleep. Renji runs. A captain with a grey cap steps in the way.`),
     p('Halo-halo', 'happy', `"He stays!" says Halo-halo. "Ice cream sales went up the very week he came. He's our lucky charm!"`),
     p(['renji'], 'dizzy', `"It was the HOTTEST WEEK OF THE YEAR!" says Renji. "MEOW!"`),
   ],
@@ -301,7 +301,7 @@ export const SCENES: Partial<Record<SceneId, ScenePage[]>> = {
   // ---------- Luneta Park: Dost ----------
   'luneta-intro': [
     p(['meng'], 'think', `Luneta Park, as the sun goes down. Wide lawns, a long walk, and the lights coming on one after the other.`),
-    p(['dost'], 'think', `A sleek black cat with tall ears stands guard. "Dost. Night patrol. I haven't slept in a week." He looks past Meng. He sees Tilapia. Nobody says anything.`),
+    p(['dost'], 'think', `A sleek black cat stands guard. "Dost. Night patrol. I haven't slept in a week." He looks past Meng. He sees Tilapia. Nobody says anything.`),
     p('Bruno', 'encourage', `"I knew you'd come." It's Bruno, dusty from all the running. "This one I'm guarding myself. The chart says patrol is busy from April on, and then it only goes up. So no sleep."`),
     p(['meng'], 'think', `Meng looks at the chart. April, August, December, February… Somebody has sorted the months from A to Z.`),
   ],

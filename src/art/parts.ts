@@ -6,7 +6,7 @@ import { Drawn, HEADS, Limb, pawShape, Pose, PoseName, POSES } from './poses';
 // Which shapes make up one cat. The parts that touch share a single outline: scripts/build-outlines.ts merges them
 // once and writes the result to outlines.ts, so the phone only draws finished paths.
 
-/** Five body builds ('eight' is Otto: slim, with four more legs). Motmot is his own thing: long hair that nobody has ever brushed. */
+/** Five body builds ('eight' is Not Octocat: slim, with four more legs). Motmot is his own thing: long hair that nobody has ever brushed. */
 export type Build = 'slim' | 'tom' | 'chonk' | 'long' | 'eight';
 export const BUILDS: Build[] = ['slim', 'tom', 'chonk', 'long', 'eight'];
 export const buildOf = (L: CatLook): Build => (L.eight ? 'eight' : L.tom ? 'tom' : L.chonk ? 'chonk' : L.fluff ? 'long' : 'slim');

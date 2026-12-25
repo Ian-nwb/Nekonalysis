@@ -38,7 +38,7 @@ export type CatLook = {
   retro?: boolean;
   /** a tail that forks like a branch, and dots for everything he saved (Gitcat) */
   git?: boolean;
-  /** eight legs instead of four (Otto) */
+  /** eight legs instead of four (Not Octocat) */
   eight?: boolean;
   /** long fur but regular ears (no lynx tufts) */
   plainEars?: boolean;
@@ -136,7 +136,7 @@ export const CATS: Cat[] = [
   {
     id: 'dost',
     name: 'Dost',
-    blurb: 'A sleek black cat with tall ears and glowing golden eyes.',
+    blurb: 'A sleek black cat with glowing golden eyes.',
     alt: { label: 'Rescue Dost at Luneta Park in Story Mode', done: (s) => storyCleared(s, 'luneta') || storyCleared(s, 'arroceros') },
     unlock: { label: 'Finish 30 lessons', progress: (s) => [lessonsDone(s), 30] },
     look: { fur: DARK, shade: '#1E1922', earL: DARK, earR: DARK, innerEar: '#6B4A5E', tail: DARK, feet: DARK, patches: 'none', collar: null, iris: '#F2D14B', nose: '#F58BA8', line: '#8C7F99', ink: SOFT, lid: SOFT, whisker: SOFT, tallEars: true },
@@ -215,7 +215,7 @@ export const CATS: Cat[] = [
   {
     id: 'daro',
     name: 'Daro',
-    blurb: "Renji's big brother: a calm black cat with copper eyes. No collar, all charm, and he can nap for forty hours.",
+    blurb: "Renji's big brother: a calm black cat with tall ears and copper eyes. No collar, all charm, and he can nap for forty hours.",
     alt: { label: 'Rescue Daro at Quezon Memorial Circle in Story Mode', done: (s) => storyCleared(s, 'qccircle') || storyCleared(s, 'cubao') },
     unlock: { label: 'Finish 75 lessons', progress: (s) => [lessonsDone(s), 75] },
     look: { fur: '#231E27', shade: '#18141B', earL: '#231E27', earR: '#231E27', innerEar: '#6B4A5E', tail: '#231E27', feet: '#231E27', patches: 'none', collar: null, iris: '#E39A4B', nose: '#3A2F3F', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT },
@@ -316,10 +316,10 @@ export const CATS: Cat[] = [
     look: { fur: '#D9DFF0', shade: '#AEB8D8', earL: '#C3CCE4', earR: '#C3CCE4', innerEar: '#F3B7C6', tail: '#D9DFF0', feet: WHITE, patches: 'none', collar: '#6C5FD0', iris: '#2FB79A', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, git: true },
   },
   {
-    id: 'octocat', // the old name stays in the save, so nobody loses him or his outfit
-    name: 'Otto',
+    id: 'octocat',
+    name: 'Not Octocat',
     secret: true,
-    blurb: 'A black cat with eight legs and just as many opinions about shoes. Found by visiting where Nekonalysis is built.',
+    blurb: 'Half cat, half octopus, all code. Found by visiting where Nekonalysis is built.',
     unlock: { label: 'A secret', progress: (s) => [s.visitedRepo ? 1 : 0, 1] },
     look: { fur: '#2F2B36', shade: '#24202A', earL: '#2F2B36', earR: '#2F2B36', innerEar: '#6B4A5E', tail: '#2F2B36', feet: '#2F2B36', patches: 'none', collar: null, iris: '#B9A3F2', nose: '#F58BA8', line: '#9A8CA8', ink: SOFT, lid: SOFT, whisker: SOFT, eight: true },
   },

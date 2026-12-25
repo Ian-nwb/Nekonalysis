@@ -1009,7 +1009,7 @@ export function MengScreen({ go }: { go: Go }) {
         spawn(c.x, c.y - 40, 'sparkle', '#EDE6F2', 3);
         say('Fluffed. Perfect.');
         break;
-      case 'daro': // perks up his ears, then a slow, happy blink
+      case 'daro': // perks up his tall ears, then a slow, happy blink
         glance(1, -0.6, 900);
         setTimeout(() => glance(-1, -0.6, 900), 950);
         setTimeout(() => feel('purr', 1400), 1900);
@@ -1117,11 +1117,11 @@ export function MengScreen({ go }: { go: Go }) {
         setTimeout(() => spawn(c.x + 40, c.y - 10, 'code', '#FF8566', 1), 900);
         say('I chased both ends of my tail. Merge conflict.');
         break;
-      case 'octocat': // Otto: that many paws need a moment to agree
+      case 'octocat':
         doWiggle(1);
         setTimeout(() => doWiggle(0.8), 600);
         spawn(c.x, c.y - 40, 'code', '#A6E8BC', 2);
-        say('Left, right, left, right, left… where was I?');
+        say('Blub! Pushing a commit.');
         break;
       default: // MengV1 and anyone new: a happy little hop
         doHop(1);
