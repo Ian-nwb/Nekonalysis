@@ -1,19 +1,19 @@
 {
-  "name": "tori-video",
+  "name": "nekonalysis-video",
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Promo out/tori-promo.mp4 --codec h264 --crf 20"
+    "render": "remotion render src/index.ts Trailer out/nekonalysis-trailer.mp4 --codec h264 --crf 19 --x264-preset medium",
+    "check": "tsc --noEmit"
   },
   "dependencies": {
     "@remotion/cli": "4.0.547",
-    "@remotion/google-fonts": "4.0.547",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "remotion": "4.0.547"
   },
   "devDependencies": {
-    "typescript": "^5.6.0",
-    "@types/react": "^19.0.0"
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
   }
 }

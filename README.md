@@ -20,6 +20,11 @@
 </p>
 
 <p align="center">
+  <a href="https://ian-nwb.github.io/Nekonalysis/#trailer"><img src="docs/promo-poster.jpg" alt="Watch the trailer: Meng and her friends sit on the name Nekonalysis, above the city at sunset" width="720" /></a><br/>
+  <a href="https://ian-nwb.github.io/Nekonalysis/#trailer"><b>▶ Watch the trailer</b></a>
+</p>
+
+<p align="center">
   <img src="docs/shots/home.webp" alt="Home: Meng lies on today's lesson" width="230" />
   &nbsp;
   <img src="docs/shots/game.webp" alt="A true or false game inside a lesson" width="230" />
@@ -69,7 +74,7 @@ There is a lot to play: a laser dot to chase, treats to catch by reading small c
   <img src="docs/cats/lily.svg" alt="Lily" width="90" />
 </p>
 
-**Twenty-eight cats** join as you learn, each with a personality and a story of their own: sleepy Marble who bites paper, loud little Renji and his calm big brother Daro, Muning who sees everything at the food court, and a couple of secret ones to find.
+**Twenty-nine cats** join as you learn, each with a personality and a story of their own: sleepy Marble who bites paper, loud little Renji and his calm big brother Daro, Muning who sees everything at the food court, and three secret ones to find.
 
 ## What you'll learn
 
@@ -101,6 +106,8 @@ npm install
 npm run check        # type check + validate every lesson, question and SQL answer
 npx expo start       # run it on a phone with a development build
 ```
+
+The trailer lives in [video](video) and is drawn with the app's own cats and places: `cd video && npm ci && npm run render`.
 
 The roadmap lives in [PLAN.md](PLAN.md). Toy and food pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT).
 

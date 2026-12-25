@@ -6,6 +6,7 @@
   "exclude": [
     "scripts",
     "android",
+    "video",
     "node_modules"
   ]
 }
