@@ -63,15 +63,14 @@ export function WorldScreen({ go }: { go: Go }) {
   const status = (l: Location) => {
     const st = loc(state, l.id);
     const open = locationOpen(state, l.id);
-    const cat = rescueOf(l);
-    const who = cat ? catById(cat).name : '';
+    const names = l.meets.map((c) => catById(c).name).join(' & ');
     const label = !open
       ? 'Locked'
       : l.id === 'ian'
-        ? st.cleared ? 'Chubbs beaten' : 'The final stop'
-        : !cat
-          ? st.cleared ? 'Cleared' : 'Start here'
-          : st.cleared ? `${who} rescued` : `Rescue ${who}`;
+        ? st.cleared ? 'Found Trisha & Ian!' : 'The final stop'
+        : st.cleared
+          ? `${names} joined`
+          : `Challenge ${names}`;
     return { st, open, label, current: open && !st.cleared };
   };
   const face = (l: Location, size: number, open: boolean, cleared: boolean) => {
@@ -182,10 +181,10 @@ export function WorldScreen({ go }: { go: Go }) {
     );
   };
   const districtRow = (d: District) => (
-    <View key={`d-${d}`} onLayout={measure(`d-${d}`)} style={{ alignItems: 'center', paddingTop: space.md, paddingBottom: 2 }} accessible accessibilityRole="header" accessibilityLabel={`${chapterOf(d).day}: ${DISTRICTS[d]}`}>
+    <View key={`d-${d}`} onLayout={measure(`d-${d}`)} style={{ alignItems: 'center', paddingTop: space.md, paddingBottom: 2 }} accessible accessibilityRole="header" accessibilityLabel={`${chapterOf(d).label}: ${DISTRICTS[d]}`}>
       <View style={{ backgroundColor: skin ? '#3A2870' : '#1B1420D9', borderRadius: skin ? 22 : radii.chip, borderWidth: skin ? 3 : 0, borderColor: '#FFFFFF', paddingHorizontal: skin ? 18 : 14, paddingVertical: skin ? 8 : 6, flexDirection: 'row', gap: 6, alignItems: 'center' }}>
         <Icon name="map" size={20} color="#FFF6FB" />
-        <Txt bold color="#FFF6FB" style={{ flexShrink: 1 }}>{chapterOf(d).day}: {DISTRICTS[d]}</Txt>
+        <Txt bold color="#FFF6FB" style={{ flexShrink: 1 }}>{chapterOf(d).label}: {DISTRICTS[d]}</Txt>
       </View>
     </View>
   );
@@ -314,31 +313,31 @@ export function WorldScreen({ go }: { go: Go }) {
     <Screen>
       <TopBar onBack={() => go({ name: 'home' })} />
       <Kicker icon="map">Story Mode</Kicker>
-      <Txt v="h1">The Great Cat Rescue</Txt>
-      <ProgressBar cat value={count / RESCUE_TOTAL} label="Rescue progress" />
-      <Txt center bold>{count} of {RESCUE_TOTAL} cats rescued</Txt>
+      <Txt v="h1">The Great Date Chase</Txt>
+      <ProgressBar cat value={count / RESCUE_TOTAL} label="Date chase progress" />
+      <Txt center bold>{count} of {RESCUE_TOTAL} date spots cleared</Txt>
       {story(state).rewritten ? (
         <Card tone="hero" style={{ gap: space.sm }}>
           <Kicker icon="sparkle">The story is new</Kicker>
-          <Txt>Same places, same cats, and now one story from Monday to Sunday. Everything you cleared stays cleared. You can read what happened so far, or just go on.</Txt>
+          <Txt>Trisha and Ian went on a date, and Meng is tracking them across Metro Manila! Everything you cleared stays cleared. Read what happened so far, or keep going.</Txt>
           <BigButton label="Read it from the start" icon="book" variant="primary" onPress={() => { okRewritten(); go({ name: 'notebook' }); }} />
           <BigButton label="Just go on" icon="next" onPress={okRewritten} />
         </Card>
       ) : null}
       {next ? (
         <Card tone="hero" style={{ gap: space.xs }}>
-          <Kicker icon="clock">Chapter {next.n} of {CHAPTERS.length}. {next.chapter.day}</Kicker>
+          <Kicker icon="map">{next.chapter.label} of {CHAPTERS.length} · {DISTRICTS[next.chapter.district]}</Kicker>
           <Txt v="h2">{next.chapter.title}</Txt>
           <Txt>
             Next stop: {next.place.name}.{' '}
-            {next.daysLeft > 1 ? `${next.daysLeft} days until the List is final.` : next.daysLeft === 1 ? 'The List is final tomorrow at midnight.' : 'The List is final at midnight.'}
+            {next.stopsLeft > 1 ? `${next.stopsLeft} stops left to find Trisha and Ian.` : 'Final stop: Ian\'s House!'}
           </Txt>
           <BigButton label={started ? 'Go on' : 'Start the story'} sub={next.place.name} icon="play" variant="primary" onPress={() => go({ name: 'location', id: next.place.id })} />
         </Card>
       ) : (
         <Card tone="hero" style={{ gap: space.xs }}>
-          <Kicker icon="heart">The end</Kicker>
-          <Txt>Every cat is home, and dinner is on Sunday. Read the whole story again in Meng's notebook, or visit any place.</Txt>
+          <Kicker icon="heart">Found them!</Kicker>
+          <Txt>Meng found Trisha and Ian at Ian's House! Read the whole story again in Meng's notebook, or visit any date spot.</Txt>
         </Card>
       )}
       <BigButton label="Meng's notebook" sub={clues ? `${clues} of ${LOCATIONS.length} clues, and the story so far` : 'Clues, and the story so far'} icon="book" onPress={() => go({ name: 'notebook' })} />
@@ -357,7 +356,7 @@ export function WorldScreen({ go }: { go: Go }) {
           <Txt bold color={colors.accent}>Your party ({members.length})</Txt>
         </Pressable>
       ) : (
-        <Txt center color={colors.textMuted}>Start at Trisha's House. Orangina and Tuxedo are coming too.</Txt>
+        <Txt center color={colors.textMuted}>Start at Trisha's House. Orangina is coming with you!</Txt>
       )}
       <BigButton label="Meet the cats" sub="Every cat's story" icon="paw" onPress={() => go({ name: 'cats' })} />
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>

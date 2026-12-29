@@ -175,4 +175,14 @@ export const SHEETS: Sheet[] = [
       { heading: 'Offers', lines: ['Apply at about 60–70% match', 'Research salaries; negotiating is normal'] },
     ],
   },
+  {
+    stage: 18,
+    title: 'Advanced Analytics & Governance',
+    sections: [
+      { heading: 'Metric trees & diagnostics', lines: ['Break North Star KPIs into driver trees (e.g. Visits × Conversion × AOV)', 'Pair growth metrics with guardrail metrics', 'Healthy retention curves flatten above 0%'] },
+      { heading: 'Causal thinking', lines: ['Watch for confounders driving both X and Y', 'Use Difference-in-Differences when A/B tests aren\'t possible', 'Always ask: compared to what counterfactual?'] },
+      { heading: 'Modern governance & speed', lines: ['Semantic layer = one official KPI definition for all BI & AI tools', 'Data contracts protect schema, types, keys, and freshness SLAs', 'DuckDB + Polars + Parquet = fast local analytics on millions of rows'] },
+      { heading: 'Executive communication', lines: ['BLUF: Bottom Line Up Front', 'SCQA: Situation → Complication → Question → Answer'] },
+    ],
+  },
 ];

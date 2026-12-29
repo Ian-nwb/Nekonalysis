@@ -277,6 +277,14 @@ function Markings() {
         <Path d="M86 50 Q100 44 114 50 Q108 64 100 72 Q92 64 86 50Z" fill={BLACK} />
       </>
     );
+  if (L.patches === 'elegcalico')
+    return (
+      <>
+        <Path d="M22 44 L96 44 Q86 78 64 94 Q44 106 20 112Z" fill={L.earL} />
+        <Path d="M178 44 L116 44 Q124 76 140 100 Q154 120 180 134Z" fill={L.earR} />
+        <Ellipse cx={48} cy={126} rx={18} ry={12} fill={L.earR} />
+      </>
+    );
   if (L.patches === 'cap')
     // orange cap over the ears and eyes, white blaze up the middle, faint stripes
     return (
@@ -507,7 +515,7 @@ function Head({ mood, blink, chewOpen, look, yawn, clip }: Face) {
         </G>
       ) : null}
       {L.glasses && mood !== 'sleep' ? (
-        <Path d="M54 108 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M110 108 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M90 106 q10 -6 20 0" stroke="#C9B8F0" strokeWidth={3} fill="none" />
+        <Path d="M54 108 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M110 108 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0 M90 106 q10 -6 20 0" stroke={L.patches === 'elegcalico' ? '#D6A44B' : '#C9B8F0'} strokeWidth={L.patches === 'elegcalico' ? 2.6 : 3} fill="none" />
       ) : null}
       {/* blush */}
       <Ellipse cx={52} cy={130} rx={12} ry={7} fill="#F58BB0" opacity={mood === 'purr' || mood === 'love' ? 0.75 : 0.45} />

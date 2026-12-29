@@ -1,8 +1,8 @@
 import type { CatLook } from './cats';
 import type { LocationId } from './content/storyWorld';
 
-// Story Mode NPCs: Chubbs' crew. Fixed named captains (Siopao, Bruno, Kiko, Pancit, Adobo, Lumpia,
-// Chicharon, Halo-halo) who guard the cats, and random street cats with a random name and look, seeded so they stay the same for a duel.
+// Story Mode NPCs: street cats Meng battles along the date trail, including former crew captains
+// (Bruno, Kiko, Pancit, Adobo, Lumpia, Chicharon, Halo-halo) and random street cats.
 export type Npc = { name: string; look: CatLook; fixed?: boolean };
 
 const PLUM = '#4A3550';
@@ -15,7 +15,6 @@ const base = (o: Partial<CatLook> & Pick<CatLook, 'fur' | 'shade'>): CatLook => 
 });
 
 export const FIXED_NPCS: Record<string, Npc> = {
-  Siopao: { name: 'Siopao', fixed: true, look: base({ fur: '#FFFDF9', shade: '#EADFEA', earL: '#F6AE68', earR: '#F6AE68', tail: '#F6AE68', patches: 'cap', cap: '#F6AE68', tom: true, iris: '#E8B23A' }) },
   Bruno: { name: 'Bruno', fixed: true, look: base({ fur: '#8F8A95', shade: '#77727E', patches: 'tabby', stripe: '#4E4A56', muzzle: '#B9B4BF', tom: true, iris: '#E3C24A' }) },
   Kiko: { name: 'Kiko', fixed: true, look: base({ fur: '#26212B', shade: '#1E1922', feet: '#FFFDF9', patches: 'tuxedo', iris: '#9BD36A', line: LIGHT_LINE, ink: SOFT, lid: SOFT, whisker: SOFT, glasses: true }) },
   Pancit: { name: 'Pancit', fixed: true, look: base({ fur: '#E8D9C4', shade: '#D6C3A8', patches: 'tabby', stripe: '#A88A66', muzzle: '#F6EDE0', iris: '#E39A4B', tom: true }) },
@@ -24,6 +23,8 @@ export const FIXED_NPCS: Record<string, Npc> = {
   Chicharon: { name: 'Chicharon', fixed: true, look: base({ fur: '#2E2428', shade: '#231B1F', patches: 'tortie', earR: '#E0893E', cap: '#E0893E', stripe: '#C46E2A', iris: '#E8B23A', line: LIGHT_LINE, ink: SOFT, lid: SOFT, whisker: SOFT, tom: true }) },
   'Halo-halo': { name: 'Halo-halo', fixed: true, look: base({ fur: '#FFFDF9', shade: '#EADFEA', patches: 'cap', earL: '#8F8A95', earR: '#8F8A95', tail: '#8F8A95', cap: '#8F8A95', iris: '#7FB7FF' }) },
 };
+
+const FIXED_LIST: Npc[] = Object.values(FIXED_NPCS);
 
 const NAMES = ['Mingming', 'Puspin', 'Kuting', 'Turnip', 'Bibingka', 'Tisoy', 'Pandesal', 'Calamansi', 'Champorado', 'Polvoron', 'Suman', 'Kutsinta', 'Leche', 'Yema', 'Pastillas', 'Sago', 'Gulaman', 'Tinapay', 'Kalabasa', 'Ensaymada', 'Kakanin', 'Sinigang', 'Bagoong', 'Monggo', 'Itlog', 'Barako', 'Kesong', 'Puto', 'Sapin', 'Tsokolate'];
 
@@ -53,9 +54,13 @@ export function rng(seed: number) {
   };
 }
 
-/** A random crew cat for one duel. */
+/** A random street NPC cat for one duel (includes the old crew captains as regular opponents). */
 export function randomNpc(seed: number, avoid: string[] = []): Npc {
   const r = rng(seed);
+  const availFixed = FIXED_LIST.filter((n) => !avoid.includes(n.name));
+  if (availFixed.length && r() < 0.35) {
+    return availFixed[Math.floor(r() * availFixed.length)];
+  }
   const names = NAMES.filter((n) => !avoid.includes(n));
   const name = names[Math.floor(r() * names.length)];
   const pal = PALETTES[Math.floor(r() * PALETTES.length)];
@@ -71,33 +76,34 @@ export const npcByName = (name: string): Npc | undefined => FIXED_NPCS[name];
 
 // ---------- lines ----------
 const pick = (a: string[], r = Math.random) => a[Math.floor(r() * a.length)];
-const INTRO = ['This is OUR turf. Chubbs says so.', 'A deal is a deal. Prove it wrong, if you can!', 'You want your friend back? Get past me.', "Chubbs' deals are perfect. Probably."];
-const TAUNT = ["Hehe. Wrong. I'm telling everyone.", 'Ha! The boss will love this.', 'Nope! Try again, rescue cat.', "Wrong! Chubbs' numbers win again."];
-const BEATEN = ['Fine! Take your friend!', "Okay, okay, the deal was wrong. Don't tell Chubbs.", 'I need a nap. A long one.', 'You win this time, rescue cat!'];
+const INTRO = ['This is OUR date spot! Prove my numbers wrong if you want a clue!', 'Looking for your humans? Get past me first!', 'I saw everything! Well, maybe. Check my data!', 'Nobody passes without answering a data question!'];
+const TAUNT = ["Hehe. Wrong. Good luck finding them now!", 'Nope! Better check your numbers again!', 'Ha! My chart wins again!', 'Wrong! Try again, detective cat.'];
+const BEATEN = ['Okay, okay, you got me! Go on ahead!', 'Fine! My numbers were messy anyway.', 'I need a nap. You win this round!', 'Alright, alright—ask the boss cat up ahead!'];
 const PLACE: Partial<Record<LocationId, string[]>> = {
-  trisha: ['Sign the flyer! It says so on the flyer!', 'Nice house. Very… guarded.'],
-  bicutan: ['Lost? This is SM Bicutan, not anywhere.', 'The likes counter is OURS.'],
-  moa: ['Line goes up. Line goes up forever!', 'Next year: 1,000% more fish. It\'s in the forecast.'],
-  oneayala: ['All this glass, all these sunbeams: Chubbs owns them.', 'Our spreadsheet says 300%. Spreadsheets never lie!'],
-  ayalatriangle: ['Lunch break is over. For you.', 'Our lookup found the answer. The first answer. Close enough!'],
-  megamall: ['Our register is perfect. Rows just… leave sometimes.', 'Tests? We don\'t need tests.'],
-  galleria: ['The AI said it, so it\'s true!', 'Source: trust me.'],
-  bridgetowne: ['Nobody crosses! Except the crew.', 'IF anything, THEN crew. ELSE crew.'],
-  cubao: ['Welcome to the arcade. Game over for you!', "The average nap here is 10 hours. It's on the poster."],
-  qccircle: ['Ice cream up, Daro here. Coincidence? No!', 'Lucky charms stay with the crew.'],
-  wildlife: ['Shh. The turtles are counting. So are we.', 'Same id, same animal. Obviously.'],
-  fairview: ['Our script runs every hour. Forever!', 'Automatic! No checking needed!'],
-  trinoma: ['Everyone here is crew. The JOIN says so.', 'Rooftop garden, crew garden.'],
-  smnorth: ['Look at all these charts! So many charts!', 'Belly size up 12%. A great quarter.'],
-  fusion: ['Slide 1 of 47. Get comfortable.', 'No takeaway. Just vibes.'],
-  nu: ['No talking in the library! Except me.', '100% agree. We checked. Kind of.'],
-  pup: ['Forty votes! All for the crew!', 'Spelling doesn\'t count. Votes do!'],
-  robinsons: ['These yarn balls are counted. Ten times each!', 'SELECT * FROM victory.'],
-  luneta: ['April comes before January. Alphabetically!', "Bruno says nobody sleeps. So nobody sleeps."],
-  museum: ['Everybody\'s secrets, on one wall. Efficient!', "If we know where everyone sleeps, nobody gets lost."],
-  smmanila: ['100% of crew cats stay. The ones who left don\'t count!', 'Retention: perfect. Ask anyone still here.'],
-  arroceros: ['Shh, the birds are watching. And so is the crew.', 'Our chart is TALL. That means it\'s true.'],
-  ian: ["The captains gave up. I didn't!", 'The treat tower is OFF LIMITS.', 'Final at midnight! That means you too!'],
+  trisha: ['Check the flyer! It says everything in one line!', 'Leaving the yard? Not without checking the data!'],
+  lakeshore: ['Welcome to Lakeshore! Watch out for mixed units!', 'By the lighthouse? Check the lakeside log first!'],
+  bicutan: ['5,000 likes say they stayed at the food court!', 'The food court counter never lies!'],
+  oneayala: ['Our spreadsheet says 300% of the afternoon!', 'Sunbeams and spreadsheets: good luck!'],
+  ayalatriangle: ['Our VLOOKUP found 50 lunches. Close enough!', 'Lunch rush in the triangle!'],
+  moa: ['Sunset by the bay! Line goes up forever!', 'Two photos = 1,000 hours of date time!'],
+  megamall: ['500 visitors in, 120 out. Rows just vanish sometimes!', 'Ice rink data is slippery!'],
+  galleria: ['The AI said 97.3% sure! Source: trust me.', 'Craft shop sightings—AI certified!'],
+  bridgetowne: ['IF couples > 0, still here, ELSE still here!', 'Nobody crosses the bridge without checking the formula!'],
+  cubao: ['Average arcade date: 10 hours! Totally normal!', 'Claw machine stats don\'t lie!'],
+  qccircle: ['Ice cream up, cat naps up—definitely related!', 'Monument turf! Show me your stats!'],
+  wildlife: ['Same ID, same animal. Obviously!', 'Shh, the turtles are counting too.'],
+  fairview: ['Our check-in script runs every hour! No logs needed!', 'Automatic! Don\'t touch the script!'],
+  trinoma: ['Every cat on the roof is on a date! The JOIN says so.', 'Rooftop garden turf!'],
+  smnorth: ['Thirty charts! Good luck finding the right one!', 'Look at all these blinking KPIs!'],
+  fusion: ['Slide 1 of 47! Get comfortable!', 'No takeaway, just street food vibes.'],
+  nu: ['100% of campus cats agree! (We dropped the noes.)', 'Shh, quiet in the library!'],
+  pup: ['Forty witnesses! Spelling doesn\'t count!', 'Big steps, messy data!'],
+  robinsons: ['2,000 yarn balls! SELECT * FROM receipts!', 'Yarn shop math is tricky!'],
+  luneta: ['April comes before January! Alphabetically!', 'Park patrol never sleeps!'],
+  smmanila: ['100% of shoppers stay forever! Ask anyone still here!', 'Retention: perfect!'],
+  arroceros: ['Our chart is TALL! That means it\'s true!', 'Shh, the birds are watching our bar chart.'],
+  museum: ['Every date spot, posted right on the wall!', 'Quiet in the gallery—time for data ethics!'],
+  ian: ['Almost at the door! Get past us first!', 'The treat tower is right inside—show us what you learned!'],
 };
 
 export function npcLine(kind: 'intro' | 'taunt' | 'beaten', loc: LocationId, r = Math.random) {

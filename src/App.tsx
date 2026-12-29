@@ -34,6 +34,7 @@ import { setHapticsEnabled } from './haptics';
 import { setAnimationsEnabled } from './motion';
 import { playScene, setMusic } from './music';
 import { BattleScreen } from './screens/Battle';
+import { CertificateScreen } from './screens/Certificate';
 import { NotebookScreen } from './screens/Notebook';
 import { LocationScreen } from './screens/StoryLocation';
 import { WorldScreen } from './screens/World';
@@ -220,6 +221,9 @@ function Root() {
         break;
       case 'battle':
         screen = <BattleScreen key={`${route.id}-${route.nonce ?? 0}`} id={route.id} go={go} />;
+        break;
+      case 'certificate':
+        screen = <CertificateScreen go={go} />;
         break;
       case 'playground':
         screen = (

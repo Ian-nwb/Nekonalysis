@@ -252,11 +252,11 @@ export const TALES: Partial<Record<CatId, Tale>> = {
     ],
   },
   octocat: {
-    title: 'Not Octocat: Washed up from the repo',
+    title: 'Octocat: Washed up from the repo',
     pages: [
       p('One morning a strange cat washed up in the bathtub. Cat ears, cat face… and five curly tentacles.', ['octocat'], 'think'),
-      p('"I swam here from the place where this app is built," said Not Octocat. "Every new feature makes a little wave."', ['octocat'], 'happy'),
-      p('Not Octocat helps where he can. He fixes bugs in the Bug Book and keeps the cat stories safe.', ['octocat'], 'cheer'),
+      p('"I swam here from the place where this app is built," said Octocat. "Every new feature makes a little wave."', ['octocat'], 'happy'),
+      p('Octocat helps where he can. He fixes bugs in the Bug Book and keeps the cat stories safe.', ['octocat'], 'cheer'),
     ],
   },
   panda: {
@@ -332,24 +332,40 @@ export const TALES: Partial<Record<CatId, Tale>> = {
     ],
   },
   motmot: {
-    title: 'Motmot: Never brushed',
+    title: 'Motmot: The coder\'s cat',
     pages: [
-      p('Motmot is an orange cat. At least, everyone thinks so. Mostly he is hair. Long, wild hair that no brush has ever won against.', ['motmot'], 'happy'),
-      p('His fringe keeps falling over his eyes. He walks into doors, gently. The doors forgive him.', ['motmot'], 'dizzy'),
-      p('Somehow he always finds the sunniest window, the softest blanket and the exact moment when the treat bag opens.', ['motmot'], 'eat'),
-      p('Meng says that nobody can find their way without looking. Motmot says that you just follow the warm spots. He has never been lost.', ['motmot', 'meng'], 'love'),
+      p('Motmot is an orange cat with long, wild hair and a fringe that keeps falling over his eyes. He lives with Ian—Trisha\'s lover, who loves to code.', ['motmot'], 'happy'),
+      p('Every night, Ian sits at his desk writing code, chasing bugs and building little worlds on a glowing screen. Motmot sits right beside the keyboard, supervising without seeing a thing.', ['motmot'], 'think'),
+      p('Sometimes Motmot walks straight across the keys and somehow fixes a bug Ian was stuck on for an hour. Ian calls it pair programming. Motmot calls it finding the warm spot.', ['motmot'], 'dizzy'),
+      p('When Trisha visits, Motmot bumps gently into her slippers and curls up between the two of them while the code runs. He can\'t see past his fringe, and he has never been happier.', ['motmot', 'meng'], 'love'),
+    ],
+    after: [
+      p('Motmot and Tori sit side by side by the glowing laptop. Two cats that suspiciously look like Ian and Trisha.', ['motmot', 'tori'], 'love'),
+    ],
+  },
+  siopao: {
+    title: 'Siopao: The roundest captain',
+    pages: [
+      p('Siopao is a round white tomcat with a ginger cap, amber eyes and cheeks like a steamed bun.', ['siopao'], 'happy'),
+      p('He hangs out by the Lakeshore promenade, handing out crooked flyers and greeting every cat who walks by.', ['siopao'], 'cheer'),
+      p('His flyers were a little messy — everything crammed into one line, no units anywhere — because he wrote them in a hurry with both paws.', ['siopao'], 'dizzy'),
+      p('Once Meng showed him how to tidy his numbers, he became the most organized snack inspector in Taguig.', ['siopao'], 'think'),
+    ],
+    after: [
+      p('Siopao still hands out flyers by the water, except now they are neatly formatted and always list the snack menu.', ['siopao'], 'happy'),
+      p('Whenever Meng visits Lakeshore, Siopao saves her the sunniest bench. A deal is a deal.', ['siopao', 'meng'], 'eat'),
     ],
   },
   tori: {
     title: 'Tori: A little every day',
     pages: [
       p('Tori lives at the National Museum, on a bench in the paintings hall, with a notebook full of tiny, paw-written numbers.', ['tori'], 'think'),
-      p('She wears round glasses and a lilac collar, and she studies a little bit every single day. Never too much. Never skipped.', ['tori'], 'happy'),
+      p('She is an elegant silky calico with fine gold-rimmed glasses and a rose-gold collar, studying a little bit every single day. Never too much. Never skipped.', ['tori'], 'happy'),
       p('Some days the lessons are easy. Some days they are hard. She does one anyway, and then takes a very well-earned nap.', ['tori'], 'sleep'),
-      p('She is the last cat you will meet, because she was busy getting good at something. She did.', ['tori'], 'love'),
+      p('She always keeps a seat open beside her—especially for a certain shaggy orange cat who keeps bumping into the museum benches.', ['tori', 'motmot'], 'love'),
     ],
     after: [
-      p('On the last page of her notebook is the sentence that solved it all: "Is the month first, or the day?" Under it she has written: "Small questions. Every day."', ['tori'], 'love'),
+      p('Tori and Motmot share a quiet bench with a notebook and a warm laptop. Two cats that suspiciously look like Ian and Trisha.', ['tori', 'motmot'], 'love'),
     ],
   },
 };

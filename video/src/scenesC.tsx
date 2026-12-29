@@ -155,3 +155,44 @@ export function Dress({ beat }: { beat: number }) {
     </AbsoluteFill>
   );
 }
+
+// ---------- Cat Corner: Open World ----------
+const ROAMERS: { id: string; x0: number; x1: number; y: number; size: number; flip?: boolean }[] = [
+  { id: 'meng', x0: 180, x1: 420, y: 690, size: 290, flip: true },
+  { id: 'orangina', x0: 560, x1: 440, y: 740, size: 280 },
+  { id: 'siopao', x0: 820, x1: 990, y: 670, size: 300, flip: true },
+  { id: 'tori', x0: 1180, x1: 1110, y: 720, size: 285 },
+  { id: 'motmot', x0: 1410, x1: 1320, y: 700, size: 290 },
+  { id: 'tuxedo', x0: 1620, x1: 1500, y: 750, size: 270 },
+];
+export function OpenWorldScene() {
+  const t = useT();
+  const bgIdx = t > 44 ? 1 : 0;
+  return (
+    <AbsoluteFill>
+      {bgIdx === 0 ? (
+        <svg width={1920} height={1080} viewBox="0 120 412 480" preserveAspectRatio="xMidYMax slice" style={{ position: 'absolute', inset: 0 }}>
+          <RoomScene room="garden" id="owgarden" g="normal" time="sunset" decor={PLAIN} flowers={7} />
+        </svg>
+      ) : (
+        <svg width={1920} height={1080} viewBox="0 120 412 480" preserveAspectRatio="xMidYMax slice" style={{ position: 'absolute', inset: 0 }}>
+          <RoomScene room="living" id="owliving" g="normal" time="sunset" decor={{ wall: 'sky', rug: 'flower', corner: 'tank', lights: 'hearts' }} flowers={7} />
+        </svg>
+      )}
+      <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(24, 12, 60, .48) 0%, rgba(24, 12, 60, 0) 34%)' }} />
+      {ROAMERS.map((r, i) => {
+        const p = pop(t, i * 3, 12, 160);
+        const x = ramp(t, 0, 82, r.x0, r.x1, Easing.inOut(Easing.quad));
+        const tapped = i === 2 && t > 34;
+        const hop = tapped ? Math.abs(Math.sin((t - 34) / 4)) * 36 : 0;
+        return (
+          <div key={r.id} style={{ position: 'absolute', left: x - r.size / 2, top: r.y - hop + (1 - p) * 260, zIndex: Math.round(r.y) }}>
+            <MovieCat id={r.id} size={r.size} walk={!tapped} flip={r.flip} eyes={tapped ? 'smile' : 'open'} mouth={tapped ? 'laugh' : 'smile'} seed={i * 2} />
+          </div>
+        );
+      })}
+      <Sign at={2} y={78} center size={92} sub="All unlocked cats roaming · customize rooms & backgrounds · tap to pet">Cat Corner: Open World</Sign>
+      <Burst at={36} x={920} y={660} n={10} kind="heart" k={1.3} colors={[C.pink, C.peach, C.mint]} />
+    </AbsoluteFill>
+  );
+}

@@ -1,6 +1,6 @@
 {
   "name": "tori",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "main": "index.ts",
   "dependencies": {
     "@expo-google-fonts/atkinson-hyperlegible": "^0.4.1",

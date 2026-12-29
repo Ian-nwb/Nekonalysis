@@ -4,7 +4,7 @@ import { AppState } from './state';
 import type { LocationId } from './content/storyWorld';
 
 // Unlockable cats. Meng is the original; the others unlock by learning.
-export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'gitcat' | 'octocat' | 'bella' | 'daro' | 'lily' | 'marble' | 'dyno' | 'muning' | 'panda' | 'pastilan' | 'yellow' | 'scout' | 'mendiola' | 'bridge' | 'motmot' | 'tori';
+export type CatId = 'meng' | 'tuxedo' | 'orangina' | 'whitey' | 'dost' | 'expen' | 'lori' | 'chubbs' | 'renji' | 'sushi' | 'tilapia' | 'intra' | 'mengv1' | 'gitcat' | 'octocat' | 'bella' | 'daro' | 'lily' | 'marble' | 'dyno' | 'muning' | 'panda' | 'pastilan' | 'yellow' | 'scout' | 'mendiola' | 'bridge' | 'motmot' | 'siopao' | 'tori';
 
 export type CatLook = {
   fur: string; // head + body base
@@ -14,7 +14,7 @@ export type CatLook = {
   innerEar: string;
   tail: string;
   feet: string; // paws and arms
-  patches: 'calico' | 'tuxedo' | 'orange' | 'cap' | 'band' | 'blackcap' | 'tabby' | 'tortie' | 'points' | 'earpatch' | 'none';
+  patches: 'calico' | 'elegcalico' | 'tuxedo' | 'orange' | 'cap' | 'band' | 'blackcap' | 'tabby' | 'tortie' | 'points' | 'earpatch' | 'none';
   collar: string | null;
   iris: string;
   nose: string;
@@ -38,7 +38,7 @@ export type CatLook = {
   retro?: boolean;
   /** a tail that forks like a branch, and dots for everything he saved (Gitcat) */
   git?: boolean;
-  /** eight legs instead of four (Not Octocat) */
+  /** eight legs instead of four (Octocat) */
   eight?: boolean;
   /** long fur but regular ears (no lynx tufts) */
   plainEars?: boolean;
@@ -105,7 +105,7 @@ export const CATS: Cat[] = [
     id: 'tuxedo',
     name: 'Tuxedo',
     blurb: "A dapper tuxedo cat with white mittens and a blue collar. Always visiting Trisha's house, always ready to play.",
-    alt: { label: 'Start Story Mode', done: storyStarted },
+    alt: { label: "Clear Trisha's House in Story Mode", done: (s) => storyCleared(s, 'trisha') },
     unlock: { label: 'Finish 10 lessons', progress: (s) => [lessonsDone(s), 10] },
     look: { fur: DARK, shade: '#1E1922', earL: DARK, earR: DARK, innerEar: '#6B4A5E', tail: DARK, feet: WHITE, patches: 'tuxedo', collar: '#4A90E2', iris: '#B8D86A', nose: '#F58BA8', line: '#8C7F99', ink: PLUM, lid: SOFT, whisker: SOFT },
   },
@@ -296,16 +296,25 @@ export const CATS: Cat[] = [
     id: 'motmot',
     name: 'Motmot',
     blurb: 'Long orange hair that has never met a brush, and a fringe that keeps falling over his eyes. Nobody knows how he finds his way. He always does.',
+    alt: { label: 'Clear National Museum in Story Mode', done: (s) => storyCleared(s, 'museum') },
     unlock: { label: 'Finish 150 lessons', progress: (s) => [lessonsDone(s), 150] },
     look: { fur: ORANGE, shade: '#E4924C', earL: ORANGE, earR: ORANGE, innerEar: PINK, tail: ORANGE, feet: ORANGE, patches: 'none', collar: null, iris: '#8FCB5A', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, fluff: '#FBC88E', muzzle: '#FBD9A8', fringe: true },
   },
   {
+    id: 'siopao',
+    name: 'Siopao',
+    blurb: 'A round white tomcat with a ginger cap, amber eyes and cheeks like a steamed bun. Always ready for snacks.',
+    alt: { label: 'Clear Lakeshore in Story Mode', done: (s) => storyCleared(s, 'lakeshore') },
+    unlock: { label: 'Beat 1 boss level', progress: (s) => [bossesBeaten(s), 1] },
+    look: { fur: WHITE, shade: '#EADFEA', earL: ORANGE, earR: ORANGE, innerEar: PINK, tail: ORANGE, feet: WHITE, patches: 'cap', cap: ORANGE, collar: null, iris: '#E8B23A', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, tom: true },
+  },
+  {
     id: 'tori',
     name: 'Tori',
-    blurb: 'The last cat of all: a calico with round glasses, green eyes and a lilac collar. She studies a little every day and remembers everything she learns.',
-    // the final cat: she moves in once every other cat has
-    unlock: { label: 'Unlock every other cat', progress: (s) => { const others = CATS.filter((c) => !c.secret && c.id !== 'tori'); return [others.filter((c) => isUnlocked(s, c)).length, others.length]; } },
-    look: { fur: WHITE, shade: '#EADFEA', earL: ORANGE, earR: BLACK, innerEar: PINK, tail: ORANGE, feet: WHITE, patches: 'calico', collar: '#E5A2F2', iris: '#9BD36A', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, glasses: true, spots: [BLACK, ORANGE] },
+    blurb: 'An elegant silky calico with asymmetric espresso-and-apricot markings, emerald eyes, a rose-gold collar and fine gold-rimmed glasses. She studies a little every day and remembers everything she learns.',
+    alt: { label: 'Clear National Museum in Story Mode', done: (s) => storyCleared(s, 'museum') },
+    unlock: { label: 'Finish 150 lessons', progress: (s) => [lessonsDone(s), 150] },
+    look: { fur: '#FFF9F2', shade: '#EFE3DA', earL: '#3B2938', earR: '#E89B58', innerEar: '#F6B5C6', tail: '#E89B58', feet: '#FFF9F2', patches: 'elegcalico', collar: '#D96E90', iris: '#5EBC8A', nose: '#F29AAE', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, fluff: '#FFF3E6', plainEars: true, glasses: true },
   },
   {
     id: 'gitcat',
@@ -317,7 +326,7 @@ export const CATS: Cat[] = [
   },
   {
     id: 'octocat',
-    name: 'Not Octocat',
+    name: 'Octocat',
     secret: true,
     blurb: 'Half cat, half octopus, all code. Found by visiting where Nekonalysis is built.',
     unlock: { label: 'A secret', progress: (s) => [s.visitedRepo ? 1 : 0, 1] },
@@ -330,6 +339,9 @@ export const catById = (id: string | undefined) => CATS.find((c) => c.id === id)
 export const mainRuleMet = (s: AppState, c: Cat) => !c.unlock || c.unlock.progress(s)[0] >= c.unlock.progress(s)[1];
 /** Unlocked at home by the v4 rule OR its Story Mode beat, whichever comes first. Never re-locks. */
 export const isUnlocked = (s: AppState, c: Cat) => !!s.unlockAll || mainRuleMet(s, c) || (c.alt?.done(s) ?? false);
+/** True when both Motmot and Tori are unlocked together. */
+export const motmotAndToriUnlocked = (s: AppState) => isUnlocked(s, catById('motmot')) && isUnlocked(s, catById('tori'));
+export const MOTMOT_TORI_NOTE = 'Two cats that suspiciously look like Ian and Trisha.';
 // Story Mode progress, read straight from the save (no import of storyMode.ts, to avoid a cycle).
 export function storyStarted(s: AppState) {
   return !!s.storyMode?.started;

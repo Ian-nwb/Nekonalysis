@@ -132,6 +132,12 @@ export const CAT_LINES: Record<string, CatLines> = {
     food: ['A study snack! Thank you.', '*munch* Brain food.'],
   },
 
+  siopao: {
+    pet: ['A deal is a deal: one scritch, one purr.', 'Soft as a freshly steamed bun. Go on.', 'Behind the orange ears, please. Street law.', 'No flyers today. Just naps and scritches.'],
+    greet: ['Siopao trots in, round and proud, with a blank flyer tucked behind his ear.', 'Siopao: "Captain Siopao reporting for snacks!"'],
+    food: ['Now THIS is a fair deal. *munch munch*', 'Unit: one bowl. Status: delicious.'],
+    angry: ['Hey! That was not in the flyer!', 'Enough scritches! Check the fine print.'],
+  },
   gitcat: {
     pet: ['Left side, right side… and now merge them.', 'Saved. I can come back to this scritch any time.', 'No changes needed. Keep going.'],
     greet: ['Gitcat waves with both ends of his tail.', 'Gitcat: "I remember this room. All forty versions of it."'],
@@ -139,7 +145,7 @@ export const CAT_LINES: Record<string, CatLines> = {
   },
   octocat: {
     pet: ['Scritches on all eight… er, five arms!', 'Blub! Merging happiness into main.', 'Purr.commit("so cozy")'],
-    greet: ['Not Octocat waves hello.', 'Not Octocat: "I swam over from the repo!"'],
+    greet: ['Octocat waves hello.', 'Octocat: "I swam over from the repo!"'],
   },
 };
 

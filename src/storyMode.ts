@@ -48,27 +48,21 @@ export const sceneSeen = (s: AppState, id: SceneId) => !!s.storyMode?.scenesSeen
 // ---------- scenes and chapters ----------
 export const introScene = (id: LocationId): SceneId => (id === 'trisha' ? 'prologue' : `${id}-intro`);
 export const outroScene = (id: LocationId): SceneId => (id === 'ian' ? 'ending' : `${id}-outro`);
-/** The scene that closes the day, if this place is the last one of its chapter. */
-export const nightScene = (id: LocationId): SceneId | null => {
-  const night: SceneId = `night-${locationById(id)!.district}`;
-  return endsChapter(id) && SCENES[night]?.length ? night : null;
-};
+/** Night scenes are no longer used in the continuous date-chase story. */
+export const nightScene = (_id: LocationId): SceneId | null => null;
 export function sceneTitle(scene: SceneId, place: LocationId): string {
-  if (scene === 'prologue') return 'Meng and Trisha';
-  if (scene === 'reveal') return 'What really happened';
-  if (scene === 'ending') return 'Dinner';
-  if (scene.startsWith('night-')) return `${chapterOf(locationById(place)!.district).day} night`;
+  if (scene === 'prologue') return 'Trisha and Ian\'s date';
+  if (scene === 'reveal') return 'Where they went';
+  if (scene === 'ending') return 'Found them!';
   return locationById(place)!.name;
 }
-/** Everything that plays after a place is cleared, in order: its outro, the truth at the last city place, the night. */
+/** Everything that plays after a place is cleared, in order: its outro, then the reveal at the last city place. */
 export function scenesAfter(s: AppState, id: LocationId): SceneId[] {
   const out: SceneId[] = [outroScene(id)];
   if (id !== 'ian' && citiesCleared(s) === CITY_IDS.length) out.push('reveal');
-  const night = nightScene(id);
-  if (night) out.push(night);
   return out;
 }
-/** The scenes of one day that she has already been through, to read again. */
+/** The scenes of one area that Meng has already been through, to read again. */
 export function chapterScenes(s: AppState, d: District): { scene: SceneId; place: LocationId }[] {
   const out: { scene: SceneId; place: LocationId }[] = [];
   for (const l of placesIn(d)) {
@@ -77,31 +71,30 @@ export function chapterScenes(s: AppState, d: District): { scene: SceneId; place
     if (!done) continue;
     out.push({ scene: outroScene(l.id), place: l.id });
     if (l.id === LAST_CITY && citiesCleared(s) === CITY_IDS.length) out.push({ scene: 'reveal', place: l.id });
-    const night = nightScene(l.id);
-    if (night) out.push({ scene: night, place: l.id });
   }
   return out;
 }
 export const cluesFound = (s: AppState) => LOCATIONS.filter((l) => isCleared(s, l.id)).length;
-/** The next place on the road, and the day it belongs to. Null once the story is over. */
+/** The next place on the road, and the area it belongs to. Null once the story is over. */
 export function nextStop(s: AppState) {
   const place = LOCATIONS.find((l) => !isCleared(s, l.id));
   if (!place) return null;
   const chapter = chapterOf(place.district);
-  return { place, chapter, n: CHAPTERS.indexOf(chapter) + 1, daysLeft: CHAPTERS.length - 1 - CHAPTERS.indexOf(chapter) };
+  const stopsLeft = LOCATIONS.filter((l) => !isCleared(s, l.id)).length;
+  return { place, chapter, n: CHAPTERS.indexOf(chapter) + 1, stopsLeft };
 }
 
 // ---------- a visit ----------
-/** Who Meng duels: a crew NPC (look) or a story cat (cat). */
+/** Who Meng duels: a street NPC (look) or a story cat (cat). */
 export type Opponent = { name: string; look?: CatLook; cat?: CatId; boss: boolean; phase?: 1 | 2 | 3; line?: string };
 const fromNpc = (n: Npc, boss = false): Opponent => ({ name: n.name, look: n.look, boss });
 export type Round = { q: StoryQ; opp: number };
 export type Visit = { loc: LocationId; seed: number; opponents: Opponent[]; rounds: Round[] };
 
 const CHUBBS_LINES: Record<1 | 2 | 3, string> = {
-  1: 'Look at my charts! Look how TALL I am!',
-  2: 'Then look at my NUMBERS! They are so big that nobody can leave!',
-  3: '…If all of it is wrong, then tell me. Why did they go?',
+  1: 'Hold it! Nobody marches up to Ian\'s gate without facing my charts!',
+  2: 'Still here?! Then face my NUMBERS! This treat tower is under my watch!',
+  3: '…Wait. You\'re Trisha\'s cat? Prove you really followed them all the way here!',
 };
 
 /** Shuffle with a seeded generator. */
@@ -136,7 +129,6 @@ export function drawQuestions(s: AppState, id: LocationId, seed = Date.now()): V
   const rounds: Round[] = [];
 
   if (id === 'ian') {
-    // the captains have all changed sides by now: only the last loyal street cats are left
     const names: string[] = [];
     for (let i = 0; i < 3; i++) {
       const npc = crew(i, names);
@@ -166,7 +158,7 @@ export function drawQuestions(s: AppState, id: LocationId, seed = Date.now()): V
   return { loc: id, seed, opponents, rounds };
 }
 
-/** Another question from the same pool, not used this visit (Yarn Tangle). */
+/** Another question from the same pool, not used this visit (Yarn Tangle / Fresh Flyer). */
 export function swapQuestion(v: Visit, round: number): StoryQ | null {
   const used = new Set(v.rounds.map((x) => x.q.id));
   const cur = v.rounds[round].q;
@@ -177,12 +169,13 @@ export function swapQuestion(v: Visit, round: number): StoryQ | null {
 
 // ---------- party powers (each once per visit) ----------
 export type BasePowerId = 'snack' | 'ask' | 'roll' | 'combo' | 'tangle' | 'night' | 'lap' | 'budge' | 'supply' | 'escape' | 'mystery' | 'catch' | 'roar' | 'lucky';
-export type PowerId = BasePowerId | 'cushion' | 'sweet' | 'quiet' | 'scoutahead' | 'tabletalk' | 'stare' | 'rewind';
+export type PowerId = BasePowerId | 'cushion' | 'sweet' | 'quiet' | 'scoutahead' | 'tabletalk' | 'stare' | 'rewind' | 'freshflyer' | 'pairprog';
 /** `like`: works exactly like that power (a second copy, so both can be used in one visit). */
 export type Power = { id: PowerId; cats: CatId[]; name: string; effect: string; say: string; like?: BasePowerId };
 export const POWERS: Power[] = [
   { id: 'snack', cats: ['orangina'], name: 'Snack Inspector', effect: 'Eats one wrong answer', say: 'Inspected. Not a snack. Gone.' },
   { id: 'ask', cats: ['tuxedo'], name: 'Polite Ask', effect: 'Shows a hint', say: 'Excuse me, may we have a hint?' },
+  { id: 'freshflyer', cats: ['siopao'], name: 'Fresh Flyer', effect: 'Swap this question for a new one', say: 'Fresh flyer! Let\'s try a cleaner question.', like: 'tangle' },
   { id: 'roll', cats: ['whitey'], name: 'Belly Roll', effect: 'Your next wrong answer costs no heart', say: 'Belly up. Nothing can hurt us now.' },
   { id: 'combo', cats: ['renji', 'daro'], name: 'Brothers Combo', effect: 'Skip this question, it counts as right (not on bosses)', say: 'MEOW! (That means: we got this.)' },
   { id: 'tangle', cats: ['sushi', 'bella'], name: 'Yarn Tangle', effect: 'Swap this question for a new one', say: 'Oops, all yarn. New question!' },
@@ -199,9 +192,10 @@ export const POWERS: Power[] = [
   { id: 'quiet', cats: ['yellow'], name: 'Quiet Focus', effect: 'Your next right answer heals 1 heart', say: '…you know this one.', like: 'lucky' },
   { id: 'scoutahead', cats: ['scout'], name: 'Scout Ahead', effect: 'Shows a hint', say: 'I checked ahead. Look here.', like: 'ask' },
   { id: 'tabletalk', cats: ['mendiola'], name: 'Table Talk', effect: 'Eats one wrong answer', say: 'Overheard it: that one\'s wrong.', like: 'snack' },
-  { id: 'stare', cats: ['bridge'], name: 'Tough Stare', effect: 'Beats this crew cat at once (not on bosses)', say: 'Nobody crosses. Move along.', like: 'roar' },
+  { id: 'stare', cats: ['bridge'], name: 'Tough Stare', effect: 'Beats this street cat at once (not on bosses)', say: 'Nobody crosses. Move along.', like: 'roar' },
   { id: 'rewind', cats: ['tori'], name: 'Study Notes', effect: 'Undo a wrong answer: heart back, try again', say: 'Let me check my notes. Try again.', like: 'budge' },
-  { id: 'roar', cats: ['chubbs'], name: 'Alpha Roar', effect: 'Beats this crew cat at once (not on bosses)', say: 'ROAR. …Sorry. Habit.' },
+  { id: 'pairprog', cats: ['motmot'], name: 'Pair Program', effect: 'Shows a hint', say: 'Walked across the keyboard. Found a hint!', like: 'ask' },
+  { id: 'roar', cats: ['chubbs'], name: 'Alpha Roar', effect: 'Beats this street cat at once (not on bosses)', say: 'ROAR. …Sorry. Habit.' },
 ];
 export const partyPowers = (party: CatId[]) => POWERS.filter((p) => p.cats.some((c) => party.includes(c)));
 

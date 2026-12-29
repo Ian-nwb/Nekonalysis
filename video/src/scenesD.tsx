@@ -5,25 +5,29 @@ import type { LocationId } from '../../src/content/storyWorld';
 import { MovieCat } from './MovieCat';
 import { Big, Burst, C, Chip, HEAD, Phone, pop, ramp, Sign, track, useT } from './kit';
 
-// The fourth part: Story Mode. One story, from Monday to Sunday, across Metro Manila.
+// The fourth part: Story Mode ("The Great Date Chase").
+// Trisha and Ian went on a date; Meng and Orangina chase them across 24 Metro Manila date spots.
 
-// ---------- the villain ----------
+// ---------- the date chase begins ----------
 export function Villain() {
   const t = useT();
   const near = 1 + ramp(t, -10, 72, 0, 0.12, Easing.linear);
   return (
-    <AbsoluteFill style={{ background: '#120824' }}>
+    <AbsoluteFill style={{ background: '#1A0E32' }}>
       <AbsoluteFill style={{ transform: `scale(${near})`, transformOrigin: '70% 62%' }}>
-        <PlaceScene id="ian" g="normal" uid="villain" width={1920} height={1080} />
-        <AbsoluteFill style={{ background: 'radial-gradient(46% 62% at 72% 60%, rgba(80, 20, 90, .05), rgba(16, 5, 40, .93))' }} />
-        <div style={{ position: 'absolute', left: 950, top: 176 }}>
-          <MovieCat id="chubbs" size={880} eyes={t > 40 ? 'smile' : 'half'} mouth={t > 40 ? 'laugh' : 'flat'} gaze={[-5, 0]} />
+        <PlaceScene id="trisha" g="normal" uid="datechase" width={1920} height={1080} />
+        <AbsoluteFill style={{ background: 'radial-gradient(48% 64% at 72% 60%, rgba(120, 50, 140, .06), rgba(22, 8, 48, .88))' }} />
+        <div style={{ position: 'absolute', left: 930, top: 240 }}>
+          <MovieCat id="meng" size={760} eyes={t > 36 ? 'open' : 'half'} mouth={t > 36 ? 'meow' : 'flat'} gaze={[-5, 0]} />
+        </div>
+        <div style={{ position: 'absolute', left: 1370, top: 430 }}>
+          <MovieCat id="orangina" size={500} pose="wave" eyes="smile" mouth="laugh" gaze={[-4, 0]} seed={2} />
         </div>
       </AbsoluteFill>
-      <div style={{ position: 'absolute', left: 110, top: 190, width: 900 }}>
-        <Big at={1} size={132} edge={C.night} gap={2}>Chubbs tricked every cat in the city</Big>
+      <div style={{ position: 'absolute', left: 110, top: 180, width: 920 }}>
+        <Big at={1} size={126} edge={C.night} gap={2}>Trisha &amp; Ian went on a date…</Big>
         <div style={{ height: 26 }} />
-        <Big at={36} size={156} edge={C.night} color={C.peach} gap={3}>with bad data.</Big>
+        <Big at={34} size={146} edge={C.night} color={C.peach} gap={3}>Meng is tracking them down!</Big>
       </div>
     </AbsoluteFill>
   );
@@ -44,7 +48,7 @@ export function Map() {
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(205, 235, 255, .98) 0%, rgba(205, 235, 255, .55) 15%, rgba(205, 235, 255, 0) 34%)' }} />
-      <Sign at={0} y={104} center size={100} sub="from Monday to Sunday, all the way home">23 places in Metro Manila</Sign>
+      <Sign at={0} y={104} center size={98} sub="Trisha's House · Lakeshore · SM Bicutan · One Ayala…">24 date spots in Metro Manila</Sign>
       <div style={{ position: 'absolute', left: 60, top: 650 }}>
         <MovieCat id="meng" size={400} walk flip mouth="laugh" />
       </div>
@@ -52,14 +56,14 @@ export function Map() {
   );
 }
 
-// ---------- the walk: the place changes, the party grows ----------
+// ---------- the walk: the date spot changes, the party grows ----------
 const STOPS: { id: LocationId; name: string; len: number; joins: string[] }[] = [
-  { id: 'moa', name: 'SM Mall of Asia', len: 36, joins: ['meng', 'tuxedo'] },
-  { id: 'luneta', name: 'Luneta Park', len: 36, joins: ['orangina'] },
-  { id: 'cubao', name: 'Gateway Mall Cubao', len: 18, joins: ['renji'] },
-  { id: 'museum', name: 'National Museum', len: 18, joins: ['tori'] },
-  { id: 'qccircle', name: 'Quezon Memorial Circle', len: 18, joins: ['daro'] },
-  { id: 'fairview', name: 'SM Fairview', len: 18, joins: ['expen'] },
+  { id: 'lakeshore', name: 'Lakeshore', len: 36, joins: ['meng', 'orangina'] },
+  { id: 'bicutan', name: 'SM Bicutan', len: 24, joins: ['siopao'] },
+  { id: 'oneayala', name: 'One Ayala', len: 24, joins: ['muning'] },
+  { id: 'cubao', name: 'Gateway Mall Cubao', len: 20, joins: ['whitey'] },
+  { id: 'museum', name: 'National Museum', len: 22, joins: ['tori', 'motmot'] },
+  { id: 'ian', name: "Ian's House", len: 18, joins: ['chubbs'] },
 ];
 export function Walk() {
   const t = useT();
@@ -69,8 +73,8 @@ export function Walk() {
   const S = STOPS[i];
   const d = t - start;
   const line = STOPS.slice(0, i + 1).flatMap((s, k) => s.joins.map((id) => ({ id, at: STOPS.slice(0, k).reduce((n, q) => n + q.len, 0) })));
-  const size = 306;
-  const gap = 256;
+  const size = 290;
+  const gap = 220;
   const lead = 960 + ((line.length - 1) * gap) / 2;
   return (
     <AbsoluteFill>
@@ -87,7 +91,7 @@ export function Walk() {
           </div>
         );
       })}
-      <Sign at={2} y={104} center size={92}>Every cat you free joins you</Sign>
+      <Sign at={2} y={104} center size={90}>Beat the boss, unlock the cat</Sign>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 292, textAlign: 'center' }}>
         <Chip key={S.id} at={start} size={62} bg="#FFFFFF">{S.name}</Chip>
       </div>
@@ -96,14 +100,13 @@ export function Walk() {
 }
 
 // ---------- a battle ----------
-const TEAM = ['tuxedo', 'orangina', 'whitey', 'panda', 'lily'];
+const TEAM = ['orangina', 'tuxedo', 'siopao', 'whitey', 'panda'];
 const CREW = ['muning', 'yellow', 'scout', 'bridge', 'intra'];
 export function Battle() {
   const t = useT();
-  // versus first, then the phone
   const vs = 43;
   const out = ramp(t, vs - 6, vs + 5, 0, 1, Easing.in(Easing.cubic));
-  const hit = vs + 47; // she taps the answer
+  const hit = vs + 47;
   const d = t - hit;
   const slam = pop(t, 9, 9, 230);
   return (
@@ -128,7 +131,7 @@ export function Battle() {
           )}
           <div style={{ position: 'absolute', left: 70, top: 120, width: 600 }}>
             <Big at={vs + 6} out={hit + 6} size={156}>Answer right…</Big>
-            <Big at={hit + 14} size={156} color={C.mint}>Free the cat!</Big>
+            <Big at={hit + 14} size={144} color={C.mint}>Unlock the cat!</Big>
           </div>
           <div style={{ position: 'absolute', left: 1300, top: 124, width: 600 }}>
             <Big at={vs + 22} size={116}>3 hearts. No clock.</Big>
@@ -144,9 +147,9 @@ export function Battle() {
             <div style={{ position: 'absolute', left: 60, top: 250 }}><MovieCat id="meng" size={820} flip gaze={[-4, 0]} /></div>
           </div>
           <div style={{ position: 'absolute', inset: 0, clipPath: 'polygon(58% 0, 100% 0, 100% 100%, 42% 100%)', transform: `translateX(${out * 1200 + (1 - pop(t, 4, 16, 150)) * 1100}px)` }}>
-            <PlaceScene id="moa" g="normal" uid="vsb" width={1920} height={1080} />
+            <PlaceScene id="lakeshore" g="normal" uid="vsb" width={1920} height={1080} />
             <AbsoluteFill style={{ background: 'linear-gradient(240deg, rgba(60, 14, 90, .72), rgba(60, 14, 90, .4))' }} />
-            <div style={{ position: 'absolute', left: 1040, top: 210 }}><MovieCat id="chubbs" size={860} eyes="grumpy" mouth="flat" gaze={[-5, 0]} seed={4} /></div>
+            <div style={{ position: 'absolute', left: 1040, top: 210 }}><MovieCat id="siopao" size={860} eyes="grumpy" mouth="flat" gaze={[-5, 0]} seed={4} /></div>
           </div>
           <div style={{ position: 'absolute', left: 0, right: 0, top: 330, textAlign: 'center', opacity: t >= 9 ? 1 - out : 0, transform: `scale(${2.6 - slam * 1.6}) rotate(-7deg)` }}>
             <span style={{ fontFamily: HEAD, fontWeight: 900, fontSize: 330, color: C.peach, WebkitTextStroke: `46px ${C.ink}`, paintOrder: 'stroke fill' }}>VS</span>

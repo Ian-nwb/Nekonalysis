@@ -12,6 +12,7 @@ import { Mascot, Mood } from '../components/Mascot';
 import { DressUp } from '../components/room/DressUp';
 import { RoundBtn, useDark } from '../components/room/Frame';
 import { Played, RoomGame } from '../components/room/Games';
+import { OpenWorld } from '../components/room/OpenWorld';
 import { ActionTile, artFit, RoomArt, RoomPanel, Shower, StatPill, TubArt } from '../components/room/RoomParts';
 import { FriendSheet, Level, PlaySheet, PracticePaws, TrickSheet } from '../components/room/Sheets';
 import { catById, CatId, currentCat, unlockedCats } from '../cats';
@@ -116,6 +117,7 @@ export function MengScreen({ go }: { go: Go }) {
   const name = state.settings.name || 'Tori';
 
   const [room, setRoom] = useState<RoomId>('living');
+  const [openWorld, setOpenWorld] = useState(false);
   const [time, setTime] = useState<TimeOfDay>(timeOfDay);
   const [lightsOff, setLightsOff] = useState(false);
   const [dozing, setDozing] = useState(false);
@@ -1105,6 +1107,15 @@ export function MengScreen({ go }: { go: Go }) {
         setTimeout(() => moveMeng(0, 3), 2500);
         say('I know this room by heart. Watch.');
         break;
+      case 'siopao': // checks a flyer, realizes it's blank, shrugs happily
+        glance(0, 0.8, 1200);
+        setTimeout(() => {
+          doHop(0.8);
+          feel('happy', 1600);
+          spawn(c.x + 28, c.y - 20, 'text', '#F6AE68', 1);
+          say('Flyer check: blank on both sides. Perfect.');
+        }, 1250);
+        break;
       case 'tori': // goes over her notes one more time
         glance(0, 0.9, 1700);
         spawn(c.x + 30, c.y + 10, 'book', '#E5A2F2', 1);
@@ -1830,12 +1841,22 @@ export function MengScreen({ go }: { go: Go }) {
   }) ?? 1;
   const treatsA11y = `${pet.treats} treats. Open the shop`;
 
+  if (openWorld) return <OpenWorld onBackToRooms={() => setOpenWorld(false)} />;
+
   return (
     <SafeAreaView edges={skin ? [] : ['top']} style={{ flex: 1, backgroundColor: skin ? colors.bg : colors.surface }}>
       <View ref={rootRef} style={{ flex: 1 }} onLayout={() => measure()}>
-        {/* Classic: a status band with treats · meters · help, then the room switcher */}
+        {/* Classic: a status band with treats · meters · help, then Rooms/Open World tabs and room switcher */}
         {skin ? null : (
           <View style={{ backgroundColor: colors.surface, borderBottomWidth: 2, borderBottomColor: colors.border, paddingHorizontal: space.md, paddingTop: space.xs, paddingBottom: space.sm, gap: space.sm }}>
+            <View style={{ flexDirection: 'row', backgroundColor: colors.surfaceHi, borderRadius: 20, padding: 3, gap: 4 }}>
+              <Pressable accessibilityRole="tab" accessibilityState={{ selected: true }} style={{ flex: 1, paddingVertical: 7, borderRadius: 16, alignItems: 'center', backgroundColor: colors.brand }}>
+                <Txt v="small" bold color={colors.onBrand}>Rooms</Txt>
+              </Pressable>
+              <Pressable onPress={() => setOpenWorld(true)} accessibilityRole="tab" accessibilityState={{ selected: false }} style={{ flex: 1, paddingVertical: 7, borderRadius: 16, alignItems: 'center' }}>
+                <Txt v="small" bold color={colors.textMuted}>Open World</Txt>
+              </Pressable>
+            </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Pressable
                 onPress={() => setSheet('shop')}
@@ -2064,6 +2085,7 @@ export function MengScreen({ go }: { go: Go }) {
                   <View style={{ width: 18, height: 18, marginTop: -10, backgroundColor: '#FFF8FD', borderBottomRightRadius: 5, transform: [{ rotate: '45deg' }] }} />
                 </View>
                 <View style={{ gap: 10 }}>
+                  <RoundBtn icon="map" onPress={() => setOpenWorld(true)} size={54} a11y="Open World: all unlocked cats roaming" />
                   <RoundBtn icon="paw" onPress={() => setSheet('cats')} size={54} a11y="Change cat" />
                   <RoundBtn icon="help" onPress={() => setSheet('help')} size={54} a11y="How this home works" />
                 </View>
@@ -2079,6 +2101,16 @@ export function MengScreen({ go }: { go: Go }) {
         </View>
 
         <RoomPanel>
+          {skin && !play && !trick ? (
+            <View style={{ flexDirection: 'row', backgroundColor: colors.surfaceHi, borderRadius: 20, padding: 3, gap: 4 }}>
+              <Pressable accessibilityRole="tab" accessibilityState={{ selected: true }} style={{ flex: 1, paddingVertical: 6, borderRadius: 16, alignItems: 'center', backgroundColor: colors.brand }}>
+                <Txt v="small" bold color={colors.onBrand}>Rooms</Txt>
+              </Pressable>
+              <Pressable onPress={() => setOpenWorld(true)} accessibilityRole="tab" accessibilityState={{ selected: false }} style={{ flex: 1, paddingVertical: 6, borderRadius: 16, alignItems: 'center' }}>
+                <Txt v="small" bold color={colors.textMuted}>Open World</Txt>
+              </Pressable>
+            </View>
+          ) : null}
           {skin && !play && !trick ? switcher(54) : null}
           {bar}
         </RoomPanel>

@@ -213,4 +213,15 @@ export const STUDY_GUIDES: Guide[] = [
     ],
     takeaways: ['Three strong projects beat many certificates', 'Apply before you feel 100% ready', 'Think out loud', 'Keep learning a little every day'],
   },
+  {
+    stage: 18,
+    title: 'Advanced Analytics & Governance',
+    intro: 'Senior analysts do more than pull numbers: they connect metrics to business levers, test cause and effect, protect data quality, and write clear memos that drive decisions.',
+    sections: [
+      { heading: 'Metric trees & causal thinking', body: ['Break big North Star outcomes into input drivers and guardrail metrics so teams know what to move. When A/B testing is impossible, use observational methods like Difference-in-Differences and watch closely for confounders.'] },
+      { heading: 'Semantic layers & data contracts', body: ['A semantic layer defines KPIs once so Finance, Marketing, and AI tools never disagree. Data contracts lock down schemas, key tests, and freshness SLAs so dashboards never break silently.'] },
+      { heading: 'Fast local tools & executive memos', body: ['DuckDB, Polars, and Parquet let you query warehouse-scale files right on your laptop. When sharing findings, lead with BLUF (Bottom Line Up Front) and structure the story with SCQA.'] },
+    ],
+    takeaways: ['Break outcomes into driver trees + guardrails', 'Define metrics once in a semantic layer', 'Protect pipelines with data contracts', 'Lead every executive memo with BLUF'],
+  },
 ];

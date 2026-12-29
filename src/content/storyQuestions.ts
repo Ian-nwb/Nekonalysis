@@ -31,6 +31,25 @@ export const STORY_QUESTIONS: Record<PoolId, StoryQ[]> = {
     [ord('Order: turning the flyer into tidy data.', ['Keep a copy of the flyer', 'Split each value into its own cell', 'Add units to the numbers', 'Check the totals'], 'Copy first, tidy next, check last.'), 'Protect the original first.'],
   ]),
 
+  // ---------- Lakeshore: data types, units & reading tables ----------
+  lakeshore: pool('lakeshore', [
+    [mc('Siopao\'s Lakeshore log puts "15 mins", "2 hours", and "120 pesos" in the SAME column. What\'s wrong?', ['One column should hold one unit and one data type', 'Hours are too big', 'Pesos can\'t be in tables', 'It needs a pie chart'], 'Mixing units makes sums and averages meaningless.'), 'Look at the units in that column.'],
+    [mc('A receipt shows: Coffee = 140, Cake = 180, Tip = 30. What is the total?', ['350', '320', '180', '140'], '140 + 180 + 30 = 350.'), 'Add all three numbers.'],
+    [mc('Which data type should store whether a lakeside café is open right now (true/false)?', ['Boolean', 'Float', 'Date', 'Currency'], 'Booleans store true/false or yes/no values.'), 'Only two possible answers: true or false.'],
+    [mc('Trisha\'s coffee receipt timestamp is "2026-06-05 09:30". Which format is that?', ['ISO date and time (YYYY-MM-DD HH:MM)', 'Random text', 'A formula', 'A boolean'], 'YYYY-MM-DD sorts cleanly and never confuses month and day.'), 'Year first, then month, then day.'],
+    [mc('A table has 4 rows and 5 columns. How many data cells is that (excluding headers)?', ['20', '9', '16', '25'], '4 rows × 5 columns = 20 cells.'), 'Multiply rows by columns.'],
+    [bl('A whole number like 3 cups of coffee is an ___.', ['integer', 'string', 'boolean'], 'Integers are whole numbers with no decimals.'), 'No decimal point.'],
+    [bl('Text like "Lakeshore Lighthouse" is stored as a ___.', ['string', 'integer', 'float'], 'Strings hold text characters.'), 'Words in quotes.'],
+    [chartpick('Which Lakeshore stall had the most morning visitors?', 'Morning visitors by stall', [['Coffee cart', 64], ['Siopao stand', 92], ['Ice cream', 38], ['Bike rental', 45]], 'Siopao stand', 'Siopao stand wins with 92 visitors!', 'visitors'), 'Find the tallest bar.'],
+    [chartpick('When did the boardwalk get the busiest?', 'Walkers by hour', [['7am', 40], ['9am', 75], ['11am', 35], ['5pm', 110]], '5pm', 'Sunset walk at 5pm: 110 walkers.', 'walkers'), 'Look for the longest bar.'],
+    [sort('Number or Category?', ['Number', 'Category'], [['Receipt total (pesos)', 0], ['Stall name', 1], ['Walk distance (km)', 0], ['Drink flavor', 1]], 'Numbers can be measured and summed; categories label groups.'), 'Can you take an average of it?'],
+    [match('Match each data type to an example.', [['Integer', '4'], ['Decimal / Float', '3.5'], ['String', '"Latte"'], ['Boolean', 'true']], 'Knowing types prevents formula and SQL bugs.'), 'Match whole, decimal, text, true/false.'],
+    [tf('Lakeshore receipts: true or false?', [['Every column should have a clear header', true], ['Mixing pesos and minutes in one column is fine', false], ['Dates in YYYY-MM-DD sort in chronological order', true]], 'Clean headers, single units, and ISO dates make tables easy to read.'), 'Think about sorting and units.'],
+    [tf('Reading tables: true or false?', [['A missing value (NULL) is the same as zero', false], ['Units belong in the column header or a separate column', true], ['Duplicate receipts inflate your total sales', true]], 'NULL means unknown, not zero!'), 'Is unknown the same as 0?'],
+    [odd('Which value does NOT belong in a "Price (PHP)" column?', ['"Very yummy"', '120', '85.50', '200'], 'Price should only contain numbers, not text notes.'), 'Three are numbers.'],
+    [ord('Order: checking a date-spot receipt table.', ['Read the column headers', 'Check the units and data types', 'Spot missing or duplicate rows', 'Calculate the total'], 'Understand the columns before doing math.'), 'Headers come first.'],
+  ]),
+
   // ---------- SM Bicutan: thinking in data ----------
   bicutan: pool('bicutan', [
     [mc('"5,000 likes: everyone wants Muning in the crew!" What\'s the first question to ask?', ['How many different cats pressed like?', 'Is 5,000 a big number?', 'What color is the button?', 'Who made the poster?'], 'Count the cats, not the clicks.'), 'Who is behind the likes?'],

@@ -295,10 +295,11 @@ export function HomeScreen({ go }: { go: Go }) {
           <Tile icon="bug" title="Bug Book" sub={bugCount ? `${bugCount} to squash` : 'Nothing to squash'} tint={TINTS.peach} onPress={() => go({ name: 'bugbook' })} />
           <Tile icon="paw" title="Cats" sub={`${unlockedCats(state).length} of ${CATS.length} unlocked`} tint={TINTS.pink} onPress={() => go({ name: 'cats' })} />
           {storiesOn(state) ? (
-            <Tile icon="map" title="Story Mode" sub={story(state).started ? `${rescuedCount(state)} of ${RESCUE_TOTAL} cats rescued` : "New: start at Trisha's House"} tint={TINTS.lavender} onPress={() => go({ name: 'world' })} />
+            <Tile icon="map" title="Story Mode" sub={story(state).started ? `${rescuedCount(state)} of ${RESCUE_TOTAL} date spots cleared` : "New: start at Trisha's House"} tint={TINTS.lavender} onPress={() => go({ name: 'world' })} />
           ) : null}
           <Tile icon="bolt" title="Shortcuts trainer" art="keys" sub="Sheets and Excel speed tricks" tint={TINTS.sky} onPress={() => go({ name: 'review', items: shortcutItems(), then: null, mode: 'shortcuts' })} />
           <Tile wide icon="trophy" title="Achievements" sub={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} tint={TINTS.butter} onPress={() => go({ name: 'achievements' })} />
+          <Tile icon="crown" title="Certificate" sub="Your cute graduation certificate" tint={TINTS.pink} onPress={() => go({ name: 'certificate' })} />
           <Tile icon="sheet" title="Cheat sheets" sub={`${sheets} of ${STAGES.length} unlocked`} tint={TINTS.butter} onPress={() => go({ name: 'vault' })} />
           {state.completed.includes('s4l2') ? (
             <Tile icon="flask" title="SQL playground" sub="Write any query" tint={TINTS.sky} onPress={() => go({ name: 'playground' })} />

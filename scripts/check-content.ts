@@ -182,7 +182,7 @@ GLOSSARY.forEach((t) => {
     }
   }
   if (dup(met).length) problems.push(`cats met in more than one place: ${dup(met)}`);
-  for (const l of LOCATIONS) if (l.id !== 'trisha' && l.meets.length !== 1) problems.push(`${l.id}: every place rescues exactly one cat`);
+  for (const l of LOCATIONS) if (l.meets.length < 1) problems.push(`${l.id}: every place unlocks at least one cat`);
 
   // scenes
   const need = ['prologue', 'reveal', 'ending', 'trisha-outro', ...LOCATIONS.filter((l) => l.id !== 'trisha' && l.id !== 'ian').flatMap((l) => [`${l.id}-intro`, `${l.id}-outro`]), 'ian-intro'];
@@ -190,13 +190,12 @@ GLOSSARY.forEach((t) => {
   for (const c of CHAPTERS) {
     const places = placesIn(c.district);
     const opening = (SCENES as any)[places[0].id === 'trisha' ? 'prologue' : `${places[0].id}-intro`];
-    if (opening?.[0]?.chapter !== c.district) problems.push(`${c.day}: the first scene has no title card`);
-    if (c.district !== 'malabon' && !(SCENES as any)[`night-${c.district}`]?.length) problems.push(`${c.day} has no night scene`);
+    if (opening?.[0]?.chapter !== c.district) problems.push(`${c.label}: the first scene has no title card`);
   }
   if (LOCATIONS.some((l, i) => CHAPTERS.findIndex((c) => c.district === l.district) < CHAPTERS.findIndex((c) => c.district === LOCATIONS[Math.max(0, i - 1)].district))) problems.push('the places are not in chapter order');
   for (const l of LOCATIONS) {
     if (!CLUES[l.id]) problems.push(`${l.id} has no clue for the notebook`);
-    // the captain she battles is the one who shows up in the scenes there
+    // the boss cat or captain appears in the scenes there
     if (l.boss.kind === 'npc') {
       const boss = l.boss.name;
       const here = [...((SCENES as any)[l.id === 'trisha' ? 'prologue' : `${l.id}-intro`] ?? []), ...((SCENES as any)[`${l.id}-outro`] ?? [])];

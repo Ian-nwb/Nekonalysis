@@ -20,7 +20,7 @@ import wrong from '../../assets/sfx/wrong.wav';
 import { CatWipe, Fonts, PRE } from './kit';
 import { Hook, Lessons, Title } from './scenesA';
 import { Help, Sql, Tools } from './scenesB';
-import { Dress, Games, Home } from './scenesC';
+import { Dress, Games, Home, OpenWorldScene } from './scenesC';
 import { Battle, Map, Villain, Walk } from './scenesD';
 import { Family, Looks, Numbers, Outro } from './scenesE';
 
@@ -28,7 +28,7 @@ import { Family, Looks, Numbers, Outro } from './scenesE';
 // cozy (72 beats a minute), sunny (88), adventure (100), battle (84) and party (88), all loops of 32 beats.
 const beat = (bpm: number) => (60 / bpm) * 30;
 const SUNNY = 800;
-const STORY = SUNNY + beat(88) * 16;
+const STORY = SUNNY + beat(88) * 20;
 const FIGHT = STORY + beat(100) * 16;
 const PARTY = FIGHT + beat(84) * 8;
 const END = PARTY + beat(88) * 24;
@@ -45,6 +45,7 @@ const LIST: Scene[] = [
   { name: 'home', from: SUNNY, wipe: [650, 760], draw: () => <Home /> },
   { name: 'games', from: SUNNY + beat(88) * 8, draw: () => <Games /> },
   { name: 'dress', from: SUNNY + beat(88) * 12, draw: () => <Dress beat={beat(88)} /> },
+  { name: 'openworld', from: SUNNY + beat(88) * 16, draw: () => <OpenWorldScene /> },
   { name: 'villain', from: STORY, wipe: [960, 560], draw: () => <Villain /> },
   { name: 'map', from: STORY + 72, draw: () => <Map /> },
   { name: 'walk', from: STORY + 144, draw: () => <Walk /> },

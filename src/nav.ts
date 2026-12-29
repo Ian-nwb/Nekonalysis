@@ -41,7 +41,8 @@ export type Route =
   | { name: 'notebook' }
   /** after: 'outro' plays the outro (and any follow-up scene) right after a first clear */
   | { name: 'location'; id: LocationId; after?: 'outro' }
-  | { name: 'battle'; id: LocationId; nonce?: number };
+  | { name: 'battle'; id: LocationId; nonce?: number }
+  | { name: 'certificate' };
 
 export type Go = (r: Route) => void;
 /** missed = lesson step indexes answered wrong on the first try. */

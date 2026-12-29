@@ -5,7 +5,7 @@ import { Mascot } from '../components/Mascot';
 import { StoryReader } from '../components/story';
 import { TALES } from '../content/catTales';
 import { BigButton, Card, ProgressBar, realScale, Screen, TopBar, Txt } from '../components/ui';
-import { CATS, CatId, catById, currentCat, isUnlocked } from '../cats';
+import { CATS, CatId, MOTMOT_TORI_NOTE, catById, currentCat, isUnlocked, motmotAndToriUnlocked } from '../cats';
 import { buzz } from '../haptics';
 import { Go } from '../nav';
 import { playSfx } from '../sfx';
@@ -105,13 +105,16 @@ export function CatBioScreen({ id, go }: { id: string; go: Go }) {
         <Mascot cat={c.id} mood="wave" size={170} tapToMeow={isUnlocked(state, c)} />
         <Txt v="h1" center>{c.name}</Txt>
         <Txt center>{c.blurb}</Txt>
+        {(c.id === 'motmot' || c.id === 'tori') && motmotAndToriUnlocked(state) ? (
+          <Txt bold center color={colors.accent}>{MOTMOT_TORI_NOTE}</Txt>
+        ) : null}
       </Card>
-      {storiesOn(state) && (place || power || c.id === 'meng') ? (
+      {storiesOn(state) && (place || power || c.id === 'meng' || c.id === 'orangina') ? (
         <Card style={{ gap: space.xs }}>
           <Txt bold>In Story Mode</Txt>
-          {c.id === 'meng' ? <Txt>The hero: she sets out to free every cat, and to be home before Trisha opens the gate on Sunday.</Txt> : null}
-          {c.id === 'orangina' || c.id === 'tuxedo' ? <Txt>Travels with Meng from the very start.</Txt> : null}
-          {place ? <Txt>{place.id === 'ian' ? `Waits at the end of the road: ${place.name}.` : `Rescued at ${place.name}.`}</Txt> : null}
+          {c.id === 'meng' ? <Txt>The hero: she sets out across Metro Manila to find Trisha and Ian on their date.</Txt> : null}
+          {c.id === 'orangina' ? <Txt>Travels with Meng from the very start.</Txt> : null}
+          {place ? <Txt>{place.id === 'ian' ? `Waits at the end of the trail: ${place.name}.` : `Joins your party at ${place.name}.`}</Txt> : null}
           {power ? <Txt>Power: <Txt bold>{power.name}</Txt>. {power.effect}.</Txt> : null}
         </Card>
       ) : null}
@@ -158,6 +161,9 @@ export function CatPicker({ onChosen, onRead }: { onChosen?: () => void; onRead?
             </View>
             <Txt v="h2" center>{c.secret && !unlocked ? 'A secret cat' : c.name}</Txt>
             <Txt center color={colors.textMuted}>{c.secret && !unlocked ? 'Someone special is hiding here. Keep exploring!' : c.blurb}</Txt>
+            {(c.id === 'motmot' || c.id === 'tori') && motmotAndToriUnlocked(state) ? (
+              <Txt v="small" bold center color={colors.accent}>{MOTMOT_TORI_NOTE}</Txt>
+            ) : null}
             {on ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Icon name="check" size={26} color={colors.accent} />

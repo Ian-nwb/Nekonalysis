@@ -1321,6 +1321,57 @@ const PLACES: Record<LocationId, Place> = {
       );
     },
   },
+  // Lakeshore, Taguig: lakeside boardwalk, white lighthouse, shimmering Laguna de Bay water and palms
+  lakeshore: {
+    sky: ['#7ECBF5', '#BCE8FA', '#FFF0D6'],
+    floor: ['#E5C6A0', '#CFA77E'],
+    rim: { color: '#FFF2C8', dx: 2, dy: -2 },
+    art: ({ g, id }) => {
+      const cute = g === 'normal';
+      return (
+        <G>
+          <Sun g={g} id={id} x={92} y={46} r={30} c="#FFF5C8" glow="#FFE7A0" />
+          <Clouds g={g} at={[[200, 26, 0.9], [344, 48, 0.72], [-44, 62, 0.65]]} />
+          {/* distant hills across the lake */}
+          <Path d={`M${X0} 214 Q40 162 150 198 Q260 150 380 192 Q470 168 ${X0 + WIDE} 206 V296 H${X0}Z`} fill={cute ? '#9AD6BE' : '#85B8A8'} />
+          {/* sparkling lake water */}
+          <Rect x={X0} y={208} width={WIDE} height={90} fill={cute ? '#68CBE8' : '#52A8C9'} />
+          {[226, 246, 268].map((y, i) => (
+            <Path key={y} d={`M${X0 + i * 24} ${y} q20 -5 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0`} stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.55 - i * 0.1} />
+          ))}
+          {/* iconic Lakeshore white lighthouse */}
+          <G transform="translate(328 214)">
+            <Path d="M-24 0 L-16 -108 H16 L24 0Z" fill="#FFFBF5" stroke="#D8C8D4" strokeWidth={2} />
+            <Rect x={-18} y={-78} width={36} height={14} fill="#FF8DA8" />
+            <Rect x={-20} y={-40} width={40} height={14} fill="#FF8DA8" />
+            <Rect x={-21} y={-114} width={42} height={9} rx={4} fill="#5C4978" />
+            <Rect x={-13} y={-132} width={26} height={18} rx={4} fill="#FFE99A" />
+            <Path d="M-18 -132 L0 -152 L18 -132Z" fill="#FF7EA2" />
+            {cute ? <Smile x={0} y={-56} k={0.52} /> : null}
+          </G>
+          {/* cozy lakeside cafe awning on the left */}
+          <G transform="translate(-14 148)">
+            <Rect x={0} y={20} width={116} height={128} rx={10} fill="#FFF5E8" />
+            <Awning x={-6} y={16} w={128} h={24} a="#FF9EC4" b="#FFFDF9" />
+            <Rect x={24} y={64} width={68} height={46} rx={8} fill="#BFE8FF" />
+            {cute ? <Smile x={58} y={87} k={0.62} /> : null}
+          </G>
+          <Palm g={g} x={156} y={292} h={138} lean={18} c="#5DC994" k={0.78} />
+          <Palm g={g} x={436} y={294} h={146} lean={-22} c="#5DC994" k={0.82} />
+          {/* boardwalk railing */}
+          <Rect x={X0} y={266} width={WIDE} height={7} rx={3} fill="#FFF4E6" />
+          <Rect x={X0} y={282} width={WIDE} height={5} fill="#E4C8B0" />
+          {Array.from({ length: 14 }, (_, i) => (
+            <Rect key={i} x={X0 + 18 + i * 46} y={264} width={7} height={34} rx={3} fill="#FFF4E6" />
+          ))}
+          <Garland g={g} id={`${id}g`} from={[-20, 76]} to={[430, 76]} sag={34} n={9} />
+          {/* boardwalk planks */}
+          <Tiles y={L} c="#8A5E3B" o={0.14} />
+          <FloorPaws y={346} o={0.14} />
+        </G>
+      );
+    },
+  },
 };
 
 /** The light a place throws on the cats standing in it. */

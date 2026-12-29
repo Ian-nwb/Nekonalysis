@@ -72,6 +72,8 @@ export type Pet = {
   best?: Record<string, number>;
   /** the last day someone had a bath: cat id → day (clean cats sparkle until midnight) */
   bath?: Record<string, string>;
+  /** chosen Open World background id (see OpenWorld.tsx) */
+  openWorldBg?: string;
 };
 
 export type AppState = {

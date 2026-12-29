@@ -434,7 +434,7 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
         <Card tone="hero" style={{ gap: space.sm }}>
           <Kicker icon="help">How battles work</Kicker>
           <Txt>You have 3 hearts. A wrong answer costs one. Nothing is lost if you run out: Meng just takes a nap.</Txt>
-          <Txt>Each crew cat asks 3 questions, then the boss asks one.</Txt>
+          <Txt>Each street cat asks 3 questions, then the stage boss asks one.</Txt>
           <Txt>The Party button below shows your friends' powers. Each works once per visit.</Txt>
           <Txt>After each answer, tap Continue when you're ready. There's no timer.</Txt>
           <BigButton label="Let's go" icon="next" variant="primary" onPress={() => setPhase('q')} />

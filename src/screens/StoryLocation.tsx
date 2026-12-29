@@ -51,11 +51,10 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
         key={sid}
         onBack={() => go({ name: 'world' })}
         backLabel="Map"
-        kicker={sid === 'reveal' ? 'The Great Cat Rescue' : place.name}
+        kicker={sid === 'reveal' ? 'The Great Date Chase' : place.name}
         title={sceneTitle(sid, id)}
         pages={scenePages(sid, state)}
         place={sid === 'reveal' ? LAST_CITY : id}
-        night={sid.startsWith('night-')}
         doneLabel={queue.length > 1 ? 'Continue' : sid === introScene(id) ? 'To battle' : 'Done'}
         onDone={() => {
           seen(sid);
@@ -67,8 +66,8 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
   }
 
   const open = locationOpen(state, id);
-  // the cat to rescue (Siopao at Trisha's House, Chubbs at the finale)
   const rescue = rescueOf(place);
+  const joinNames = place.meets.map((c) => catById(c).name).join(' & ');
   const face = rescue ? <Mascot cat={rescue} mood={l.cleared ? 'happy' : 'think'} size={170} tapToMeow={false} /> : place.boss.kind === 'npc' ? <StoryCat npc={place.boss.name} mood="happy" size={170} /> : null;
   const bossName = place.boss.kind === 'cat' ? catById(place.boss.id).name : place.boss.name;
   return (
@@ -89,8 +88,8 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
       ) : (
         <>
           <Card style={{ gap: space.xs }}>
-            {rescue && id !== 'ian' ? <Txt bold>{l.cleared ? `${catById(rescue).name} is free and in your party.` : `Rescue ${catById(rescue).name} from ${bossName}.`}</Txt> : null}
-            <Txt bold>The crew's deal here:</Txt>
+            {joinNames && id !== 'ian' ? <Txt bold>{l.cleared ? `${joinNames} joined your party.` : `Beat ${bossName} to unlock ${joinNames}.`}</Txt> : null}
+            <Txt bold>The bad data claim here:</Txt>
             <Txt>{place.page}</Txt>
             <Txt v="small" color={colors.textMuted}>Questions about: {place.theme}{place.pairsWith ? `. Pairs well with ${place.pairsWith}` : ''}</Txt>
           </Card>
@@ -102,7 +101,7 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
           ) : null}
           <BigButton
             label={l.cleared ? 'Battle again' : 'Battle'}
-            sub={`3 crew cats, then ${bossName}. 3 hearts.`}
+            sub={`3 street cats, then ${bossName}. 3 hearts.`}
             icon="play"
             variant="primary"
             onPress={() => go({ name: 'battle', id })}
@@ -112,8 +111,7 @@ export function LocationScreen({ id, after, go }: { id: LocationId; after?: 'out
           </Txt>
           {l.introSeen || sceneSeen(state, introScene(id)) ? <BigButton label="Replay intro" icon="book" onPress={() => setQueue([introScene(id)])} /> : null}
           {l.cleared ? <BigButton label={id === 'ian' ? 'Replay the ending' : 'Replay outro'} icon="book" onPress={() => setQueue([outroScene(id)])} /> : null}
-          {id === LAST_CITY && scenesAfter(state, id).includes('reveal') ? <BigButton label="Replay: what really happened" icon="book" onPress={() => setQueue(['reveal'])} /> : null}
-          {l.cleared && nightScene(id) ? <BigButton label={`Replay: ${sceneTitle(nightScene(id)!, id)}`} icon="moon" onPress={() => setQueue([nightScene(id)!])} /> : null}
+          {id === LAST_CITY && scenesAfter(state, id).includes('reveal') ? <BigButton label="Replay: where they went" icon="book" onPress={() => setQueue(['reveal'])} /> : null}
         </>
       )}
       <BigButton label="Back to map" icon="map" onPress={() => go({ name: 'world' })} />

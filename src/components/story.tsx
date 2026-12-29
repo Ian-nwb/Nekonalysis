@@ -49,7 +49,7 @@ function PicturePages({ title, kicker, pages, onDone, doneLabel, onBack, backLab
   const [page, setPage] = useState(0);
   const pg = pages[Math.min(page, pages.length - 1)];
   const chapter = pg?.chapter ? chapterOf(pg.chapter) : null;
-  const spoken = chapter ? `${chapter.day}. ${chapter.title}. ${pg.text}` : pg?.text ?? '';
+  const spoken = chapter ? `${chapter.label}. ${chapter.title}. ${pg.text}` : pg?.text ?? '';
   useAutoRead(spoken);
   // every page starts at the top
   const scroll = useRef<ScrollViewInstance | null>(null);
@@ -114,7 +114,7 @@ function PicturePages({ title, kicker, pages, onDone, doneLabel, onBack, backLab
         {chapter ? (
           <View style={{ gap: 2 }}>
             <Txt v="small" bold color={colors.accent}>Chapter {CHAPTERS.indexOf(chapter) + 1} of {CHAPTERS.length}. {DISTRICTS[chapter.district]}</Txt>
-            <Txt v="h1">{chapter.day}</Txt>
+            <Txt v="h1">{chapter.label}</Txt>
             <Txt v="h2">{chapter.title}</Txt>
           </View>
         ) : null}
@@ -135,7 +135,7 @@ export function ScenePlayer({ title, pages, onDone, doneLabel, place, night }: {
   const [page, setPage] = useState(0);
   const pg = pages[Math.min(page, pages.length - 1)];
   const chapter = pg?.chapter ? chapterOf(pg.chapter) : null;
-  const spoken = chapter ? `${chapter.day}. ${chapter.title}. ${pg.text}` : pg?.text ?? '';
+  const spoken = chapter ? `${chapter.label}. ${chapter.title}. ${pg.text}` : pg?.text ?? '';
   useAutoRead(spoken);
   if (!pg) return <BigButton label={doneLabel} variant="primary" onPress={onDone} />;
   const last = page >= pages.length - 1;
@@ -148,7 +148,7 @@ export function ScenePlayer({ title, pages, onDone, doneLabel, place, night }: {
       {chapter ? (
         <Card tone="hero" style={{ alignItems: 'center', gap: 2 }}>
           <Txt v="small" bold center color={colors.accent}>Chapter {CHAPTERS.indexOf(chapter) + 1} of {CHAPTERS.length}. {DISTRICTS[chapter.district]}</Txt>
-          <Txt v="h1" center>{chapter.day}</Txt>
+          <Txt v="h1" center>{chapter.label}</Txt>
           <Txt v="h2" center>{chapter.title}</Txt>
         </Card>
       ) : null}

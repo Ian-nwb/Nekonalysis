@@ -27,11 +27,10 @@ export function NotebookScreen({ go }: { go: Go }) {
         key={cur.scene}
         onBack={() => setReading(null)}
         backLabel="Notebook"
-        kicker={`${reading.chapter.day}, part ${reading.at + 1} of ${scenes.length}`}
+        kicker={`${reading.chapter.label}, part ${reading.at + 1} of ${scenes.length}`}
         title={sceneTitle(cur.scene, cur.place)}
         pages={scenePages(cur.scene, state)}
         place={cur.place}
-        night={cur.scene.startsWith('night-')}
         doneLabel={last ? 'Back to the notebook' : 'Keep reading'}
         onDone={() => setReading(last ? null : { ...reading, at: reading.at + 1 })}
       />
@@ -49,7 +48,7 @@ export function NotebookScreen({ go }: { go: Go }) {
       <View style={{ alignItems: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Mascot cat="meng" mood="think" size={130} tapToMeow={false} />
       </View>
-      <Txt center>Why does Chubbs want every cat in the city? Meng writes down one clue at each place.</Txt>
+      <Txt center>Where did Trisha and Ian go on their date? Meng writes down every clue along the trail.</Txt>
       <ProgressBar value={found / LOCATIONS.length} label="Clues found" />
       <Txt center bold>{found} of {LOCATIONS.length} clues</Txt>
       {chapters.length ? null : (
@@ -64,7 +63,7 @@ export function NotebookScreen({ go }: { go: Go }) {
         const n = CHAPTERS.indexOf(c) + 1;
         return (
           <Card key={c.district} style={{ gap: space.sm }}>
-            <Kicker icon="clock">{c.day}</Kicker>
+            <Kicker icon="map">{c.label}</Kicker>
             <Txt v="h2">{n}. {c.title}</Txt>
             <Txt v="small" color={colors.textMuted}>{DISTRICTS[c.district]}. {clues.length} of {places.length} {places.length === 1 ? 'clue' : 'clues'}</Txt>
             {clues.map((l) => (
@@ -77,11 +76,11 @@ export function NotebookScreen({ go }: { go: Go }) {
               </View>
             ))}
             {clues.length ? <ListenButton text={clues.map((l) => `${l.name}. ${CLUES[l.id]}`).join(' ')} /> : null}
-            <BigButton label={`Read ${c.day}`} sub="The story so far" icon="book" onPress={() => setReading({ chapter: c, at: 0 })} />
+            <BigButton label={`Read ${c.label}`} sub="The story so far" icon="book" onPress={() => setReading({ chapter: c, at: 0 })} />
           </Card>
         );
       })}
-      {chapters.length && later ? <Txt center color={colors.textMuted}>{later === 1 ? 'One more day' : `${later} more days`} to go.</Txt> : null}
+      {chapters.length && later ? <Txt center color={colors.textMuted}>{later === 1 ? 'One more area' : `${later} more areas`} to explore.</Txt> : null}
       <BigButton label="Back to map" icon="map" onPress={() => go({ name: 'world' })} />
     </Screen>
   );

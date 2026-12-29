@@ -82,6 +82,15 @@ function HeadMarks({ L, g }: { L: CatLook; g: Drawn }) {
             <Path d={shape(MARK.calicoTop)} fill={T.black} />
           </>
         );
+      case 'elegcalico':
+        return (
+          <>
+            <Path d="M-80 -64 L-6 -64 Q-12 -28 -32 -10 Q-52 6 -80 12Z" fill={S(L.earL)} />
+            <Path d="M80 -64 L16 -64 Q26 -30 40 -6 Q54 16 80 34Z" fill={S(L.earR)} />
+            <Ellipse cx={-48} cy={22} rx={20} ry={14} fill={S(L.earR)} opacity={0.92} />
+            <Path d="M-10 -64 Q8 -56 18 -38 Q4 -44 -10 -46Z" fill={S(L.earL)} opacity={0.85} />
+          </>
+        );
       case 'tuxedo':
         return <Path d={shape(MARK.tuxedo)} fill={T.white} />;
       case 'orange':
@@ -373,8 +382,8 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
       {L.glasses ? (
         <Path
           d={N ? 'M-55 14 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 M11 14 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 M-11 11 q11 -7 22 0' : 'M-46 9 a19 19.5 0 1 0 38 0 a19 19.5 0 1 0 -38 0 M8 9 a19 19.5 0 1 0 38 0 a19 19.5 0 1 0 -38 0 M-8 6 q8 -5 16 0'}
-          stroke={dark ? '#E4D4FF' : N ? '#8E6CC8' : '#6E55A6'}
-          strokeWidth={N ? 4.2 : 3.6}
+          stroke={L.patches === 'elegcalico' ? '#D6A44B' : dark ? '#E4D4FF' : N ? '#8E6CC8' : '#6E55A6'}
+          strokeWidth={L.patches === 'elegcalico' ? (N ? 3.4 : 2.8) : N ? 4.2 : 3.6}
           fill="none"
         />
       ) : null}
@@ -409,7 +418,7 @@ function BodyMarks({ L, g, P }: { L: CatLook; g: Drawn; P: Pose }) {
       </>
     );
   if (L.retro) return patch(P.haunch, T.orange);
-  if (L.spots?.length && L.patches !== 'calico')
+  if (L.spots?.length && L.patches !== 'calico' && L.patches !== 'elegcalico')
     return (
       <>
         {patch(P.haunch, L.spots[0])}
@@ -424,6 +433,14 @@ function BodyMarks({ L, g, P }: { L: CatLook; g: Drawn; P: Pose }) {
           {patch(P.saddle, T.orange)}
           {patch(P.haunch, T.orange)}
           <Ellipse cx={P.spot[0]} cy={P.spot[1]} rx={P.spot[2]} ry={P.spot[3]} fill={T.black} transform={`rotate(${P.spot[4]} ${P.spot[0]} ${P.spot[1]})`} />
+        </>
+      );
+    case 'elegcalico':
+      return (
+        <>
+          {patch(P.saddle, L.earR)}
+          {patch(P.haunch, L.earL)}
+          <Ellipse cx={P.spot[0]} cy={P.spot[1]} rx={P.spot[2] * 0.9} ry={P.spot[3] * 0.9} fill={S(L.earR)} transform={`rotate(${P.spot[4]} ${P.spot[0]} ${P.spot[1]})`} />
         </>
       );
     case 'tuxedo':

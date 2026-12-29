@@ -35,6 +35,7 @@ import { cleaning } from './cleaning';
 import { explore } from './explore';
 import { experiments } from './experiments';
 import { cases } from './cases';
+import { stage18 } from './stage18';
 import { MORE } from './extra/more';
 
 export const STAGES: Stage[] = [
@@ -56,6 +57,7 @@ export const STAGES: Stage[] = [
   { n: 15, title: 'Industry Packs', blurb: 'Marketing, finance, SaaS, ops & more' },
   { n: 16, title: 'Real-World Projects', blurb: 'Projects and 20 case files' },
   { n: 17, title: 'Career', blurb: 'Portfolio and interviews' },
+  { n: 18, title: 'Advanced Analytics', blurb: 'Metric trees, causal thinking, governance' },
 ];
 
 /** Puts extra lessons right before the stage's boss level. */
@@ -154,6 +156,7 @@ export const LESSONS: Lesson[] = addSteps(addSteps(addReflections([
   ...withExtras(stage12, [...stage12w, ...stage12q, ...stage12t, ...stage12n]),
   ...withExtras(stage13, [...stage13w, ...stage13r, ...stage13s, ...cases]),
   ...withExtras(stage8, [...stage8x, ...stage11y, ...stage14w, ...stage14q, ...stage14r, ...stage14s, ...stage14t, ...stage14n]),
+  ...stage18,
 ]), GAMES), MORE);
 
 const cardMap = new Map<string, ReviewCard>();

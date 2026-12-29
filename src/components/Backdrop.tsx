@@ -39,6 +39,28 @@ const SCENES: Record<LocationId, Scene> = {
       </>
     ),
   },
+  // Lakeshore, Taguig: boardwalk, shimmering lake, and lighthouse
+  lakeshore: {
+    sky: ['#78BBE8', '#B8E0F6'],
+    floor: '#C9A47B',
+    art: (
+      <>
+        <Circle cx={72} cy={46} r={22} fill="#FFE28A" />
+        <Rect x={0} y={122} width={VB_W} height={60} fill="#4F97BD" />
+        {[138, 156].map((y) => (
+          <Path key={y} d={`M0 ${y} q20 -5 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0`} stroke="#BFE8FF" strokeWidth={3} fill="none" opacity={0.75} />
+        ))}
+        <Path d="M306 160 L314 58 L338 58 L346 160Z" fill="#FFFDF9" stroke="#6F6A8A" strokeWidth={2} />
+        <Rect x={312} y={84} width={28} height={14} fill="#E57A96" />
+        <Rect x={310} y={118} width={32} height={14} fill="#E57A96" />
+        <Path d="M310 58 L326 38 L342 58Z" fill="#E57A96" />
+        <Rect x={0} y={162} width={VB_W} height={6} fill="#FFF4E6" />
+        {[30, 90, 150, 210, 270, 330, 380].map((x) => (
+          <Rect key={x} x={x} y={162} width={6} height={20} fill="#FFF4E6" />
+        ))}
+      </>
+    ),
+  },
   // SM Bicutan: the food court
   bicutan: {
     sky: ['#5E4A86', '#4C3B70'],
