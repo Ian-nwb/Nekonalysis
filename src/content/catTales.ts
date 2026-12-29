@@ -341,10 +341,10 @@ export const TALES: Partial<Record<CatId, Tale>> = {
   motmot: {
     title: 'Motmot: The coder\'s cat',
     pages: [
-      p('Motmot is an orange cat with long, wild hair and a fringe that keeps falling over his eyes. He lives with Ian—Trisha\'s lover, who loves to code.', ['motmot'], 'happy', IAN),
+      p('Motmot is an orange cat with long, wild hair and a fringe that keeps falling over his eyes. He lives with Ian, who loves to code.', ['motmot'], 'happy', IAN),
       p('Every night, Ian sits at his desk writing code, chasing bugs and building little worlds on a glowing screen. Motmot sits right beside the keyboard, supervising without seeing a thing.', ['motmot'], 'think', IANS_DESK),
       p('Sometimes Motmot walks straight across the keys and somehow fixes a bug Ian was stuck on for an hour. Ian calls it pair programming. Motmot calls it finding the warm spot.', ['motmot'], 'dizzy', IANS_DESK),
-      p('When Trisha visits, Motmot bumps gently into her slippers and curls up between the two of them while the code runs. He can\'t see past his fringe, and he has never been happier.', ['motmot'], 'love', IANS_DESK),
+      p('When Tori visits, Motmot bumps gently into her and curls up by her side while the code runs. He can\'t see past his fringe, and he has never been happier.', ['motmot', 'tori'], 'love', IANS_DESK),
     ],
     after: [
       p('Motmot and Tori sit side by side by the glowing laptop. Two cats that suspiciously look like Ian and Trisha.', ['motmot', 'tori'], 'love', IANS_DESK),

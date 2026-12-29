@@ -102,8 +102,8 @@ function PicturePages({ title, kicker, pages, onDone, doneLabel, onBack, backLab
               <StoryCat cat={pg.cats[0]} npc={pg.npc} mood={pg.mood} size={mainSize} rim={rim} />
             </View>
             {laptop ? (
-              <View style={{ position: 'absolute', left: W * 0.05, bottom: lap + 2 }}>
-                <PropArt name="laptop" width={S * 0.68} />
+              <View style={{ position: 'absolute', left: second ? W * 0.42 - S * 0.25 : W * 0.05, bottom: lap - (second ? 6 : -2) }}>
+                <PropArt name="laptop" width={S * (second ? 0.5 : 0.68)} />
               </View>
             ) : null}
             {props.includes('notebook') ? (
