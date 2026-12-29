@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Rim } from '../art/Cat';
 import { PlaceScene, rimOf } from '../art/Places';
 import type { PoseName } from '../art/poses';
+import { BENCH_SEAT, PropArt } from '../art/Props';
 import { CatId, catById } from '../cats';
 import type { ScenePage } from '../content/storyScenes';
 import { useApp } from '../state';
@@ -40,7 +41,7 @@ export function StoryReader(p: ReaderProps) {
 }
 
 /** Normal and Realistic: the place fills the top of the screen, the cats stand in it, and the page lies on top. */
-function PicturePages({ title, kicker, pages, onDone, doneLabel, onBack, backLabel, place, night }: ReaderProps) {
+function PicturePages({ title, kicker, pages, onDone, doneLabel, onBack, backLabel, place: home, night }: ReaderProps) {
   const { state, colors } = useApp();
   const skin = colors.skin!;
   const win = useWindowDimensions();
@@ -48,6 +49,7 @@ function PicturePages({ title, kicker, pages, onDone, doneLabel, onBack, backLab
   const uid = 's' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const [page, setPage] = useState(0);
   const pg = pages[Math.min(page, pages.length - 1)];
+  const place = pg?.place ?? home;
   const chapter = pg?.chapter ? chapterOf(pg.chapter) : null;
   const spoken = chapter ? `${chapter.label}. ${chapter.title}. ${pg.text}` : pg?.text ?? '';
   useAutoRead(spoken);
@@ -70,13 +72,18 @@ function PicturePages({ title, kicker, pages, onDone, doneLabel, onBack, backLab
     const pose: PoseName = (page + (left ? 0 : 1)) % 3 === 0 ? 'walk' : (page + (left ? 0 : 1)) % 3 === 1 ? 'sit' : 'loaf';
     const x = W * (left ? (third ? 0.18 : 0.24) : 0.83);
     return (
-      <View key={cat} style={{ position: 'absolute', left: x - size / 2, bottom: lap + 26 }}>
+      <View key={cat} style={{ position: 'absolute', left: x - size / 2, bottom: lap + (bench ? seat + 8 : 26) }}>
         <Mascot cat={cat} mood="happy" size={size} pose={pose} flip={left} rim={rim ? { ...rim, dx: left ? -rim.dx : rim.dx } : undefined} tapToMeow={false} />
       </View>
     );
   };
-  const main = pg.cats.length > 2 ? 0.5 : pg.cats.length === 2 ? 0.64 : 0.5;
+  const props = pg.props ?? [];
+  const bench = props.includes('bench');
+  const laptop = props.includes('laptop');
+  const main = pg.cats.length > 2 ? 0.5 : pg.cats.length === 2 ? 0.64 : laptop ? 0.62 : 0.5;
   const mainSize = pg.cats.length > 1 ? S : S * 1.1;
+  const benchW = Math.min(W * 0.92, S * 1.75);
+  const seat = bench ? benchW * BENCH_SEAT : 0;
   return (
     <Screen
       scrollRef={scroll}
@@ -84,11 +91,26 @@ function PicturePages({ title, kicker, pages, onDone, doneLabel, onBack, backLab
         <View style={{ height: H + insets.top, overflow: 'hidden' }}>
           <PlaceScene id={place} g={skin.look} uid={uid} night={night} width={W} height={H + insets.top} />
           <View key={page} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
+            {bench ? (
+              <View style={{ position: 'absolute', left: (W - benchW) / 2, bottom: lap + 4 }}>
+                <PropArt name="bench" width={benchW} />
+              </View>
+            ) : null}
             {second ? side(second, true) : null}
             {third ? side(third, false) : null}
-            <View style={{ position: 'absolute', left: W * main - mainSize / 2, bottom: lap + 8 }}>
+            <View style={{ position: 'absolute', left: W * main - mainSize / 2, bottom: lap + 8 + seat }}>
               <StoryCat cat={pg.cats[0]} npc={pg.npc} mood={pg.mood} size={mainSize} rim={rim} />
             </View>
+            {laptop ? (
+              <View style={{ position: 'absolute', left: W * 0.05, bottom: lap + 2 }}>
+                <PropArt name="laptop" width={S * 0.68} />
+              </View>
+            ) : null}
+            {props.includes('notebook') ? (
+              <View style={{ position: 'absolute', right: W * 0.03, bottom: lap - 2 }}>
+                <PropArt name="notebook" width={S * 0.5} />
+              </View>
+            ) : null}
           </View>
         </View>
       }
@@ -162,9 +184,14 @@ export function ScenePlayer({ title, pages, onDone, doneLabel, place, night }: {
                 {third ? <Mascot cat={third} mood="happy" size={104} tapToMeow={false} /> : null}
               </View>
             ) : null}
+            {pg.props?.some((x) => x !== 'bench') ? (
+              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.md, marginTop: 4 }}>
+                {pg.props.map((x) => (x === 'bench' ? null : <PropArt key={x} name={x} width={92} />))}
+              </View>
+            ) : null}
           </View>
         );
-        return place ? <PlaceBackdrop id={place} night={night} height={second ? 310 : 220}>{cats}</PlaceBackdrop> : cats;
+        return place ? <PlaceBackdrop id={pg.place ?? place} night={night} height={(second ? 310 : 220) + (pg.props?.some((x) => x !== 'bench') ? 78 : 0)}>{cats}</PlaceBackdrop> : cats;
       })()}
       {pg.npc ? <Txt v="small" bold center color={colors.textMuted}>{pg.npc}</Txt> : null}
       <Card>

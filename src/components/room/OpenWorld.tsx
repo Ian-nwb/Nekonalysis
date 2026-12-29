@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
+import React, { MutableRefObject, useEffect, useRef, useState } from 'react';
+import { Animated, BackHandler, Easing, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PlaceScene } from '../../art/Places';
 import { timeOfDay } from '../../art/bits';
+import { PlaceScene } from '../../art/Places';
 import { addFriend, buyThing, DECOR, decorOf, DecorSlot, friendPoints, friendship, owns } from '../../catroom';
-import { catById, CatId, unlockedCats } from '../../cats';
+import { catById, CatId, currentCat, unlockedCats } from '../../cats';
 import { foodLine, greetLine, petLine } from '../../catLines';
 import type { LocationId } from '../../content/storyWorld';
 import { buzz } from '../../haptics';
@@ -16,9 +16,11 @@ import { PlaceBackdrop } from '../Backdrop';
 import { Icon } from '../Icon';
 import { Sheet } from '../kit';
 import { Mascot, Mood } from '../Mascot';
-import { BigButton, Card, Kicker, Txt } from '../ui';
+import { BigButton, Card, Kicker, realScale, Txt } from '../ui';
 import { RoundBtn, useDark } from './Frame';
-import { RoomArt } from './RoomParts';
+import { ActionTile, RoomArt, RoomPanel, StatPill } from './RoomParts';
+
+// Open World: the unlocked cats walk around freely, a small group at a time, so every cat is big enough to see and tap.
 
 type BgDef = {
   id: string;
@@ -41,147 +43,154 @@ export const OPEN_WORLD_BGS: BgDef[] = [
   { id: 'trinoma_night', name: 'Starry Rooftop', cost: 6, kind: 'place', place: 'trinoma', night: true },
 ];
 
+type Spot = { x: number; y: number };
+/** the part of the picture cats may stand in (top left corner of a cat) */
+type Floor = { x0: number; x1: number; y0: number; y1: number };
+const LABEL = 30; // the name under a cat
+
+const catSize = (w: number, h: number) => Math.round(Math.max(84, Math.min(150, w * 0.29, h * 0.27)));
+/** the back row stands where the wall ends */
+const backRow = (h: number, size: number) => Math.round(Math.max(h * 0.34, h * 0.655 - size));
+const floorOf = (w: number, h: number, size: number): Floor => ({ x0: 8, x1: Math.max(8, w - size - 8), y0: backRow(h, size), y1: Math.max(backRow(h, size), h - size - LABEL - 6) });
+/** Two rows, the back one between the front ones: nobody starts on top of somebody else. */
+function startSpot(i: number, n: number, f: Floor): Spot {
+  const back = Math.floor(n / 2);
+  const front = n - back;
+  const inBack = i < back;
+  const k = inBack ? i : i - back;
+  const count = inBack ? back : front;
+  const at = count === 1 ? 0.5 : inBack ? (k + 0.5) / count : k / (count - 1);
+  return { x: f.x0 + at * (f.x1 - f.x0), y: inBack ? f.y0 : f.y1 };
+}
+const clampTo = (p: Spot, f: Floor): Spot => ({ x: Math.max(f.x0, Math.min(f.x1, p.x)), y: Math.max(f.y0, Math.min(f.y1, p.y)) });
+
 type RoamCatProps = {
   id: CatId;
-  index: number;
-  total: number;
-  w: number;
-  h: number;
+  start: Spot;
+  floor: Floor;
+  size: number;
+  /** where every cat in the group is, or is walking to */
+  spots: MutableRefObject<Map<CatId, Spot>>;
   selected: boolean;
-  reactMood?: Mood;
+  react?: { mood: Mood; k: number };
+  delay: number;
   onTap: (id: CatId) => void;
 };
 
-function RoamingCat({ id, index, total, w, h, selected, reactMood, onTap }: RoamCatProps) {
+const IDLE: Mood[] = ['happy', 'happy', 'purr', 'sleep', 'think'];
+
+const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, spots, selected, react, delay, onTap }: RoamCatProps) {
   const reduced = useReducedMotion();
-  const size = Math.max(64, Math.min(88, Math.round(w / 4.8)));
-  const cols = Math.max(2, Math.min(5, Math.ceil(Math.sqrt(total))));
-  const minX = 12;
-  const maxX = Math.max(minX + 20, w - size - 12);
-  const minY = Math.round(h * 0.44);
-  const maxY = Math.max(minY + 20, h - size - 18);
-
-  const initX = minX + ((index % cols) + 0.5) / cols * (maxX - minX);
-  const initY = minY + ((Math.floor(index / cols) + 0.5) / Math.max(1, Math.ceil(total / cols))) * (maxY - minY);
-
-  const x = useRef(new Animated.Value(initX)).current;
-  const y = useRef(new Animated.Value(initY)).current;
+  const { colors } = useApp();
+  const x = useRef(new Animated.Value(start.x)).current;
+  const y = useRef(new Animated.Value(start.y)).current;
   const hop = useRef(new Animated.Value(0)).current;
-  const pos = useRef({ x: initX, y: initY });
+  const pos = useRef(start);
+  const [depth, setDepth] = useState(start.y);
   const [walking, setWalking] = useState(false);
-  const [flip, setFlip] = useState(index % 2 === 1);
+  const [flip, setFlip] = useState(false); // cats look left; flipped they look right
   const [idleMood, setIdleMood] = useState<Mood>('happy');
 
-  // Re-clamp if stage size changes
+  // walk, rest, walk again. A chosen cat stops where it is until you are done with it.
   useEffect(() => {
-    const cx = Math.max(minX, Math.min(maxX, pos.current.x));
-    const cy = Math.max(minY, Math.min(maxY, pos.current.y));
-    pos.current = { x: cx, y: cy };
-    x.setValue(cx);
-    y.setValue(cy);
+    // the picture can change size: stay inside it
+    pos.current = clampTo(pos.current, floor);
+    x.setValue(pos.current.x);
+    y.setValue(pos.current.y);
+    spots.current.set(id, pos.current);
+    setDepth(pos.current.y);
+    if (reduced || selected) return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout>;
+    let walk: { from: Spot; to: Spot; at: number; ms: number } | null = null;
+    const rest = (ms: number) => {
+      timer = setTimeout(step, ms);
+    };
+    const step = () => {
+      if (!alive) return;
+      if (Math.random() < 0.35) {
+        setIdleMood(IDLE[Math.floor(Math.random() * IDLE.length)]);
+        return rest(3200 + Math.random() * 2600);
+      }
+      // of some places to go, the one with the most room (1 = nobody touches anybody, names included)
+      let to = pos.current;
+      let best = -1;
+      for (let i = 0; i < 40; i++) {
+        const c = { x: floor.x0 + Math.random() * (floor.x1 - floor.x0), y: floor.y0 + Math.random() * (floor.y1 - floor.y0) };
+        let room = Infinity;
+        spots.current.forEach((o, who) => {
+          if (who !== id) room = Math.min(room, Math.max(Math.abs(c.x - o.x) / size, Math.abs(c.y - o.y) / (size + LABEL)));
+        });
+        if (room > best) {
+          best = room;
+          to = c;
+        }
+      }
+      const from = pos.current;
+      const far = Math.hypot(to.x - from.x, to.y - from.y);
+      if (best < 0.86 || far < size * 0.3) return rest(1500 + Math.random() * 1500);
+      spots.current.set(id, to);
+      setIdleMood('happy');
+      setFlip(to.x > from.x);
+      setDepth(Math.max(from.y, to.y));
+      setWalking(true);
+      const ms = Math.max(900, Math.round(far * 17));
+      walk = { from, to, at: Date.now(), ms };
+      const how = { duration: ms, easing: Easing.linear, useNativeDriver: true };
+      Animated.parallel([Animated.timing(x, { toValue: to.x, ...how }), Animated.timing(y, { toValue: to.y, ...how })]).start(({ finished }) => {
+        if (!alive || !finished) return;
+        walk = null;
+        pos.current = to;
+        setDepth(to.y);
+        setWalking(false);
+        rest(1800 + Math.random() * 3000);
+      });
+    };
+    rest(delay);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+      setWalking(false);
+      // stop where it is right now (worked out from the clock: asking the native side takes a moment, and the cat would jump)
+      if (walk) {
+        const k = Math.min(1, (Date.now() - walk.at) / walk.ms);
+        pos.current = { x: walk.from.x + (walk.to.x - walk.from.x) * k, y: walk.from.y + (walk.to.y - walk.from.y) * k };
+      }
+      x.stopAnimation();
+      y.stopAnimation();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [w, h]);
+  }, [reduced, selected, floor.x0, floor.x1, floor.y0, floor.y1, size]);
 
-  // Hop when tapped/interacted
   useEffect(() => {
-    if (!reactMood) return;
+    const all = spots.current;
+    return () => void all.delete(id);
+  }, [id, spots]);
+
+  // a hop for every pet, game and snack
+  useEffect(() => {
+    if (!react || reduced) return;
     Animated.sequence([
       Animated.timing(hop, { toValue: -18, duration: 150, easing: Easing.out(Easing.quad), useNativeDriver: true }),
       Animated.spring(hop, { toValue: 0, speed: 14, bounciness: 10, useNativeDriver: true }),
     ]).start();
-  }, [reactMood, hop]);
-
-  // Autonomous roaming loop
-  useEffect(() => {
-    if (reduced || w < 80 || h < 80) return;
-    let alive = true;
-    let timer: ReturnType<typeof setTimeout>;
-    const step = () => {
-      if (!alive) return;
-      const pause = 1600 + Math.random() * 2600;
-      timer = setTimeout(() => {
-        if (!alive) return;
-        if (Math.random() < 0.3) {
-          const moods: Mood[] = ['happy', 'purr', 'sleep', 'wave', 'think'];
-          setIdleMood(moods[Math.floor(Math.random() * moods.length)]);
-          step();
-          return;
-        }
-        const tx = minX + Math.random() * (maxX - minX);
-        const ty = minY + Math.random() * (maxY - minY);
-        const dx = tx - pos.current.x;
-        const dy = ty - pos.current.y;
-        const dist = Math.hypot(dx, dy);
-        const dur = Math.max(900, Math.min(3400, Math.round(dist * 14)));
-        setFlip(dx < 0);
-        setWalking(true);
-        setIdleMood('happy');
-        pos.current = { x: tx, y: ty };
-        Animated.parallel([
-          Animated.timing(x, { toValue: tx, duration: dur, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-          Animated.timing(y, { toValue: ty, duration: dur, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        ]).start(({ finished }) => {
-          if (!alive) return;
-          if (finished) setWalking(false);
-          step();
-        });
-      }, pause);
-    };
-    const initialDelay = setTimeout(step, 400 + (index % 7) * 350);
-    return () => {
-      alive = false;
-      clearTimeout(initialDelay);
-      clearTimeout(timer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced, w, h, index]);
+  }, [react, hop, reduced]);
 
   const cat = catById(id);
   return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        width: size,
-        height: size + 20,
-        alignItems: 'center',
-        zIndex: selected ? 50 : Math.round(pos.current.y),
-        transform: [{ translateX: x }, { translateY: Animated.add(y, hop) }],
-      }}
-    >
-      <Pressable
-        onPress={() => onTap(id)}
-        accessibilityRole="button"
-        accessibilityLabel={`${cat.name}. Tap to interact`}
-        style={{ alignItems: 'center' }}
-      >
-        <Mascot
-          cat={id}
-          mood={reactMood ?? idleMood}
-          size={size}
-          walking={walking && !reactMood}
-          flip={flip}
-          tapToMeow={false}
-          alive
-        />
-        <View
-          style={{
-            marginTop: -6,
-            paddingHorizontal: 7,
-            paddingVertical: 2,
-            borderRadius: 10,
-            backgroundColor: selected ? '#FF7BA6' : 'rgba(27, 20, 32, 0.72)',
-          }}
-        >
-          <Txt v="small" bold color="#FFFDF9" cap={1}>
-            {cat.name}
-          </Txt>
+    <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: size, zIndex: Math.round(depth) + 1, transform: [{ translateX: x }, { translateY: Animated.add(y, hop) }] }}>
+      <Pressable onPress={() => onTap(id)} accessibilityRole="button" accessibilityLabel={`${cat.name}. Tap to say hi`} accessibilityState={{ selected }} style={{ alignItems: 'center' }}>
+        <Mascot cat={id} mood={react?.mood ?? (selected ? 'happy' : idleMood)} size={size} walking={walking && !react && !selected} flip={flip} tapToMeow={false} alive={!reduced} />
+        <View style={{ marginTop: -4, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 12, backgroundColor: selected ? colors.brand : 'rgba(27, 20, 32, 0.78)' }}>
+          <Txt v="small" bold color={selected ? colors.onBrand : '#FFFDF9'} cap={1.15}>{cat.name}</Txt>
         </View>
       </Pressable>
     </Animated.View>
   );
-}
+});
+
+type Doing = 'pet' | 'play' | 'snack';
+const SNACK = 1; // treats
 
 export function OpenWorld({ onBackToRooms }: { onBackToRooms: () => void }) {
   const { state, setState, colors } = useApp();
@@ -189,321 +198,248 @@ export function OpenWorld({ onBackToRooms }: { onBackToRooms: () => void }) {
   const insets = useSafeAreaInsets();
   const skin = colors.skin;
   const decor = decorOf(state);
-  const time = timeOfDay();
-  const cats = useMemo(() => unlockedCats(state), [state]);
+  const [time] = useState(timeOfDay);
   const [stage, setStage] = useState({ w: 0, h: 0 });
+  const [group, setGroup] = useState(0);
   const [picked, setPicked] = useState<CatId | null>(null);
-  const [say, setSay] = useState<string>('');
+  const [say, setSay] = useState('');
   const [react, setReact] = useState<{ id: CatId; mood: Mood; k: number } | null>(null);
   const [shopOpen, setShopOpen] = useState(false);
   const [shopTab, setShopTab] = useState<'bg' | 'room'>('bg');
+  const spots = useRef(new Map<CatId, Spot>());
+  // friendship grows once per cat for each thing you do together in one visit
+  const done = useRef(new Set<string>());
+  const count = useRef(0);
 
-  const bgId = state.pet.openWorldBg ?? 'living';
-  const bg = OPEN_WORLD_BGS.find((b) => b.id === bgId) ?? OPEN_WORLD_BGS[0];
+  const bg = OPEN_WORLD_BGS.find((b) => b.id === (state.pet.openWorldBg ?? 'living')) ?? OPEN_WORLD_BGS[0];
   const treats = state.pet.treats;
+  const big = realScale(state.settings.textScale) > 1.05;
 
-  const triggerReact = (id: CatId, mood: Mood) => {
-    const k = Date.now();
-    setReact({ id, mood, k });
-    setTimeout(() => setReact((cur) => (cur?.k === k ? null : cur)), 1600);
-  };
+  // your own cat first, then everybody else
+  const mine = currentCat(state).id;
+  const unlocked = unlockedCats(state);
+  const cats = [mine, ...unlocked.filter((c) => c !== mine)];
+  const size = catSize(stage.w, stage.h);
+  const floor = floorOf(stage.w, stage.h, size);
+  const per = Math.max(3, Math.min(8, Math.floor((stage.w / size) * 1.5)));
+  const groups = Math.max(1, Math.ceil(cats.length / per));
+  const g = Math.min(group, groups - 1);
+  const here = cats.slice(g * per, (g + 1) * per);
 
-  const tapCat = (id: CatId) => {
+  useEffect(() => {
+    if (!react) return;
+    const t = setTimeout(() => setReact(null), 1700);
+    return () => clearTimeout(t);
+  }, [react]);
+
+  // the phone's back button goes back to the rooms
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onBackToRooms();
+      return true;
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const feel = (id: CatId, mood: Mood) => setReact({ id, mood, k: ++count.current });
+  const tapRef = useRef<(id: CatId) => void>(() => {});
+  tapRef.current = (id) => {
     buzz('light');
     playSfx('meow');
     setPicked(id);
     setSay(greetLine(id));
-    triggerReact(id, 'wave');
+    feel(id, 'wave');
+  };
+  const tapCat = useRef((id: CatId) => tapRef.current(id)).current;
+
+  const go = (d: 1 | -1) => {
+    buzz('light');
+    setPicked(null);
+    setReact(null);
+    setGroup((g + d + groups) % groups);
   };
 
-  const interactPet = () => {
-    if (!picked) return;
+  const together = (what: Doing) => {
+    if (!picked) return setSay('Tap a cat first, then we can do that.');
+    if (what === 'snack' && treats < SNACK) return setSay('No treats left. Finish a lesson to earn more!');
+    const id = picked;
+    const first = !done.current.has(`${id}:${what}`);
+    done.current.add(`${id}:${what}`);
     buzz('success');
-    playSfx('purr');
-    setSay(petLine(picked));
-    triggerReact(picked, 'love');
-    setState((s) => ({
-      ...addFriend(s, picked, 1),
-      pet: { ...s.pet, happiness: Math.min(100, s.pet.happiness + 4) },
-    }));
-  };
-
-  const interactPlay = () => {
-    if (!picked) return;
-    buzz('success');
-    playSfx('boing');
-    setSay(`${catById(picked).name} does a happy little hop!`);
-    triggerReact(picked, 'cheer');
-    setState((s) => ({
-      ...addFriend(s, picked, 1),
-      pet: { ...s.pet, happiness: Math.min(100, s.pet.happiness + 5) },
-    }));
-  };
-
-  const interactSnack = () => {
-    if (!picked) return;
-    buzz('success');
-    playSfx('chomp');
-    setSay(foodLine(picked, '*munch munch* Delicious!'));
-    triggerReact(picked, 'eat');
-    setState((s) => ({
-      ...addFriend(s, picked, 2),
-      pet: { ...s.pet, fullness: Math.min(100, s.pet.fullness + 6), happiness: Math.min(100, s.pet.happiness + 5) },
-    }));
-  };
-
-  const chooseBg = (b: BgDef) => {
-    const key = `owbg:${b.id}`;
-    const have = owns(state, key, b.cost);
-    if (!have && treats < b.cost) return;
-    buzz('success');
-    playSfx('correct');
+    playSfx(what === 'pet' ? 'purr' : what === 'play' ? 'boing' : 'chomp');
+    setSay(what === 'pet' ? petLine(id) : what === 'play' ? `${catById(id).name} does a happy little hop!` : foodLine(id, '*munch munch* Delicious!'));
+    feel(id, what === 'pet' ? 'love' : what === 'play' ? 'cheer' : 'eat');
     setState((s) => {
-      const next = have ? s : buyThing(s, key, b.cost);
-      return { ...next, pet: { ...next.pet, openWorldBg: b.id } };
+      const t = first ? addFriend(s, id, what === 'snack' ? 2 : 1) : s;
+      const snack = what === 'snack';
+      return {
+        ...t,
+        pet: {
+          ...t.pet,
+          treats: snack ? Math.max(0, t.pet.treats - SNACK) : t.pet.treats,
+          fullness: snack && id === mine ? Math.min(100, t.pet.fullness + 6) : t.pet.fullness,
+          happiness: Math.min(100, t.pet.happiness + 4),
+        },
+      };
     });
   };
 
-  const chooseDecor = (slot: DecorSlot, id: string, cost: number) => {
-    const key = `${slot}:${id}`;
-    const have = owns(state, key, cost);
-    if (!have && treats < cost) return;
+  const buy = (key: string, cost: number, use: (p: typeof state.pet) => typeof state.pet) => {
+    if (!owns(state, key, cost) && treats < cost) return;
     buzz('success');
     playSfx('correct');
     setState((s) => {
-      const next = have ? s : buyThing(s, key, cost);
-      return { ...next, pet: { ...next.pet, decor: { ...(next.pet.decor ?? {}), [slot]: id } } };
+      const next = buyThing(s, key, cost); // does nothing if she has it already
+      return owns(next, key, cost) ? { ...next, pet: use(next.pet) } : next;
     });
   };
+  const chooseBg = (b: BgDef) => buy(`owbg:${b.id}`, b.cost, (p) => ({ ...p, openWorldBg: b.id }));
+  const chooseDecor = (slot: DecorSlot, id: string, cost: number) => buy(`${slot}:${id}`, cost, (p) => ({ ...p, decor: { ...(p.decor ?? {}), [slot]: id } }));
 
   const pickedCat = picked ? catById(picked) : null;
-  const pickedFriend = picked ? friendship(friendPoints(state, picked)) : null;
+  const level = picked ? friendship(friendPoints(state, picked)).name : null;
+  const treatsA11y = `${treats} treats. Customize the Open World`;
+  const range = here.length > 1 ? `Cats ${g * per + 1} to ${g * per + here.length} of ${cats.length}` : `Cat ${cats.length} of ${cats.length}`;
+  const tab = (label: string, on: boolean, onPress?: () => void) => (
+    <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 44, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.brand : undefined }}>
+      <Txt v="small" bold color={on ? colors.onBrand : colors.textMuted}>{label}</Txt>
+    </Pressable>
+  );
+  const whole = { position: 'absolute' as const, left: 0, right: 0, top: 0, bottom: 0 };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      {/* Top bar with Rooms / Open World switcher + Customize */}
-      <View
-        style={{
-          paddingTop: insets.top + 8,
-          paddingHorizontal: space.md,
-          paddingBottom: space.sm,
-          backgroundColor: colors.surface,
-          borderBottomWidth: 2,
-          borderBottomColor: colors.border,
-          gap: space.xs,
-        }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.surfaceHi, borderRadius: 20, padding: 3, gap: 4 }}>
-            <Pressable
-              onPress={onBackToRooms}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: false }}
-              style={{ flex: 1, paddingVertical: 8, borderRadius: 16, alignItems: 'center' }}
-            >
-              <Txt v="small" bold color={colors.textMuted}>Rooms</Txt>
-            </Pressable>
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: true }}
-              style={{ flex: 1, paddingVertical: 8, borderRadius: 16, alignItems: 'center', backgroundColor: colors.brand }}
-            >
-              <Txt v="small" bold color={colors.onBrand}>Open World</Txt>
-            </Pressable>
-          </View>
-          <Pressable
-            onPress={() => setShopOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel={`Customize background and room. You have ${treats} treats.`}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.brandSoft, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}
-          >
-            <Icon name="sparkle" size={20} color={colors.accent} />
-            <Txt v="small" bold color={colors.accent}>Customize</Txt>
-          </Pressable>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Txt v="small" color={colors.textMuted}>
-            {cats.length} unlocked {cats.length === 1 ? 'cat' : 'cats'} roaming · {bg.name}
-          </Txt>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Icon name="fish" size={18} color={colors.accent} />
-            <Txt v="small" bold>{treats}</Txt>
-          </View>
-        </View>
-      </View>
-
-      {/* Roaming canvas */}
       <View
         style={{ flex: 1, overflow: 'hidden' }}
-        onLayout={(e) => setStage({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+        onLayout={(e) => {
+          const { width: w, height: h } = e.nativeEvent.layout;
+          setStage((s) => (Math.abs(s.w - w) < 1 && Math.abs(s.h - h) < 1 ? s : { w, h }));
+        }}
       >
         {stage.w > 0 ? (
           bg.kind === 'room' ? (
-            <RoomArt
-              room={bg.room ?? 'living'}
-              w={stage.w}
-              h={stage.h}
-              time={time}
-              dark={dark}
-              lightsOff={false}
-              decor={decor}
-              flowers={3}
-            />
-          ) : skin ? (
-            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
-              <PlaceScene id={bg.place!} g={skin.look} uid="owbg" night={bg.night} width={stage.w} height={stage.h} />
-            </View>
+            <RoomArt room={bg.room ?? 'living'} w={stage.w} h={stage.h} time={time} dark={dark} lightsOff={false} decor={decor} flowers={3} />
           ) : (
-            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
-              <PlaceBackdrop id={bg.place!} height={stage.h} night={bg.night} />
+            <View pointerEvents="none" style={whole}>
+              {skin ? <PlaceScene id={bg.place!} g={skin.look} uid="owbg" night={bg.night} width={stage.w} height={stage.h} /> : <PlaceBackdrop id={bg.place!} height={stage.h} night={bg.night} />}
             </View>
           )
         ) : null}
 
         {stage.w > 0
-          ? cats.map((cid, i) => (
-              <RoamingCat
-                key={cid}
-                id={cid}
-                index={i}
-                total={cats.length}
-                w={stage.w}
-                h={stage.h}
-                selected={picked === cid}
-                reactMood={react?.id === cid ? react.mood : undefined}
-                onTap={tapCat}
-              />
+          ? here.map((cid, i) => (
+              <RoamingCat key={cid} id={cid} start={startSpot(i, here.length, floor)} floor={floor} size={size} spots={spots} selected={picked === cid} react={react?.id === cid ? react : undefined} delay={1200 + i * 900} onTap={tapCat} />
             ))
           : null}
+
+        {/* treats, and what the chosen cat says */}
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 10, gap: 10 }}>
+          <View style={{ flexDirection: 'row' }}>
+            {skin ? (
+              <StatPill art="fish" label={treatsA11y} text={`${treats}`} onPress={() => setShopOpen(true)} />
+            ) : (
+              <Pressable onPress={() => setShopOpen(true)} accessibilityRole="button" accessibilityLabel={treatsA11y} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 24, borderWidth: 2, borderColor: colors.brand, backgroundColor: colors.surface }}>
+                <Icon name="fish" size={24} color={colors.accent} />
+                <Txt bold>{treats}</Txt>
+              </Pressable>
+            )}
+          </View>
+          <View style={{ backgroundColor: '#FFF8FD', borderRadius: 24, paddingVertical: 10, paddingLeft: 18, paddingRight: pickedCat ? 8 : 18, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
+              {pickedCat ? <Txt v="small" bold color="#5B3E86">{pickedCat.name} · {level}</Txt> : null}
+              <Txt v="small" color="#2B2140">{say || 'Tap a cat to say hi!'}</Txt>
+            </View>
+            {pickedCat ? <RoundBtn icon="x" size={44} variant="soft" onPress={() => { setPicked(null); setSay(''); }} a11y={`Say bye to ${pickedCat.name}`} /> : null}
+          </View>
+        </View>
       </View>
 
-      {/* Bottom interaction tray */}
-      <View
-        style={{
-          backgroundColor: colors.surface,
-          borderTopWidth: 2,
-          borderTopColor: colors.border,
-          paddingHorizontal: space.md,
-          paddingVertical: space.sm,
-          gap: space.xs,
-        }}
-      >
-        {pickedCat && pickedFriend ? (
-          <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
-              <View style={{ flex: 1 }}>
-                <Txt bold>{pickedCat.name} · {pickedFriend.name}</Txt>
-                <Txt v="small" color={colors.textMuted}>{say}</Txt>
-              </View>
-              <RoundBtn icon="x" size={38} variant="soft" onPress={() => setPicked(null)} a11y="Close cat interaction" />
-            </View>
-            <View style={{ flexDirection: 'row', gap: space.xs }}>
-              <BigButton label="Pet" icon="heart" variant="primary" onPress={interactPet} style={{ flex: 1 }} />
-              <BigButton label="Play" icon="sparkle" onPress={interactPlay} style={{ flex: 1 }} />
-              <BigButton label="Snack" icon="fish" onPress={interactSnack} style={{ flex: 1 }} />
-            </View>
-          </>
-        ) : (
-          <Txt v="small" center color={colors.textMuted}>
-            Tap any roaming cat to pet, play, or share a snack! Tap Customize to change the background or room.
-          </Txt>
-        )}
-      </View>
-
-      {/* Buy & Customize Background / Room Sheet */}
-      <Sheet visible={shopOpen} onClose={() => setShopOpen(false)} title="Customize Open World">
-        <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ gap: space.sm, paddingBottom: space.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <Icon name="fish" size={20} color={colors.accent} />
-            <Txt bold>{treats} treats available</Txt>
+      <RoomPanel>
+        <View style={{ flexDirection: 'row', backgroundColor: colors.surfaceHi, borderRadius: 21, padding: 3, gap: 4 }}>
+          {tab('Rooms', false, onBackToRooms)}
+          {tab('Open World', true)}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
+          {groups > 1 ? <RoundBtn icon="back" onPress={() => { setSay(''); go(-1); }} size={54} a11y="Previous cats" /> : null}
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Txt bold center>{bg.name}</Txt>
+            <Txt v="small" center color={colors.textMuted}>{range}</Txt>
           </View>
-          <View style={{ flexDirection: 'row', gap: space.xs }}>
-            <BigButton
-              label="Backgrounds"
-              icon="map"
-              variant={shopTab === 'bg' ? 'primary' : 'secondary'}
-              onPress={() => setShopTab('bg')}
-              style={{ flex: 1 }}
-            />
-            <BigButton
-              label="Room Decor"
-              icon="home"
-              variant={shopTab === 'room' ? 'primary' : 'secondary'}
-              onPress={() => setShopTab('room')}
-              style={{ flex: 1 }}
-            />
-          </View>
+          {groups > 1 ? <RoundBtn icon="next" onPress={() => { setSay(''); go(1); }} size={54} a11y="More cats" /> : null}
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <ActionTile art="heart" icon="heart" label="Pet" a11y={pickedCat ? `Pet ${pickedCat.name}` : 'Pet. Tap a cat first'} onPress={() => together('pet')} />
+          <ActionTile art="feather" icon="sparkle" label="Play" a11y={pickedCat ? `Play with ${pickedCat.name}` : 'Play. Tap a cat first'} onPress={() => together('play')} />
+          <ActionTile art="fish" icon="fish" label="Snack" a11y={pickedCat ? `Give ${pickedCat.name} a snack for ${SNACK} treat` : 'Snack. Tap a cat first'} onPress={() => together('snack')} />
+          <ActionTile art="paint" icon="sparkle" label="Change" a11y="Change the background or the room" onPress={() => setShopOpen(true)} />
+        </View>
+      </RoomPanel>
 
-          {shopTab === 'bg' ? (
-            <View style={{ gap: space.xs }}>
-              {OPEN_WORLD_BGS.map((b) => {
-                const key = `owbg:${b.id}`;
-                const have = owns(state, key, b.cost);
-                const active = bg.id === b.id;
-                return (
-                  <Card key={b.id} tone={active ? 'hero' : 'plain'} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
-                    <View style={{ flex: 1 }}>
-                      <Txt bold>{b.name}</Txt>
-                      <Txt v="small" color={colors.textMuted}>
-                        {active ? 'Equipped' : have ? 'Owned' : `${b.cost} treats`}
-                      </Txt>
+      <Sheet visible={shopOpen} onClose={() => setShopOpen(false)} title="Change the Open World">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Icon name="fish" size={24} color={colors.accent} />
+          <Txt bold>You have {treats} {treats === 1 ? 'treat' : 'treats'}</Txt>
+        </View>
+        <View style={{ flexDirection: big ? 'column' : 'row', gap: 4, backgroundColor: colors.surfaceHi, borderRadius: 21, padding: 3 }}>
+          {(['bg', 'room'] as const).map((t) => (
+            <Pressable key={t} onPress={() => setShopTab(t)} accessibilityRole="tab" accessibilityState={{ selected: shopTab === t }} style={{ flexGrow: 1, flexBasis: big ? undefined : 0, minHeight: 48, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: shopTab === t ? colors.brand : undefined }}>
+              <Txt bold color={shopTab === t ? colors.onBrand : colors.textMuted}>{t === 'bg' ? 'Places' : 'Room colors'}</Txt>
+            </Pressable>
+          ))}
+        </View>
+        {shopTab === 'bg'
+          ? OPEN_WORLD_BGS.map((b) => {
+              const have = owns(state, `owbg:${b.id}`, b.cost);
+              const active = bg.id === b.id;
+              const short = !have && treats < b.cost;
+              return (
+                <Card key={b.id} tone={active ? 'hero' : 'plain'} style={{ gap: space.sm }}>
+                  {b.kind === 'place' ? <PlaceBackdrop id={b.place!} night={b.night} height={176} /> : null}
+                  <Txt bold>{b.name}</Txt>
+                  {active ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <Icon name="check" size={24} color={colors.accent} />
+                      <Txt bold color={colors.accent}>You are here</Txt>
                     </View>
-                    <BigButton
-                      label={active ? 'Active' : have ? 'Use' : `Buy (${b.cost})`}
-                      icon={active || have ? 'check' : 'fish'}
-                      variant={active ? 'secondary' : 'primary'}
-                      disabled={active || (!have && treats < b.cost)}
-                      onPress={() => chooseBg(b)}
-                    />
-                  </Card>
-                );
-              })}
-            </View>
-          ) : (
-            <View style={{ gap: space.md }}>
-              <Txt v="small" color={colors.textMuted}>
-                Customize your Cozy Living Room walls, rug, corner, and string lights (applies in Open World and Rooms!).
-              </Txt>
-              {DECOR.map((group) => (
-                <View key={group.slot} style={{ gap: space.xs }}>
-                  <Kicker icon="home">{group.title}</Kicker>
+                  ) : (
+                    <BigButton label={have ? 'Go here' : short ? `Needs ${b.cost} treats` : `Get it for ${b.cost} treats`} icon={have ? 'map' : 'fish'} variant={short ? 'secondary' : 'primary'} disabled={short} onPress={() => chooseBg(b)} />
+                  )}
+                </Card>
+              );
+            })
+          : (
+            <>
+              <Txt v="small" color={colors.textMuted}>These change the living room, here and in Rooms.</Txt>
+              {DECOR.map((part) => (
+                <View key={part.slot} style={{ gap: space.xs }}>
+                  <Kicker icon="home">{part.title}</Kicker>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
-                    {group.items.map((item) => {
-                      const key = `${group.slot}:${item.id}`;
-                      const have = owns(state, key, item.cost);
-                      const active = decor[group.slot] === item.id;
+                    {part.items.map((item) => {
+                      const have = owns(state, `${part.slot}:${item.id}`, item.cost);
+                      const active = decor[part.slot] === item.id;
+                      const short = !have && treats < item.cost;
                       return (
                         <Pressable
                           key={item.id}
-                          onPress={() => chooseDecor(group.slot, item.id, item.cost)}
-                          disabled={!have && treats < item.cost}
+                          onPress={() => chooseDecor(part.slot, item.id, item.cost)}
+                          disabled={short || active}
                           accessibilityRole="button"
-                          accessibilityLabel={`${item.name}. ${active ? 'Equipped' : have ? 'Owned' : `${item.cost} treats`}`}
-                          style={{
-                            paddingHorizontal: 12,
-                            paddingVertical: 8,
-                            borderRadius: radii.chip,
-                            borderWidth: active ? 3 : 2,
-                            borderColor: active ? colors.brand : colors.border,
-                            backgroundColor: active ? colors.brandSoft : colors.surface,
-                            opacity: !have && treats < item.cost ? 0.45 : 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 6,
-                          }}
+                          accessibilityState={{ selected: active, disabled: short }}
+                          accessibilityLabel={`${item.name}. ${active ? 'In the room' : have ? 'Yours' : `${item.cost} treats`}`}
+                          style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: radii.chip, borderWidth: active ? 3 : 2, borderColor: active ? colors.brand : colors.border, backgroundColor: active ? colors.brandSoft : colors.surface, opacity: short ? 0.5 : 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}
                         >
-                          {item.color ? <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: item.color }} /> : null}
+                          {item.color ? <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: item.color }} /> : null}
                           <Txt v="small" bold>{item.name}</Txt>
-                          {!have ? <Txt v="small" color={colors.textMuted}>({item.cost})</Txt> : null}
+                          {active ? <Icon name="check" size={20} color={colors.accent} /> : !have ? <Txt v="small" color={colors.textMuted}>{item.cost} treats</Txt> : null}
                         </Pressable>
                       );
                     })}
                   </View>
                 </View>
               ))}
-            </View>
+            </>
           )}
-        </ScrollView>
       </Sheet>
     </View>
   );

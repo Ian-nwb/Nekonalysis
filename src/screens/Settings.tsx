@@ -246,6 +246,10 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Nekonalysis 1.6.1: the Open World is rebuilt. The cats come in small groups, so each one is bigger and has room to walk. Tap one and it stops to say hi',
+  'Tori has a new story: a beautiful cat from Taguig who wants to be a data analyst. You find her at Lakeshore now, and Siopao is at the National Museum',
+  'The pictures in Tori and Motmot\'s stories show what the words say: her bench and notebook, his place next to the laptop',
+  'Nekonalysis 1.6: The Great Date Chase. Meng follows Trisha and Ian across Metro Manila, with a new stop at Lakeshore, a new cat called Siopao, Stage 18 and a certificate',
   'Nekonalysis 1.5.2: one secret cat has a new drawing in all three looks. You will want to count his legs',
   'Dost and Daro switched ears: Dost has the tall ones now',
   'Nekonalysis 1.5: MengV1 is drawn in the new looks too, with her pointy ears, narrow eyes and big lilac collar',

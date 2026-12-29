@@ -59,10 +59,10 @@ export function Map() {
 // ---------- the walk: the date spot changes, the party grows ----------
 const STOPS: { id: LocationId; name: string; len: number; joins: string[] }[] = [
   { id: 'lakeshore', name: 'Lakeshore', len: 36, joins: ['meng', 'orangina'] },
-  { id: 'bicutan', name: 'SM Bicutan', len: 24, joins: ['siopao'] },
+  { id: 'bicutan', name: 'SM Bicutan', len: 24, joins: ['tori'] },
   { id: 'oneayala', name: 'One Ayala', len: 24, joins: ['muning'] },
   { id: 'cubao', name: 'Gateway Mall Cubao', len: 20, joins: ['whitey'] },
-  { id: 'museum', name: 'National Museum', len: 22, joins: ['tori', 'motmot'] },
+  { id: 'museum', name: 'National Museum', len: 22, joins: ['siopao', 'motmot'] },
   { id: 'ian', name: "Ian's House", len: 18, joins: ['chubbs'] },
 ];
 export function Walk() {
@@ -100,7 +100,7 @@ export function Walk() {
 }
 
 // ---------- a battle ----------
-const TEAM = ['orangina', 'tuxedo', 'siopao', 'whitey', 'panda'];
+const TEAM = ['orangina', 'tuxedo', 'tori', 'whitey', 'panda'];
 const CREW = ['muning', 'yellow', 'scout', 'bridge', 'intra'];
 export function Battle() {
   const t = useT();
@@ -149,7 +149,7 @@ export function Battle() {
           <div style={{ position: 'absolute', inset: 0, clipPath: 'polygon(58% 0, 100% 0, 100% 100%, 42% 100%)', transform: `translateX(${out * 1200 + (1 - pop(t, 4, 16, 150)) * 1100}px)` }}>
             <PlaceScene id="lakeshore" g="normal" uid="vsb" width={1920} height={1080} />
             <AbsoluteFill style={{ background: 'linear-gradient(240deg, rgba(60, 14, 90, .72), rgba(60, 14, 90, .4))' }} />
-            <div style={{ position: 'absolute', left: 1040, top: 210 }}><MovieCat id="siopao" size={860} eyes="grumpy" mouth="flat" gaze={[-5, 0]} seed={4} /></div>
+            <div style={{ position: 'absolute', left: 1040, top: 210 }}><MovieCat id="tori" size={860} eyes="grumpy" mouth="flat" gaze={[-5, 0]} seed={4} /></div>
           </div>
           <div style={{ position: 'absolute', left: 0, right: 0, top: 330, textAlign: 'center', opacity: t >= 9 ? 1 - out : 0, transform: `scale(${2.6 - slam * 1.6}) rotate(-7deg)` }}>
             <span style={{ fontFamily: HEAD, fontWeight: 900, fontSize: 330, color: C.peach, WebkitTextStroke: `46px ${C.ink}`, paintOrder: 'stroke fill' }}>VS</span>

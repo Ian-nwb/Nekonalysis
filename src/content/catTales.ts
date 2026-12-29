@@ -1,12 +1,19 @@
 import type { CatId } from '../cats';
+import type { StoryProp } from '../art/Props';
 import type { Mood } from '../components/Mascot';
+import type { LocationId } from './storyWorld';
 
 // Every cat's background: who they are before Story Mode begins, read from the Cats screen ("character select").
 // `after` is added once Ian's House is cleared: what became of them. It never gives the ending away earlier.
-export type TalePage = { text: string; mood: Mood; cats: CatId[] };
+type Picture = { /** things in the picture */ props?: StoryProp[]; /** this page is somewhere else */ place?: LocationId };
+export type TalePage = { text: string; mood: Mood; cats: CatId[] } & Picture;
 export type Tale = { title: string; pages: TalePage[]; after?: TalePage[] };
 
-const p = (text: string, cats: CatId[], mood: Mood = 'happy'): TalePage => ({ text, cats, mood });
+const p = (text: string, cats: CatId[], mood: Mood = 'happy', picture?: Picture): TalePage => ({ text, cats, mood, ...picture });
+
+const IAN: Picture = { place: 'ian' };
+const IANS_DESK: Picture = { place: 'ian', props: ['laptop'] };
+const STUDY: Picture = { props: ['bench', 'notebook'] };
 
 export const TALES: Partial<Record<CatId, Tale>> = {
   meng: {
@@ -334,38 +341,38 @@ export const TALES: Partial<Record<CatId, Tale>> = {
   motmot: {
     title: 'Motmot: The coder\'s cat',
     pages: [
-      p('Motmot is an orange cat with long, wild hair and a fringe that keeps falling over his eyes. He lives with Ian—Trisha\'s lover, who loves to code.', ['motmot'], 'happy'),
-      p('Every night, Ian sits at his desk writing code, chasing bugs and building little worlds on a glowing screen. Motmot sits right beside the keyboard, supervising without seeing a thing.', ['motmot'], 'think'),
-      p('Sometimes Motmot walks straight across the keys and somehow fixes a bug Ian was stuck on for an hour. Ian calls it pair programming. Motmot calls it finding the warm spot.', ['motmot'], 'dizzy'),
-      p('When Trisha visits, Motmot bumps gently into her slippers and curls up between the two of them while the code runs. He can\'t see past his fringe, and he has never been happier.', ['motmot', 'meng'], 'love'),
+      p('Motmot is an orange cat with long, wild hair and a fringe that keeps falling over his eyes. He lives with Ian—Trisha\'s lover, who loves to code.', ['motmot'], 'happy', IAN),
+      p('Every night, Ian sits at his desk writing code, chasing bugs and building little worlds on a glowing screen. Motmot sits right beside the keyboard, supervising without seeing a thing.', ['motmot'], 'think', IANS_DESK),
+      p('Sometimes Motmot walks straight across the keys and somehow fixes a bug Ian was stuck on for an hour. Ian calls it pair programming. Motmot calls it finding the warm spot.', ['motmot'], 'dizzy', IANS_DESK),
+      p('When Trisha visits, Motmot bumps gently into her slippers and curls up between the two of them while the code runs. He can\'t see past his fringe, and he has never been happier.', ['motmot'], 'love', IANS_DESK),
     ],
     after: [
-      p('Motmot and Tori sit side by side by the glowing laptop. Two cats that suspiciously look like Ian and Trisha.', ['motmot', 'tori'], 'love'),
+      p('Motmot and Tori sit side by side by the glowing laptop. Two cats that suspiciously look like Ian and Trisha.', ['motmot', 'tori'], 'love', IANS_DESK),
     ],
   },
   siopao: {
     title: 'Siopao: The roundest captain',
     pages: [
       p('Siopao is a round white tomcat with a ginger cap, amber eyes and cheeks like a steamed bun.', ['siopao'], 'happy'),
-      p('He hangs out by the Lakeshore promenade, handing out crooked flyers and greeting every cat who walks by.', ['siopao'], 'cheer'),
+      p('He hangs out on the steps of the National Museum, handing out crooked flyers and greeting every cat who walks by.', ['siopao'], 'cheer'),
       p('His flyers were a little messy — everything crammed into one line, no units anywhere — because he wrote them in a hurry with both paws.', ['siopao'], 'dizzy'),
-      p('Once Meng showed him how to tidy his numbers, he became the most organized snack inspector in Taguig.', ['siopao'], 'think'),
+      p('Once Meng showed him how to tidy his numbers, he became the most organized snack inspector in Manila.', ['siopao'], 'think'),
     ],
     after: [
-      p('Siopao still hands out flyers by the water, except now they are neatly formatted and always list the snack menu.', ['siopao'], 'happy'),
-      p('Whenever Meng visits Lakeshore, Siopao saves her the sunniest bench. A deal is a deal.', ['siopao', 'meng'], 'eat'),
+      p('Siopao still hands out flyers on the museum steps, except now they are neatly formatted and always list the snack menu.', ['siopao'], 'happy'),
+      p('Whenever Meng visits the museum, Siopao saves her the sunniest bench. A deal is a deal.', ['siopao', 'meng'], 'eat'),
     ],
   },
   tori: {
     title: 'Tori: A little every day',
     pages: [
-      p('Tori lives at the National Museum, on a bench in the paintings hall, with a notebook full of tiny, paw-written numbers.', ['tori'], 'think'),
-      p('She is an elegant silky calico with fine gold-rimmed glasses and a rose-gold collar, studying a little bit every single day. Never too much. Never skipped.', ['tori'], 'happy'),
-      p('Some days the lessons are easy. Some days they are hard. She does one anyway, and then takes a very well-earned nap.', ['tori'], 'sleep'),
-      p('She always keeps a seat open beside her—especially for a certain shaggy orange cat who keeps bumping into the museum benches.', ['tori', 'motmot'], 'love'),
+      p('Tori is a beautiful cat from Taguig with a big dream: she wants to be a data analyst. You can find her at Lakeshore, on a bench near the lighthouse, with a notebook full of tiny, paw-written numbers.', ['tori'], 'think', STUDY),
+      p('She is an elegant silky calico with fine gold-rimmed glasses and a rose-gold collar, and she studies a little bit every single day. Never too much. Never skipped.', ['tori'], 'happy', STUDY),
+      p('Some days the lessons are easy. Some days they are hard. She does one anyway, and then takes a very well-earned nap.', ['tori'], 'sleep', STUDY),
+      p('She always keeps a seat open beside her—especially for a certain shaggy orange cat who keeps bumping into it.', ['tori', 'motmot'], 'love', { props: ['bench'] }),
     ],
     after: [
-      p('Tori and Motmot share a quiet bench with a notebook and a warm laptop. Two cats that suspiciously look like Ian and Trisha.', ['tori', 'motmot'], 'love'),
+      p('Tori and Motmot share a quiet bench with a notebook and a warm laptop. Two cats that suspiciously look like Ian and Trisha.', ['tori', 'motmot'], 'love', { props: ['bench', 'laptop', 'notebook'] }),
     ],
   },
 };

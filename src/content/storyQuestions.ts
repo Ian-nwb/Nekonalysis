@@ -33,7 +33,7 @@ export const STORY_QUESTIONS: Record<PoolId, StoryQ[]> = {
 
   // ---------- Lakeshore: data types, units & reading tables ----------
   lakeshore: pool('lakeshore', [
-    [mc('Siopao\'s Lakeshore log puts "15 mins", "2 hours", and "120 pesos" in the SAME column. What\'s wrong?', ['One column should hold one unit and one data type', 'Hours are too big', 'Pesos can\'t be in tables', 'It needs a pie chart'], 'Mixing units makes sums and averages meaningless.'), 'Look at the units in that column.'],
+    [mc('Tori\'s Lakeshore log puts "15 mins", "2 hours", and "120 pesos" in the SAME column. What\'s wrong?', ['One column should hold one unit and one data type', 'Hours are too big', 'Pesos can\'t be in tables', 'It needs a pie chart'], 'Mixing units makes sums and averages meaningless.'), 'Look at the units in that column.'],
     [mc('A receipt shows: Coffee = 140, Cake = 180, Tip = 30. What is the total?', ['350', '320', '180', '140'], '140 + 180 + 30 = 350.'), 'Add all three numbers.'],
     [mc('Which data type should store whether a lakeside café is open right now (true/false)?', ['Boolean', 'Float', 'Date', 'Currency'], 'Booleans store true/false or yes/no values.'), 'Only two possible answers: true or false.'],
     [mc('Trisha\'s coffee receipt timestamp is "2026-06-05 09:30". Which format is that?', ['ISO date and time (YYYY-MM-DD HH:MM)', 'Random text', 'A formula', 'A boolean'], 'YYYY-MM-DD sorts cleanly and never confuses month and day.'), 'Year first, then month, then day.'],

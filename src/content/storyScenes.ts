@@ -1,3 +1,4 @@
+import type { StoryProp } from '../art/Props';
 import type { CatId } from '../cats';
 import type { Mood } from '../components/Mascot';
 import type { AppState } from '../state';
@@ -7,10 +8,10 @@ import type { District, LocationId } from './storyWorld';
 // Trisha leaves Meng with a full bowl of food and goes on a date with Ian.
 // Meng misses Trisha immediately and sets out with Orangina across Metro Manila's date spots to find them.
 // At every stop, the local boss cat challenges Meng's data skills before joining her party and sharing the next date clue.
-export type ScenePage = { text: string; mood?: Mood; cats: CatId[]; npc?: string; chapter?: District; when?: (s: AppState) => boolean };
+export type ScenePage = { text: string; mood?: Mood; cats: CatId[]; npc?: string; chapter?: District; /** things in the picture */ props?: StoryProp[]; /** this page is somewhere else */ place?: LocationId; when?: (s: AppState) => boolean };
 export type SceneId = 'prologue' | 'reveal' | 'ending' | `${LocationId}-intro` | `${LocationId}-outro`;
 
-const p = (cats: CatId[] | string, mood: Mood, text: string): ScenePage => (typeof cats === 'string' ? { npc: cats, cats: [], mood, text } : { cats, mood, text });
+const p = (cats: CatId[] | string, mood: Mood, text: string, props?: StoryProp[]): ScenePage => (typeof cats === 'string' ? { npc: cats, cats: [], mood, text, props } : { cats, mood, text, props });
 const chapter = (d: District, cats: CatId[], mood: Mood, text: string): ScenePage => ({ chapter: d, cats, mood, text });
 
 export const SCENES: Partial<Record<SceneId, ScenePage[]>> = {
@@ -30,15 +31,15 @@ export const SCENES: Partial<Record<SceneId, ScenePage[]>> = {
     p(['meng', 'orangina', 'tuxedo'], 'encourage', `Meng straightens her lilac collar. "First stop: Lakeshore. Let's find Trisha."`),
   ],
 
-  // ---------- Lakeshore: Siopao ----------
+  // ---------- Lakeshore: Tori ----------
   'lakeshore-intro': [
     p(['meng'], 'think', `Lakeshore by the water: a white lighthouse, a breezy boardwalk, and the smell of fresh coffee and steamed buns.`),
-    p(['siopao'], 'cheer', `A round white tomcat with a ginger cap blocks the promenade. "Siopao here! My lakeside log says Trisha and Ian are still sitting by the lighthouse—15 mins, 2 hours, and 120 pesos!"`),
+    p(['tori'], 'think', `On a bench by the lighthouse sits a beautiful calico in gold-rimmed glasses. "I'm Tori, and I'm going to be a data analyst! My lakeside log says Trisha and Ian are still here: 15 mins, 2 hours, and 120 pesos. But the total makes no sense."`, ['bench', 'notebook']),
     p(['meng'], 'dizzy', `Meng squints at the table. "Minutes, hours, and pesos in the SAME column? You can't add coffee prices to walk times!"`),
   ],
   'lakeshore-outro': [
-    p(['siopao'], 'dizzy', `Siopao checks the fixed columns. "Oh! Separate units! Now I can read the timestamp—they already finished their coffee and headed to SM Bicutan!"`),
-    p(['siopao', 'meng'], 'happy', `Siopao tucks a blank flyer behind his ear. "A deal is a deal! I'm coming with you—maybe there are snacks at the mall."`),
+    p(['tori'], 'happy', `Tori rules three neat columns in her notebook. "Oh! Separate units! Now I can read the timestamp. They already finished their coffee and headed to SM Bicutan!"`, ['bench', 'notebook']),
+    p(['tori', 'meng'], 'encourage', `Tori adjusts her gold-rimmed glasses and picks up her notebook. "I do a little every day. Today, a little adventure. I'm coming with you!"`, ['notebook']),
   ],
 
   // ---------- SM Bicutan: Muning ----------
@@ -247,18 +248,18 @@ export const SCENES: Partial<Record<SceneId, ScenePage[]>> = {
     p(['intra', 'meng'], 'encourage', `"Saw them walking straight to the National Museum," says Intra. "We're close—I can feel it."`),
   ],
 
-  // ---------- National Museum: Tori & Motmot ----------
+  // ---------- National Museum: Siopao & Motmot ----------
   'museum-intro': [
     p(['meng'], 'think', `The National Museum: quiet marble halls, tall columns, and warm light across the polished floor.`),
-    p(['tori', 'motmot'], 'happy', `On a bench sits an elegant silky calico in gold-rimmed glasses beside a shaggy orange cat whose fringe covers both eyes. "I'm Tori, and this is Motmot!"`),
-    p(['tori'], 'think', `"Someone posted a wall of private date sightings here without asking anyone. Help me clear it up with proper data ethics, and we'll check our notebook for the final stop!"`),
+    p(['siopao', 'motmot'], 'cheer', `A round white tomcat with a ginger cap stands beside a shaggy orange cat whose fringe keeps falling over his eyes. "Siopao here! And this is Motmot!"`),
+    p(['siopao'], 'think', `"Someone posted a wall of private date sightings here without asking anyone. Help me clear it up with proper data ethics, and I'll tell you what I saw. A deal is a deal!"`),
   ],
   'museum-outro': [
-    p(['tori'], 'happy', `The wall comes down, note by note. "Privacy first," says Tori, adjusting her gold-rimmed glasses. Motmot bumps gently into the bench and purrs.`),
-    p(['tori', 'motmot'], 'love', `"We're both coming with you!" says Tori. Meng squints at the two of them—two cats that suspiciously look like Ian and Trisha.`),
+    p(['siopao', 'motmot'], 'happy', `The wall comes down, note by note. "Privacy first," says Siopao, tucking a blank flyer behind his ear. "We're both coming with you!"`),
+    p(['tori', 'motmot'], 'love', `Motmot bumps gently into Tori, and she moves over to make room for him. Meng squints at the two of them—two cats that suspiciously look like Ian and Trisha.`),
   ],
   reveal: [
-    p(['tori', 'meng'], 'think', `Tori opens her neat notebook and lines up every receipt, timestamp, and coffee sleeve Meng collected across Metro Manila.`),
+    p(['tori', 'meng'], 'think', `Tori opens her neat notebook and lines up every receipt, timestamp, and coffee sleeve Meng collected across Metro Manila.`, ['notebook']),
     p(['tori', 'motmot'], 'cheer', `"Look at the last timestamp!" says Tori. "Their date isn't at another mall—they headed back to Ian's House in Malabon for dinner and coding!"`),
     p(['motmot'], 'happy', `Motmot wiggles happily. "Warm laptop! And Ian always leaves the treat jar on the counter!"`),
     p(['meng', 'orangina'], 'encourage', `Meng's tail shoots straight up. "Malabon! Trisha, here we come!"`),
@@ -273,10 +274,10 @@ export const SCENES: Partial<Record<SceneId, ScenePage[]>> = {
   'ian-outro': [],
   ending: [
     p(['chubbs'], 'dizzy', `The treat tower tumbles into a shower of crunchy fish snacks. Chubbs lands softly and laughs. "Okay, okay! You really ARE Trisha's cat! Go on in!"`),
-    p(['motmot', 'tori'], 'happy', `The front door swings open. Inside, Ian is at his desk coding—and sitting right beside him is Trisha, holding a tiny plush calico and a bag of lilac yarn!`),
+    p(['motmot', 'tori'], 'happy', `The front door swings open. Inside, Ian is at his desk coding—and sitting right beside him is Trisha, holding a tiny plush calico and a bag of lilac yarn!`, ['laptop']),
     p(['meng'], 'purr', `"MENG?!" Trisha gasps, dropping everything to scoop Meng up. "How did you follow us all the way to Malabon?!" Meng doesn't swat—she buries her face under Trisha's chin and purrs as loudly as she can.`),
     p(['orangina', 'chubbs'], 'eat', `Ian laughs and looks out at the whole squad of cats waiting at the gate. "Looks like you brought half of Metro Manila with you!" He opens every treat bag in the kitchen.`),
-    p(['meng', 'tori', 'motmot'], 'love', `Everyone shares snacks while Ian shows Trisha the app he's been coding. Motmot and Tori curl up right beside the glowing laptop—two cats that suspiciously look like Ian and Trisha.`),
+    p(['meng', 'tori', 'motmot'], 'love', `Everyone shares snacks while Ian shows Trisha the app he's been coding. Motmot and Tori curl up right beside the glowing laptop—two cats that suspiciously look like Ian and Trisha.`, ['laptop']),
     p(['meng'], 'sleep', `On the ride home, Meng curls up tightly in Trisha's lap with her new plush toy. Next morning, Trisha says "Good morning, Meng!"—and Meng swats her hand. Very, very softly. 💜`),
   ],
 };

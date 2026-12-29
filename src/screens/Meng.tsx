@@ -2085,7 +2085,6 @@ export function MengScreen({ go }: { go: Go }) {
                   <View style={{ width: 18, height: 18, marginTop: -10, backgroundColor: '#FFF8FD', borderBottomRightRadius: 5, transform: [{ rotate: '45deg' }] }} />
                 </View>
                 <View style={{ gap: 10 }}>
-                  <RoundBtn icon="map" onPress={() => setOpenWorld(true)} size={54} a11y="Open World: all unlocked cats roaming" />
                   <RoundBtn icon="paw" onPress={() => setSheet('cats')} size={54} a11y="Change cat" />
                   <RoundBtn icon="help" onPress={() => setSheet('help')} size={54} a11y="How this home works" />
                 </View>

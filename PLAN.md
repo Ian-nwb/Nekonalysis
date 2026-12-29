@@ -1,5 +1,10 @@
 # Tori: Plan
 
+## Nekonalysis 1.6.1 (2026-12-29)
+- **Open World rebuilt** (`src/components/room/OpenWorld.tsx`): one small group of cats at a time (arrows for the rest), nobody walks backwards or on top of somebody else, a chosen cat stops where it is. A snack costs 1 treat, and each cat's friendship grows once per kind of play per visit.
+- **Tori is at Lakeshore, Siopao at the National Museum** (with Motmot): bosses, scenes, clues and unlocks. Tori: a beautiful cat from Taguig who wants to be a data analyst.
+- **Story pictures** can have their own place and props (`place`, `props` on a page, drawn in `src/art/Props.tsx`: laptop, notebook, bench).
+
 ## Nekonalysis 1.5.2 (2026-12-25)
 - **Dost and Daro** switched body types: `tallEars` is Dost's now (drawing only, the story stays).
 - **Not Octocat** (`eight`) is a black cat with eight legs now, drawn in all three looks. His poses are in `src/art/eight.ts`: the shared ones plus the legs they are missing. Drawing only: his name, lines and story stay.
