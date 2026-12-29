@@ -101,6 +101,8 @@ export type AppState = {
   readNews?: boolean;
   /** secret code mode: every cat, lesson, cheat sheet, story and place is open (progress itself is untouched) */
   unlockAll?: boolean;
+  /** "Clear all" in cheat mode was used: her real progress, to go back to */
+  beforeClear?: { completed: string[]; storyMode: StoryModeState | null };
   /** she picked a look for the app (Normal, Realistic or Classic); asked once */
   pickedLook?: boolean;
   /** Story Mode ("The Great Cat Rescue"): separate from lessons, streaks and XP */

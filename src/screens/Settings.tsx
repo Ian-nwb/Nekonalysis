@@ -1,3 +1,4 @@
+import { clearAll, undoClearAll } from '../cheats';
 import Constants from 'expo-constants';
 import type { Voice } from 'expo-speech';
 import React, { useEffect, useState } from 'react';
@@ -246,6 +247,8 @@ function VoicePicker() {
 }
 
 const WHATS_NEW = [
+  'Nekonalysis 1.6.2: the Open World is a room of its own now, next to the garden, and every cat you have walks around in it at the same time. Drag to see everybody',
+  'Pet, Play and Snack work right away in the Open World, and a walking cat always notices your tap',
   'Nekonalysis 1.6.1: the Open World is rebuilt. The cats come in small groups, so each one is bigger and has room to walk. Tap one and it stops to say hi',
   'Tori has a new story: a beautiful cat from Taguig who wants to be a data analyst. You find her at Lakeshore now, and Siopao is at the National Museum',
   'The pictures in Tori and Motmot\'s stories show what the words say: her bench and notebook, his place next to the laptop',
@@ -455,8 +458,30 @@ function SecretCode() {
         style={{ minHeight: 56, fontSize: size, color: colors.text, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 2, borderRadius: radius, padding: 12 }}
       />
       <BigButton label={on ? 'Lock again' : 'Unlock'} icon={on ? 'lock' : 'sparkle'} variant="primary" onPress={submit} disabled={!code.trim()} />
+      {on || state.beforeClear ? <ClearAll /> : null}
       {msg ? <Txt bold>{msg}</Txt> : null}
     </Card>
+  );
+}
+
+/** Cheat mode: clear everything at once. Asks first, and can be undone. */
+function ClearAll() {
+  const { state, setState, colors } = useApp();
+  const [sure, setSure] = useState(false);
+  if (state.beforeClear)
+    return (
+      <View style={{ gap: space.xs }}>
+        <Txt bold color={colors.accent}>Everything is cleared.</Txt>
+        <BigButton label="Undo clear all" sub="Back to your real progress" icon="refresh" onPress={() => setState(undoClearAll)} />
+      </View>
+    );
+  if (!sure) return <BigButton label="Clear all" sub="Every lesson, boss and place" icon="check" onPress={() => setSure(true)} />;
+  return (
+    <View style={{ gap: space.xs }}>
+      <Txt>This marks every lesson, boss and Story Mode place as cleared. You can undo it here.</Txt>
+      <BigButton label="Yes, clear all" icon="check" variant="primary" onPress={() => { setSure(false); setState(clearAll); }} />
+      <BigButton label="Not now" icon="x" onPress={() => setSure(false)} />
+    </View>
   );
 }
 
@@ -676,7 +701,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         <Txt v="small" center color={colors.textMuted}>Works offline. Your progress stays on this phone.</Txt>
       </View>
 
-      {taps >= 5 || state.unlockAll ? <SecretCode /> : null}
+      {taps >= 5 || state.unlockAll || state.beforeClear ? <SecretCode /> : null}
 
       <Sheet visible={panel !== null} title={panel ? PANEL_TITLES[panel] : ''} onClose={() => setPanel(null)}>
         {panel === 'name' ? <NamePanel /> : null}

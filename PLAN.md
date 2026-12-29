@@ -1,5 +1,9 @@
 # Tori: Plan
 
+## Nekonalysis 1.6.2 (2026-12-29)
+- **Open World is a room** (after the garden in the room switcher), and all unlocked cats roam in it at once: a wide world you drag, mirrored screens side by side. Cats far off the screen are not drawn. The world catches the taps, not the cats (buttons moved by the native driver lose taps on Android).
+- **Cheat mode** (tap the version 5 times, enter the code) has **Clear all**, with undo (`src/cheats.ts`).
+
 ## Nekonalysis 1.6.1 (2026-12-29)
 - **Open World rebuilt** (`src/components/room/OpenWorld.tsx`): one small group of cats at a time (arrows for the rest), nobody walks backwards or on top of somebody else, a chosen cat stops where it is. A snack costs 1 treat, and each cat's friendship grows once per kind of play per visit.
 - **Tori is at Lakeshore, Siopao at the National Museum** (with Motmot): bosses, scenes, clues and unlocks. Tori: a beautiful cat from Taguig who wants to be a data analyst.

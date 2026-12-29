@@ -39,6 +39,7 @@ const ROOMS: { id: RoomId; name: string }[] = [
   { id: 'bedroom', name: 'Bedroom' },
   { id: 'garden', name: 'Garden' },
 ];
+const STOPS: { id: RoomId | 'world'; name: string }[] = [...ROOMS, { id: 'world', name: 'Open World' }];
 type FxKind = 'float' | 'drop' | 'fly';
 type Particle = { id: number; x: number; y: number; icon: IconName; color: string; kind: FxKind; size?: number; travel?: number; img?: string };
 type Rect4 = { x: number; y: number; w: number; h: number };
@@ -1681,8 +1682,13 @@ export function MengScreen({ go }: { go: Go }) {
       setFoam(0);
     }
   }
-  const near = (d: number) => ROOMS[(roomI + d + ROOMS.length) % ROOMS.length];
-  const switchRoom = (d: number) => goRoom(near(d).id);
+  // the Open World is the last room, between the garden and the living room
+  const near = (d: number) => STOPS[(roomI + d + STOPS.length) % STOPS.length];
+  const switchRoom = (d: number) => {
+    const to = near(d).id;
+    if (to === 'world') setOpenWorld(true);
+    else goRoom(to);
+  };
   /** toys are played with where there is a floor to run on */
   const openToy = (id: string) => {
     setSheet(null);
@@ -1841,22 +1847,24 @@ export function MengScreen({ go }: { go: Go }) {
   }) ?? 1;
   const treatsA11y = `${pet.treats} treats. Open the shop`;
 
-  if (openWorld) return <OpenWorld onBackToRooms={() => setOpenWorld(false)} />;
+  if (openWorld)
+    return (
+      <OpenWorld
+        prev={ROOMS[ROOMS.length - 1].name}
+        next={ROOMS[0].name}
+        onLeave={(d) => {
+          setOpenWorld(false);
+          goRoom((d < 0 ? ROOMS[ROOMS.length - 1] : ROOMS[0]).id);
+        }}
+      />
+    );
 
   return (
     <SafeAreaView edges={skin ? [] : ['top']} style={{ flex: 1, backgroundColor: skin ? colors.bg : colors.surface }}>
       <View ref={rootRef} style={{ flex: 1 }} onLayout={() => measure()}>
-        {/* Classic: a status band with treats · meters · help, then Rooms/Open World tabs and room switcher */}
+        {/* Classic: a status band with treats · meters · help, then the room switcher */}
         {skin ? null : (
           <View style={{ backgroundColor: colors.surface, borderBottomWidth: 2, borderBottomColor: colors.border, paddingHorizontal: space.md, paddingTop: space.xs, paddingBottom: space.sm, gap: space.sm }}>
-            <View style={{ flexDirection: 'row', backgroundColor: colors.surfaceHi, borderRadius: 20, padding: 3, gap: 4 }}>
-              <Pressable accessibilityRole="tab" accessibilityState={{ selected: true }} style={{ flex: 1, paddingVertical: 7, borderRadius: 16, alignItems: 'center', backgroundColor: colors.brand }}>
-                <Txt v="small" bold color={colors.onBrand}>Rooms</Txt>
-              </Pressable>
-              <Pressable onPress={() => setOpenWorld(true)} accessibilityRole="tab" accessibilityState={{ selected: false }} style={{ flex: 1, paddingVertical: 7, borderRadius: 16, alignItems: 'center' }}>
-                <Txt v="small" bold color={colors.textMuted}>Open World</Txt>
-              </Pressable>
-            </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Pressable
                 onPress={() => setSheet('shop')}
@@ -2100,16 +2108,6 @@ export function MengScreen({ go }: { go: Go }) {
         </View>
 
         <RoomPanel>
-          {skin && !play && !trick ? (
-            <View style={{ flexDirection: 'row', backgroundColor: colors.surfaceHi, borderRadius: 20, padding: 3, gap: 4 }}>
-              <Pressable accessibilityRole="tab" accessibilityState={{ selected: true }} style={{ flex: 1, paddingVertical: 6, borderRadius: 16, alignItems: 'center', backgroundColor: colors.brand }}>
-                <Txt v="small" bold color={colors.onBrand}>Rooms</Txt>
-              </Pressable>
-              <Pressable onPress={() => setOpenWorld(true)} accessibilityRole="tab" accessibilityState={{ selected: false }} style={{ flex: 1, paddingVertical: 6, borderRadius: 16, alignItems: 'center' }}>
-                <Txt v="small" bold color={colors.textMuted}>Open World</Txt>
-              </Pressable>
-            </View>
-          ) : null}
           {skin && !play && !trick ? switcher(54) : null}
           {bar}
         </RoomPanel>
