@@ -1,7 +1,7 @@
 import React from 'react';
 import { Circle, Defs, Ellipse, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { blob, mix, Pt, ribbon } from './geom';
-import type { Drawn } from './poses';
+import type { Scene as Drawn } from './poses';
 
 // Small pieces the rooms, the places and the map share. `cute` (the Normal look) gives things a face and round stars.
 

@@ -48,7 +48,7 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
       'Your other cats sometimes visit the living room. Tap a visitor to say hi. Renji and Daro are brothers and play together.',
       'Tap Listen on any screen to hear it read aloud. Charts have their own Listen button that reads every value.',
       'The round Listen button on the side of the screen reads the whole page, wherever you have scrolled. Drag it to move it; it remembers the spot. Turn it off in Me, then Reading and voice.',
-      'Pick a male or female voice, change the voice tone, or download more voices from Me, then Voice.',
+      'Tap the little cat on top of the Listen button (or hold the button) to pick a voice. There are ten cat voices, and every English voice on your phone.',
       'In Settings you can turn on auto-reading, change the voice, and change the reading speed.',
     ],
   },
@@ -81,13 +81,25 @@ export const GUIDES: { id: string; icon: IconName; title: string; body: string[]
     ],
   },
   {
+    id: 'playground',
+    icon: 'flask',
+    title: 'The Playground',
+    body: [
+      'Three tools to try things in: a spreadsheet, SQL and Python. Nothing there is graded, and you can\'t break anything.',
+      'Sheets: tap a cell, type a value or a formula, and press Enter. Everything that depends on it changes right away.',
+      'SQL: pick a dataset, write a query, press Run. The word buttons save you a lot of typing.',
+      'Python: write a program and press Run. Tables work like in real pandas, and ten files are ready to open. The buttons under the box add brackets, quotes and spaces.',
+      'If something stops, read the red box. It says which line, and usually what to change.',
+    ],
+  },
+  {
     id: 'graphics',
     icon: 'sparkle',
-    title: 'Three looks',
+    title: 'Seven looks',
     body: [
-      'Nekonalysis comes in three looks: Normal (soft and cute), Realistic (slimmer cats, more light and detail) and Classic (the look it always had).',
+      'Nekonalysis comes in seven looks: Normal (soft and cute), Realistic (slimmer cats, more light and detail), Mochi (a round, squishy cat model that wobbles), Pixel (little game cats), Origami (folded from paper), Storybook (ink and crayon) and Classic (the look it always had).',
       'Switch any time in Me, under Graphics. It only changes how things look. Your cats, your lessons and your progress stay the same.',
-      'All three work with the dark and the light theme, and with every text size.',
+      'They all work with the dark and the light theme, and with every text size.',
     ],
   },
   {

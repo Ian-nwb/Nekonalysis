@@ -185,4 +185,47 @@ export const SHEETS: Sheet[] = [
       { heading: 'Executive communication', lines: ['BLUF: Bottom Line Up Front', 'SCQA: Situation → Complication → Question → Answer'] },
     ],
   },
+  {
+    stage: 19,
+    title: 'Sheets Lab',
+    sections: [
+      { heading: 'Meet the data', lines: ['=COUNT(C2:C99) numbers, =COUNTA text too, =COUNTBLANK gaps', '=MIN and =MAX show strange values', '=MEDIAN when a few values are huge'] },
+      { heading: 'Totals with rules', lines: ['=SUMIF(where, what, sum)', '=SUMIFS(sum, where1, what1, where2, what2)', '=COUNTIFS and =AVERAGEIFS work the same way', '=SUMPRODUCT((B2:B9="x")*C2:C9*D2:D9)'] },
+      { heading: 'Look up', lines: ['=XLOOKUP(find, where, give back, "Not found")', '=INDEX(give back, MATCH(find, where, 0))', '=VLOOKUP(find, block, column number, FALSE)'] },
+      { heading: 'Rates and growth', lines: ['Rate: SUM(part)/SUM(whole), never the average of rates', 'Growth: (new-old)/old', 'Share: B2/SUM($B$2:$B$9)'] },
+      { heading: 'Clean text', lines: ['=PROPER(TRIM(A2))', '=LEFT, =MID, =RIGHT cut pieces', '=VALUE turns text into a number', 'Duplicate check: =COUNTIF($A$2:$A$99,A2)>1'] },
+    ],
+  },
+  {
+    stage: 20,
+    title: 'SQL Lab',
+    sections: [
+      { heading: 'First minute', lines: ['SELECT * FROM t LIMIT 5', 'SELECT COUNT(*), MIN(day), MAX(day) FROM t', 'Duplicates: GROUP BY id HAVING COUNT(*) > 1', 'Gaps: SUM(x IS NULL)'] },
+      { heading: 'Joins', lines: ['Keep everybody: LEFT JOIN + COALESCE(x, 0)', 'Who did not: LEFT JOIN ... WHERE b.id IS NULL', 'After a join: COUNT(DISTINCT r.id)'] },
+      { heading: 'Patterns', lines: ['Rate: 100.0 * AVG(CASE WHEN ... THEN 1 ELSE 0 END)', 'Average per day: WITH daily AS (...) SELECT AVG(n)', 'Pivot: SUM(CASE WHEN month = 1 THEN x ELSE 0 END)'] },
+      { heading: 'Windows', lines: ['Top 1 per group: ROW_NUMBER() OVER (PARTITION BY g ORDER BY x DESC)', 'Running total: SUM(x) OVER (ORDER BY day)', 'Compared with before: x - LAG(x) OVER (ORDER BY day)', 'Share: x / SUM(x) OVER ()'] },
+    ],
+  },
+  {
+    stage: 21,
+    title: 'Python Lab',
+    sections: [
+      { heading: 'Python', lines: ['f"{x:,.0f}" 1,234   f"{r:.1%}" 25.6%', 'for x in items:   if a == b:   def f(x): return x', '[x * 2 for x in items if x > 0]', 'counts[k] = counts.get(k, 0) + 1'] },
+      { heading: 'Open and filter', lines: ['df = pd.read_csv("file.csv")', 'df.head()   df.shape   df["x"].value_counts()', 'df[(df["a"] == "x") & (df["b"] > 5)]', 'df["new"] = df["a"] * df["b"]'] },
+      { heading: 'Group', lines: ['df.groupby("g")["x"].sum().sort_values(ascending=False)', 'df.groupby("g").agg(n=("id", "count"), total=("x", "sum"))', 'df.pivot_table(index=, columns=, values=, aggfunc="sum", fill_value=0)'] },
+      { heading: 'Clean', lines: ['df["x"].str.strip().str.title()', 'pd.to_numeric(x, errors="coerce")   pd.to_datetime(x)', 'df.isna().sum()   .fillna(0)   .dropna(subset=["x"])', 'df.drop_duplicates(subset=["id"], keep="last")'] },
+      { heading: 'Join and compare', lines: ['a.merge(b, on="id", how="left", indicator=True)', 'Check len() before and after', 'df.groupby("g")["x"].diff()   .shift(1)   .cumsum()   .pct_change()'] },
+    ],
+  },
+  {
+    stage: 22,
+    title: 'Analyst at Work',
+    sections: [
+      { heading: 'Before you start', lines: ['What will they decide with it?', 'Measure + group + period + compared with what', 'Write the definition next to the number'] },
+      { heading: 'Every morning', lines: ['Is the newest day there?', 'Is the number of rows normal?', 'A sudden zero is usually broken data'] },
+      { heading: 'Questions you will meet', lines: ['Funnel: which step loses the most people?', 'Cohort: who started together, who is still here?', 'RFM: how long ago, how often, how much', 'Stock: days left = stock / sold per day', 'Forecast: average of the same weekday'] },
+      { heading: 'Be fair', lines: ['Averages per day, not totals', 'p90 shows the slow ones', 'A/B test: check the split first', 'Two totals differ: compare period and definition'] },
+      { heading: 'The message', lines: ['1. The answer', '2. The number that proves it', '3. What you are not sure about'] },
+    ],
+  },
 ];

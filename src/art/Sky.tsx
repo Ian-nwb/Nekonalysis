@@ -2,7 +2,7 @@ import React from 'react';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { City, cloud, Glow, Smile, Stars, TimeOfDay } from './bits';
 import { mix } from './geom';
-import type { Drawn } from './poses';
+import type { Scene as Drawn } from './poses';
 
 // The sky behind Home. It follows her clock: morning, afternoon, sunset or night, and stays gentle in dark mode.
 

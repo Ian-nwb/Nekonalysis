@@ -6,7 +6,11 @@ import { V1Body, V1EarLeft, V1EarRight, V1Foot, V1Head, V1Tail } from './MascotV
 import { playSfx } from '../sfx';
 import { CatId, catById, CatLook, CATS, currentCat } from '../cats';
 import type { Outfit, Rim } from '../art/Cat';
-import { CatPicture } from '../art/LiveCat';
+import { CatPicture, CatProps } from '../art/LiveCat';
+import { MochiPicture } from '../art/Mochi';
+import { origami } from '../art/Origami';
+import { pixel } from '../art/Pixel';
+import { PuppetPicture } from '../art/Puppet';
 import type { PoseName } from '../art/poses';
 import { BranchBrow, BranchSide, CORAL, DotTag, MINT } from '../art/Secret';
 import { Wear } from '../art/Wear';
@@ -19,6 +23,8 @@ import { BRAND, space } from '../theme';
 // Meng: Tori's calico cat guide, drawn after the real Meng (white blaze,
 // black forehead spot, orange cheeks, golden eyes, dark ear and tail). Bold shapes + thick outline so she reads
 // clearly at any zoom level. With `alive`, her tail, ears, paws and little extras move on their own.
+const OrigamiPicture = (p: CatProps) => <PuppetPicture f={origami} {...p} />;
+const PixelPicture = (p: CatProps) => <PuppetPicture f={pixel} {...p} />;
 export const MASCOT_NAME = 'Meng';
 
 export type Mood = 'happy' | 'wave' | 'think' | 'cheer' | 'sleep' | 'encourage' | 'purr' | 'eat' | 'love' | 'hungry' | 'dizzy' | 'scratch' | 'angry' | 'drowsy';
@@ -973,6 +979,7 @@ export function Mascot({
   const c = cat ? catById(cat) : currentCat(state);
   const lk = lookOverride ?? c.look;
   const skin = colors.skin;
+  const Picture = skin?.cat === 'mochi' ? MochiPicture : skin?.cat === 'origami' ? OrigamiPicture : skin?.cat === 'pixel' ? PixelPicture : CatPicture;
   const outfit = wear !== undefined ? wear : lookOverride ? null : state.pet.wear?.[c.id] ?? null;
 
   return (
@@ -985,9 +992,9 @@ export function Mascot({
         accessibilityLabel={tapToMeow ? `${lookOverride ? name ?? 'A cat' : c.name} the cat. Tap to say hi.` : `${lookOverride ? name ?? 'A cat' : c.name} the cat`}
       >
         {skin ? (
-          <CatPicture
+          <Picture
             look={lk}
-            g={skin.look}
+            g={skin.cat === 'storybook' ? 'storybook' : skin.look}
             mood={mood}
             size={size}
             pose={pose}

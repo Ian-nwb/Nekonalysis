@@ -296,7 +296,7 @@ export const CATS: Cat[] = [
     id: 'motmot',
     name: 'Motmot',
     blurb: 'Long orange hair that has never met a brush, and a fringe that keeps falling over his eyes. Nobody knows how he finds his way. He always does.',
-    alt: { label: 'Clear National Museum in Story Mode', done: (s) => storyCleared(s, 'museum') },
+    alt: { label: 'Clear Lakeshore in Story Mode', done: (s) => storyCleared(s, 'lakeshore') },
     unlock: { label: 'Finish 150 lessons', progress: (s) => [lessonsDone(s), 150] },
     look: { fur: ORANGE, shade: '#E4924C', earL: ORANGE, earR: ORANGE, innerEar: PINK, tail: ORANGE, feet: ORANGE, patches: 'none', collar: null, iris: '#8FCB5A', nose: '#F58BA8', line: PLUM, ink: PLUM, lid: PLUM, whisker: PLUM, fluff: '#FBC88E', muzzle: '#FBD9A8', fringe: true },
   },
@@ -338,7 +338,7 @@ export const catById = (id: string | undefined) => CATS.find((c) => c.id === id)
 /** The v4 rule (lessons, streak, bosses…) is met. */
 export const mainRuleMet = (s: AppState, c: Cat) => !c.unlock || c.unlock.progress(s)[0] >= c.unlock.progress(s)[1];
 /** Unlocked at home by the v4 rule OR its Story Mode beat, whichever comes first. Never re-locks. */
-export const isUnlocked = (s: AppState, c: Cat) => !!s.unlockAll || mainRuleMet(s, c) || (c.alt?.done(s) ?? false);
+export const isUnlocked = (s: AppState, c: Cat) => !!s.unlockAll || !!s.keptCats?.includes(c.id) || mainRuleMet(s, c) || (c.alt?.done(s) ?? false);
 /** True when both Motmot and Tori are unlocked together. */
 export const motmotAndToriUnlocked = (s: AppState) => isUnlocked(s, catById('motmot')) && isUnlocked(s, catById('tori'));
 export const MOTMOT_TORI_NOTE = 'Two cats that suspiciously look like Ian and Trisha.';

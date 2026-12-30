@@ -16,6 +16,10 @@ import { stage11 } from './extra/s11';
 import { stage12 } from './extra/s12d';
 import { stage2w } from './extra/s2w';
 import { stage4z, stage8z } from './extra/s4z8z';
+import { pythonLab } from './labs/python';
+import { sheetsLab } from './labs/sheets';
+import { sqlLab } from './labs/sql';
+import { workLab } from './labs/work';
 import { GAMES } from './extra/games';
 import { stage0w, stage10w, stage11w, stage12w, stage13w, stage14w, stage7w, stage9w } from './extra/s16';
 import { stage0q, stage10q, stage12q, stage14q, stage1q, stage2q, stage3q, stage4q, stage5q, stage6q, stage9q } from './extra/s17';
@@ -58,6 +62,10 @@ export const STAGES: Stage[] = [
   { n: 16, title: 'Real-World Projects', blurb: 'Projects and 20 case files' },
   { n: 17, title: 'Career', blurb: 'Portfolio and interviews' },
   { n: 18, title: 'Advanced Analytics', blurb: 'Metric trees, causal thinking, governance' },
+  { n: 19, title: 'Sheets Lab', blurb: 'Practice every formula an analyst needs' },
+  { n: 20, title: 'SQL Lab', blurb: 'Write real queries, from first look to interview' },
+  { n: 21, title: 'Python Lab', blurb: 'Write real Python and pandas, right here' },
+  { n: 22, title: 'Analyst at Work', blurb: 'Twenty real tasks, with every tool you know' },
 ];
 
 /** Puts extra lessons right before the stage's boss level. */
@@ -157,6 +165,10 @@ export const LESSONS: Lesson[] = addSteps(addSteps(addReflections([
   ...withExtras(stage13, [...stage13w, ...stage13r, ...stage13s, ...cases]),
   ...withExtras(stage8, [...stage8x, ...stage11y, ...stage14w, ...stage14q, ...stage14r, ...stage14s, ...stage14t, ...stage14n]),
   ...stage18,
+  ...sheetsLab,
+  ...sqlLab,
+  ...pythonLab,
+  ...workLab,
 ]), GAMES), MORE);
 
 const cardMap = new Map<string, ReviewCard>();

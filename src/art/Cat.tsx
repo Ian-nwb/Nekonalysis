@@ -5,12 +5,12 @@ import { poseOf } from './eight';
 import { blob, line, lum, mix, Pt, ribbon, symmetric } from './geom';
 import { outline } from './outlines';
 import { buildOf, isShaggy, tailPts, widthOf } from './parts';
-import { Drawn, HEADS, Limb, pawShape, Pose, PoseName, POSES, toesOf } from './poses';
+import { Drawn, HEADS, Limb, pawShape, kind, Pose, PoseName, POSES, toesOf } from './poses';
 import { BranchBrow, BranchSide, DotTag, ForkedTail, Muzzle, POINTY, Stone } from './Secret';
 import { ShaggyArm, ShaggyBody, ShaggyHead, ShaggyTail } from './Shaggy';
 import { Wear } from './Wear';
 
-// Every cat in the two drawn looks, Normal and Realistic. A cat is four parts (tail, arm, body, head), so the same
+// Every cat in the drawn looks: Normal, Realistic and Storybook. A cat is four parts (tail, arm, body, head), so the same
 // drawing works as one still picture and as layers that move on their own. Outline first, fur on top, markings
 // clipped to the shape: one clear silhouette on any background.
 
@@ -41,10 +41,19 @@ export type Draw = {
 const TONE = {
   normal: { white: '#FFFAF6', orange: '#FDB36C', black: '#43394F', bars: '#E8924E', edge: '#5B3A5F', edgeDark: '#B8A7DE', edgeW: 6.4, shade: '#5B2F6E', deep: '#6B3A86', farDark: '#1E1430', far: '#8A5AA0', ink: '#5B3A5F', lid: '#4A2B50', lidDark: '#F6EEFF' },
   realistic: { white: '#FFFBF5', orange: '#F6A95C', black: '#2F2738', bars: '#DD8440', edge: '#3A2841', edgeDark: '#A08FC2', edgeW: 7, shade: '#3A1F52', deep: '#4A2468', farDark: '#0E0914', far: '#5B3A72', ink: '#3A2841', lid: '#2A1C31', lidDark: '#EFE7F7' },
+  storybook: { white: '#FFF9EC', orange: '#F0A561', black: '#54443F', bars: '#C9743A', edge: '#5B3A2A', edgeDark: '#F0DCC0', edgeW: 5.2, shade: '#8A5234', deep: '#8A5234', farDark: '#2A1B14', far: '#A0704E', ink: '#5B3A2A', lid: '#4A2E20', lidDark: '#FFF3DF' },
 };
+/** Storybook: crayon strokes across the fur, and an ink line that never sits quite on the edge. */
+const CRAYON = (() => {
+  let d = '';
+  for (let x = -140, i = 0; x < 420; x += 8.5, i++) d += `M${x + (i % 3) * 1.6} ${-130 + ((i * 37) % 23)} l${-128 - (i % 4) * 5} ${430 - ((i * 53) % 40)}`;
+  return d;
+})();
+const Crayon = ({ dark, c }: { dark: boolean; c: string }) => <Path d={CRAYON} stroke={dark ? '#FFE9CF' : c} strokeWidth={2.4} strokeLinecap="round" fill="none" opacity={dark ? 0.13 : 0.12} />;
+const Sketch = ({ d, E }: { d: string; E: string }) => <Path d={d} transform="translate(2.6 -2) rotate(0.7)" fill="none" stroke={E} strokeWidth={1.5} strokeLinejoin="round" opacity={0.6} />;
 export const isDark = (L: CatLook) => lum(L.fur) < 0.32;
 /** Normal draws black fur as a soft plum black, never pure black. */
-const soften = (g: Drawn, c: string) => (g === 'realistic' ? c : lum(c) < 0.2 ? mix(c, '#7B66A6', 0.24) : c.toUpperCase() === '#F6AE68' ? TONE.normal.orange : c);
+const soften = (g: Drawn, c: string) => (g === 'realistic' ? c : g === 'storybook' ? (lum(c) < 0.2 ? mix(c, '#A07A5E', 0.3) : c.toUpperCase() === '#F6AE68' ? TONE.storybook.orange : mix(c, '#F6D9A8', 0.14)) : lum(c) < 0.2 ? mix(c, '#7B66A6', 0.24) : c.toUpperCase() === '#F6AE68' ? TONE.normal.orange : c);
 /** The outline: plum on light fur, lilac on dark fur, so every cat stands out on any background. */
 export const edgeOf = (g: Drawn, c: string) => (lum(c) < 0.33 ? TONE[g].edgeDark : TONE[g].edge);
 
@@ -67,7 +76,7 @@ const MARK: Record<string, Pt[]> = {
 };
 
 /** The coat's pattern on the face, drawn for Realistic and stretched a little for Normal's bigger head. */
-function HeadMarks({ L, g }: { L: CatLook; g: Drawn }) {
+export function HeadMarks({ L, g }: { L: CatLook; g: Drawn }) {
   const T = TONE[g];
   const S = (c: string) => soften(g, c);
   const cap = S(L.cap ?? L.earL);
@@ -111,7 +120,7 @@ function HeadMarks({ L, g }: { L: CatLook; g: Drawn }) {
         return (
           <>
             <Path d={shape(MARK.band)} fill={cap} />
-            {L.stripe ? <Path d="M-14 -38 q3 8 1 13 M14 -38 q-3 8 -1 13 M-30 -31 q4 7 4 12 M30 -31 q-4 7 -4 12 M0 -42 v8" stroke={g === 'normal' ? mix(L.stripe, '#7B66A6', 0.2) : L.stripe} strokeWidth={4.6} fill="none" strokeLinecap="round" /> : null}
+            {L.stripe ? <Path d="M-14 -38 q3 8 1 13 M14 -38 q-3 8 -1 13 M-30 -31 q4 7 4 12 M30 -31 q-4 7 -4 12 M0 -42 v8" stroke={g !== 'realistic' ? mix(L.stripe, '#7B66A6', 0.2) : L.stripe} strokeWidth={4.6} fill="none" strokeLinecap="round" /> : null}
           </>
         );
       case 'blackcap':
@@ -132,7 +141,7 @@ function HeadMarks({ L, g }: { L: CatLook; g: Drawn }) {
         return (
           <>
             <Ellipse cx={0} cy={15} rx={44} ry={31} fill={cap} opacity={0.26} />
-            <Ellipse cx={0} cy={26} rx={27} ry={22} fill={mix(cap, '#8A6A60', g === 'normal' ? 0.25 : 0)} opacity={0.9} />
+            <Ellipse cx={0} cy={26} rx={27} ry={22} fill={mix(cap, '#8A6A60', g !== 'realistic' ? 0.25 : 0)} opacity={0.9} />
           </>
         );
       case 'tabby':
@@ -157,7 +166,7 @@ function HeadMarks({ L, g }: { L: CatLook; g: Drawn }) {
     }
   };
   return (
-    <G transform={g === 'normal' ? 'scale(1.2 1.16)' : undefined}>
+    <G transform={g !== 'realistic' ? 'scale(1.2 1.16)' : undefined}>
       {coat()}
       {L.git ? (
         <>
@@ -182,7 +191,7 @@ function HeadMarks({ L, g }: { L: CatLook; g: Drawn }) {
 }
 
 // ---------- the face ----------
-const EYE = { normal: { x: 33, y: 14, rx: 16.6, ry: 18.8 }, realistic: { x: 27, y: 8.4, rx: 14.6, ry: 16.8 } };
+const EYE = { normal: { x: 33, y: 14, rx: 16.6, ry: 18.8 }, realistic: { x: 27, y: 8.4, rx: 14.6, ry: 16.8 }, storybook: { x: 32, y: 14, rx: 12.6, ry: 14.6 } };
 export const heart = (x: number, y: number, k = 1) =>
   `M${x} ${y + 9 * k} C${x - 14 * k} ${y - 1 * k} ${x - 11 * k} ${y - 12 * k} ${x - 5 * k} ${y - 11 * k} Q${x - 1 * k} ${y - 11 * k} ${x} ${y - 6.5 * k} Q${x + 1 * k} ${y - 11 * k} ${x + 5 * k} ${y - 11 * k} C${x + 11 * k} ${y - 12 * k} ${x + 14 * k} ${y - 1 * k} ${x} ${y + 9 * k}Z`;
 
@@ -199,6 +208,16 @@ export function Eye({ g, x, id, gaze, narrow }: { g: Drawn; x: number; id: strin
         <Circle cx={4.6 + lx * 0.7} cy={6 + ly * 0.7} r={2.5} fill="#FFFFFF" />
       </G>
     );
+  if (g === 'storybook')
+    // a small inked eye with a flat color, like a picture in an old book
+    return (
+      <G transform={`translate(${x} 14)`}>
+        <Ellipse cx={0} cy={0} rx={12.6} ry={14.6} fill={`url(#${id}i)`} stroke="#33211A" strokeWidth={3.4} />
+        <Ellipse cx={lx * 0.7} cy={ly * 0.6} rx={narrow ? 6.4 : 9.4} ry={narrow ? 11 : 11.2} fill="#33211A" />
+        <Circle cx={4 + lx * 0.6} cy={5 + ly * 0.6} r={1.8} fill="#FFFDF5" />
+        <Circle cx={-3 + lx * 0.6} cy={-4.4 + ly * 0.6} r={4.2} fill="#FFFDF5" />
+      </G>
+    );
   return (
     <G transform={`translate(${x} 14)`}>
       <Ellipse cx={0} cy={0} rx={16.6} ry={18.8} fill="#2A1C33" />
@@ -212,7 +231,9 @@ export function Eye({ g, x, id, gaze, narrow }: { g: Drawn; x: number; id: strin
   );
 }
 const irisStops = (g: Drawn, iris: string) =>
-  g === 'normal'
+  g === 'storybook'
+    ? [[0, mix(iris, '#FFF4DC', 0.12)], [1, mix(iris, '#FFF4DC', 0.34)]]
+    : g === 'normal'
     ? [[0.2, mix(iris, '#2A1C33', 0.55)], [0.62, mix(iris, '#FFD0A0', 0.08)], [1, mix(iris, '#FFFFFF', 0.5)]]
     : [[0.1, mix(iris, '#1F1626', 0.3)], [0.55, iris], [1, mix(iris, '#FFFFFF', 0.45)]];
 export function Iris({ g, id, iris }: { g: Drawn; id: string; iris: string }) {
@@ -228,13 +249,13 @@ const SPIRAL = 'M0 0 q2 -4 5 -1 q3 5 -3 8 q-9 2 -10 -7 q1 -11 12 -10 q10 3 8 13'
 /** Closed, heart-shaped or dizzy eyes: everything that isn't the big glossy one. */
 export function OtherEyes({ g, eyes, ink }: { g: Drawn; eyes: Eyes; ink: string }) {
   const { x, y } = EYE[g];
-  const w = g === 'normal' ? 14 : 12;
-  const sw = g === 'normal' ? 5 : 4.5;
+  const w = g !== 'realistic' ? 14 : 12;
+  const sw = g !== 'realistic' ? 5 : 4.5;
   if (eyes === 'heart')
     return (
       <>
         {[-x, x].map((cx) => (
-          <Path key={cx} d={heart(cx, y + 1, g === 'normal' ? 1.45 : 1.25)} fill="#FF5F93" stroke="#7B2750" strokeWidth={3} strokeLinejoin="round" />
+          <Path key={cx} d={heart(cx, y + 1, g !== 'realistic' ? 1.45 : 1.25)} fill="#FF5F93" stroke="#7B2750" strokeWidth={3} strokeLinejoin="round" />
         ))}
       </>
     );
@@ -278,22 +299,26 @@ export function MouthArt({ g, mouth, ink }: { g: Drawn; mouth: Mouth; ink: strin
     case 'flat':
       return <Path d="M-8.5 40 Q-4 34.6 0 38 Q4 34.6 8.5 40" stroke={ink} strokeWidth={3.3} fill="none" strokeLinecap="round" />;
     default:
-      return <Path d={g === 'normal' ? 'M-9 35.2 Q-4.5 41.5 0 35.6 Q4.5 41.5 9 35.2' : 'M0 33 v2.6 M-10 35 Q-5 41.5 0 35.6 Q5 41.5 10 35'} stroke={ink} strokeWidth={g === 'normal' ? 3.4 : 3.2} fill="none" strokeLinecap="round" />;
+      return <Path d={g !== 'realistic' ? 'M-9 35.2 Q-4.5 41.5 0 35.6 Q4.5 41.5 9 35.2' : 'M0 33 v2.6 M-10 35 Q-5 41.5 0 35.6 Q5 41.5 10 35'} stroke={ink} strokeWidth={g !== 'realistic' ? 3.4 : 3.2} fill="none" strokeLinecap="round" />;
   }
 }
 const NOSE = 'M-5.4 27.6 Q0 24.4 5.4 27.6 Q3.6 32.4 0 33 Q-3.6 32.4 -5.4 27.6Z';
 const BIG_NOSE = 'M-7.5 27 Q0 22.5 7.5 27 Q5 33 0 34 Q-5 33 -7.5 27Z';
-const WHISKERS = { normal: 'M-82 24 L-66 28 M-81 40 L-66 38 M82 24 L66 28 M81 40 L66 38', realistic: 'M-74 16 L-55 21 M-73 33 L-54 30 M74 16 L55 21 M73 33 L54 30' };
-const CHEEK_SHADE = {
+const WHISKERS_OF = { normal: 'M-82 24 L-66 28 M-81 40 L-66 38 M82 24 L66 28 M81 40 L66 38', realistic: 'M-74 16 L-55 21 M-73 33 L-54 30 M74 16 L55 21 M73 33 L54 30' };
+const WHISKERS = { ...WHISKERS_OF, storybook: WHISKERS_OF.normal };
+const CHEEK_SHADE_OF = {
   normal: blob([[-100, 30], [-52, 50], [0, 56], [48, 47], [80, 12], [100, 4], [100, 90], [-100, 90]]),
   realistic: blob([[-80, 20], [-40, 42], [0, 47], [40, 38], [66, 4], [84, 0], [84, 80], [-80, 80]]),
 };
-const EAR_HAIR = { normal: 'M36 -36 q2 -12 8 -19 M45 -34 q3 -9 6 -14', realistic: 'M27 -30 q1 -13 7 -22 M35 -28 q2 -10 6 -16' };
+const CHEEK_SHADE = { ...CHEEK_SHADE_OF, storybook: CHEEK_SHADE_OF.normal };
+const EAR_HAIR_OF = { normal: 'M36 -36 q2 -12 8 -19 M45 -34 q3 -9 6 -14', realistic: 'M27 -30 q1 -13 7 -22 M35 -28 q2 -10 6 -16' };
+const EAR_HAIR = { ...EAR_HAIR_OF, storybook: EAR_HAIR_OF.normal };
 
 /** The head, facing us. (0, 0) is its middle; it is about 146 wide in Normal and 120 in Realistic. */
 export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L' | 'g' | 'id' | 'eyes' | 'mouth' | 'gaze' | 'rim' | 'flick'>) {
   const T = TONE[g];
-  const N = g === 'normal';
+  const N = g !== 'realistic';
+  const B = g === 'storybook';
   const fur = soften(g, L.fur);
   const dark = isDark(L);
   const E = edgeOf(g, L.fur);
@@ -316,9 +341,9 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
         </ClipPath>
         <Iris g={g} id={id} iris={L.iris} />
         <LinearGradient id={`${id}f`} x1="0" y1="0" x2={N ? '0.3' : '0.35'} y2="1">
-          <Stop offset="0" stopColor={mix(fur, '#FFFFFF', dark ? 0.12 : N ? 0.4 : 0.35)} />
+          <Stop offset="0" stopColor={mix(fur, '#FFFFFF', B ? 0.08 : dark ? 0.12 : N ? 0.4 : 0.35)} />
           <Stop offset={N ? '0.5' : '0.55'} stopColor={fur} />
-          <Stop offset="1" stopColor={N ? mix(fur, dark ? '#2A1C40' : L.shade, 0.75) : L.shade} />
+          <Stop offset="1" stopColor={B ? mix(fur, dark ? '#2A1B14' : '#C98F5E', 0.24) : N ? mix(fur, dark ? '#2A1C40' : L.shade, 0.75) : L.shade} />
         </LinearGradient>
         <RadialGradient id={`${id}b`} cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={pink} stopOpacity={N ? 0.8 : 0.72} />
@@ -332,7 +357,7 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
       </Defs>
       {[-1, 1].map((s) => {
         const c = s < 0 ? L.earL : L.earR;
-        const e = tuft ? outline(`${g[0]}.tuftEar`) : shape(ear, 1);
+        const e = tuft ? outline(`${kind(g)}.tuftEar`) : shape(ear, 1);
         return (
           <G key={s} transform={`scale(${s} 1)${flick && s < 0 ? ' rotate(13 40 -20)' : ''}`}>
             <Path d={e} fill={soften(g, c)} stroke={edgeOf(g, c)} strokeWidth={T.edgeW} strokeLinejoin="round" />
@@ -350,12 +375,22 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
         {L.eyePatch ? <Ellipse cx={ex} cy={ey - 6} rx={rx * 1.72} ry={ry * 1.3} fill={soften(g, L.eyePatch)} transform={`rotate(-12 ${ex} ${ey - 6})`} /> : null}
         {/* soft shade under the cheeks, light from the upper left */}
         <Path d={CHEEK_SHADE[g]} fill={T.shade} opacity={dark ? 0.28 : 0.11} />
-        <Ellipse cx={N ? -26 : -22} cy={N ? -27 : -24} rx={N ? 48 : 40} ry={N ? 30 : 26} fill={`url(#${id}g)`} />
+        {B ? <Crayon dark={dark} c={T.shade} /> : <Ellipse cx={N ? -26 : -22} cy={N ? -27 : -24} rx={N ? 48 : 40} ry={N ? 30 : 26} fill={`url(#${id}g)`} />}
         {rim ? <Path d={d} transform={`translate(${rim.dx} ${rim.dy})`} stroke={rim.color} strokeWidth={9} fill="none" opacity={rim.k ?? 0.75} /> : null}
-        <Ellipse cx={-blush.x} cy={blush.y} rx={blush.rx} ry={blush.ry} fill={`url(#${id}b)`} />
-        <Ellipse cx={blush.x} cy={blush.y} rx={blush.rx} ry={blush.ry} fill={`url(#${id}b)`} />
+        {B ? (
+          <>
+            <Path d="M-54 25 a11.5 10.5 0 1 0 0.1 0Z M54 25 a11.5 10.5 0 1 0 0.1 0Z" fill="#F0787E" opacity={dark ? 0.5 : 0.42} />
+            <Path d="M-60 40 l4 -8 M-54 41 l4 -8 M48 41 l4 -8 M54 40 l4 -8" stroke="#B9434F" strokeWidth={2.2} strokeLinecap="round" opacity={0.6} />
+          </>
+        ) : (
+          <>
+            <Ellipse cx={-blush.x} cy={blush.y} rx={blush.rx} ry={blush.ry} fill={`url(#${id}b)`} />
+            <Ellipse cx={blush.x} cy={blush.y} rx={blush.rx} ry={blush.ry} fill={`url(#${id}b)`} />
+          </>
+        )}
       </G>
       <Path d={d} fill="none" stroke={E} strokeWidth={2.4} strokeLinejoin="round" />
+      {B ? <Sketch d={d} E={E} /> : null}
       {open ? (
         <>
           <Eye g={g} x={-ex} id={id} gaze={gaze} narrow={L.retro} />
@@ -494,7 +529,7 @@ function BodyMarks({ L, g, P }: { L: CatLook; g: Drawn; P: Pose }) {
 }
 
 /** One group of parts that touch: a single outline around all of them, then the fur, then what is inside. */
-function Shape({ id, d, fill, E, w, rim, thin, children }: { id: string; d: string; fill: string; E: string; w: number; rim?: Rim; thin?: boolean; children?: React.ReactNode }) {
+function Shape({ id, d, fill, E, w, rim, thin, book, children }: { book?: boolean; id: string; d: string; fill: string; E: string; w: number; rim?: Rim; thin?: boolean; children?: React.ReactNode }) {
   const k = thin ? 0.3 : 1;
   return (
     <G>
@@ -507,9 +542,11 @@ function Shape({ id, d, fill, E, w, rim, thin, children }: { id: string; d: stri
       <Path d={d} fill={fill} />
       <G clipPath={`url(#${id})`}>
         {children}
+        {book ? <Crayon dark={lum(fill) < 0.33} c={TONE.storybook.shade} /> : null}
         {rim ? <Path d={d} transform={`translate(${rim.dx * k} ${rim.dy * k})`} stroke={rim.color} strokeWidth={thin ? 5 : 9} fill="none" opacity={(rim.k ?? 0.75) * (thin ? 0.8 : 1)} /> : null}
       </G>
       <Path d={d} fill="none" stroke={E} strokeWidth={2.4} strokeLinejoin="round" />
+      {book ? <Sketch d={d} E={E} /> : null}
     </G>
   );
 }
@@ -555,9 +592,9 @@ export function CatTail(c: Draw) {
   if (isShaggy(L)) return <ShaggyTail {...c} />;
   const P = poseOf(g, pose, L);
   const T = TONE[g];
-  if (L.git) return <ForkedTail g={g} id={id} main={outline(`${g[0]}.${pose}.slim.tail`)} tail={P.tail} ground={P.ground} fur={soften(g, L.tail)} E={edgeOf(g, L.tail)} w={T.edgeW} shade={T.shade} rim={rim} />;
+  if (L.git) return <ForkedTail g={g} id={id} main={outline(`${kind(g)}.${pose}.slim.tail`)} tail={P.tail} ground={P.ground} fur={soften(g, L.tail)} E={edgeOf(g, L.tail)} w={T.edgeW} shade={T.shade} rim={rim} />;
   return (
-    <Shape id={`${id}t`} d={outline(`${g[0]}.${pose}.${buildOf(L)}.tail`)} fill={soften(g, L.tail)} E={edgeOf(g, L.tail)} w={T.edgeW} rim={rim} thin>
+    <Shape book={g === 'storybook'} id={`${id}t`} d={outline(`${kind(g)}.${pose}.${buildOf(L)}.tail`)} fill={soften(g, L.tail)} E={edgeOf(g, L.tail)} w={T.edgeW} rim={rim} thin>
       {ringed(L) ? <Path d={line(P.tail)} stroke={L.stripe ?? T.bars} strokeWidth={34} strokeDasharray="7 14" strokeDashoffset={-9} fill="none" /> : null}
       {L.fluff ? <Path d={line(P.tail.slice(1).map(([x, y]) => [x - 5, y - 3] as Pt))} stroke={soften(g, L.fluff)} strokeWidth={9} fill="none" strokeLinecap="round" opacity={0.8} /> : null}
       <Path d={line(P.tail.map(([x, y]) => [x + 7, y + 6] as Pt))} stroke={T.shade} strokeWidth={8} fill="none" opacity={lum(L.tail) < 0.32 ? 0.25 : 0.13} strokeLinecap="round" />
@@ -572,7 +609,7 @@ export function CatArm(c: Draw) {
   if (isShaggy(L)) return <ShaggyArm {...c} />;
   return (
     <G>
-      <Shape id={`${id}a`} d={outline(`${g[0]}.${pose}.${buildOf(L)}.arm`)} fill={soften(g, L.fur)} E={edgeOf(g, L.fur)} w={TONE[g].edgeW} rim={rim} thin>
+      <Shape book={g === 'storybook'} id={`${id}a`} d={outline(`${kind(g)}.${pose}.${buildOf(L)}.arm`)} fill={soften(g, L.fur)} E={edgeOf(g, L.fur)} w={TONE[g].edgeW} rim={rim} thin>
         {socked(L) ? sock(g, pose, P.arm).map((d) => <Path key={d} d={d} fill={soften(g, L.feet)} />) : null}
       </Shape>
       <Beans limbs={[P.arm]} dark={lum(L.feet) < 0.32} />
@@ -585,7 +622,7 @@ export function CatBody(c: Draw) {
   if (isShaggy(L)) return <ShaggyBody {...c} />;
   const P = poseOf(g, pose, L);
   const T = TONE[g];
-  const N = g === 'normal';
+  const N = g !== 'realistic';
   const b = buildOf(L);
   const fur = soften(g, L.fur);
   const E = edgeOf(g, L.fur);
@@ -599,14 +636,14 @@ export function CatBody(c: Draw) {
     <G>
       <Defs>
         <LinearGradient id={shadeId} gradientUnits="userSpaceOnUse" x1={bw * 0.3} y1={bh * (N ? 0.4 : 0.25)} x2={bw * 0.72} y2={P.ground}>
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={dark ? 0.15 : 0.3} />
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={g === 'storybook' ? 0 : dark ? 0.15 : 0.3} />
           <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0} />
           <Stop offset="0.501" stopColor={T.deep} stopOpacity={0} />
-          <Stop offset="1" stopColor={T.deep} stopOpacity={dark ? 0.38 : N ? 0.22 : 0.26} />
+          <Stop offset="1" stopColor={T.deep} stopOpacity={dark ? 0.38 : g === 'storybook' ? 0.14 : N ? 0.22 : 0.26} />
         </LinearGradient>
       </Defs>
       {P.far.length ? (
-        <Shape id={`${id}r`} d={outline(`${g[0]}.${pose}.${b}.far`)} fill={mix(fur, dark ? T.farDark : T.far, dark ? 0.34 : 0.22)} E={E} w={T.edgeW} rim={rim} thin>
+        <Shape book={g === 'storybook'} id={`${id}r`} d={outline(`${kind(g)}.${pose}.${b}.far`)} fill={mix(fur, dark ? T.farDark : T.far, dark ? 0.34 : 0.22)} E={E} w={T.edgeW} rim={rim} thin>
           {socked(L) ? P.far.flatMap((l) => sock(g, pose, l)).map((d) => <Path key={d} d={d} fill={mix(feet, lum(feet) < 0.32 ? T.farDark : T.far, 0.2)} />) : null}
         </Shape>
       ) : null}
@@ -617,7 +654,7 @@ export function CatBody(c: Draw) {
           <Beans limbs={P.far} dark />
         </>
       ) : null}
-      <Shape id={`${id}n`} d={outline(`${g[0]}.${pose}.${b}.near`)} fill={fur} E={E} w={T.edgeW} rim={rim}>
+      <Shape book={g === 'storybook'} id={`${id}n`} d={outline(`${kind(g)}.${pose}.${b}.near`)} fill={fur} E={E} w={T.edgeW} rim={rim}>
         <G transform={wide === 1 ? undefined : `translate(${P.shadow[0]} 0) scale(${wide} 1) translate(${-P.shadow[0]} 0)`}>
           <BodyMarks L={L} g={g} P={P} />
         </G>
@@ -636,7 +673,8 @@ export function CatBody(c: Draw) {
   );
 }
 
-const COLLAR = { normal: { d: 'M-44 48 Q0 80 44 48', w: 15, bell: 68, r: 9 }, realistic: { d: 'M-40 40 Q0 70 40 40', w: 14, bell: 59, r: 8 } };
+const COLLAR_OF = { normal: { d: 'M-44 48 Q0 80 44 48', w: 15, bell: 68, r: 9 }, realistic: { d: 'M-40 40 Q0 70 40 40', w: 14, bell: 59, r: 8 } };
+const COLLAR = { ...COLLAR_OF, storybook: COLLAR_OF.normal };
 /** The long-haired cats: a brushed ruff around the cheeks that runs down into a big chest, the same on both sides. */
 const RUFF = blob(symmetric([[0, -20], [48, -26], [74, -12], [90, 4], [98, 23, 's'], [86, 25], [95, 40], [97, 57, 's'], [83, 55], [85, 70], [80, 87, 's'], [67, 81], [61, 95], [48, 108, 's'], [35, 97], [18, 109], [0, 119, 's']]));
 const RUFF_LINES = 'M79 8 q7 6 9 13 M-79 8 q-7 6 -9 13 M76 40 q8 6 11 12 M-76 40 q-8 6 -11 12 M64 66 q6 7 7 14 M-64 66 q-6 7 -7 14 M34 78 q5 9 6 17 M-34 78 q-5 9 -6 17 M-10 88 q3 8 2 14 M10 88 q-3 8 -2 14';
@@ -644,7 +682,7 @@ const RUFF_LINES = 'M79 8 q7 6 9 13 M-79 8 q-7 6 -9 13 M76 40 q8 6 11 12 M-76 40
 export function CatHead(c: Draw) {
   const { L, g, pose, wear } = c;
   const dark = isDark(L);
-  const N = g === 'normal';
+  const N = g !== 'realistic';
   const C = COLLAR[g];
   const neck = pose !== 'curl';
   const collar = !!L.collar && neck && wear !== 'scarf';
@@ -742,7 +780,7 @@ export type Box = { x: number; y: number; w: number; h: number };
 const HATS: Outfit[] = ['strawberry', 'frog', 'party', 'crown', 'beanie', 'star'];
 /** the head alone: ears, whiskers and a hat */
 export const headBox = (L: CatLook, g: Drawn, wear?: Outfit | null): Box => {
-  const N = g === 'normal';
+  const N = g !== 'realistic';
   const k = N ? 1 : 0.86;
   const wide = isShaggy(L) || L.fluff ? 108 : wear === 'headphones' ? 98 : L.tom || L.chonk ? 94 : 88;
   const top = wear && HATS.includes(wear) ? 124 : isShaggy(L) || (wear === 'headphones' && N) ? 104 : L.retro ? 111 : L.tallEars || (L.fluff && !L.plainEars) ? 98 : 82;

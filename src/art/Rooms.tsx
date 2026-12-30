@@ -4,7 +4,7 @@ import type { CatLook } from '../cats';
 import { bumps, City, cloud, ears, Garland, Glow, heartAt, pawAt, scallop, Smile, star, Stars, TimeOfDay, Tree } from './bits';
 import { CatFigure } from './Cat';
 import { mix } from './geom';
-import { Drawn, POSES } from './poses';
+import { POSES, Scene as Drawn } from './poses';
 
 // The five rooms of the cat's home, 412 wide and 640 tall, the floor starts at 442. They follow the time of day, and
 // she can change the walls, the rug, the corner and the string lights. Normal's furniture has ears and a smile.

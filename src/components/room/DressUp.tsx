@@ -5,7 +5,7 @@ import { Garland, heartAt, timeOfDay } from '../../art/bits';
 import type { Outfit } from '../../art/Cat';
 import { MirrorScene } from '../../art/Dressing';
 import { mix } from '../../art/geom';
-import type { Drawn } from '../../art/poses';
+import type { Scene as Drawn } from '../../art/poses';
 import { Corner, Rug } from '../../art/Rooms';
 import { buyThing, DECOR, DecorSlot, decorOf, OUTFITS, owns, WEAR_LINES } from '../../catroom';
 import { currentCat } from '../../cats';

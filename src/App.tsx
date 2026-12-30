@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { SqlPlayground } from './components/sql';
+import { PlaygroundScreen } from './screens/Playground';
 import { Tab, TabBar } from './components/TabBar';
 import { Screen, TabsContext, TopBar, Txt } from './components/ui';
 import { lessonById } from './content';
@@ -226,13 +226,7 @@ function Root() {
         screen = <CertificateScreen go={go} />;
         break;
       case 'playground':
-        screen = (
-          <Screen>
-            <TopBar onBack={() => go({ name: 'home' })} />
-            <Txt v="h1">SQL playground</Txt>
-            <SqlPlayground />
-          </Screen>
-        );
+        screen = <PlaygroundScreen go={go} start={route.tool} />;
         break;
       case 'settings':
         screen = <SettingsScreen go={go} />;

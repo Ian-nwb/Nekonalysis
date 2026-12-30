@@ -23,12 +23,14 @@ function useScrollHelpers() {
 // One-time tips the first time she meets a new kind of step.
 const HINTS: Record<string, string> = {
   sql: "This is a real SQL editor! Type, or tap the word buttons to build your query, then press Run. You can't break anything, so experiment!",
+  python: "This is real Python! Type, or tap the buttons under the box. Press Run to see what your code prints. If it matches the goal, you're done. You can run it as often as you like.",
   order: 'Tap the items in the right order. Made a slip? Use "Undo last".',
   chart: 'Every chart has its own Listen button that reads all the values. A ★ marks the bar that matters most.',
   code: 'Code cards show a little program. Read it line by line, top to bottom, like a recipe.',
 };
 function hintFor(step: Step): string | null {
   if (step.kind === 'sql') return 'sql';
+  if (step.kind === 'python') return 'python';
   if (step.kind === 'order') return 'order';
   const ex = 'example' in step ? step.example : undefined;
   if (ex?.kind === 'chart') return 'chart';

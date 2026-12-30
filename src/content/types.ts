@@ -24,6 +24,8 @@ export type Step =
   | { kind: 'reflect'; prompt: string; sample: string }
   // Spreadsheet sandbox: type a real formula; checked against `formula`'s result
   | { kind: 'sheet'; prompt: string; table: (string | number)[][]; formula: string; hint: string; why: string; mustUse?: string[] }
+  // Python playground: a program that has to print the same as `answer` does
+  | { kind: 'python'; prompt: string; answer: string; hint: string; why: string; starter?: string; mustUse?: string[] }
   // Duolingo-style games
   | { kind: 'match'; prompt: string; pairs: [string, string][]; why: string }
   | { kind: 'build'; prompt: string; answer: string[]; extras: string[]; why: string }

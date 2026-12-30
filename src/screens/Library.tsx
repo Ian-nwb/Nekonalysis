@@ -4,7 +4,7 @@ import { Icon, IconName } from '../components/Icon';
 import { MascotSays } from '../components/Mascot';
 import { TINTS, Tile } from '../components/kit';
 import { SheetTable } from '../components/sheet';
-import { BigButton, Card, ExampleView, exampleSpeech, Kicker, ListenButton, Screen, TopBar, Txt, usePageRoom } from '../components/ui';
+import { BigButton, Card, ExampleView, exampleSpeech, Kicker, ListenButton, Mono, Screen, TopBar, Txt, usePageRoom } from '../components/ui';
 import { lessonById, lessonsInStage, STAGES } from '../content';
 import { glossarySorted } from '../content/glossary';
 import { REFERENCE } from '../content/reference';
@@ -426,6 +426,8 @@ function stepText(st: Step): string {
       return `${st.prompt} The order is: ${st.items.join(', ')}. ${st.why}`;
     case 'sql':
       return `Practice: ${st.prompt} One answer: ${st.answer}. ${st.why}`;
+    case 'python':
+      return `Python practice: ${st.prompt} ${st.why}`;
     case 'sheet':
       return `Practice: ${st.prompt} Formula: ${st.formula}. ${st.why}`;
     case 'reflect':
@@ -499,6 +501,15 @@ export function ReaderScreen({ id, go }: { id: string; go: Go }) {
               <Kicker icon="database">SQL practice</Kicker>
               <Txt bold>{st.prompt}</Txt>
               <Txt bold color={colors.accent} style={{ fontFamily: 'monospace' }}>{st.answer}</Txt>
+              <Txt>{st.why}</Txt>
+            </Card>
+          );
+        if (st.kind === 'python')
+          return (
+            <Card key={i} tone="inset">
+              <Kicker icon="code">Python practice</Kicker>
+              <Txt bold>{st.prompt}</Txt>
+              <Mono text={st.answer} color={colors.accent} />
               <Txt>{st.why}</Txt>
             </Card>
           );

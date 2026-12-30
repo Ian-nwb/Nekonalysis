@@ -18,9 +18,11 @@ export type Palette = {
   skin?: Skin;
 };
 
-/** The three looks she can pick in Me, Graphics. */
-export type Graphics = 'normal' | 'realistic' | 'classic';
+/** The looks she can pick in Me, Graphics. */
+export type Graphics = 'normal' | 'realistic' | 'mochi' | 'pixel' | 'origami' | 'storybook' | 'classic';
 export type Skin = {
+  /** the cats are drawn in their own way (Mochi, Pixel, Origami, Storybook); the rooms and places stay as in `look` */
+  cat?: 'mochi' | 'pixel' | 'origami' | 'storybook';
   look: 'normal' | 'realistic';
   dark: boolean;
   card: string[]; // top to bottom
@@ -77,7 +79,7 @@ export const palettes: Record<ThemeName, Palette> = {
 
 // ---------- the two drawn looks ----------
 const BUTTON = { normal: { button: ['#FBD6FF', '#EDB0F7', '#E39BEF'], buttonEdge: '#9A5AB4' }, realistic: { button: ['#F3C4FC', '#E5A2F2', '#DB93EA'], buttonEdge: '#8E4CA6' } };
-const DRAWN: Record<'normal' | 'realistic', Record<ThemeName, Palette>> = {
+const DRAWN: Record<'normal' | 'realistic' | 'storybook', Record<ThemeName, Palette>> = {
   normal: {
     dark: {
       bg: '#241A4A', surface: '#3A2D70', surfaceHi: '#46387F', text: '#FFF8FF', textMuted: '#F1E8FC', accent: '#F8CCFF', brand: '#F0B4FA', onBrand: '#2A1840',
@@ -114,9 +116,33 @@ const DRAWN: Record<'normal' | 'realistic', Record<ThemeName, Palette>> = {
       },
     },
   },
+  storybook: {
+    dark: {
+      bg: '#2A1F19', surface: '#3E2F26', surfaceHi: '#4C3A2F', text: '#FFF7EA', textMuted: '#EFE1CD', accent: '#FBCBD5', brand: '#F4BCC9', onBrand: '#33211A',
+      good: '#B7EBB4', bad: '#FFCDBF', border: '#9A8068', brandSoft: '#4E3732', warm: '#FFD3A0',
+      skin: {
+        look: 'normal', cat: 'storybook', dark: true, card: ['#433329', '#382A21'], hero: ['#4A372D', '#3B2B23'], heroLine: '#F4BCC9', edge: '#18110D', button: ['#FBD5DD', '#F4BCC9', '#ECA9B9'], buttonEdge: '#9C5468', chip: '#2C2019', track: '#1E1511',
+        fill: ['#F2A26B', '#F4BCC9'], tab: '#362820', tabLine: '#6E5643', tabOn: ['#FBD5DD', '#F4BCC9'], tabEar: '#F2A26B',
+      },
+    },
+    light: {
+      bg: '#FBF3E3', surface: '#FFFDF6', surfaceHi: '#F5E8D0', text: '#33211A', textMuted: '#543D2E', accent: '#7A2F4B', brand: '#F4BCC9', onBrand: '#33211A',
+      good: '#1B4F2C', bad: '#7E2016', border: '#A2866A', brandSoft: '#FBE3E4', warm: '#6F390C',
+      skin: {
+        look: 'normal', cat: 'storybook', dark: false, card: ['#FFFEFA', '#FDF6E8'], hero: ['#FFF9EE', '#FBE9E2'], heroLine: '#D98AA0', edge: '#DCC8A8', button: ['#FBD5DD', '#F4BCC9', '#ECA9B9'], buttonEdge: '#9C5468', chip: '#F8EBD4', track: '#F0E0C4',
+        fill: ['#F2A26B', '#EE9FB2'], tab: '#FFFDF6', tabLine: '#DCC4A2', tabOn: ['#FBD5DD', '#F4BCC9'], tabEar: '#F2A26B',
+      },
+    },
+  },
 };
+/** New cats in Normal's house. */
+const housing = (cat: 'mochi' | 'pixel' | 'origami'): Record<ThemeName, Palette> => {
+  const move = (p: Palette): Palette => ({ ...p, skin: { ...p.skin!, cat } });
+  return { dark: move(DRAWN.normal.dark), light: move(DRAWN.normal.light) };
+};
+const MODELS = { mochi: housing('mochi'), pixel: housing('pixel'), origami: housing('origami') };
 /** The colors for a look and a theme. */
-export const paletteFor = (g: Graphics, t: ThemeName): Palette => (g === 'classic' ? palettes[t] : DRAWN[g][t]);
+export const paletteFor = (g: Graphics, t: ThemeName): Palette => (g === 'classic' ? palettes[t] : g === 'mochi' || g === 'pixel' || g === 'origami' ? MODELS[g][t] : DRAWN[g][t]);
 /** A soft top-to-bottom fade, with a flat color behind it in case a phone can't draw it. */
 export const fade = (c: string[], angle = 180) => ({ backgroundColor: c[c.length >> 1], backgroundImage: `linear-gradient(${angle}deg, ${c.join(', ')})` });
 /** The thick bottom edge that makes a card or a button look like a real thing you can press. */

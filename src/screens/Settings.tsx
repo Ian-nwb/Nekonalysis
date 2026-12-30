@@ -1,6 +1,5 @@
 import { clearAll, undoClearAll } from '../cheats';
 import Constants from 'expo-constants';
-import type { Voice } from 'expo-speech';
 import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, Share, TextInput, View } from 'react-native';
 import { Icon, IconName } from '../components/Icon';
@@ -20,7 +19,8 @@ import { TRACKS } from '../music';
 import { REMINDER_TIMES, testNotification } from '../reminders';
 import { AppState, defaultState, Settings, useApp } from '../state';
 import { radius, space, TEXT_SCALES, type } from '../theme';
-import { accentOf, needsInternet, setVoiceSetting, speak, voicesByKind } from '../voice';
+import { VoiceList } from '../components/voices';
+import { voiceName } from '../voice';
 
 const fmtTime = (h: number, m: number) => `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -202,51 +202,16 @@ function DaysOff() {
   );
 }
 
-function VoicePicker() {
-  const { state, colors } = useApp();
-  const set = useSetting();
-  const [groups, setGroups] = useState<{ female: Voice[]; male: Voice[]; other: Voice[] } | null>(null);
-  useEffect(() => {
-    voicesByKind().then(setGroups);
-  }, []);
-  const pick = (id: string) => {
-    set('voiceId', id);
-    setVoiceSetting(id);
-    speak(`Hi ${state.settings.name || 'Tori'}! Ready to learn some data today?`, { rate: state.settings.speechRate });
-  };
-  const cur = state.settings.voiceId;
-  const option = (id: string, label: string, sub: string) => (
-    <BigButton key={id} label={label} sub={sub} icon={cur === id ? 'check' : 'speaker'} state={cur === id ? 'selected' : 'normal'} onPress={() => pick(id)} />
-  );
-  const list = (title: string, word: string, vs: Voice[]) =>
-    vs.length ? (
-      <>
-        <Kicker icon="speaker">{title}</Kicker>
-        {vs.slice(0, 8).map((v, i) => option(v.identifier, `${word} ${i + 1}`, `${accentOf(v)} accent${needsInternet(v) ? ', needs internet' : ''}`))}
-      </>
-    ) : null;
-  return (
-    <Card>
-      <Txt v="small" color={colors.textMuted}>Tap a voice to hear it.</Txt>
-      <Kicker icon="sparkle">Quick picks</Kicker>
-      {option('auto', 'Automatic: male voice', 'The best male voice on this phone')}
-      {option('auto-female', 'Automatic: female voice', 'The best female voice on this phone')}
-      {groups ? (
-        <>
-          {list('Female voices', 'Female voice', groups.female)}
-          {list('Male voices', 'Male voice', groups.male)}
-          {list('More voices', 'Voice', groups.other)}
-        </>
-      ) : (
-        <Txt v="small" color={colors.textMuted}>Loading voices…</Txt>
-      )}
-      <Txt v="small" color={colors.textMuted}>Want more voices? Download extra English voices in your phone's text-to-speech settings, then come back here.</Txt>
-      <BigButton label="Open text-to-speech settings" icon="gear" onPress={() => Linking.sendIntent('com.android.settings.TTS_SETTINGS').catch(() => Linking.openSettings())} />
-    </Card>
-  );
-}
-
 const WHATS_NEW = [
+  'Nekonalysis 1.7: 86 new lessons in four new stages. Sheets Lab, SQL Lab and Python Lab are all practice, and Analyst at Work gives you twenty real tasks',
+  'The Playground: a spreadsheet of your own, every SQL dataset, and real Python with pandas. It all works offline',
+  'Story Mode: Lakeshore is an extra map now, after Ian\'s House. It is a day out with Trisha and Ian, and Tori and Motmot join you there together',
+  'Four new looks for the cats: Mochi (round and squishy), Pixel, Origami and Storybook. Find them under Graphics',
+  'The Open World is the cozy living room now, and the cats have a life there. They visit each other, chat, nap, chase and dance. Call a friend, throw yarn, start a dance party or call for a nap',
+  'Bought another place for the Open World before? Your treats are back',
+  'Ten cat voices. Tap the little cat on top of the Listen button to choose one',
+  'Six new study tracks: quiet piano, Lakeshore, starry night, jazz café, bossa cat and music box',
+  'SUMPRODUCT with a condition now counts every row, not only the first one',
   'Nekonalysis 1.6.2: the Open World is a room of its own now, next to the garden, and every cat you have walks around in it at the same time. Drag to see everybody',
   'Pet, Play and Snack work right away in the Open World, and a walking cat always notices your tap',
   'Nekonalysis 1.6.1: the Open World is rebuilt. The cats come in small groups, so each one is bigger and has room to walk. Tap one and it stops to say hi',
@@ -635,9 +600,9 @@ export function SettingsScreen({ go }: { go: Go }) {
 
       <GroupTitle>Reading and voice</GroupTitle>
       <RowGroup>
-        <NavRow icon="speaker" title="Voice" value={st.voiceId === 'auto' ? 'Automatic, male' : st.voiceId === 'auto-female' ? 'Automatic, female' : 'Chosen voice'} onPress={() => setPanel('voice')} />
+        <NavRow icon="speaker" title="Voice" value={voiceName(st.voiceId)} onPress={() => setPanel('voice')} />
         <NavRow icon="music" title="Voice tone" value={(st.speechPitch ?? 1) < 0.95 ? 'Lower' : (st.speechPitch ?? 1) > 1.05 ? 'Higher' : 'Normal'} onPress={() => setPanel('pitch')} />
-        <ToggleRow title="Floating Listen button" sub="A round Listen button on every page. Drag it to move it" value={st.floatingListen ?? true} onChange={(v) => set('floatingListen', v)} />
+        <ToggleRow title="Floating Listen button" sub="A round Listen button on every page. Drag it to move it, tap the little cat on top to change the voice" value={st.floatingListen ?? true} onChange={(v) => set('floatingListen', v)} />
         <NavRow icon="clock" title="Reading speed" value={speedName} onPress={() => setPanel('speed')} />
         <ToggleRow title="Read lessons aloud automatically" value={st.autoRead} onChange={(v) => set('autoRead', v)} />
 
@@ -731,7 +696,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         {panel === 'reminders' ? <RemindersPanel /> : null}
         {panel === 'track' ? <Choice title="Pick a track" icon="music" k="musicTrack" options={TRACKS.map((t) => ({ label: t.name, value: t.id, sub: t.sub }))} /> : null}
         {panel === 'volume' ? <MusicVolume /> : null}
-        {panel === 'voice' ? <VoicePicker /> : null}
+        {panel === 'voice' ? <VoiceList /> : null}
         {panel === 'pitch' ? <Choice title="How the voice sounds" icon="music" k="speechPitch" options={[{ label: 'Lower', value: 0.85 }, { label: 'Normal', value: 1 }, { label: 'Higher', value: 1.15 }]} /> : null}
         {panel === 'speed' ? <Choice title="How fast Listen reads" icon="clock" k="speechRate" options={[{ label: 'Relaxed', value: 0.8 }, { label: 'Normal', value: 0.95 }, { label: 'Quick', value: 1.15 }]} /> : null}
         {panel === 'text' ? <TextSizePicker /> : null}

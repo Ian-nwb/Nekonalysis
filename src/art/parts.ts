@@ -43,10 +43,11 @@ export const widthOf = (g: Drawn, pose: PoseName, b: Build) => {
   if (b === 'long') return up || g === 'realistic' ? 1.08 : 1.02;
   return 1;
 };
-const TAIL: Record<Drawn, Record<Build, number[]>> = {
+const TAIL_OF: Record<'normal' | 'realistic', Record<Build, number[]>> = {
   normal: { slim: [12, 12, 12, 11.6, 11.2], chonk: [12, 12, 12, 11.6, 11.2], tom: [14, 14, 13.5, 13, 12.5], long: [12, 17, 21.5, 20, 12], eight: [12, 12, 12, 11.6, 11.2] },
   realistic: { slim: [9.5, 9.5, 9, 8.5, 8], chonk: [9.5, 9.5, 9, 8.5, 8], tom: [12, 12, 11.5, 11, 10], long: [11, 16, 20, 19, 11], eight: [9.5, 9.5, 9, 8.5, 8] },
 };
+const TAIL = { ...TAIL_OF, storybook: TAIL_OF.normal };
 
 /** Brushed long hair (Expen and Bella): the same soft points all along an edge, and never a wild one. */
 function brushed(p: Pt[], every: number, long: number, wide: number, ground: number): string[] {
@@ -60,7 +61,7 @@ function brushed(p: Pt[], every: number, long: number, wide: number, ground: num
 /** A tail like a feather: thick in the middle, with points that lie along it. */
 function plume(g: Drawn, pose: PoseName): string[] {
   const P = POSES[g][pose];
-  const k = g === 'normal' ? 1 : 0.9;
+  const k = g !== 'realistic' ? 1 : 0.9;
   const w = [12, 20, 26, 23, 10].map((x) => x * k);
   const mid = sample(P.tail, 24);
   const n = mid.length;
@@ -92,7 +93,7 @@ export const bodyParts = (g: Drawn, pose: PoseName, b: Build) => {
   const torso = blob(P.torso.map(([x, y]) => [cx + (x - cx) * wide, P.ground + (y - P.ground) * tall] as Pt));
   const one = limb(g, b);
   return {
-    near: [torso, ...(b === 'long' ? brushed(P.torso.map(([x, y]) => [cx + (x - cx) * wide, y] as Pt), 27, g === 'normal' ? 15 : 14, 14, P.ground) : []), ...P.near.flatMap(one)],
+    near: [torso, ...(b === 'long' ? brushed(P.torso.map(([x, y]) => [cx + (x - cx) * wide, y] as Pt), 27, g !== 'realistic' ? 15 : 14, 14, P.ground) : []), ...P.near.flatMap(one)],
     far: P.far.flatMap(one),
     arm: P.arm ? one(P.arm) : [],
     tail: b === 'long' ? plume(g, pose) : [ribbon(P.tail, TAIL[g][b], 12)],

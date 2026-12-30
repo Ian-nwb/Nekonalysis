@@ -7,14 +7,17 @@ import { bossesBeaten, currentCat, lessonsDone } from '../cats';
 import { Icon } from '../components/Icon';
 import { Mascot } from '../components/Mascot';
 import { BigButton, Card, Kicker, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
-import { LESSONS, STAGES } from '../content';
+import { LESSONS } from '../content';
 import { Go } from '../nav';
 import { AppState, useApp } from '../state';
 import { isCleared } from '../storyMode';
 import { BRAND, radii, space } from '../theme';
 
+/** The bosses of stages 0 to 18. The practice labs after them are extra. */
+const BOSSES = 19;
+
 export function certificateEarned(s: AppState) {
-  return !!s.unlockAll || bossesBeaten(s) >= STAGES.length || lessonsDone(s) >= LESSONS.length || isCleared(s, 'ian');
+  return !!s.unlockAll || bossesBeaten(s) >= BOSSES || lessonsDone(s) >= LESSONS.length || isCleared(s, 'ian');
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -57,7 +60,7 @@ export function CertificateScreen({ go }: { go: Go }) {
           </p>
           <div style="display:flex;justify-content:center;gap:24px;margin:20px 0 28px;font-size:15px;color:#5D2473;">
             <div style="background:#FFF2FA;padding:10px 18px;border-radius:14px;"><strong>${doneLessons}</strong> Lessons Completed</div>
-            <div style="background:#FFF2FA;padding:10px 18px;border-radius:14px;"><strong>${doneBosses} / ${STAGES.length}</strong> Bosses Beaten</div>
+            <div style="background:#FFF2FA;padding:10px 18px;border-radius:14px;"><strong>${doneBosses} / ${BOSSES}</strong> Bosses Beaten</div>
             <div style="background:#FFF2FA;padding:10px 18px;border-radius:14px;"><strong>${storyDone ? 'Cleared!' : 'In Progress'}</strong> Story Mode</div>
           </div>
           <div style="margin:20px auto;width:76px;height:76px;border-radius:50%;background:#FFE39A;border:3px solid #D69B3A;line-height:76px;font-size:34px;">🐾</div>
@@ -112,7 +115,7 @@ export function CertificateScreen({ go }: { go: Go }) {
                 <Txt v="small" bold>{doneLessons} lessons</Txt>
               </View>
               <View style={{ backgroundColor: colors.surface, borderRadius: radii.chip, paddingHorizontal: 12, paddingVertical: 6 }}>
-                <Txt v="small" bold>{doneBosses} / {STAGES.length} bosses</Txt>
+                <Txt v="small" bold>{doneBosses} / {BOSSES} bosses</Txt>
               </View>
               {storyDone ? (
                 <View style={{ backgroundColor: colors.surface, borderRadius: radii.chip, paddingHorizontal: 12, paddingVertical: 6 }}>
@@ -141,8 +144,8 @@ export function CertificateScreen({ go }: { go: Go }) {
             Finish the game to unlock your cute printable Certificate of Purr-fection! Complete any one of these milestones:
           </Txt>
           <View style={{ alignSelf: 'stretch', gap: space.xs }}>
-            <Txt v="small" bold>Beat all {STAGES.length} stage bosses ({doneBosses} of {STAGES.length})</Txt>
-            <ProgressBar value={doneBosses / STAGES.length} height={12} label="Boss progress" />
+            <Txt v="small" bold>Beat all {BOSSES} stage bosses ({doneBosses} of {BOSSES})</Txt>
+            <ProgressBar value={doneBosses / BOSSES} height={12} label="Boss progress" />
           </View>
           <View style={{ alignSelf: 'stretch', gap: space.xs }}>
             <Txt v="small" bold>Finish all {LESSONS.length} lessons ({doneLessons} of {LESSONS.length})</Txt>

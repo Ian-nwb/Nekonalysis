@@ -3,7 +3,7 @@ import { PixelRatio, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { cloud, ears, heartAt, pawAt, Smile, Tree } from './bits';
 import { blob, mix, Pt } from './geom';
-import type { Drawn } from './poses';
+import type { Scene as Drawn } from './poses';
 
 // The Story Mode map in the drawn looks: Metro Manila as a little island world, with the road from stop to stop.
 

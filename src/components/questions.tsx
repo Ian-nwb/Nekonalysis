@@ -6,6 +6,7 @@ import { useApp } from '../state';
 import { radius, space, type } from '../theme';
 import { MascotSays } from './Mascot';
 import { BuildStep, ChartPickStep, MatchStep, OddStep, SortStep, SpotStep, TrueFalseStep } from './games';
+import { PythonStep } from './python';
 import { SheetStep } from './sheet';
 import { SqlStep } from './sql';
 import { BigButton, BtnState, Card, ExampleView, exampleSpeech, Feedback, ListenButton, Txt, useAutoRead, usePageRoom } from './ui';
@@ -170,6 +171,8 @@ export function StepView({ step, onAnswer, onContinue }: { step: Step; onAnswer:
       return <SheetStep step={step} onAnswer={onAnswer} onContinue={onContinue} />;
     case 'sql':
       return <SqlStep step={step} onAnswer={onAnswer} onContinue={onContinue} />;
+    case 'python':
+      return <PythonStep step={step} onAnswer={onAnswer} onContinue={onContinue} />;
   }
 }
 

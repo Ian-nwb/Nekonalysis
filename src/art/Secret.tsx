@@ -10,7 +10,7 @@ import type { Drawn } from './poses';
 // and the dots in his fur are the moments he saved.
 
 /** MengV1's ears end in a sharp point, like on the first drawing: [the ear, the inside]. */
-export const POINTY: Record<Drawn, [Pt[], Pt[]]> = {
+const POINTY_OF: Record<'normal' | 'realistic', [Pt[], Pt[]]> = {
   normal: [
     [[12, -40], [27, -70], [46, -104, 's'], [62, -62], [69, -12], [38, -8]],
     [[29, -42], [37, -62], [46, -84, 's'], [55, -52], [58, -24], [42, -24]],
@@ -20,6 +20,7 @@ export const POINTY: Record<Drawn, [Pt[], Pt[]]> = {
     [[22, -34], [31, -55], [40, -76, 's'], [48, -46], [49, -18], [33, -18]],
   ],
 };
+export const POINTY = { ...POINTY_OF, storybook: POINTY_OF.normal };
 /** the round lilac stone on her collar */
 export const Stone = ({ r }: { r: number }) => (
   <>
@@ -57,7 +58,7 @@ export const BranchSide = () => (
 /** A tail with two ends: both are one shape, and each end has its own color. */
 export function ForkedTail({ g, id, main, tail, ground, fur, E, w, shade, rim }: { g: Drawn; id: string; main: string; tail: Pt[]; ground: number; fur: string; E: string; w: number; shade: string; rim?: Rim }) {
   const fork = forkOf(tail, ground);
-  const wide = g === 'normal' ? [12, 11.6, 11] : [9, 8.6, 8];
+  const wide = g !== 'realistic' ? [12, 11.6, 11] : [9, 8.6, 8];
   const second = ribbon(fork, wide, 10);
   const ends: [string, string, Pt, string][] = [
     [`${id}u`, second, fork[2], CORAL],
@@ -78,7 +79,7 @@ export function ForkedTail({ g, id, main, tail, ground, fur, E, w, shade, rim }:
         <G key={k}>
           <Path d={d} fill={fur} />
           <G clipPath={`url(#${k})`}>
-            <Circle cx={x} cy={y} r={g === 'normal' ? 17 : 14} fill={c} />
+            <Circle cx={x} cy={y} r={g !== 'realistic' ? 17 : 14} fill={c} />
             {rim ? <Path d={d} transform={`translate(${rim.dx * 0.3} ${rim.dy * 0.3})`} stroke={rim.color} strokeWidth={5} fill="none" opacity={(rim.k ?? 0.75) * 0.8} /> : null}
           </G>
         </G>
@@ -86,7 +87,7 @@ export function ForkedTail({ g, id, main, tail, ground, fur, E, w, shade, rim }:
       <G clipPath={`url(#${id}t)`}>
         <Path d={line(tail.map(([x, y]) => [x + 7, y + 6] as Pt))} stroke={shade} strokeWidth={8} fill="none" opacity={0.13} strokeLinecap="round" />
       </G>
-      {dot(fork[0][0], fork[0][1], INDIGO, g === 'normal' ? 5 : 4)}
+      {dot(fork[0][0], fork[0][1], INDIGO, g !== 'realistic' ? 5 : 4)}
     </G>
   );
 }

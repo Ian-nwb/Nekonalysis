@@ -4,13 +4,15 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
 import { Example } from '../content/types';
 import { appearStyle, popStyle, useAppear, useReducedMotion } from '../motion';
+import type { CatId } from '../cats';
 import { RoomContext, useApp } from '../state';
 import { edge, fade, fonts, maxWidth, radius, space, type, radii } from '../theme';
 import { buzz } from '../haptics';
 import { playSfx } from '../sfx';
-import { isSpeaking, onSpeakingChange, speak, stopSpeaking } from '../voice';
+import { catVoice, isSpeaking, onSpeakingChange, speak, stopSpeaking, voiceName } from '../voice';
 import { Icon, IconName, isIconName } from './Icon';
 import { Mascot } from './Mascot';
+import { VoiceSheet } from './voices';
 
 // ---------- Text ----------
 /** The phone has its own font size setting, and it makes every text bigger on top of ours. */
@@ -170,22 +172,27 @@ export function useSpeaking() {
 /**
  * Round Listen button that floats on top of the page and reads the whole page.
  * Tap to listen or stop; drag it anywhere and it snaps to the nearest side.
+ * The little cat on top of it changes the voice (so does a long press).
  * Its spot is saved, and it always stays above the phone's navigation buttons.
  */
 const FAB = 68;
+/** the little cat on top of it: opens the voices */
+const VOICE = 50;
 const FAB_MARGIN = 14;
 function FloatingListen({ text }: { text: string }) {
   const { colors, state, setState } = useApp();
   const speaking = useSpeaking();
   const insets = useSafeAreaInsets();
   const [box, setBox] = useState({ w: 0, h: 0 });
+  const [voices, setVoices] = useState(false);
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pos = useRef(new Animated.ValueXY({ x: -999, y: -999 })).current;
   const saved = state.settings.listenPos ?? { side: 'right' as const, y: 0.72 };
   const live = useRef({ box, saved, speaking, text, insets, rate: state.settings.speechRate });
   live.current = { box, saved, speaking, text, insets, rate: state.settings.speechRate };
 
   const limits = (b = live.current.box) => {
-    const top = live.current.insets.top + FAB_MARGIN;
+    const top = live.current.insets.top + FAB_MARGIN + VOICE;
     const bottom = b.h - live.current.insets.bottom - FAB - FAB_MARGIN;
     return { top, bottom: Math.max(top, bottom), left: FAB_MARGIN, right: b.w - FAB - FAB_MARGIN };
   };
@@ -209,6 +216,15 @@ function FloatingListen({ text }: { text: string }) {
       onStartShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
         pos.stopAnimation((v) => (drag.current = { x: v.x, y: v.y, moved: false }));
+        if (hold.current) clearTimeout(hold.current);
+        hold.current = setTimeout(() => {
+          hold.current = null;
+          if (!drag.current.moved) setVoices(true);
+        }, 550);
+      },
+      onPanResponderTerminate: () => {
+        if (hold.current) clearTimeout(hold.current);
+        hold.current = null;
       },
       onPanResponderMove: (_e, g) => {
         if (Math.abs(g.dx) + Math.abs(g.dy) > 8) drag.current.moved = true;
@@ -220,8 +236,11 @@ function FloatingListen({ text }: { text: string }) {
         });
       },
       onPanResponderRelease: (_e, g) => {
+        const held = !hold.current;
+        if (hold.current) clearTimeout(hold.current);
+        hold.current = null;
         if (!drag.current.moved) {
-          toggle();
+          if (!held) toggle();
           return;
         }
         const b = live.current.box;
@@ -273,6 +292,22 @@ function FloatingListen({ text }: { text: string }) {
           <Icon name={speaking ? 'stop' : 'speaker'} size={32} color={speaking ? colors.accent : colors.onBrand} />
         </Animated.View>
       ) : null}
+      {box.w ? (
+        <Animated.View style={{ position: 'absolute', left: (FAB - VOICE) / 2, top: 6 - VOICE, transform: pos.getTranslateTransform() }}>
+          <Pressable
+            onPress={() => {
+              stopSpeaking();
+              setVoices(true);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`Change the voice. Now ${voiceName(state.settings.voiceId)}`}
+            style={({ pressed }) => ({ width: VOICE, height: VOICE, borderRadius: VOICE / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: pressed ? colors.brandSoft : colors.surface, borderWidth: 3, borderColor: colors.brand })}
+          >
+            <Mascot cat={(catVoice(state.settings.voiceId)?.cat ?? 'meng') as CatId} size={38} face tapToMeow={false} wear={null} />
+          </Pressable>
+        </Animated.View>
+      ) : null}
+      <VoiceSheet visible={voices} onClose={() => setVoices(false)} />
     </View>
   );
 }
@@ -727,11 +762,16 @@ export function ExampleView({ ex }: { ex: Example }) {
     return (
       <Card tone="inset">
         <Kicker icon="code">Code</Kicker>
-        <Txt bold color={colors.accent} style={{ fontFamily: 'monospace' }}>{ex.code}</Txt>
+        {/* a program keeps its lines whole (slide it sideways); a query may wrap */}
+        {/\n/.test(ex.code) && !/^\s*(SELECT|WITH)\b/i.test(ex.code) && ex.code.split('\n').some((l) => l.length > 24) ? (
+          <Mono text={ex.code} color={colors.accent} />
+        ) : (
+          <Txt bold color={colors.accent} style={{ fontFamily: 'monospace' }}>{ex.code}</Txt>
+        )}
         {ex.output !== undefined ? (
           <>
             <Kicker icon="next">Output</Kicker>
-            <Txt bold style={{ fontFamily: 'monospace' }}>{ex.output}</Txt>
+            {/\S {2,}\S/.test(ex.output) ? <Mono text={ex.output} /> : <Txt bold style={{ fontFamily: 'monospace' }}>{ex.output}</Txt>}
           </>
         ) : null}
       </Card>
@@ -811,6 +851,17 @@ export function exampleSpeech(ex?: Example) {
   if (ex.kind === 'code') return `Code: ${speakCode(ex.code)}.` + (ex.output !== undefined ? ` Output: ${ex.output}.` : '');
   if (ex.kind === 'compare') return `In Google Sheets: ${ex.sheets}. In Microsoft Excel: ${ex.excel}.`;
   return (ex.title ? `${ex.title}. ` : '') + ex.items.join('. ');
+}
+
+/** Text whose columns must stay lined up (a printed table): it never wraps, you slide it sideways instead. */
+export function Mono({ text, color }: { text: string; color?: string }) {
+  const { colors, state } = useApp();
+  const size = Math.round(16 * state.settings.textScale);
+  return (
+    <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator persistentScrollbar>
+      <Text style={{ fontFamily: 'monospace', fontSize: size, lineHeight: Math.round(size * 1.5), color: color ?? colors.text, paddingBottom: 6 }}>{text}</Text>
+    </ScrollView>
+  );
 }
 
 // ---------- Charts: big marks, labels right on the data ----------

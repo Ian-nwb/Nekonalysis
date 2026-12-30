@@ -564,39 +564,53 @@ function evaluate(n: Node, g: Grid): Val {
       return n.op === '-' ? -x : x;
     }
     case 'bin': {
-      const a = evaluate(n.a, g);
-      const b = evaluate(n.b, g);
-      switch (n.op) {
-        case '+':
-          return num(a) + num(b);
-        case '-':
-          return num(a) - num(b);
-        case '*':
-          return num(a) * num(b);
-        case '/': {
-          const d = num(b);
-          if (d === 0) throw err('#DIV/0!', 'You divided by zero (or by an empty cell).');
-          return num(a) / d;
-        }
-        case '^':
-          return Math.pow(num(a), num(b));
-        case '&':
-          return str(a) + str(b);
-        default: {
-          const c = compare(scalar(a), scalar(b));
-          if (n.op === '=') return same(scalar(a), scalar(b));
-          if (n.op === '<>') return !same(scalar(a), scalar(b));
-          if (n.op === '<') return c < 0;
-          if (n.op === '>') return c > 0;
-          if (n.op === '<=') return c <= 0;
-          return c >= 0;
+      const va = evaluate(n.a, g);
+      const vb = evaluate(n.b, g);
+      // a range on either side: the sum is done cell by cell, like in SUMPRODUCT((B2:B6="x")*C2:C6)
+      if (Array.isArray(va) || Array.isArray(vb)) {
+        const [ra, rb] = [va, vb].map((v) => (Array.isArray(v) && !(v.length === 1 && v[0].length === 1) ? v : null));
+        const shape = ra ?? rb;
+        if (shape) {
+          if (ra && rb && (ra.length !== rb.length || ra[0].length !== rb[0].length)) throw err('#VALUE!', 'The two ranges must be the same size.');
+          return shape.map((row, r) => row.map((_, c) => calc(n.op, ra ? ra[r][c] : scalar(va), rb ? rb[r][c] : scalar(vb))));
         }
       }
+      return calc(n.op, va, vb);
     }
     case 'call': {
       const f = FUNCS[n.name];
       if (!f) throw err('#NAME?', `"${n.name}" isn't a function I know. Check the spelling.`);
       return f(n.args.map((x) => () => evaluate(x, g)));
+    }
+  }
+}
+
+/** One operation on two single values. */
+function calc(op: string, a: Val, b: Val): Scalar {
+  switch (op) {
+    case '+':
+      return num(a) + num(b);
+    case '-':
+      return num(a) - num(b);
+    case '*':
+      return num(a) * num(b);
+    case '/': {
+      const d = num(b);
+      if (d === 0) throw err('#DIV/0!', 'You divided by zero (or by an empty cell).');
+      return num(a) / d;
+    }
+    case '^':
+      return Math.pow(num(a), num(b));
+    case '&':
+      return str(a) + str(b);
+    default: {
+      const c = compare(scalar(a), scalar(b));
+      if (op === '=') return same(scalar(a), scalar(b));
+      if (op === '<>') return !same(scalar(a), scalar(b));
+      if (op === '<') return c < 0;
+      if (op === '>') return c > 0;
+      if (op === '<=') return c <= 0;
+      return c >= 0;
     }
   }
 }

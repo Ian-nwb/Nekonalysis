@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { bumps, heartAt, pawAt, scallop, star } from './bits';
-import type { Drawn } from './poses';
+import type { Scene as Drawn } from './poses';
 
 /** The dressing corner: a big mirror and a soft round stool. 412 wide; the stool's top is at y = 369 of 420. */
 export const MirrorScene = React.memo(function MirrorScene({ g }: { g: Drawn }) {

@@ -27,19 +27,8 @@ export const SCENES: Partial<Record<SceneId, ScenePage[]>> = {
   'trisha-intro': [],
   'trisha-outro': [
     p(['tuxedo'], 'happy', `Tuxedo looks at the tidy table. "Oh! One value per cell and real units—that makes so much more sense! Excuse me, may I join the search?"`),
-    p(['orangina', 'tuxedo'], 'cheer', `Orangina packs emergency snacks while Tuxedo spots a stamped coffee sleeve near the gate. "Lakeshore!" he says. "That's just down the road in Taguig!"`),
-    p(['meng', 'orangina', 'tuxedo'], 'encourage', `Meng straightens her lilac collar. "First stop: Lakeshore. Let's find Trisha."`),
-  ],
-
-  // ---------- Lakeshore: Tori ----------
-  'lakeshore-intro': [
-    p(['meng'], 'think', `Lakeshore by the water: a white lighthouse, a breezy boardwalk, and the smell of fresh coffee and steamed buns.`),
-    p(['tori'], 'think', `On a bench by the lighthouse sits a beautiful calico in gold-rimmed glasses. "I'm Tori, and I'm going to be a data analyst! My lakeside log says Trisha and Ian are still here: 15 mins, 2 hours, and 120 pesos. But the total makes no sense."`, ['bench', 'notebook']),
-    p(['meng'], 'dizzy', `Meng squints at the table. "Minutes, hours, and pesos in the SAME column? You can't add coffee prices to walk times!"`),
-  ],
-  'lakeshore-outro': [
-    p(['tori'], 'happy', `Tori rules three neat columns in her notebook. "Oh! Separate units! Now I can read the timestamp. They already finished their coffee and headed to SM Bicutan!"`, ['bench', 'notebook']),
-    p(['tori', 'meng'], 'encourage', `Tori adjusts her gold-rimmed glasses and picks up her notebook. "I do a little every day. Today, a little adventure. I'm coming with you!"`, ['notebook']),
+    p(['orangina', 'tuxedo'], 'cheer', `Orangina packs emergency snacks while Tuxedo spots a food court stub near the gate. "SM Bicutan!" he says. "That's just down the road!"`),
+    p(['meng', 'orangina', 'tuxedo'], 'encourage', `Meng straightens her lilac collar. "First stop: SM Bicutan. Let's find Trisha."`),
   ],
 
   // ---------- SM Bicutan: Muning ----------
@@ -248,20 +237,20 @@ export const SCENES: Partial<Record<SceneId, ScenePage[]>> = {
     p(['intra', 'meng'], 'encourage', `"Saw them walking straight to the National Museum," says Intra. "We're close—I can feel it."`),
   ],
 
-  // ---------- National Museum: Siopao & Motmot ----------
+  // ---------- National Museum: Siopao ----------
   'museum-intro': [
     p(['meng'], 'think', `The National Museum: quiet marble halls, tall columns, and warm light across the polished floor.`),
-    p(['siopao', 'motmot'], 'cheer', `A round white tomcat with a ginger cap stands beside a shaggy orange cat whose fringe keeps falling over his eyes. "Siopao here! And this is Motmot!"`),
+    p(['siopao'], 'cheer', `A round white tomcat with a ginger cap stands in front of a wall full of notes. "Siopao here! Please don't look at it. Well, look at it. But politely."`),
     p(['siopao'], 'think', `"Someone posted a wall of private date sightings here without asking anyone. Help me clear it up with proper data ethics, and I'll tell you what I saw. A deal is a deal!"`),
   ],
   'museum-outro': [
-    p(['siopao', 'motmot'], 'happy', `The wall comes down, note by note. "Privacy first," says Siopao, tucking a blank flyer behind his ear. "We're both coming with you!"`),
-    p(['tori', 'motmot'], 'love', `Motmot bumps gently into Tori, and she moves over to make room for him. Meng squints at the two of them—two cats that suspiciously look like Ian and Trisha.`),
+    p(['siopao'], 'happy', `The wall comes down, note by note. "Privacy first," says Siopao, tucking a blank flyer behind his ear. "A deal is a deal. I'm coming with you!"`),
+    p(['siopao', 'meng'], 'think', `"I saw them stand right here, in front of the biggest painting," says Siopao. "They laughed the whole time. Then a receipt fell out of his pocket." He holds it out with both paws.`),
   ],
   reveal: [
-    p(['tori', 'meng'], 'think', `Tori opens her neat notebook and lines up every receipt, timestamp, and coffee sleeve Meng collected across Metro Manila.`, ['notebook']),
-    p(['tori', 'motmot'], 'cheer', `"Look at the last timestamp!" says Tori. "Their date isn't at another mall—they headed back to Ian's House in Malabon for dinner and coding!"`),
-    p(['motmot'], 'happy', `Motmot wiggles happily. "Warm laptop! And Ian always leaves the treat jar on the counter!"`),
+    p(['meng', 'siopao'], 'think', `Meng lays everything out on the marble floor: every stub, every timestamp and every receipt she collected across Metro Manila. In order. Of course in order.`),
+    p(['meng'], 'cheer', `"Look at the last timestamp!" says Meng. "Their date isn't at another mall. They went back to Ian's House in Malabon for dinner!"`),
+    p(['orangina', 'siopao'], 'eat', `"Dinner?" say Orangina and Siopao, at exactly the same time.`),
     p(['meng', 'orangina'], 'encourage', `Meng's tail shoots straight up. "Malabon! Trisha, here we come!"`),
   ],
 
@@ -274,11 +263,28 @@ export const SCENES: Partial<Record<SceneId, ScenePage[]>> = {
   'ian-outro': [],
   ending: [
     p(['chubbs'], 'dizzy', `The treat tower tumbles into a shower of crunchy fish snacks. Chubbs lands softly and laughs. "Okay, okay! You really ARE Trisha's cat! Go on in!"`),
-    p(['motmot', 'tori'], 'happy', `The front door swings open. Inside, Ian is at his desk coding—and sitting right beside him is Trisha, holding a tiny plush calico and a bag of lilac yarn!`, ['laptop']),
+    p(['meng'], 'think', `The front door swings open. Inside, Ian is at his desk coding—and sitting right beside him is Trisha, holding a tiny plush calico and a bag of lilac yarn!`, ['laptop']),
     p(['meng'], 'purr', `"MENG?!" Trisha gasps, dropping everything to scoop Meng up. "How did you follow us all the way to Malabon?!" Meng doesn't swat—she buries her face under Trisha's chin and purrs as loudly as she can.`),
     p(['orangina', 'chubbs'], 'eat', `Ian laughs and looks out at the whole squad of cats waiting at the gate. "Looks like you brought half of Metro Manila with you!" He opens every treat bag in the kitchen.`),
-    p(['meng', 'tori', 'motmot'], 'love', `Everyone shares snacks while Ian shows Trisha the app he's been coding. Motmot and Tori curl up right beside the glowing laptop—two cats that suspiciously look like Ian and Trisha.`, ['laptop']),
+    p(['meng', 'orangina', 'chubbs'], 'love', `Everyone shares snacks. On the desk, Ian's laptop glows with something he has been building for Trisha. "Not yet," he says, and closes it with a grin. "I'll show you at Lakeshore."`, ['laptop']),
     p(['meng'], 'sleep', `On the ride home, Meng curls up tightly in Trisha's lap with her new plush toy. Next morning, Trisha says "Good morning, Meng!"—and Meng swats her hand. Very, very softly. 💜`),
+  ],
+
+  // ======================= EXTRA MAP: LAKESHORE (Trisha and Ian, Tori and Motmot) =======================
+  'lakeshore-intro': [
+    chapter('lakeside', ['meng'], 'happy', `A week later, Trisha puts the cat carrier on the floor. "Ian and I are going to Lakeshore, Meng. And this time, you're coming with us." Meng walks in all by herself. She will deny it later.`),
+    p(['meng'], 'purr', `Lakeshore in the afternoon: a white lighthouse, a breezy boardwalk, and the smell of fresh coffee. Trisha and Ian pick a bench by the water. She opens her notebook. He opens his laptop. Their shoulders touch.`, ['bench', 'laptop', 'notebook']),
+    p(['tori', 'motmot'], 'love', `On the next bench sit two cats Meng has never met: a beautiful calico with gold-rimmed glasses and a notebook, and a shaggy orange cat leaning on her. Meng looks at the cats. Then at Trisha and Ian. Then at the cats again.`, ['bench', 'notebook']),
+    p(['tori', 'motmot'], 'happy', `"I'm Tori! I'm going to be a data analyst," says the calico. "And I'm Motmot. I code," says the orange cat, to a lamp post. Tori gently turns him around.`),
+    p(['tori'], 'think', `"We wrote down every date we ever had here," says Tori. "15 mins, 2 hours, 120 pesos… But the total makes no sense. If you can find out why, we'll come with you. Both of us. We only come together."`, ['bench', 'notebook']),
+    p(['meng'], 'dizzy', `Meng squints at the page. "Minutes, hours, and pesos in the SAME column? You can't add coffee prices to walks!"`),
+  ],
+  'lakeshore-outro': [
+    p(['tori', 'motmot'], 'cheer', `Tori rules three neat columns: minutes, pesos, and one row per date. Motmot walks across his keyboard once, and the total appears. "It works! I don't know why!" Tori knows why. She wrote it down.`, ['laptop']),
+    p(['meng'], 'think', `On the other bench, Ian turns his laptop around. "I made you something," he says. An app, full of tiny lessons and cats. "So you can become a data analyst. A little every day."`, ['bench', 'laptop']),
+    p(['meng'], 'purr', `Trisha scrolls. She finds a calico cat with a lilac collar, and then she can't read any further, because she is hugging him. Meng sits down on both of their laps at once. It takes some planning.`, ['bench']),
+    p(['tori', 'motmot'], 'love', `Tori leans on Motmot. Motmot leans on Tori. Two cats that suspiciously look like Ian and Trisha. "We're coming with you," they say, at the same time.`, ['bench']),
+    p(['meng', 'tori', 'motmot'], 'happy', `The lighthouse turns on. Trisha, Ian, Meng and two new friends walk home along the water, slowly. Today nobody has to look for anybody. 💜`),
   ],
 };
 

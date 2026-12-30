@@ -1,3 +1,4 @@
+import type { CatId } from './cats';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { LocationId } from './content/storyWorld';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -72,7 +73,7 @@ export type Pet = {
   best?: Record<string, number>;
   /** the last day someone had a bath: cat id → day (clean cats sparkle until midnight) */
   bath?: Record<string, string>;
-  /** chosen Open World background id (see OpenWorld.tsx) */
+  /** old: the Open World had other places once. Only read to give her treats back */
   openWorldBg?: string;
 };
 
@@ -101,6 +102,8 @@ export type AppState = {
   readNews?: boolean;
   /** secret code mode: every cat, lesson, cheat sheet, story and place is open (progress itself is untouched) */
   unlockAll?: boolean;
+  /** cats she got under older rules: they never lock again */
+  keptCats?: CatId[];
   /** "Clear all" in cheat mode was used: her real progress, to go back to */
   beforeClear?: { completed: string[]; storyMode: StoryModeState | null };
   /** she picked a look for the app (Normal, Realistic or Classic); asked once */
@@ -209,7 +212,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!raw) return;
         try {
           const saved = JSON.parse(raw);
-          set(migrateStory({ ...defaultState, ...saved, pet: { ...defaultState.pet, ...saved.pet }, settings: { ...defaultState.settings, ...saved.settings } }));
+          set(refundPlaces(migrateStory({ ...defaultState, ...saved, pet: { ...defaultState.pet, ...saved.pet }, settings: { ...defaultState.settings, ...saved.settings } })));
         } catch {}
       })
       .catch(() => {})
@@ -234,11 +237,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
  * The story was rewritten (v3). Cleared places, wins and the party stay. Old places don't play their new scenes
  * by themselves: she can read them in Meng's notebook. The place she is at now starts with its new intro.
  */
+const OLD_PLACES: Record<string, number> = { 'owbg:lakeshore': 4, 'owbg:ayalatriangle': 4, 'owbg:moa': 5, 'owbg:arroceros': 5, 'owbg:museum': 6, 'owbg:trinoma_night': 6 };
+/** The Open World is only the living room now. Whoever bought another place gets the treats back. */
+function refundPlaces(s: AppState): AppState {
+  const owned = s.pet.owned ?? [];
+  const back = owned.reduce((n, k) => n + (OLD_PLACES[k] ?? 0), 0);
+  if (!back && !s.pet.openWorldBg) return s;
+  const { openWorldBg: _gone, ...pet } = s.pet;
+  return { ...s, pet: { ...pet, treats: s.pet.treats + back, owned: owned.filter((k) => !(k in OLD_PLACES)) } };
+}
 function migrateStory(s: AppState): AppState {
-  const sm = s.storyMode;
-  if (!sm || (sm.v ?? 1) >= 3) return s;
-  const locations = Object.fromEntries(Object.entries(sm.locations ?? {}).map(([id, l]) => [id, { ...l!, introSeen: !!l!.cleared, outroSeen: !!l!.cleared }]));
-  return { ...s, storyMode: { ...sm, v: 3, scenesSeen: {}, locations, rewritten: Object.values(locations).some((l) => l.cleared) } };
+  let sm = s.storyMode;
+  if (!sm || (sm.v ?? 1) >= 4) return s;
+  if ((sm.v ?? 1) < 3) {
+    const locations = Object.fromEntries(Object.entries(sm.locations ?? {}).map(([id, l]) => [id, { ...l!, introSeen: !!l!.cleared, outroSeen: !!l!.cleared }]));
+    sm = { ...sm, v: 3, scenesSeen: {}, locations, rewritten: Object.values(locations).some((l) => l.cleared) };
+  }
+  // v4: Lakeshore is the extra map after the ending now, with a new story, so it waits to be played again.
+  // Whoever had Tori or Motmot keeps them.
+  const { lakeshore, ...rest } = sm.locations ?? {};
+  const kept = new Set(s.keptCats ?? []);
+  if (lakeshore?.cleared) kept.add('tori');
+  if (rest.museum?.cleared) kept.add('motmot');
+  const { ['lakeshore-intro']: _a, ['lakeshore-outro']: _b, ...scenesSeen } = sm.scenesSeen ?? {};
+  return { ...s, keptCats: [...kept], storyMode: { ...sm, v: 4, scenesSeen, locations: rest } };
 }
 
 export function resolveTheme(t: Settings['theme'], scheme?: string | null): ThemeName {

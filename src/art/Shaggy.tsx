@@ -5,7 +5,7 @@ import { Beans, Eye, Iris, MouthArt, OtherEyes } from './Cat';
 import { blob, mix } from './geom';
 import { outline } from './outlines';
 import { Coat, locks, MOTMOT, shaggyBody, shaggyParts, strands } from './parts';
-import { Drawn, PoseName, POSES, toesOf } from './poses';
+import { Drawn, kind, PoseName, POSES, toesOf } from './poses';
 
 // Motmot: long hair that nobody has ever brushed. Uneven locks hang from his cheeks, chest and belly, and a messy
 // fringe falls over his eyes. He is the only scruffy cat in the house.
@@ -55,7 +55,7 @@ function Hair({ id, whole, base, coat, fur = FUR, tone = T, rim, children }: { i
 
 export function ShaggyTail({ g, pose, id, rim }: Draw) {
   const { tail } = partsOf(g, pose);
-  return <Hair id={`${id}t`} whole={outline(`${g[0]}.${pose}.motmot.tail`)} base={tail.base[0]} coat={tail} rim={rim} />;
+  return <Hair id={`${id}t`} whole={outline(`${kind(g)}.${pose}.motmot.tail`)} base={tail.base[0]} coat={tail} rim={rim} />;
 }
 export function ShaggyArm({ g, pose, id, rim }: Draw) {
   const { arm } = partsOf(g, pose);
@@ -63,7 +63,7 @@ export function ShaggyArm({ g, pose, id, rim }: Draw) {
   if (!arm || !P.arm) return null;
   return (
     <G>
-      <Hair id={`${id}a`} whole={outline(`${g[0]}.${pose}.motmot.arm`)} base={outline(`${g[0]}.${pose}.motmot.armBase`)} coat={arm} rim={rim} />
+      <Hair id={`${id}a`} whole={outline(`${kind(g)}.${pose}.motmot.arm`)} base={outline(`${kind(g)}.${pose}.motmot.armBase`)} coat={arm} rim={rim} />
       <Beans limbs={[P.arm]} />
     </G>
   );
@@ -71,7 +71,7 @@ export function ShaggyArm({ g, pose, id, rim }: Draw) {
 export function ShaggyBody({ g, pose, id, rim }: Draw) {
   const p = partsOf(g, pose);
   const P = POSES[g][pose];
-  const s = `${g[0]}.${pose}.motmot.`;
+  const s = `${kind(g)}.${pose}.motmot.`;
   const limbs = [...P.far, ...P.near];
   return (
     <G>
@@ -109,14 +109,14 @@ const HEAD = {
   up: locks(MOTMOT.fringeUp),
 };
 /** His head, in Normal's own space. */
-export function ShaggyHead({ L, id, eyes, mouth, gaze, up, rim }: Draw) {
+export function ShaggyHead({ L, g, id, eyes, mouth, gaze, up, rim }: Draw) {
   const lifted = up ?? (eyes === 'heart' || mouth === 'wow');
   const open = eyes === 'open' || eyes === 'half' || eyes === 'grumpy';
   const ear = outline('motmot.ear');
   return (
     <G>
       <Defs>
-        <Iris g="normal" id={id} iris={L.iris} />
+        <Iris g={g} id={id} iris={L.iris} />
         <RadialGradient id={`${id}b`} cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor="#FF6F9A" stopOpacity={0.8} />
           <Stop offset="0.55" stopColor="#FF6F9A" stopOpacity={0.48} />
@@ -143,16 +143,16 @@ export function ShaggyHead({ L, id, eyes, mouth, gaze, up, rim }: Draw) {
       <Ellipse cx={53} cy={36} rx={16} ry={10} fill={`url(#${id}b)`} />
       {open ? (
         <>
-          <Eye g="normal" x={-33} id={id} gaze={gaze} />
-          <Eye g="normal" x={33} id={id} gaze={gaze} />
+          <Eye g={g} x={-33} id={id} gaze={gaze} />
+          <Eye g={g} x={33} id={id} gaze={gaze} />
         </>
       ) : (
-        <OtherEyes g="normal" eyes={eyes} ink="#4A2B50" />
+        <OtherEyes g={g} eyes={eyes} ink="#4A2B50" />
       )}
       {/* a scruffy cream muzzle */}
       <Path d={outline('motmot.muzzle')} fill="#FFE9CB" />
       <Path d="M-5.4 27.6 Q0 24.4 5.4 27.6 Q3.6 32.4 0 33 Q-3.6 32.4 -5.4 27.6Z" fill="#FF7E9F" />
-      <MouthArt g="normal" mouth={lifted && mouth === 'smile' ? 'laugh' : mouth} ink={EDGE} />
+      <MouthArt g={g} mouth={lifted && mouth === 'smile' ? 'laugh' : mouth} ink={g === 'storybook' ? '#5B3A2A' : EDGE} />
       {/* the fringe */}
       {(lifted ? [] : HEAD.back).map((d, i) => (
         <Path key={`b${i}`} d={d} fill={i % 2 ? FUR : mix(FUR, T.dark, 0.3)} stroke={LINE} strokeWidth={2.4} strokeLinejoin="round" />

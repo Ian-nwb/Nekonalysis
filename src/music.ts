@@ -7,6 +7,12 @@ export const TRACKS = [
   { id: 'cozy', name: 'Cozy study', sub: 'Mellow lo-fi beats', src: require('../assets/music/cozy.mp3') },
   { id: 'rain', name: 'Rainy café', sub: 'Soft chords and gentle rain', src: require('../assets/music/rain.mp3') },
   { id: 'sunny', name: 'Sunny morning', sub: 'Bright, light and cheerful', src: require('../assets/music/sunny.mp3') },
+  { id: 'piano', name: 'Quiet piano', sub: 'Slow and simple, just a piano', src: require('../assets/music/piano.mp3') },
+  { id: 'lake', name: 'Lakeshore', sub: 'Soft guitar and small waves', src: require('../assets/music/lake.mp3') },
+  { id: 'night', name: 'Starry night', sub: 'Dreamy and very calm', src: require('../assets/music/night.mp3') },
+  { id: 'jazz', name: 'Jazz café', sub: 'Walking bass and brushes', src: require('../assets/music/jazz.mp3') },
+  { id: 'bossa', name: 'Bossa cat', sub: 'Easy guitar with a light sway', src: require('../assets/music/bossa.mp3') },
+  { id: 'box', name: 'Music box', sub: 'A tiny waltz that keeps turning', src: require('../assets/music/box.mp3') },
 ] as const;
 export type TrackId = (typeof TRACKS)[number]['id'];
 

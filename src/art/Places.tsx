@@ -4,7 +4,7 @@ import type { LocationId } from '../content/storyWorld';
 import { bumps, Bush, City, cloud, ears, FACE_INK, Garland, Glow, heartAt, Palm, pawAt, Smile, star, Stars, StreetLamp, Tree, Yarn } from './bits';
 import type { Rim } from './Cat';
 import { mix } from './geom';
-import type { Drawn } from './poses';
+import type { Scene as Drawn } from './poses';
 
 // The 23 places of Story Mode, drawn once for both looks. 412 wide; the floor starts around y = 296 and the picture
 // ends at 380. There is more sky above (up to -160) and more street on both sides, for tall and for wide pictures.

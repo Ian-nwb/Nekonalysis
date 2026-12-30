@@ -10,11 +10,15 @@ import { useDark } from './room/Frame';
 import { RoomArt } from './room/RoomParts';
 import { realScale, Txt } from './ui';
 
-// The three looks of the app, each shown as a picture of itself. Tapping one changes the whole app right away.
+// The looks of the app, each shown as a picture of itself. Tapping one changes the whole app right away.
 
 export const LOOKS: { id: Graphics; name: string; sub: string }[] = [
   { id: 'normal', name: 'Normal', sub: 'Soft, cute and colorful' },
   { id: 'realistic', name: 'Realistic', sub: 'Slimmer cats, more light and detail' },
+  { id: 'mochi', name: 'Mochi', sub: 'A new cat model: round, squishy and wobbly' },
+  { id: 'pixel', name: 'Pixel', sub: 'Little game cats made of squares' },
+  { id: 'origami', name: 'Origami', sub: 'Cats folded from paper' },
+  { id: 'storybook', name: 'Storybook', sub: 'Inked cats with crayon fur, on warm paper' },
   { id: 'classic', name: 'Classic', sub: 'The look you know' },
 ];
 export const lookName = (g: Graphics) => LOOKS.find((l) => l.id === g)?.name ?? 'Normal';

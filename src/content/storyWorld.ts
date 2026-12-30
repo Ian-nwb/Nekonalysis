@@ -1,17 +1,18 @@
 import type { CatId } from '../cats';
 
 // Story Mode world: "The Great Date Chase". One road across Metro Manila, starting at Trisha's House,
-// through Lakeshore, SM Bicutan, One Ayala, and all of Trisha and Ian's possible date spots, ending at Ian's House.
-// Each stage unlocks its cat (National Museum unlocks Siopao and Motmot together), and that cat is the stage's boss.
+// through SM Bicutan, One Ayala, and all of Trisha and Ian's possible date spots, ending at Ian's House.
+// Each stage unlocks its cat, and that cat is the stage's boss.
+// After the ending there is one extra map: Lakeshore, Trisha and Ian's own story. It unlocks Tori and Motmot together.
 export type LocationId =
-  | 'trisha' | 'lakeshore' | 'bicutan' | 'oneayala' | 'ayalatriangle' | 'moa' | 'megamall' | 'galleria' | 'bridgetowne' | 'cubao'
+  | 'trisha' | 'bicutan' | 'oneayala' | 'ayalatriangle' | 'moa' | 'megamall' | 'galleria' | 'bridgetowne' | 'cubao'
   | 'qccircle' | 'wildlife' | 'fairview' | 'trinoma' | 'smnorth' | 'fusion' | 'nu' | 'pup'
-  | 'robinsons' | 'luneta' | 'smmanila' | 'arroceros' | 'museum' | 'ian';
+  | 'robinsons' | 'luneta' | 'smmanila' | 'arroceros' | 'museum' | 'ian' | 'lakeshore';
 
 export type Boss = { kind: 'cat'; id: CatId } | { kind: 'npc'; name: string };
 
 /** The parts of Metro Manila on the map, in road order. */
-export type District = 'taguig' | 'makati' | 'pasay' | 'ortigas' | 'qc' | 'manila' | 'malabon';
+export type District = 'taguig' | 'makati' | 'pasay' | 'ortigas' | 'qc' | 'manila' | 'malabon' | 'lakeside';
 export const DISTRICTS: Record<District, string> = {
   taguig: 'Taguig',
   makati: 'Makati',
@@ -20,10 +21,11 @@ export const DISTRICTS: Record<District, string> = {
   qc: 'Quezon City',
   manila: 'Manila',
   malabon: 'Malabon',
+  lakeside: 'Taguig, by the lake',
 };
 
-/** The story runs in 7 areas across Metro Manila (no 7-day countdown). */
-export type Chapter = { district: District; label: string; title: string };
+/** The story runs in 7 areas across Metro Manila (no 7-day countdown), and one extra map after the ending. */
+export type Chapter = { district: District; label: string; title: string; extra?: boolean };
 export const CHAPTERS: Chapter[] = [
   { district: 'taguig', label: 'Area 1', title: 'The trail begins' },
   { district: 'makati', label: 'Area 2', title: 'Coffee and sunbeams' },
@@ -32,6 +34,7 @@ export const CHAPTERS: Chapter[] = [
   { district: 'qc', label: 'Area 5', title: 'The long road north' },
   { district: 'manila', label: 'Area 6', title: 'Street food and sunset' },
   { district: 'malabon', label: 'Area 7', title: 'Found them' },
+  { district: 'lakeside', label: 'Extra map', title: 'Trisha and Ian', extra: true },
 ];
 
 export type Location = {
@@ -54,7 +57,6 @@ const catBoss = (id: CatId): Boss => ({ kind: 'cat', id });
 
 export const LOCATIONS: Location[] = [
   { id: 'trisha', name: "Trisha's House", district: 'taguig', meets: ['tuxedo'], boss: catBoss('tuxedo'), page: 'The date-spots flyer: everything crammed in one cell, no units', theme: 'Data foundations', pairsWith: 'Stage 0' },
-  { id: 'lakeshore', name: 'Lakeshore', district: 'taguig', meets: ['tori'], boss: catBoss('tori'), page: 'Tori\'s lakeside log mixes minutes, hours, and pesos in one column', theme: 'Data types, units & tables', pairsWith: 'Stage 0' },
   { id: 'bicutan', name: 'SM Bicutan', district: 'taguig', meets: ['muning'], boss: catBoss('muning'), page: '"5,000 likes say Trisha and Ian are still at the food court!" (one cat pressed like over and over)', theme: 'Thinking in data', pairsWith: 'Stage 1' },
   { id: 'oneayala', name: 'One Ayala', district: 'makati', meets: ['whitey'], boss: catBoss('whitey'), page: '"They spent 300% of the afternoon here" (the SUM included the total row)', theme: 'Spreadsheets', pairsWith: 'Stage 2' },
   { id: 'ayalatriangle', name: 'Ayala Triangle', district: 'makati', meets: ['panda'], boss: catBoss('panda'), page: '"They ordered 50 lunches here" (a lookup matched the wrong rows)', theme: 'Lookups and pivot tables', pairsWith: 'Stage 2' },
@@ -75,12 +77,15 @@ export const LOCATIONS: Location[] = [
   { id: 'luneta', name: 'Luneta Park', district: 'manila', meets: ['dost'], boss: catBoss('dost'), page: '"Park walks peak in April and never stop" (months sorted A to Z)', theme: 'Dates and trends over time', pairsWith: 'Stage 3' },
   { id: 'smmanila', name: 'SM Manila', district: 'manila', meets: ['sushi'], boss: catBoss('sushi'), page: '"100% of shoppers stay forever" (only counted people still inside)', theme: 'Retention and cohorts', pairsWith: 'Stage 12' },
   { id: 'arroceros', name: 'Arroceros Forest Park', district: 'manila', meets: ['intra'], boss: catBoss('intra'), page: 'A misleading bar chart: 51 vs 49 on a y-axis starting at 48', theme: 'Charts', pairsWith: 'Stage 5' },
-  { id: 'museum', name: 'National Museum', district: 'manila', meets: ['siopao', 'motmot'], boss: catBoss('siopao'), page: 'A wall of private date-spot sightings posted without consent', theme: 'Data ethics and privacy', pairsWith: 'Stage 11' },
+  { id: 'museum', name: 'National Museum', district: 'manila', meets: ['siopao'], boss: catBoss('siopao'), page: 'A wall of private date-spot sightings posted without consent', theme: 'Data ethics and privacy', pairsWith: 'Stage 11' },
   { id: 'ian', name: "Ian's House", district: 'malabon', meets: ['chubbs'], boss: catBoss('chubbs'), page: 'Chubbs guards the gate with every data trick in the city', theme: 'A bit of everything' },
+  { id: 'lakeshore', name: 'Lakeshore', district: 'lakeside', meets: ['tori', 'motmot'], boss: catBoss('tori'), page: 'Tori and Motmot\'s date log mixes minutes, hours, and pesos in one column', theme: 'Data types, units & tables', pairsWith: 'Stage 0' },
 ];
 
-/** The city locations before the finale (not Ian's House). */
-export const CITY_IDS: LocationId[] = LOCATIONS.filter((l) => l.id !== 'ian').map((l) => l.id);
+/** Opens after the ending, and is not part of the chase. */
+export const EXTRA: LocationId = 'lakeshore';
+/** The city locations before the finale (not Ian's House, not the extra map). */
+export const CITY_IDS: LocationId[] = LOCATIONS.filter((l) => l.id !== 'ian' && l.id !== EXTRA).map((l) => l.id);
 /** The last city place before Ian's House: clearing it reveals where Trisha and Ian are. */
 export const LAST_CITY: LocationId = CITY_IDS[CITY_IDS.length - 1];
 export const locationById = (id: string) => LOCATIONS.find((l) => l.id === id);
@@ -100,8 +105,7 @@ export const endsChapter = (id: LocationId) => {
 
 /** What Meng writes into her notebook at each date spot as she tracks Trisha and Ian. */
 export const CLUES: Record<LocationId, string> = {
-  trisha: 'Trisha left a full bowl and went on a date with Ian. A stamped coffee sleeve points to Lakeshore.',
-  lakeshore: 'Tori saw them walking by the lighthouse before heading to SM Bicutan.',
+  trisha: 'Trisha left a full bowl and went on a date with Ian. A food court stub points to SM Bicutan.',
   bicutan: 'Muning spotted them sharing fries in the food court, then catching a ride to One Ayala.',
   oneayala: 'Whitey watched them cross the sunlit walkway toward Ayala Triangle.',
   ayalatriangle: 'Panda blinked toward a bus ticket stub heading to SM Mall of Asia.',
@@ -122,6 +126,7 @@ export const CLUES: Record<LocationId, string> = {
   luneta: 'Dost saw them watching the park lights come on before popping into SM Manila.',
   smmanila: 'Sushi watched them grab iced coffee and stroll into Arroceros Forest Park.',
   arroceros: 'Intra spotted them from a tree branch heading over to the National Museum.',
-  museum: 'Siopao and Motmot helped clear the wall, and Tori checked the timestamps: the date is wrapping up with dinner and coding at Ian\'s House in Malabon!',
+  museum: 'Siopao helped clear the wall. The last receipt says it all: the date is wrapping up with dinner at Ian\'s House in Malabon!',
   ian: 'Found them! Trisha and Ian had treats waiting—and Meng didn\'t even swat. Well, only softly.',
+  lakeshore: 'Two benches by the water. Trisha and Ian on one. Tori and Motmot on the other. Meng is still comparing.',
 };

@@ -304,6 +304,11 @@ export const GLOSSARY: Term[] = [
   { term: 'Diminishing returns', stage: 16, def: 'Each extra peso brings less than the one before.' },
   { term: 'Set (Python)', stage: 6, def: 'A collection that keeps every value only once. Good for "who is in both lists?"' },
   { term: 'try / except', stage: 6, def: 'Python words for a plan B: run the risky line, and if it fails, do something else.' },
+  { term: 'IQR rule', stage: 21, def: 'A way to find outliers: everything far outside the middle half of the data (more than 1.5 times its width).' },
+  { term: 'NaN', stage: 21, def: 'How pandas shows a missing value. Short for "not a number".' },
+  { term: 'Boolean mask', stage: 21, def: 'A column of True and False, used to keep only some rows.' },
+  { term: 'Anti join', stage: 20, def: 'Everybody who has no match in the other table: LEFT JOIN, then keep the rows where it is NULL.' },
+  { term: 'Average basket', stage: 20, def: 'What one receipt is worth on average. First add up each receipt, then take the average.' },
   { term: 'Method chaining', stage: 6, def: 'Writing several pandas steps one after another in one block, one step per line.' },
 ];
 

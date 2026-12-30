@@ -16,6 +16,11 @@ import { DATASETS } from '../src/sql/datasets';
 import { layoutSql } from '../src/sql/layout';
 import { evalFormula, formatValue, functionsIn, gridFrom } from '../src/sheet/formula';
 import { existsSync, readFileSync } from 'node:fs';
+import { SQL_EXAMPLES } from '../src/content/build';
+import { LAB_OUTPUTS } from '../src/content/labs/outputs';
+import { FILE_NAMES } from '../src/python/files';
+import { runPython } from '../src/python/interp';
+import { rowsText } from './lab-rows';
 import { CATS } from '../src/cats';
 import { STORY_QUESTIONS } from '../src/content/storyQuestions';
 import { SCENES } from '../src/content/storyScenes';
@@ -69,6 +74,7 @@ const letters = (q: string) => q.replace(/\s+/g, '');
 
 let sheetCount = 0;
 let sqlCount = 0;
+let pyCount = 0;
 for (const l of LESSONS) {
   const questions = l.steps.filter((st) => st.kind !== 'explain' && st.kind !== 'reflect').length;
   if (questions < 3) problems.push(`${l.id} has only ${questions} questions`);
@@ -102,6 +108,26 @@ for (const l of LESSONS) {
         problems.push(`${where}: formula ${st.formula} fails: ${(e as Error).message}`);
       }
     }
+    if (st.kind === 'python') {
+      pyCount++;
+      const r = runPython(st.answer);
+      if (r.error) problems.push(`${where}: the answer stops: ${r.error} (line ${r.line})`);
+      if (!r.out.trim()) problems.push(`${where}: the answer prints nothing`);
+      if (/\bnan\b.*error/i.test(r.out)) problems.push(`${where}: strange output`);
+      if (st.starter && !st.answer.startsWith(st.starter)) problems.push(`${where}: the answer does not begin with the given start`);
+      if (st.starter && runPython(st.starter).out === r.out) problems.push(`${where}: the start already gives the answer`);
+      const gone = (st.mustUse ?? []).filter((w) => !st.answer.includes(w));
+      if (gone.length) problems.push(`${where}: the answer does not use ${gone}`);
+      if (st.starter && (st.mustUse ?? []).length && (st.mustUse ?? []).every((w) => st.starter!.includes(w))) problems.push(`${where}: everything it asks for is already in the start`);
+      if (process.argv.includes('-v')) console.log(`  ${where}: ${r.out.trim().split('\n').slice(0, 14).join('\n      ')}`);
+    }
+    if (st.kind === 'explain' && st.example?.kind === 'code' && l.stage === 21) {
+      const r = runPython(st.example.code);
+      if (r.error || !r.out.trim()) problems.push(`${where}: the example stops: ${r.error} (line ${r.line})`);
+    }
+    if (st.kind === 'explain' && st.example?.kind === 'formula' && l.stage === 19) {
+      if (process.argv.includes('-v')) console.log(`  ${where}: example ${st.example.formula} → ${st.example.result}`);
+    }
     if (st.kind === 'sql') {
       sqlCount++;
       try {
@@ -122,6 +148,9 @@ for (const l of LESSONS) {
     if (new Set(c.options).size !== c.options.length) problems.push(`card ${c.id}: duplicate options`);
   });
 }
+
+for (const [q] of SQL_EXAMPLES) if (LAB_OUTPUTS[q] !== rowsText(db.prepare(q).all() as Record<string, unknown>[])) problems.push(`the rows of the example "${q.slice(0, 60)}" are old: run npx tsx scripts/make-lab-outputs.ts`);
+if (FILE_NAMES.length < 5) problems.push('the Python files are missing');
 
 // A new learner is led through every lesson, in order.
 {
@@ -226,7 +255,7 @@ GLOSSARY.forEach((t) => {
   console.log(`Story Mode: ${Object.values(STORY_QUESTIONS).reduce((n, q) => n + q.length, 0)} questions, ${Object.keys(SCENES).length} scenes, ${LOCATIONS.length} places`);
 }
 
-console.log(`${GLOSSARY.length} glossary terms · ${LESSONS.length} lessons · ${STAGES.length} stages · ${sheetCount} formula steps · ${sqlCount} SQL steps`);
+console.log(`${GLOSSARY.length} glossary terms · ${LESSONS.length} lessons · ${STAGES.length} stages · ${sheetCount} formula steps · ${sqlCount} SQL steps · ${pyCount} Python steps`);
 for (const s of STAGES) console.log(`  ${s.n} ${s.title}: ${lessonsInStage(s.n).length}`);
 if (problems.length) {
   console.error(`\n${problems.length} problem(s):\n- ` + problems.join('\n- '));

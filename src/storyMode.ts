@@ -1,5 +1,5 @@
 import { CatId, CatLook, catById } from './cats';
-import { CHAPTERS, CITY_IDS, District, LAST_CITY, LOCATIONS, LocationId, STARTERS, chapterOf, endsChapter, locationById, placesIn } from './content/storyWorld';
+import { CHAPTERS, CITY_IDS, District, EXTRA, LAST_CITY, LOCATIONS, LocationId, STARTERS, chapterOf, endsChapter, locationById, placesIn } from './content/storyWorld';
 import { PoolId, STORY_QUESTIONS, StoryQ } from './content/storyQuestions';
 import { SCENES, SceneId } from './content/storyScenes';
 import type { AppState, StoryLocationState, StoryModeState } from './state';
@@ -8,7 +8,7 @@ import { FIXED_NPCS, Npc, randomNpc, rng } from './storyNpcs';
 // Story Mode rules: which places are open, who's in the party, and what a visit looks like.
 // Fully separate from lessons: no XP, streak, Bug Book or lesson stats.
 
-export const EMPTY_STORY: StoryModeState = { started: false, locations: {}, scenesSeen: {}, powersUsed: 0, lilySaves: 0, v: 3 };
+export const EMPTY_STORY: StoryModeState = { started: false, locations: {}, scenesSeen: {}, powersUsed: 0, lilySaves: 0, v: 4 };
 /** Story Mode on or off (Settings: off keeps the app just for learning). */
 export const storiesOn = (s: AppState) => s.settings.stories ?? true;
 export const story = (s: AppState): StoryModeState => ({ ...EMPTY_STORY, ...(s.storyMode ?? {}) });
@@ -54,12 +54,13 @@ export function sceneTitle(scene: SceneId, place: LocationId): string {
   if (scene === 'prologue') return 'Trisha and Ian\'s date';
   if (scene === 'reveal') return 'Where they went';
   if (scene === 'ending') return 'Found them!';
+  if (place === EXTRA) return 'Trisha and Ian';
   return locationById(place)!.name;
 }
 /** Everything that plays after a place is cleared, in order: its outro, then the reveal at the last city place. */
 export function scenesAfter(s: AppState, id: LocationId): SceneId[] {
   const out: SceneId[] = [outroScene(id)];
-  if (id !== 'ian' && citiesCleared(s) === CITY_IDS.length) out.push('reveal');
+  if (id !== 'ian' && id !== EXTRA && citiesCleared(s) === CITY_IDS.length) out.push('reveal');
   return out;
 }
 /** The scenes of one area that Meng has already been through, to read again. */

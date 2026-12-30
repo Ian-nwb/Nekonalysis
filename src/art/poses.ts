@@ -4,7 +4,12 @@ import { blob, Pt, symmetric } from './geom';
 // Realistic is closer to how a real cat is built. Both use the same names, so a mood picks a pose and the look draws it.
 
 /** The two looks drawn here. Classic lives in components/Mascot.tsx. */
-export type Drawn = 'normal' | 'realistic';
+/** the two ways rooms, places and maps are drawn */
+export type Scene = 'normal' | 'realistic';
+/** Storybook is drawn on Normal's shapes with its own ink and colors, so it only shows up on the cats. */
+export type Drawn = Scene | 'storybook';
+/** the letter the ready-made outlines are filed under */
+export const kind = (g: Drawn) => (g === 'realistic' ? 'r' : 'n');
 export type PoseName = 'sit' | 'loaf' | 'walk' | 'walk2' | 'stretch' | 'curl' | 'reach' | 'perch' | 'wave' | 'belly';
 
 /** A leg or an arm: a line with widths, and the paw at its end (x, y, size). */
@@ -424,7 +429,7 @@ const REALISTIC: Record<PoseName, Pose> = {
   },
 };
 
-export const POSES: Record<Drawn, Record<PoseName, Pose>> = { normal: NORMAL, realistic: REALISTIC };
+export const POSES: Record<Drawn, Record<PoseName, Pose>> = { normal: NORMAL, realistic: REALISTIC, storybook: NORMAL };
 
 // ---------- paws ----------
 const PAW = {
@@ -441,7 +446,7 @@ const PAW = {
 };
 export const pawShape = (g: Drawn, l: Limb) => {
   const [x, y, k] = l.paw;
-  return l.up ? PAW[g].up(x, y, k) : l.side ? PAW[g].side(x, y, l.side, k) : PAW[g].front(x, y, k);
+  return l.up ? PAW[g === 'realistic' ? 'realistic' : 'normal'].up(x, y, k) : l.side ? PAW[g === 'realistic' ? 'realistic' : 'normal'].side(x, y, l.side, k) : PAW[g === 'realistic' ? 'realistic' : 'normal'].front(x, y, k);
 };
 /** the two little lines between the toes */
 export const toesOf = (l: Limb) => {
@@ -453,7 +458,7 @@ export const toesOf = (l: Limb) => {
 
 // ---------- heads (0, 0 is the middle) ----------
 type HeadShapes = { head: Pt[]; chonk: Pt[]; tom: Pt[]; ear: Pt[]; earIn: Pt[]; earTall: Pt[]; earTallIn: Pt[]; earTom: Pt[]; earTomIn: Pt[]; tuft: Pt[] };
-export const HEADS: Record<Drawn, HeadShapes> = {
+const HEAD_SHAPES: Record<'normal' | 'realistic', HeadShapes> = {
   normal: {
     head: symmetric([[0, -47], [28, -45], [53, -31], [68, -8], [73, 15], [69, 34], [54, 49], [30, 57], [0, 59]]),
     chonk: symmetric([[0, -45], [30, -43], [57, -29], [74, -4], [83, 19], [80, 40], [63, 55], [34, 62], [0, 64]]),
@@ -479,3 +484,4 @@ export const HEADS: Record<Drawn, HeadShapes> = {
     tuft: [[32, -56], [38, -74], [43, -82, 's'], [46, -74], [48, -56]],
   },
 };
+export const HEADS: Record<Drawn, HeadShapes> = { ...HEAD_SHAPES, storybook: HEAD_SHAPES.normal };

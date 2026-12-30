@@ -9,7 +9,7 @@ const longer = (by: number, from: number) => (x: number) => x + by * Math.min(1,
 
 function eight(g: Drawn, name: PoseName): Pose {
   const P = POSES[g][name];
-  const N = g === 'normal';
+  const N = g !== 'realistic';
   // Realistic legs are a bit slimmer
   const k = N ? 1 : 0.9;
   const leg = (p: Pt[], w: number[], paw: [number, number, number], more: Partial<Limb> = {}): Limb => ({ p, w: w.map((v) => v * k), paw, ...more });

@@ -224,4 +224,52 @@ export const STUDY_GUIDES: Guide[] = [
     ],
     takeaways: ['Break outcomes into driver trees + guardrails', 'Define metrics once in a semantic layer', 'Protect pipelines with data contracts', 'Lead every executive memo with BLUF'],
   },
+  {
+    stage: 19,
+    title: 'Sheets Lab',
+    intro: 'You know the formulas. Now they become habits: the same small steps an analyst takes with every new sheet.',
+    sections: [
+      { heading: 'Always in this order', body: ['Meet the sheet with COUNT, SUM, MIN and MAX. Count what is missing. Clean the text in a new column. Only then calculate.'] },
+      { heading: 'One rule, two rules', body: ['SUMIF, COUNTIF and AVERAGEIF ask one question about each row. The versions with an S take as many rules as you like, and the column to add up comes first.'] },
+      { heading: 'Numbers that lie', body: ['The average of rates is wrong when the groups have different sizes: add up both sides, then divide. One giant value pulls the average up, so look at the median too.'] },
+      { heading: 'Your own spreadsheet', body: ['The Playground has an empty sheet and four examples. Change a number and watch which cells move. That is the best way to understand a formula.'] },
+    ],
+    takeaways: ['Meet the data before you analyze it', 'Lock totals with $', 'Add up both sides, then divide', 'Clean in a new column'],
+  },
+  {
+    stage: 20,
+    title: 'SQL Lab',
+    intro: 'SQL is the skill most analyst job ads ask for. This stage is practice: real questions, a shop with hundreds of receipts, and queries you write yourself.',
+    sections: [
+      { heading: 'Before the first real query', body: ['Look at a few rows, count them, find the first and the last day. Check if ids are unique and where values are missing. Five minutes here save hours later.'] },
+      { heading: 'What is one row?', body: ['Ask this after every join. A receipt with three products is three rows, so COUNT(*) counts products. COUNT(DISTINCT r.id) counts receipts.'] },
+      { heading: 'Steps with names', body: ['WITH lets you build a query in steps: first per day, then the average of the days. If a step looks wrong, run only that step.'] },
+      { heading: 'Windows', body: ['A window function looks at other rows without grouping them away. ROW_NUMBER finds the best of each group, LAG looks one row back, SUM with ORDER BY makes a running total.'] },
+    ],
+    takeaways: ['Ask what one row is', 'LEFT JOIN keeps everybody', 'Say your plan before you write', 'A filter on a total goes in HAVING'],
+  },
+  {
+    stage: 21,
+    title: 'Python Lab',
+    intro: 'Here you write real Python on your phone, from the first print to a finished analysis with three files. It works offline.',
+    sections: [
+      { heading: 'Plain Python first', body: ['Names, lists, loops, if, dictionaries and functions. With these you understand what every table tool does inside: a loop, a question, and a total.'] },
+      { heading: 'Then pandas', body: ['Open a file, look at it, filter, make a column, group, sort. Most analyses are these six steps in a different order.'] },
+      { heading: 'Clean before you count', body: ['Text columns hide spaces and capitals, numbers hide commas, and the same person can be in there twice. Clean first. Then look for duplicates. Then add up.'] },
+      { heading: 'When it stops', body: ['Read the last line of the error and the line number. Most of the time it is a typing mistake in a name, or a missing bracket. Everybody gets errors, all day long.'] },
+    ],
+    takeaways: ['Print often', 'Check the number of rows after a merge', 'Brackets around each condition', 'Compare your total with a second tool'],
+  },
+  {
+    stage: 22,
+    title: 'Analyst at Work',
+    intro: 'You know the tools. This stage is about the job: a question arrives, you find out what is behind it, you check your data, and you answer in words.',
+    sections: [
+      { heading: 'Start with the decision', body: ['Ask what will be decided with your answer. It tells you which measure you need, which period, and how exact it has to be.'] },
+      { heading: 'Trust, but check', body: ['Look at the newest day, the number of rows and the gaps before you calculate. When two totals differ, compare the periods and the definitions first. It is almost never a wrong sum.'] },
+      { heading: 'The classics', body: ['Funnels, cohorts, best customers, baskets, stock and simple forecasts come back in every company. Once you have built each of them, you will recognize them under any name.'] },
+      { heading: 'Finish the job', body: ['A result nobody understands is not finished. Answer first, then the proof, then the limit. Three sentences.'] },
+    ],
+    takeaways: ['Ask what they will decide', 'Write definitions down', 'Automate what you do twice', 'Answer first, proof second'],
+  },
 ];

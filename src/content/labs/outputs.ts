@@ -1,0 +1,23 @@
+// Made by scripts/make-lab-outputs.ts. Do not edit by hand.
+export const LAB_OUTPUTS: Record<string, string> = {
+  "SELECT * FROM receipts LIMIT 3": "  id  sold_on     hour  branch  payment\n1001  2026-01-01    18  Cubao   cash\n1002  2026-01-01     7  Taguig  card\n1003  2026-01-01    18  Cubao   cash",
+  "SELECT COUNT(*) AS payments, COUNT(DISTINCT user_id || paid_on) AS different FROM payments": "payments  different\n       8          6",
+  "SELECT COUNT(*) AS users, SUM(referrer IS NULL) AS no_referrer FROM users": "users  no_referrer\n    8            3",
+  "SELECT category, COUNT(*) AS products FROM products WHERE price >= 30 GROUP BY category HAVING COUNT(*) >= 2 ORDER BY category": "category   products\nCanned            3\nFresh             4\nHousehold         2\nSnacks            2\nStaples           2",
+  "SELECT c.name, COUNT(o.id) AS orders FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.name ORDER BY c.name": "name   orders\nAna         0\nLeo         1\nMaria       3\nPriya       3\nSam         1",
+  "SELECT u.name FROM users u LEFT JOIN payments p ON p.user_id = u.id WHERE p.id IS NULL ORDER BY u.name": "name\nBen\nDev\nFay\nHana",
+  "SELECT COUNT(*) AS all_rows, COUNT(DISTINCT r.id) AS receipts FROM receipts r JOIN items i ON i.receipt_id = r.id": "all_rows  receipts\n     922       450",
+  "SELECT variant, COUNT(*) AS users, ROUND(100.0 * AVG(ordered), 1) AS order_rate FROM tests WHERE test = 'button' GROUP BY variant ORDER BY variant": "variant  users  order_rate\nA          500          12\nB          500        15.6",
+  "WITH daily AS (SELECT sold_on, COUNT(*) AS receipts FROM receipts GROUP BY sold_on) SELECT MIN(receipts) AS quietest, MAX(receipts) AS busiest, ROUND(AVG(receipts), 1) AS normal_day FROM daily": "quietest  busiest  normal_day\n       3        9           5",
+  "SELECT category, name, price, ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) AS place FROM products ORDER BY category, place LIMIT 5": "category  name            price  place\nCanned    Canned Peaches     98      1\nCanned    Corned Beef        44      2\nCanned    Tuna Flakes        38      3\nCanned    Sardines           24      4\nDrinks    Orange Juice       40      1",
+  "SELECT day, sales, SUM(sales) OVER (ORDER BY day) AS so_far FROM daily_sales ORDER BY day LIMIT 4": "day  sales  so_far\n  1    100     100\n  2    140     240\n  3     90     330\n  4    160     490",
+  "WITH monthly AS (SELECT SUBSTR(sold_on, 1, 7) AS month, COUNT(*) AS receipts FROM receipts GROUP BY month) SELECT month, receipts, LAG(receipts) OVER (ORDER BY month) AS last_month FROM monthly ORDER BY month": "month    receipts  last_month\n2026-01       128     (empty)\n2026-02       150         128\n2026-03       172         150",
+  "SELECT genre, SUM(plays) AS plays, ROUND(100.0 * SUM(plays) / SUM(SUM(plays)) OVER (), 1) AS share FROM songs GROUP BY genre ORDER BY plays DESC": "genre  plays  share\nPop      970   43.5\nLo-fi    805   36.1\nRock     455   20.4",
+  "SELECT branch, SUM(CASE WHEN payment = 'cash' THEN 1 ELSE 0 END) AS cash, SUM(CASE WHEN payment = 'card' THEN 1 ELSE 0 END) AS card FROM receipts GROUP BY branch ORDER BY branch": "branch   cash  card\nCubao     132    24\nMalabon    35     5\nTaguig     66    21",
+  "SELECT city, COUNT(*) AS people FROM signups GROUP BY city ORDER BY people DESC, city LIMIT 5": "city         people\nManila           26\nQuezon City      20\nTaguig           15\nMakati           12\n(empty)           8",
+  "SELECT COUNT(DISTINCT user_id) AS logged_in_march FROM logins WHERE login_date LIKE '2026-03%'": "logged_in_march\n              5",
+  "SELECT (SELECT COUNT(*) FROM users) AS signed_up, (SELECT COUNT(DISTINCT user_id) FROM logins) AS logged_in, (SELECT COUNT(DISTINCT user_id) FROM payments) AS paid": "signed_up  logged_in  paid\n        8          8     4",
+  "SELECT CASE WHEN hour < 11 THEN '1 morning' WHEN hour < 15 THEN '2 midday' ELSE '3 evening' END AS part, COUNT(*) AS receipts FROM receipts GROUP BY part ORDER BY part": "part       receipts\n1 morning       188\n2 midday         54\n3 evening       208",
+  "SELECT variant, device, COUNT(*) AS users, ROUND(100.0 * AVG(ordered), 1) AS order_rate FROM tests WHERE test = 'button' GROUP BY variant, device ORDER BY device, variant": "variant  device  users  order_rate\nA        laptop    200          15\nB        laptop    200          15\nA        phone     300          10\nB        phone     300          16",
+  "SELECT u.name, MAX(l.login_date) AS last_login FROM users u JOIN logins l ON l.user_id = u.id GROUP BY u.id, u.name ORDER BY last_login LIMIT 3": "name  last_login\nBen   2026-01-20\nDev   2026-02-03\nCleo  2026-02-05"
+};

@@ -193,6 +193,16 @@ Today the native splash shows Meng's face, then a blank plum screen while fonts 
 - Meng's home redesigned Pou-style: one screen, three rooms, top status bar, bottom item bar with drag-or-tap, Shop/Pantry/Help sheets, illustrated rooms
 - Meng behaves like a pet: idle routine, eye tracking, anticipation, squish, dizzy, giggle, yawn, walk-in
 
+## v1.7.0 (2026-12-30)
+- 86 lessons in four stages: Sheets Lab (19), SQL Lab (20), Python Lab (21), Analyst at Work (22). 694 lessons, 277 terms
+- `src/python`: a small Python with the pandas functions analysts use, all on the phone. New step kind `python` (goal output, start code, hint, must-use words)
+- Playground: Sheets (own little spreadsheet), SQL, Python
+- Story: Lakeshore is the extra map after Ian's House; Tori and Motmot join together
+- Looks: Mochi (own model, `art/Mochi.tsx`), Pixel (`art/Pixel.tsx`), Origami (`art/Origami.tsx`), Storybook (Normal's shapes, own ink)
+- Open World: living room only, cats meet each other (`catMeet.ts`), yarn, dance, nap, friend
+- Ten cat voices on the floating button; six new study tracks (`scripts/make-music.py`)
+- The checker runs every Python answer; `scripts/make-lab-outputs.ts` writes the rows of the SQL examples
+
 ## Recommended order
 1. Phase 3 items 1–4 (test on her phone, signing key, OTA updates)
 2. Phase 4 items 1 & 6 (spreadsheet sandbox, adaptive review)

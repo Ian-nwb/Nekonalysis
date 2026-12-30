@@ -29,10 +29,10 @@ const MAP = {
   roof: '#C66B7A',
 };
 /** How wide Manila Bay is on the left edge in each part of the road (share of the map width). */
-const BAY: Record<District, number> = { taguig: 0, pasay: 0.24, makati: 0.08, ortigas: 0, qc: 0, manila: 0.14, malabon: 0.26 };
+const BAY: Record<District, number> = { taguig: 0, pasay: 0.24, makati: 0.08, ortigas: 0, qc: 0, manila: 0.14, malabon: 0.26, lakeside: 0.24 };
 /** What grows or stands in the empty corners of each district. */
 const DECOR: Record<District, 'houses' | 'towers' | 'trees' | 'boats'> = {
-  taguig: 'houses', pasay: 'boats', makati: 'towers', ortigas: 'towers', qc: 'trees', manila: 'houses', malabon: 'boats',
+  taguig: 'houses', pasay: 'boats', makati: 'towers', ortigas: 'towers', qc: 'trees', manila: 'houses', malabon: 'boats', lakeside: 'trees',
 };
 
 const PIN = 66;
@@ -326,18 +326,18 @@ export function WorldScreen({ go }: { go: Go }) {
       ) : null}
       {next ? (
         <Card tone="hero" style={{ gap: space.xs }}>
-          <Kicker icon="map">{next.chapter.label} of {CHAPTERS.length} · {DISTRICTS[next.chapter.district]}</Kicker>
+          <Kicker icon="map">{next.chapter.extra ? next.chapter.label : `${next.chapter.label} of ${CHAPTERS.filter((c) => !c.extra).length}`} · {DISTRICTS[next.chapter.district]}</Kicker>
           <Txt v="h2">{next.chapter.title}</Txt>
           <Txt>
             Next stop: {next.place.name}.{' '}
-            {next.stopsLeft > 1 ? `${next.stopsLeft} stops left to find Trisha and Ian.` : 'Final stop: Ian\'s House!'}
+            {next.chapter.extra ? 'The chase is over. This one is a day out with Trisha and Ian.' : next.stopsLeft > 2 ? `${next.stopsLeft - 1} stops left to find Trisha and Ian.` : 'Final stop: Ian\'s House!'}
           </Txt>
           <BigButton label={started ? 'Go on' : 'Start the story'} sub={next.place.name} icon="play" variant="primary" onPress={() => go({ name: 'location', id: next.place.id })} />
         </Card>
       ) : (
         <Card tone="hero" style={{ gap: space.xs }}>
           <Kicker icon="heart">Found them!</Kicker>
-          <Txt>Meng found Trisha and Ian at Ian's House! Read the whole story again in Meng's notebook, or visit any date spot.</Txt>
+          <Txt>Meng found Trisha and Ian, and went to Lakeshore with them! Read the whole story again in Meng's notebook, or visit any date spot.</Txt>
         </Card>
       )}
       <BigButton label="Meng's notebook" sub={clues ? `${clues} of ${LOCATIONS.length} clues, and the story so far` : 'Clues, and the story so far'} icon="book" onPress={() => go({ name: 'notebook' })} />

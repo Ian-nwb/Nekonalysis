@@ -301,9 +301,7 @@ export function HomeScreen({ go }: { go: Go }) {
           <Tile wide icon="trophy" title="Achievements" sub={`${earnedIds(state).length} of ${ACHIEVEMENTS.length} earned`} tint={TINTS.butter} onPress={() => go({ name: 'achievements' })} />
           <Tile icon="crown" title="Certificate" sub="Your cute graduation certificate" tint={TINTS.pink} onPress={() => go({ name: 'certificate' })} />
           <Tile icon="sheet" title="Cheat sheets" sub={`${sheets} of ${STAGES.length} unlocked`} tint={TINTS.butter} onPress={() => go({ name: 'vault' })} />
-          {state.completed.includes('s4l2') ? (
-            <Tile icon="flask" title="SQL playground" sub="Write any query" tint={TINTS.sky} onPress={() => go({ name: 'playground' })} />
-          ) : null}
+          <Tile icon="flask" title="Playground" sub="Sheets, SQL and Python to try things in" tint={TINTS.sky} onPress={() => go({ name: 'playground' })} />
         </View>
       </Stagger>
     </Screen>

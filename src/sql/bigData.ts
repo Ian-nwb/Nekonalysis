@@ -67,7 +67,7 @@ const PRODUCTS: [number, string, string, number, number][] = [
 ];
 /** The Cubao brownout: everyone buys candles. */
 const BROWNOUT = 68; // 2026-03-10
-export function grocerySql() {
+export function groceryRows() {
   const r = seeded(20260101);
   const receipts: Cell[][] = [];
   const items: Cell[][] = [];
@@ -103,8 +103,12 @@ export function grocerySql() {
       for (const [p, q] of basket) items.push([id, p, q]);
     }
   }
+  return { products: PRODUCTS as Cell[][], receipts, items };
+}
+export function grocerySql() {
+  const { products, receipts, items } = groceryRows();
   return (
-    table('products', 'id INTEGER, name TEXT, category TEXT, cost REAL, price REAL', PRODUCTS) +
+    table('products', 'id INTEGER, name TEXT, category TEXT, cost REAL, price REAL', products) +
     table('receipts', 'id INTEGER, sold_on TEXT, hour INTEGER, branch TEXT, payment TEXT', receipts) +
     table('items', 'receipt_id INTEGER, product_id INTEGER, qty INTEGER', items)
   );
@@ -121,7 +125,7 @@ const STATIONS: [number, string, string][] = [
   [7, 'Campus North', 'Manila'],
   [8, 'Old Walls', 'Manila'],
 ];
-export function bikesSql() {
+export function bikesRows() {
   const r = seeded(777001);
   const days: Cell[][] = [];
   const trips: Cell[][] = [];
@@ -154,6 +158,10 @@ export function bikesSql() {
     trips[at][6] = 1440;
     trips[at][7] = null;
   }
+  return { days, trips };
+}
+export function bikesSql() {
+  const { days, trips } = bikesRows();
   return (
     table('stations', 'id INTEGER, name TEXT, area TEXT', STATIONS) +
     table('weather', 'day TEXT, temp_c REAL, rain_mm REAL', days) +

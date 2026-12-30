@@ -1,4 +1,8 @@
+import { runPython, tidy } from '../python/interp';
+import { evalFormula, formatValue, gridFrom } from '../sheet/formula';
 import type { DatasetId } from '../sql/datasets';
+import { layoutSql } from '../sql/layout';
+import { LAB_OUTPUTS } from './labs/outputs';
 import { Example, Lesson, ReviewCard, Step } from './types';
 
 // Compact helpers for writing lessons. In mc/bl/rc the CORRECT option is
@@ -46,6 +50,44 @@ export const sheet = (
   why: string,
   mustUse?: string[],
 ): Step => ({ kind: 'sheet', prompt, table, formula, hint, why, mustUse });
+
+/** Python practice: she writes a program that prints what `answer` prints. Lines go in an array, one string each. */
+export const py = (prompt: string, answer: string[], hint: string, why: string, opts: { from?: number; use?: string[] } = {}): Step => ({
+  kind: 'python',
+  prompt,
+  answer: answer.join('\n'),
+  hint,
+  why,
+  starter: opts.from ? answer.slice(0, opts.from).join('\n') : undefined,
+  mustUse: opts.use,
+});
+/** A Python example. Its output comes from a real run, the first time she opens the page. */
+export const pyx = (lines: string[]): Example => {
+  const c = lines.join('\n');
+  let out: string | undefined;
+  return {
+    kind: 'code',
+    code: c,
+    get output() {
+      return (out ??= tidy(runPython(c).out));
+    },
+  };
+};
+/** A SQL example with the rows it gives. The rows are made by scripts/make-lab-outputs.ts and checked by the checker. */
+export const SQL_EXAMPLES: [string, DatasetId][] = [];
+export const sqx = (query: string, dataset: DatasetId): Example => {
+  SQL_EXAMPLES.push([query, dataset]);
+  return { kind: 'code', code: layoutSql(query), output: LAB_OUTPUTS[query] ?? '' };
+};
+/** A formula example, worked out on its own little table. */
+export const shx = (formula: string, table: (string | number)[][], note?: string): Example => ({
+  kind: 'formula',
+  formula,
+  get result() {
+    return formatValue(evalFormula(formula, gridFrom(table)));
+  },
+  note,
+});
 
 /** Match the pairs: [left, right] in correct pairing; the app shuffles the right side. */
 export const match = (prompt: string, pairs: [string, string][], why: string): Step => ({ kind: 'match', prompt, pairs, why });

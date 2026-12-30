@@ -59,7 +59,7 @@ export type CatProps = {
 
 const step = (v: number, max: number) => Math.round(Math.max(-1, Math.min(1, v)) * 4) * (max / 4);
 /** The mood, the blink, the yawn and the food together decide the face. */
-function faceOf(p: CatProps, blinking: boolean): { act: Act; eyes: Eyes; mouth: Mouth; gaze: [number, number] } {
+export function faceOf(p: CatProps, blinking: boolean): { act: Act; eyes: Eyes; mouth: Mouth; gaze: [number, number] } {
   const act = ACTS[p.mood];
   const looking = !!p.gaze && (Math.abs(p.gaze.x) > 0.1 || Math.abs(p.gaze.y) > 0.1);
   let { eyes, mouth } = act;
@@ -139,7 +139,7 @@ const boxAround = (pts: (readonly [number, number, ...unknown[]])[], m: number):
   const [x, y] = [Math.min(...xs) - m, Math.min(...ys) - m];
   return { x, y, w: Math.max(...xs) + m - x, h: Math.max(...ys) + m - y };
 };
-const swing = (v: Animated.Value, ms: number) =>
+export const swing = (v: Animated.Value, ms: number) =>
   Animated.loop(
     Animated.sequence([
       Animated.timing(v, { toValue: 1, duration: ms / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
@@ -307,7 +307,7 @@ const star = (x: number, y: number, r: number) => {
 const zed = (x: number, y: number, k: number) => `M${x} ${y} h${13 * k} l${-13 * k} ${15 * k} h${13 * k}`;
 const shine = (x: number, y: number, r: number) => `M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z`;
 
-function Extras({ look, mood, pose, g, size, flip, alive, shiny }: { look: CatLook; mood: Mood; pose: PoseName; g: Drawn; size: number; flip?: boolean; alive?: boolean; shiny?: boolean }) {
+export function Extras({ look, mood, pose, g, size, flip, alive, shiny, spot }: { /** the middle of the face, for a cat that stands at (0, 0) */ spot?: [number, number]; look: CatLook; mood: Mood; pose: PoseName; g: Drawn; size: number; flip?: boolean; alive?: boolean; shiny?: boolean }) {
   const v = useRef(new Animated.Value(0)).current;
   const has = ['cheer', 'angry', 'think', 'sleep', 'purr', 'love', 'encourage', 'hungry', 'scratch'].includes(mood);
   useEffect(() => {
@@ -318,8 +318,8 @@ function Extras({ look, mood, pose, g, size, flip, alive, shiny }: { look: CatLo
   }, [alive, has, shiny, mood, v]);
   if (!has && !shiny) return null;
   const P = poseOf(g, pose, look);
-  const [hx, hy] = P.head;
-  const s = g === 'normal' ? 1 : 0.86;
+  const [hx, hy] = spot ?? P.head;
+  const s = g !== 'realistic' ? 1 : 0.86;
   // drawn around the head: (0, 0) is its middle
   const b: Box = { x: hx - 118, y: hy - 122, w: 236, h: 190 };
   const line = { fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -379,7 +379,7 @@ function Extras({ look, mood, pose, g, size, flip, alive, shiny }: { look: CatLo
         return null;
     }
   };
-  const at = place(b, size, P.shadow[0], P.ground);
+  const at = place(b, size, spot ? 0 : P.shadow[0], spot ? 0 : P.ground);
   return (
     <Animated.View
       pointerEvents="none"

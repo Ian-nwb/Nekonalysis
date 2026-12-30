@@ -42,7 +42,7 @@
 - **It remembers what was tricky.** Missed questions come back a week later in the Bug Book, and weak topics show up a little more often until they click.
 - **Everything stays with you.** Finished lessons turn into notes, every stage ends with a one-page cheat sheet, and a glossary has over 270 terms.
 - **Comfortable to read.** Big, clear text with a size you choose, dark or light themes, and Listen mode that reads every lesson aloud.
-- **Three looks.** Normal is soft and cute, Realistic has slimmer cats and more detail, and Classic is the look it always had. Switch any time in Me, under Graphics.
+- **Seven looks.** Normal is soft and cute, Realistic has slimmer cats and more detail, Mochi is a round and squishy new cat model, Pixel and Origami are built from squares and folded paper, Storybook is drawn with ink and crayon, and Classic is the look it always had. Switch any time in Me, under Graphics.
 
 ## Story Mode: The Great Cat Rescue
 
@@ -78,7 +78,7 @@ There is a lot to play: a laser dot to chase, treats to catch by reading small c
 
 ## What you'll learn
 
-**600 bite-size lessons in 18 stages**, each ending with a boss level and an "Explain it like I'm your boss" summary:
+**694 bite-size lessons in 23 stages**, each ending with a boss level and an "Explain it like I'm your boss" summary:
 
 Data foundations · Thinking in data · Google Sheets and Excel · Statistics · SQL · Charts and storytelling · Python and pandas · Cleaning data · Exploring data · The modern data stack · Dashboards and BI · AI-assisted analytics · Business analytics · Experiments and A/B tests · Industry workflows · Industry packs · Real-world projects · Career and interviews
 

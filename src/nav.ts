@@ -24,7 +24,7 @@ export type Route =
     }
   | { name: 'path' }
   | { name: 'settings' }
-  | { name: 'playground' }
+  | { name: 'playground'; tool?: Play }
   | { name: 'bugbook' }
   | { name: 'vault' }
   | { name: 'sheet'; stage: number }
@@ -44,6 +44,8 @@ export type Route =
   | { name: 'battle'; id: LocationId; nonce?: number }
   | { name: 'certificate' };
 
+/** the playground's tools */
+export type Play = 'sheets' | 'sql' | 'python';
 export type Go = (r: Route) => void;
 /** missed = lesson step indexes answered wrong on the first try. */
 export type Finish = (lessonId: string | null, xp: number, missed?: number[], retried?: boolean) => void;

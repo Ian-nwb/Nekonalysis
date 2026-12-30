@@ -46,7 +46,7 @@ function describe(item: ReviewItem): { prompt: string; answer: string; from: str
   } else if (st.kind === 'sheet') {
     prompt = st.prompt;
     answer = st.formula;
-  } else if (st.kind === 'sql') {
+  } else if (st.kind === 'sql' || st.kind === 'python') {
     prompt = st.prompt;
     answer = st.answer;
   }
