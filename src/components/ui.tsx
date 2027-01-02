@@ -11,6 +11,7 @@ import { buzz } from '../haptics';
 import { playSfx } from '../sfx';
 import { catVoice, isSpeaking, onSpeakingChange, speak, stopSpeaking, voiceName } from '../voice';
 import { Icon, IconName, isIconName } from './Icon';
+import { Cascade, Drift, NoCascade, useEnter, useLoop, Wiggle } from './anim';
 import { Mascot } from './Mascot';
 import { VoiceSheet } from './voices';
 
@@ -111,11 +112,14 @@ export function Screen({
   contentRef,
   scrollEnabled = true,
   backdrop,
+  overlay,
 }: {
   children: React.ReactNode;
   /** a picture behind the top of the page, all the way up under the clock (Normal and Realistic) */
   backdrop?: React.ReactNode;
   scrollEnabled?: boolean;
+  /** laid over the whole page; it never takes a tap */
+  overlay?: React.ReactNode;
   scrollRef?: React.RefObject<ScrollViewInstance | null>;
   contentRef?: React.RefObject<React.ComponentRef<typeof View> | null>;
 }) {
@@ -152,6 +156,7 @@ export function Screen({
     <ScrollCtx.Provider value={scrollApi}>
       <ListenCtx.Provider value={listen}>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={[...(backdrop ? [] : ['top' as const]), ...(tabs ? [] : ['bottom' as const])]}>
+          {tabs ? <Drift color={colors.accent} /> : null}
           <ScrollView
             ref={(el) => {
               innerRef.current = el;
@@ -169,9 +174,12 @@ export function Screen({
               </View>
             ) : null}
             <Animated.View ref={contentRef} style={[{ width: '100%', maxWidth, gap: space.md }, appearStyle(v)]}>
-              <RoomContext.Provider value={room}>{children}</RoomContext.Provider>
+              <Cascade>
+                <RoomContext.Provider value={room}>{children}</RoomContext.Provider>
+              </Cascade>
             </Animated.View>
           </ScrollView>
+          {overlay}
           {floating ? <FloatingListen text={texts.join('. ')} /> : null}
         </SafeAreaView>
       </ListenCtx.Provider>
@@ -346,13 +354,26 @@ export function Stagger({ children, step = 70 }: { children: React.ReactNode; st
 
 export function Appear({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   const v = useAppear(280, delay);
-  return <Animated.View style={appearStyle(v, 18)}>{children}</Animated.View>;
+  return (
+    <Animated.View style={appearStyle(v, 30)}>
+      <NoCascade>{children}</NoCascade>
+    </Animated.View>
+  );
 }
 
 /** Smooth slide-in transition when advancing from one question step to the next. */
 export function StepTransition({ children }: { children: React.ReactNode }) {
-  const v = useAppear(240);
-  return <Animated.View style={slideInStyle(v, 22)}>{children}</Animated.View>;
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (reduced) v.setValue(1);
+    else Animated.spring(v, { toValue: 1, speed: 13, bounciness: 9, useNativeDriver: true }).start();
+  }, [reduced, v]);
+  return (
+    <Animated.View style={slideInStyle(v, 90)}>
+      <Cascade>{children}</Cascade>
+    </Animated.View>
+  );
 }
 
 // ---------- Buttons ----------
@@ -388,9 +409,10 @@ export function BigButton({
   const reduced = useReducedMotion();
   const scale = useRef(new Animated.Value(1)).current;
   const { pop, shake } = useAnswerMotion(state);
+  const enter = useEnter();
   const press = (to: number) => {
     if (reduced) return;
-    Animated.spring(scale, { toValue: to, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+    Animated.spring(scale, { toValue: to, useNativeDriver: true, speed: 30, bounciness: 16 }).start();
   };
   const primary = variant === 'primary';
   const ghost = variant === 'ghost';
@@ -425,6 +447,8 @@ export function BigButton({
           if (primary) playSfx('tap');
           onPress?.();
         }}
+        onPressIn={() => press(0.93)}
+        onPressOut={() => press(1)}
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={a11y ?? (sub ? `${label}. ${sub}` : label)}
@@ -478,19 +502,18 @@ export function BigButton({
         ) : null}
       </Pressable>
     );
-    if (state === 'correct' || state === 'wrong') {
-      return <Animated.View style={{ transform: [{ translateX: shake }, { scale: pop }] }}>{btn}</Animated.View>;
-    }
-    return btn;
+    // A button with a style of its own stays bare: in a box, a phone could stretch it down the page.
+    if (style) return btn;
+    return <Animated.View style={{ opacity: enter.opacity, transform: [...enter.transform, { translateX: shake }, { scale: Animated.multiply(scale, pop) }] }}>{btn}</Animated.View>;
   }
   return (
-    <Animated.View style={[{ transform: [{ translateX: shake }, { scale: Animated.multiply(scale, pop) }] }, style]}>
+    <Animated.View style={[{ opacity: enter.opacity, transform: [...enter.transform, { translateX: shake }, { scale: Animated.multiply(scale, pop) }] }, style]}>
       <Pressable
         onPress={() => {
           if (primary) playSfx('tap');
           onPress?.();
         }}
-        onPressIn={() => press(0.97)}
+        onPressIn={() => press(0.93)}
         onPressOut={() => press(1)}
         disabled={disabled}
         accessibilityRole="button"
@@ -550,10 +573,11 @@ export function Card({
   const bold = state.settings.boldOutlines;
   const bg = tone === 'hero' ? colors.brandSoft : tone === 'inset' ? colors.surfaceHi : colors.surface;
   const skin = colors.skin;
+  const enter = useEnter();
   const inside = <RoomContext.Provider value={useContext(RoomContext) - (tone === 'hero' ? 58 : 44)}>{children}</RoomContext.Provider>;
   if (skin)
     return (
-      <View
+      <Animated.View
         style={[
           {
             ...(tone === 'inset' ? { backgroundColor: skin.chip } : { ...fade(tone === 'hero' ? skin.hero : skin.card), ...edge(skin.edge, tone === 'hero' ? 8 : 6) }),
@@ -563,14 +587,15 @@ export function Card({
             borderWidth: (tone === 'hero' ? 3.5 : tone === 'inset' ? 1.5 : 2.5) + (bold ? 1 : 0),
             borderColor: tone === 'hero' ? skin.heroLine : bold ? colors.textMuted : colors.border,
           },
+          enter,
           style,
         ]}
       >
         {inside}
-      </View>
+      </Animated.View>
     );
   return (
-    <View
+    <Animated.View
       style={[
         {
           backgroundColor: bg,
@@ -585,11 +610,12 @@ export function Card({
           shadowRadius: 8,
           shadowOffset: { width: 0, height: 4 },
         },
+        enter,
         style,
       ]}
     >
       {inside}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -598,7 +624,11 @@ export function Kicker({ icon, children }: { icon?: IconName; children: React.Re
   const { colors, state } = useApp();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      {icon ? <Icon name={icon} size={Math.round(20 * state.settings.textScale)} color={colors.accent} /> : null}
+      {icon ? (
+        <Wiggle deg={18} every={3200}>
+          <Icon name={icon} size={Math.round(20 * state.settings.textScale)} color={colors.accent} />
+        </Wiggle>
+      ) : null}
       <Txt v="small" bold color={colors.accent} style={{ letterSpacing: 0.5, flexShrink: 1 }}>
         {children}
       </Txt>
@@ -654,10 +684,11 @@ export function ProgressBar({ value, label, height = 16, cat }: { value: number;
   const { colors } = useApp();
   const reduced = useReducedMotion();
   const pct = Math.max(0, Math.min(1, value));
-  const anim = useRef(new Animated.Value(pct)).current;
+  const anim = useRef(new Animated.Value(0)).current;
+  const shine = useLoop(2400);
   useEffect(() => {
     if (reduced) anim.setValue(pct);
-    else Animated.timing(anim, { toValue: pct, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    else Animated.timing(anim, { toValue: pct, duration: 900, easing: Easing.out(Easing.back(1.4)), useNativeDriver: false }).start();
   }, [pct, reduced, anim]);
   const skin = colors.skin;
   const [w, setW] = useState(0);
@@ -678,9 +709,12 @@ export function ProgressBar({ value, label, height = 16, cat }: { value: number;
               width: anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
               height: '100%',
               borderRadius: h / 2,
+              overflow: 'hidden',
               ...fade(skin.fill, 90),
             }}
-          />
+          >
+            <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 26, backgroundColor: '#FFFFFF', opacity: shine.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0.55, 0] }), transform: [{ translateX: shine.interpolate({ inputRange: [0, 1], outputRange: [-30, 300] }) }, { skewX: '-20deg' }] }} />
+          </Animated.View>
         </View>
         {cat && w ? (
           <Animated.View

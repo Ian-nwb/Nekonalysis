@@ -27,6 +27,10 @@ import { stage10r, stage13r, stage14r, stage1r, stage2r, stage3r, stage4r, stage
 import { stage0s, stage10s, stage13s, stage14s, stage1s, stage2s, stage3s, stage4s, stage5s, stage6s } from './extra/s19';
 import { stage10t, stage12t, stage14t, stage1t, stage2t, stage3t, stage4t, stage5t, stage6t, stage9t } from './extra/s20';
 import { stage2a } from './extra/s22';
+import { onTheJob } from './extra/onTheJob';
+import { realData } from './extra/realData';
+import { realQuestion } from './extra/realQuestion';
+import { report } from './extra/report';
 import { stage0n, stage10n, stage12n, stage14n, stage1n, stage2n, stage3n, stage4n, stage5n, stage6n, stage9n } from './extra/s21';
 import { stage13, stage1z, stage2v, stage3z, stage4p, stage5z, stage6z } from './extra/s13';
 import { stage3u } from './extra/stats2';
@@ -68,6 +72,10 @@ export const STAGES: Stage[] = [
   { n: 20, title: 'SQL Lab', blurb: 'Write real queries, from first look to interview' },
   { n: 21, title: 'Python Lab', blurb: 'Write real Python and pandas, right here' },
   { n: 22, title: 'Analyst at Work', blurb: 'Twenty real tasks, with every tool you know' },
+  { n: 23, title: 'Real Data, Real Mess', blurb: 'Clean a messy export until you can defend it' },
+  { n: 24, title: 'Answer a Real Question', blurb: 'From "orders feel down" to a one-page memo' },
+  { n: 25, title: 'Build the Report', blurb: 'Model, chart and refresh a dashboard' },
+  { n: 26, title: 'On the Job', blurb: 'A work week of tickets, people and mistakes' },
 ];
 
 /** Puts extra lessons right before the stage's boss level. */
@@ -171,6 +179,10 @@ export const LESSONS: Lesson[] = addSteps(addSteps(addReflections([
   ...sqlLab,
   ...pythonLab,
   ...workLab,
+  ...realData,
+  ...realQuestion,
+  ...report,
+  ...onTheJob,
 ]), GAMES), MORE);
 
 const cardMap = new Map<string, ReviewCard>();

@@ -228,4 +228,40 @@ export const SHEETS: Sheet[] = [
       { heading: 'The message', lines: ['1. The answer', '2. The number that proves it', '3. What you are not sure about'] },
     ],
   },
+  {
+    stage: 23,
+    title: 'Real Data, Real Mess',
+    sections: [
+      { heading: 'First look', lines: ['Count rows and distinct ids', 'Check MIN and MAX', 'List distinct spellings'] },
+      { heading: 'Clean', lines: ['TRIM, LOWER, REPLACE for names', 'YYYY-MM-DD for dates', 'IS NULL or = \'\' for missing'] },
+      { heading: 'Defend', lines: ['Keep the raw file', 'Log every change with a row count', 'Reconcile totals step by step'] },
+    ],
+  },
+  {
+    stage: 24,
+    title: 'Answer a Real Question',
+    sections: [
+      { heading: 'Frame', lines: ['Measure, period, comparison', 'What will be decided?'] },
+      { heading: 'Dig', lines: ['Trend, then segments', 'List guesses, test each', 'Same timing is not cause'] },
+      { heading: 'Memo', lines: ['Answer, numbers, action, limits'] },
+    ],
+  },
+  {
+    stage: 25,
+    title: 'Build the Report',
+    sections: [
+      { heading: 'Model', lines: ['Facts are counted, dimensions slice', 'COUNT(DISTINCT) after a join'] },
+      { heading: 'Page', lines: ['Cards, trend, breakdowns', 'Show the period and freshness date'] },
+      { heading: 'Trust', lines: ['Rerun, never retype', 'Explain every odd value'] },
+    ],
+  },
+  {
+    stage: 26,
+    title: 'On the Job',
+    sections: [
+      { heading: 'Tickets', lines: ['Read it all, ask one clear question', 'Push back with evidence and an option'] },
+      { heading: 'People', lines: ['Lead with the answer', 'Own mistakes early, with the fix', 'Say when you will know'] },
+      { heading: 'Handover', lines: ['Definitions, sources, open items'] },
+    ],
+  },
 ];

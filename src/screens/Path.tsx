@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollViewInstance, View } from 'react-native';
 import Svg, { Path as SvgPath } from 'react-native-svg';
 import { Icon, IconName } from '../components/Icon';
+import { Float, Twinkles, useEnter, Wiggle } from '../components/anim';
 import { Mascot } from '../components/Mascot';
 import { BigButton, Card, Kicker, ProgressBar, Screen, Txt, usePageRoom } from '../components/ui';
 import { lessonsInStage, STAGES } from '../content';
@@ -58,6 +59,12 @@ function Pulse({ size, color }: { size: number; color: string }) {
       }}
     />
   );
+}
+
+/** Each stop on the trail swings in from its own side. */
+function Stop({ i, children }: { i: number; children: React.ReactNode }) {
+  const enter = useEnter(Math.min(i, 12) * 55);
+  return <Animated.View style={[{ width: '100%', alignItems: 'center' }, enter]}>{children}</Animated.View>;
 }
 
 export function PathScreen({ go }: { go: Go }) {
@@ -193,7 +200,7 @@ export function PathScreen({ go }: { go: Go }) {
                 : { ...fade([skin.track, skin.track]), borderWidth: 2.5, borderColor: colors.border }
             : null;
           return (
-            <View key={n.key} style={{ width: '100%', alignItems: 'center' }}>
+            <Stop key={n.key} i={i}>
               {i > 0 && w > 0 ? (
                 <Svg width={w} height={34} style={{ marginTop: skin ? 6 : 2, marginBottom: 2 }}>
                   <SvgPath
@@ -209,10 +216,12 @@ export function PathScreen({ go }: { go: Go }) {
               <View style={{ alignItems: 'center', transform: [{ translateX: x }] }} ref={isCurrent ? currentRef : undefined}>
                 {isCurrent ? (
                   <View style={{ alignItems: 'center', marginBottom: 4 }}>
+                    <Float by={10} ms={1600} on={status !== 'Unlocks tomorrow'}>
                     <Mascot mood={status === 'Unlocks tomorrow' ? 'sleep' : 'wave'} size={skin ? 104 : 80} />
                     <View style={{ backgroundColor: colors.brand, borderRadius: skin ? 18 : 14, paddingHorizontal: skin ? 18 : 14, paddingVertical: 4 }}>
                       <Txt v="small" bold color={colors.onBrand}>{status === 'Unlocks tomorrow' ? 'Tomorrow' : 'Start'}</Txt>
                     </View>
+                    </Float>
                   </View>
                 ) : null}
                 <Pressable
@@ -222,6 +231,7 @@ export function PathScreen({ go }: { go: Go }) {
                   style={{ alignItems: 'center', justifyContent: 'center', width: size, height: size }}
                 >
                   {isCurrent && playable ? <Pulse size={size} color={colors.accent} /> : null}
+                  {isCurrent && playable ? <Twinkles size={size} color={colors.accent} /> : null}
                   <View
                     style={drawn ? { width: size, height: h, borderRadius: n.kind === 'chest' ? 26 : size / 2, alignItems: 'center', justifyContent: 'center', marginBottom: size - h, ...drawn } : {
                       width: size,
@@ -240,7 +250,9 @@ export function PathScreen({ go }: { go: Go }) {
                       shadowOffset: { width: 0, height: 4 },
                     }}
                   >
-                    <Icon name={icon} size={Math.round(size * 0.45)} color={fg} />
+                    <Wiggle on={playable && (n.kind !== 'lesson' || n.boss || isCurrent)} every={1800 + (i % 4) * 400}>
+                      <Icon name={icon} size={Math.round(size * 0.45)} color={fg} />
+                    </Wiggle>
                   </View>
                 </Pressable>
                 <View style={{ maxWidth: Math.max(160, w * 0.6), marginTop: 6 }}>
@@ -284,7 +296,7 @@ export function PathScreen({ go }: { go: Go }) {
                   <BigButton label="Close" icon="x" variant="ghost" onPress={() => setSel(null)} />
                 </Card>
               ) : null}
-            </View>
+            </Stop>
           );
         })}
       </View>

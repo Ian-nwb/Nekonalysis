@@ -1,8 +1,9 @@
-import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { buzz } from '../haptics';
+import { useReducedMotion } from '../motion';
 import { currentCat } from '../cats';
 import { useApp } from '../state';
 import { fonts, Skin } from '../theme';
@@ -47,9 +48,9 @@ export function TabBar({ active, onTab }: { active: Tab; onTab: (t: Tab) => void
               style={{ flex: 1, minHeight: tall, alignItems: 'center', justifyContent: 'center', gap: 1, paddingTop: on && skin.tabEar ? 12 : 4 }}
             >
               {on ? <TabShape skin={skin} h={tall - 3} /> : null}
-              <View>
+              <TabIcon on={on}>
                 <Icon name={t.id === 'path' ? 'route' : t.icon} size={Math.round(27 * scale)} color={on ? colors.onBrand : colors.textMuted} />
-              </View>
+              </TabIcon>
               <Text numberOfLines={1} style={{ fontSize: Math.round(15 * scale) / phoneScale(), fontFamily: fonts.bold, color: on ? colors.onBrand : colors.textMuted }}>
                 {label}
               </Text>
@@ -96,7 +97,9 @@ export function TabBar({ active, onTab }: { active: Tab; onTab: (t: Tab) => void
               gap: 2,
             }}
           >
-            <Icon name={t.icon} size={Math.round(28 * scale)} color={on ? colors.accent : colors.textMuted} />
+            <TabIcon on={on}>
+              <Icon name={t.icon} size={Math.round(28 * scale)} color={on ? colors.accent : colors.textMuted} />
+            </TabIcon>
             <Text style={{ fontSize: Math.round(15 * scale) / phoneScale(), fontFamily: on ? fonts.bold : fonts.body, color: on ? colors.accent : colors.textMuted }}>
               {t.id === 'meng' ? catName : t.label}
             </Text>
@@ -104,6 +107,22 @@ export function TabBar({ active, onTab }: { active: Tab; onTab: (t: Tab) => void
         );
       })}
     </View>
+  );
+}
+
+/** The picture of the tab she picks jumps up. */
+function TabIcon({ on, children }: { on: boolean; children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!on || reduced) return;
+    v.setValue(0);
+    Animated.spring(v, { toValue: 1, speed: 9, bounciness: 18, useNativeDriver: true }).start();
+  }, [on, reduced, v]);
+  return (
+    <Animated.View style={{ transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }}>
+      {children}
+    </Animated.View>
   );
 }
 

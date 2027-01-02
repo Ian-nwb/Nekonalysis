@@ -1,4 +1,4 @@
-import { bikesRows, groceryRows } from '../sql/bigData';
+import { bikesRows, deliveryRows, groceryRows, libraryRows } from '../sql/bigData';
 
 // The files she can open with pd.read_csv(...). The small ones can be checked by eye, the big ones are the same data
 // as in the SQL playground.
@@ -82,6 +82,9 @@ const FILES: Record<string, { about: string; text: () => string }> = {
   'items.csv': { about: "Nena's Grocery: what was on each receipt.", text: () => csv(['receipt_id', 'product_id', 'qty'], groceryRows().items) },
   'products.csv': { about: "Nena's Grocery: products with cost and price.", text: () => csv(['id', 'name', 'category', 'cost', 'price'], groceryRows().products) },
   'trips.csv': { about: 'Bay Loop bike share: every trip in May and June 2026.', text: () => csv(['id', 'day', 'hour', 'start_id', 'end_id', 'rider', 'minutes', 'km'], bikesRows().trips) },
+  'loans.csv': { about: 'Town Library: the March export of loans. Messy, with some rows twice.', text: () => csv(['id', 'loaned_on', 'branch', 'member_id', 'category', 'days_out', 'returned'], libraryRows().loans) },
+  'desk.csv': { about: 'Town Library: loans the front desk counted by hand.', text: () => csv(['day', 'branch', 'loans'], libraryRows().desk) },
+  'deliveries.csv': { about: 'Dash Bowl: every delivery order, June 1 to July 12, 2026.', text: () => csv(['id', 'day', 'week', 'hour', 'area', 'customer', 'status', 'wait_min', 'total', 'fee'], deliveryRows().orders) },
   'weather.csv': { about: 'The weather on each of those days.', text: () => csv(['day', 'temp_c', 'rain_mm'], bikesRows().days) },
 };
 const made: Record<string, string> = {};

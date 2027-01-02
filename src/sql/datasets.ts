@@ -1,9 +1,9 @@
-import { bikesSql, fairSql, grocerySql, testsSql } from './bigData';
+import { bikesSql, deliverySql, fairSql, grocerySql, librarySql, testsSql } from './bigData';
 
 // Datasets for the SQL sandbox, all deterministic (no dates like "now"). The first four are small enough
 // to check every answer by eye. The last four are bigger and have patterns to find (see bigData.ts).
 
-export type DatasetId = 'coffee' | 'shop' | 'music' | 'app' | 'grocery' | 'bikes' | 'fair' | 'tests';
+export type DatasetId = 'coffee' | 'shop' | 'music' | 'app' | 'grocery' | 'bikes' | 'fair' | 'tests' | 'library' | 'delivery';
 
 export type Dataset = {
   id: DatasetId;
@@ -154,6 +154,29 @@ INSERT INTO daily_sales VALUES (1,100),(2,140),(3,90),(4,160),(5,120),(6,200),(7
     ],
     get sql() {
       return testsSql();
+    },
+  },
+  library: {
+    id: 'library',
+    title: 'Town Library export (March, messy)',
+    tables: [
+      { name: 'branches', columns: ['id', 'name', 'area'], rows: 3 },
+      { name: 'loans', columns: ['id', 'loaned_on', 'branch', 'member_id', 'category', 'days_out', 'returned'], rows: 537, note: 'Straight out of the old system. Branch and category are typed by hand; some dates are MM/DD/YYYY.' },
+      { name: 'desk', columns: ['day', 'branch', 'loans'], rows: 78, note: 'What the front desk counted by hand each day.' },
+    ],
+    get sql() {
+      return librarySql();
+    },
+  },
+  delivery: {
+    id: 'delivery',
+    title: 'Dash Bowl delivery (June to July)',
+    tables: [
+      { name: 'deliveries', columns: ['id', 'day', 'week', 'hour', 'area', 'customer', 'status', 'wait_min', 'total', 'fee'], rows: 1065, note: 'area is North, South or East. customer is new or returning. status is delivered or cancelled. week is 1 to 6.' },
+      { name: 'riders', columns: ['day', 'area', 'riders'], rows: 126, note: 'Riders on shift each day.' },
+    ],
+    get sql() {
+      return deliverySql();
     },
   },
 };

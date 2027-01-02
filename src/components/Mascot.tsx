@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useId, useRef } from 'reac
 import { Animated, Easing, Pressable, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Polygon, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { popStyle, useAppear, useReducedMotion } from '../motion';
+import { useLoop } from './anim';
 import { V1Body, V1EarLeft, V1EarRight, V1Foot, V1Head, V1Tail } from './MascotV1';
 import { playSfx } from '../sfx';
 import { CatId, catById, CatLook, CATS, currentCat } from '../cats';
@@ -973,6 +974,27 @@ export function Mascot({
   alive?: boolean;
 }) {
   const raw = useId().replace(/[^a-zA-Z0-9]/g, '');
+  // every cat big enough to see breathes; a happy one bounces, a waving one sways, and a tap makes it hop
+  const lively = size >= 56 && !walking;
+  const breath = useLoop(mood === 'sleep' ? 3800 : mood === 'cheer' || mood === 'love' ? 700 : 1900, lively);
+  const hop = useRef(new Animated.Value(0)).current;
+  const still = useReducedMotion();
+  const jump = () => {
+    if (still) return;
+    hop.setValue(0);
+    Animated.timing(hop, { toValue: 1, duration: 620, useNativeDriver: true }).start();
+  };
+  const bouncy = mood === 'cheer' || mood === 'love';
+  const move = {
+    transformOrigin: '50% 90%',
+    transform: [
+      { translateY: hop.interpolate({ inputRange: [0, 0.3, 0.6, 0.8, 1], outputRange: [0, -size * 0.2, 0, -size * 0.06, 0] }) },
+      { translateY: breath.interpolate({ inputRange: [0, 1], outputRange: [0, bouncy ? -size * 0.09 : 0] }) },
+      { rotate: breath.interpolate({ inputRange: [0, 1], outputRange: mood === 'wave' ? ['-4deg', '4deg'] : ['0deg', '0deg'] }) },
+      { scaleY: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.045] }) },
+      { scaleX: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 0.98] }) },
+    ],
+  };
   const face: Face = { mood, blink, chewOpen, look, yawn, clip: `head${raw}` };
   const v = useAppear(380);
   const { state, colors } = useApp();
@@ -985,9 +1007,13 @@ export function Mascot({
   return (
     <LookCtx.Provider value={lookOverride ?? c.look}>
     <Animated.View style={popStyle(v)}>
+      <Animated.View style={move}>
       <Pressable
         disabled={!tapToMeow}
-        onPress={() => playSfx('meow')}
+        onPress={() => {
+          jump();
+          playSfx('meow');
+        }}
         accessibilityRole={tapToMeow ? 'imagebutton' : 'image'}
         accessibilityLabel={tapToMeow ? `${lookOverride ? name ?? 'A cat' : c.name} the cat. Tap to say hi.` : `${lookOverride ? name ?? 'A cat' : c.name} the cat`}
       >
@@ -1026,6 +1052,7 @@ export function Mascot({
           </Svg>
         )}
       </Pressable>
+      </Animated.View>
     </Animated.View>
     </LookCtx.Provider>
   );

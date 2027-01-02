@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { Confetti, Float, Wiggle } from '../components/anim';
 import { Icon } from '../components/Icon';
 import { Mascot, MascotSays } from '../components/Mascot';
 import { catById, CatId, currentCat } from '../cats';
@@ -63,15 +64,17 @@ export function RewardScreen({
     if (levelUp) playSfx('levelup', 900);
   }, [levelUp]);
   return (
-    <Screen>
-      <Stagger step={120}>
+    <Screen overlay={<Confetti colors={[colors.accent, colors.brand, colors.good]} count={34} />}>
+      <Stagger step={140}>
         <MascotSays mood="cheer" size={160} alive>
           <Txt v="h1" center>{retried ? 'Mastered!' : 'Lesson complete!'}</Txt>
           <Txt center color={colors.textMuted}>{title}</Txt>
         </MascotSays>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           <Card style={{ flexGrow: 1, flexBasis: 140, alignItems: 'center' }}>
-            <Icon name="sparkle" size={34} color={colors.brand} />
+            <Wiggle every={700} deg={24}>
+              <Icon name="sparkle" size={34} color={colors.brand} />
+            </Wiggle>
             <Txt v="h1" center color={colors.accent}>
               +<CountUp to={xp} />
             </Txt>
@@ -79,7 +82,9 @@ export function RewardScreen({
           </Card>
           {newDay ? (
             <Card style={{ flexGrow: 1, flexBasis: 140, alignItems: 'center' }}>
+              <Float by={6} ms={900}>
               <Icon name="flame" size={34} color={colors.brand} />
+            </Float>
               <Txt v="h1" center>{streak}</Txt>
               <Txt v="small" center color={colors.textMuted}>day streak</Txt>
             </Card>

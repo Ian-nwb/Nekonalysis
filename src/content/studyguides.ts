@@ -272,4 +272,40 @@ export const STUDY_GUIDES: Guide[] = [
     ],
     takeaways: ['Ask what they will decide', 'Write definitions down', 'Automate what you do twice', 'Answer first, proof second'],
   },
+  {
+    stage: 23,
+    title: 'Real Data, Real Mess',
+    intro: 'Real files are typed by tired people and exported by old systems. This stage takes one library export from first look to a number you can stand behind.',
+    sections: [
+      { heading: 'How to work through it', body: ['Each lesson builds on the one before, using the same data. Type the queries yourself and write down the numbers you get: the boss lesson asks for them.'] },
+    ],
+    takeaways: ['Count before and after every step', 'Flag instead of deleting', 'Explain every difference', 'Say what the data cannot answer'],
+  },
+  {
+    stage: 24,
+    title: 'Answer a Real Question',
+    intro: 'A manager says orders feel down. You turn that into a measured question, follow the segments, test explanations and write one page.',
+    sections: [
+      { heading: 'How to work through it', body: ['Each lesson builds on the one before, using the same data. Type the queries yourself and write down the numbers you get: the boss lesson asks for them.'] },
+    ],
+    takeaways: ['Define the metric first', 'Segment until one part stands out', 'Test guesses that could be wrong', 'End with an action and its limits'],
+  },
+  {
+    stage: 25,
+    title: 'Build the Report',
+    intro: 'A dashboard is a page someone checks to decide things. Build one for a grocery chain: measures, layout, refresh and checks.',
+    sections: [
+      { heading: 'How to work through it', body: ['Each lesson builds on the one before, using the same data. Type the queries yourself and write down the numbers you get: the boss lesson asks for them.'] },
+    ],
+    takeaways: ['Start from the decisions', 'Define each measure once', 'Show period and freshness', 'Check before it is read'],
+  },
+  {
+    stage: 26,
+    title: 'On the Job',
+    intro: 'The tools are only half of the work. A mock week of tickets teaches asking, pushing back, presenting and owning mistakes.',
+    sections: [
+      { heading: 'How to work through it', body: ['Each lesson builds on the one before, using the same data. Type the queries yourself and write down the numbers you get: the boss lesson asks for them.'] },
+    ],
+    takeaways: ['Ask before you build', 'Bring evidence and an option', 'Answer first', 'Leave notes others can follow'],
+  },
 ];

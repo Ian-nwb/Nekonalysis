@@ -1,5 +1,9 @@
 # Tori: Plan
 
+## Nekonalysis 2.0.0 (2027-01-02)
+- **Four new Path stages, 62 lessons** (793 in all, 27 stages): 23 Real Data, Real Mess (`rd`), 24 Answer a Real Question (`rq`), 25 Build the Report (`br`), 26 On the Job (`oj`), in `src/content/extra/`. Two new practice datasets, `library` and `delivery`, with CSV files for Python.
+- **Much more motion** (`src/components/anim.tsx`): cards and buttons cascade in with a spring, question steps bounce in, every cat of 56 px or more breathes, bounces or sways and hops when tapped, paws and stars drift behind the menu pages, Path stops swing in, the current one twinkles, progress bars shine, tab pictures jump and the reward page rains confetti. All of it stands still with Remove animations.
+
 ## Nekonalysis 1.6.2 (2026-12-29)
 - **Open World is a room** (after the garden in the room switcher), and all unlocked cats roam in it at once: a wide world you drag, mirrored screens side by side. Cats far off the screen are not drawn. The world catches the taps, not the cats (buttons moved by the native driver lose taps on Android).
 - **Cheat mode** (tap the version 5 times, enter the code) has **Clear all**, with undo (`src/cheats.ts`).

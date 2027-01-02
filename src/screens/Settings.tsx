@@ -203,6 +203,8 @@ function DaysOff() {
 }
 
 const WHATS_NEW = [
+  '2.0: 62 new lessons in four new Path stages. Clean a messy library export, find out why delivery orders fell, build a grocery dashboard and live through a work week.',
+  '2.0: Everything moves. Cats breathe, bounce and hop when you tap them, cards and buttons spring in, the Path sparkles and a finished lesson rains stars.',
   'Nekonalysis 1.8: Analyst Lab hub on Home & Learn with a live Spreadsheet Sandbox, SQL Playground, and 37 new hands-on Data Analyst mastery labs covering Excel Pivot Tables, XLOOKUP/INDEX-MATCH, SQL Window Functions & Interviews, Python/pandas/Polars, Power BI (Star Schema, Power Query & DAX), Tableau LODs, Statistics & A/B Testing, and Business Cases',
   'New per-question animations: celebratory star/paw bursts and mascot hop on right answers, gentle shake on wrong choices, smooth step-to-step transitions, and reliable auto-scroll to Continue',
   'New Settings choice under Learning → After a right answer: choose between Auto-scroll to Continue or Auto-advance to the next question',

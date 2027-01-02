@@ -254,3 +254,81 @@ export function testsSql() {
   ]);
   return table('tests', 'user_id INTEGER, test TEXT, variant TEXT, device TEXT, day INTEGER, ordered INTEGER, spend INTEGER', rows);
 }
+
+// ---------- library: one month of loans, as the old system exported them, and the desk's own tally ----------
+export function libraryRows() {
+  const r = seeded(232323);
+  const branches: Cell[][] = [[1, 'Central', 'Downtown'], [2, 'Riverside', 'East'], [3, 'Hillside', 'North']];
+  const spell: Record<string, [string, number][]> = {
+    Central: [['Central', 16], ['central', 3], ['CENTRAL', 1], ['Central ', 2]],
+    Riverside: [['Riverside', 14], ['riverside', 3], ['River side', 2]],
+    Hillside: [['Hillside', 12], [' Hillside', 2], ['HILLSIDE', 2]],
+  };
+  const loans: Cell[][] = [];
+  const desk: Cell[][] = [];
+  let id = 5000;
+  // March 2026 (day 59 to 89), closed on Sundays
+  for (let n = 59; n <= 89; n++) {
+    const wd = weekday(n);
+    if (wd === 0) continue;
+    for (const [name, base] of [['Central', 8], ['Riverside', 5], ['Hillside', 3]] as [string, number][]) {
+      const count = base + Math.floor(r() * 3) + (wd === 6 ? 3 : 0);
+      desk.push([day2026(n), name, count]);
+      // On March 18 the Hillside computer was down: the desk counted on paper, the system saved nothing.
+      if (n === 76 && name === 'Hillside') continue;
+      for (let k = 0; k < count; k++) {
+        const iso = day2026(n);
+        const [y, m, d] = iso.split('-');
+        const category = r() < 0.04 ? null : r() < 0.03 ? '' : weighted(r, [['Fiction', 9], ['fiction', 2], ['Kids', 7], ['Science', 4], ['History', 3], ['history ', 1]]);
+        const out = r() < 0.015 ? -1 : r() < 0.012 ? 999 : 2 + Math.floor(r() * 22);
+        loans.push([++id, r() < 0.1 ? `${m}/${d}/${y}` : iso, weighted(r, spell[name]), 100 + Math.floor(r() * 180), category, out, r() < 0.9 ? 'yes' : 'no']);
+      }
+    }
+  }
+  // The export ran twice over a few rows: the same loan, the same id, written again.
+  for (const at of [12, 88, 143, 207, 260, 311, 356, 402]) loans.push([...loans[at]]);
+  return { branches, loans, desk };
+}
+export function librarySql() {
+  const { branches, loans, desk } = libraryRows();
+  return (
+    table('branches', 'id INTEGER, name TEXT, area TEXT', branches) +
+    table('loans', 'id INTEGER, loaned_on TEXT, branch TEXT, member_id INTEGER, category TEXT, days_out INTEGER, returned TEXT', loans) +
+    table('desk', 'day TEXT, branch TEXT, loans INTEGER', desk)
+  );
+}
+
+// ---------- delivery: six weeks of a food delivery service ----------
+export function deliveryRows() {
+  const r = seeded(616161);
+  const orders: Cell[][] = [];
+  const riders: Cell[][] = [];
+  let id = 0;
+  // June 1 (day 151, a Monday) to July 12 (day 192), 2026
+  for (let n = 151; n <= 192; n++) {
+    const week = Math.floor((n - 151) / 7) + 1;
+    const weekend = weekday(n) === 0 || weekday(n) === 6;
+    for (const [area, base] of [['North', 9], ['South', 7], ['East', 5]] as [string, number][]) {
+      // From week 4 North loses half its riders.
+      const short = area === 'North' && week >= 4;
+      riders.push([day2026(n), area, short ? 3 : area === 'East' ? 4 : 6]);
+      const count = base + Math.floor(r() * 3) + (weekend ? 3 : 0) - (short ? 2 : 0);
+      for (let k = 0; k < count; k++) {
+        const hour = weighted(r, [[11, 3], [12, 6], [13, 3], [17, 2], [18, 6], [19, 7], [20, 4]]);
+        const customer = r() < (short ? 0.16 : 0.3) ? 'new' : 'returning';
+        const wait = Math.round(24 + r() * 16 + (short ? 22 + r() * 14 : 0));
+        const cancelled = r() < (short ? 0.24 : 0.04);
+        // The delivery fee went up everywhere on the first day of week 4.
+        orders.push([++id, day2026(n), week, hour, area, customer, cancelled ? 'cancelled' : 'delivered', wait, 180 + Math.floor(r() * 420), week >= 4 ? 49 : 39]);
+      }
+    }
+  }
+  return { orders, riders };
+}
+export function deliverySql() {
+  const { orders, riders } = deliveryRows();
+  return (
+    table('deliveries', 'id INTEGER, day TEXT, week INTEGER, hour INTEGER, area TEXT, customer TEXT, status TEXT, wait_min INTEGER, total INTEGER, fee INTEGER', orders) +
+    table('riders', 'day TEXT, area TEXT, riders INTEGER', riders)
+  );
+}
