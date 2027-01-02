@@ -202,6 +202,14 @@ function LearnHub({ q, setQ, open, go }: { q: string; setQ: (v: string) => void;
             </MascotSays>
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            <Tile
+              wide
+              icon="flask"
+              title="Analyst Lab"
+              sub="Spreadsheet & SQL sandboxes + 6 job-ready tracks"
+              tint={TINTS.mint}
+              onPress={() => go({ name: 'lab' })}
+            />
             {SECTIONS.map((x) => (
               <Tile key={x.id} icon={x.icon} title={x.label} sub={counts[x.id]} tint={x.tint} onPress={() => open(x.id)} />
             ))}

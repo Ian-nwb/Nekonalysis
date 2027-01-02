@@ -57,3 +57,38 @@ export function popStyle(v: Animated.Value) {
     transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }],
   };
 }
+
+/** Smooth step-to-step horizontal glide + fade. */
+export function slideInStyle(v: Animated.Value, distance = 22) {
+  return {
+    opacity: v,
+    transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] }) }],
+  };
+}
+
+/** Pop on right answer, gentle shake on wrong answer. */
+export function useAnswerMotion(state: 'normal' | 'correct' | 'wrong' | 'selected' | 'dim') {
+  const reduced = useReducedMotion();
+  const pop = useRef(new Animated.Value(1)).current;
+  const shake = useRef(new Animated.Value(0)).current;
+  const prev = useRef(state);
+  useEffect(() => {
+    if (prev.current === state) return;
+    prev.current = state;
+    if (reduced) return;
+    if (state === 'correct') {
+      pop.setValue(0.95);
+      Animated.spring(pop, { toValue: 1, speed: 22, bounciness: 12, useNativeDriver: true }).start();
+    } else if (state === 'wrong') {
+      shake.setValue(0);
+      Animated.sequence([
+        Animated.timing(shake, { toValue: -8, duration: 50, useNativeDriver: true }),
+        Animated.timing(shake, { toValue: 8, duration: 55, useNativeDriver: true }),
+        Animated.timing(shake, { toValue: -5, duration: 50, useNativeDriver: true }),
+        Animated.timing(shake, { toValue: 5, duration: 45, useNativeDriver: true }),
+        Animated.timing(shake, { toValue: 0, duration: 45, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [state, reduced, pop, shake]);
+  return { pop, shake };
+}

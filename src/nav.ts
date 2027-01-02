@@ -42,7 +42,8 @@ export type Route =
   /** after: 'outro' plays the outro (and any follow-up scene) right after a first clear */
   | { name: 'location'; id: LocationId; after?: 'outro' }
   | { name: 'battle'; id: LocationId; nonce?: number }
-  | { name: 'certificate' };
+  | { name: 'certificate' }
+  | { name: 'lab' };
 
 /** the playground's tools */
 export type Play = 'sheets' | 'sql' | 'python';

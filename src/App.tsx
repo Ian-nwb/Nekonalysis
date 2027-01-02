@@ -35,6 +35,7 @@ import { setAnimationsEnabled } from './motion';
 import { playScene, setMusic } from './music';
 import { BattleScreen } from './screens/Battle';
 import { CertificateScreen } from './screens/Certificate';
+import { AnalystLabScreen } from './screens/AnalystLab';
 import { NotebookScreen } from './screens/Notebook';
 import { LocationScreen } from './screens/StoryLocation';
 import { WorldScreen } from './screens/World';
@@ -224,6 +225,9 @@ function Root() {
         break;
       case 'certificate':
         screen = <CertificateScreen go={go} />;
+        break;
+      case 'lab':
+        screen = <AnalystLabScreen go={go} />;
         break;
       case 'playground':
         screen = <PlaygroundScreen go={go} start={route.tool} />;

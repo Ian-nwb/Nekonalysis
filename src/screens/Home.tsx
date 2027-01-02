@@ -288,6 +288,7 @@ export function HomeScreen({ go }: { go: Go }) {
         {/* more ways to practice */}
         <GroupTitle>More ways to play and practice</GroupTitle>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          <Tile wide icon="flask" title="Analyst Lab" sub="Excel, SQL, Python, Power BI, Tableau & Case Drills" tint={TINTS.mint} onPress={() => go({ name: 'lab' })} />
           {!today && hasReviews ? (
             <Tile icon="bolt" title="Lite day" sub="2 minutes, streak stays safe" tint={TINTS.mint} onPress={() => go({ name: 'review', items: liteItems(state), then: null, mode: 'lite' })} />
           ) : null}

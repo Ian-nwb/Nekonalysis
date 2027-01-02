@@ -41,6 +41,8 @@ import { experiments } from './experiments';
 import { cases } from './cases';
 import { stage18 } from './stage18';
 import { MORE } from './extra/more';
+import { mastery0, mastery1, mastery2, mastery3, mastery4, mastery5 } from './extra/analystMasteryA';
+import { mastery6, mastery9, mastery10, mastery11, mastery13, mastery14, mastery17, mastery18 } from './extra/analystMasteryB';
 
 export const STAGES: Stage[] = [
   { n: 0, title: 'Data Foundations', blurb: 'Files, keys and how data is stored' },
@@ -49,18 +51,18 @@ export const STAGES: Stage[] = [
   { n: 3, title: 'Statistics', blurb: 'Averages, spread, chance' },
   { n: 4, title: 'SQL', blurb: 'Talk to databases, small and big' },
   { n: 5, title: 'Charts & Stories', blurb: 'Show what the data says' },
-  { n: 6, title: 'Python', blurb: 'pandas and beyond' },
+  { n: 6, title: 'Python', blurb: 'pandas, Polars and beyond' },
   { n: 7, title: 'Cleaning Data', blurb: 'From a messy list to numbers you trust' },
   { n: 8, title: 'Exploring Data', blurb: 'Find what nobody asked about yet' },
   { n: 9, title: 'Modern Data Stack', blurb: 'Warehouses, dbt, pipelines' },
-  { n: 10, title: 'Dashboards & BI', blurb: 'Power BI, Looker Studio, Tableau' },
+  { n: 10, title: 'Dashboards & BI', blurb: 'Power BI, DAX, Tableau, Star Schema' },
   { n: 11, title: 'AI-Assisted Analytics', blurb: 'Work faster, verify everything' },
   { n: 12, title: 'Business Analytics', blurb: 'Money, customers, growth, root causes' },
   { n: 13, title: 'Experiments & A/B Tests', blurb: 'Find out what really works' },
   { n: 14, title: 'Industry Workflows', blurb: 'Git, lineage, events, DuckDB' },
   { n: 15, title: 'Industry Packs', blurb: 'Marketing, finance, SaaS, ops & more' },
   { n: 16, title: 'Real-World Projects', blurb: 'Projects and 20 case files' },
-  { n: 17, title: 'Career', blurb: 'Portfolio and interviews' },
+  { n: 17, title: 'Career', blurb: 'Portfolio and technical interviews' },
   { n: 18, title: 'Advanced Analytics', blurb: 'Metric trees, causal thinking, governance' },
   { n: 19, title: 'Sheets Lab', blurb: 'Practice every formula an analyst needs' },
   { n: 20, title: 'SQL Lab', blurb: 'Write real queries, from first look to interview' },
@@ -145,26 +147,26 @@ function addSteps(lessons: Lesson[], more: Record<string, Step[]>): Lesson[] {
 
 // Lesson ids must never change (progress is saved by id). Stage numbers may.
 export const LESSONS: Lesson[] = addSteps(addSteps(addReflections([
-  ...withExtras(stage0, [...stage0w, ...stage0q, ...stage0s, ...stage0n]),
-  ...withExtras(stage1, [...stage1x, ...stage1y, ...stage1z, ...stage1q, ...stage1r, ...stage1s, ...stage1t, ...stage1n]),
-  ...withExtras(stage2, [...stage2x, ...stage2w, ...stage2v, ...stage2y, ...stage2a, ...stage2q, ...stage2r, ...stage2s, ...stage2t, ...stage2n, ...stage2u]),
-  ...withExtras(stage3, [...stage3x, ...stage3y, ...stage3z, ...stage3q, ...stage3r, ...stage3s, ...stage3t, ...stage3n, ...stage3u]),
+  ...withExtras(stage0, [...stage0w, ...stage0q, ...stage0s, ...stage0n, ...mastery0]),
+  ...withExtras(stage1, [...stage1x, ...stage1y, ...stage1z, ...stage1q, ...stage1r, ...stage1s, ...stage1t, ...stage1n, ...mastery1]),
+  ...withExtras(stage2, [...stage2x, ...stage2w, ...stage2v, ...stage2y, ...stage2a, ...stage2q, ...stage2r, ...stage2s, ...stage2t, ...stage2n, ...stage2u, ...mastery2]),
+  ...withExtras(stage3, [...stage3x, ...stage3y, ...stage3z, ...stage3q, ...stage3r, ...stage3s, ...stage3t, ...stage3n, ...stage3u, ...mastery3]),
   // CASE, subqueries, CTEs and windows come before the lessons that need them. The boss closes the stage.
-  ...withExtras(stage4.filter((l) => !isSqlPlus(l)), [...stage4x, ...stage4.filter(isSqlPlus), ...stage4y, ...stage4z, ...stage4p, ...stage4q, ...stage4r, ...stage4s, ...stage4t, ...stage4n, ...stage4u]),
-  ...withExtras(stage5, [...stage5x, ...stage5y, ...stage5z, ...stage5q, ...stage5r, ...stage5s, ...stage5t, ...stage5n, ...stage5u]),
-  ...withExtras(stage6, [...stage6x, ...stage6y, ...stage6z, ...stage6q, ...stage6r, ...stage6s, ...stage6t, ...stage6n, ...stage6u]),
+  ...withExtras(stage4.filter((l) => !isSqlPlus(l)), [...stage4x, ...stage4.filter(isSqlPlus), ...stage4y, ...stage4z, ...stage4p, ...stage4q, ...stage4r, ...stage4s, ...stage4t, ...stage4n, ...stage4u, ...mastery4]),
+  ...withExtras(stage5, [...stage5x, ...stage5y, ...stage5z, ...stage5q, ...stage5r, ...stage5s, ...stage5t, ...stage5n, ...stage5u, ...mastery5]),
+  ...withExtras(stage6, [...stage6x, ...stage6y, ...stage6z, ...stage6q, ...stage6r, ...stage6s, ...stage6t, ...stage6n, ...stage6u, ...mastery6]),
   ...cleaning,
   ...explore,
-  ...withExtras(stage7m, stage7w),
-  ...withExtras(stage7, [...stage7x, ...stage8y, ...stage8z]),
-  ...withExtras(stage9, [...stage9w, ...stage9q, ...stage9t, ...stage9n]),
+  ...withExtras(stage7m, [...stage7w, ...mastery9]),
+  ...withExtras(stage7, [...stage7x, ...stage8y, ...stage8z, ...mastery10]),
+  ...withExtras(stage9, [...stage9w, ...stage9q, ...stage9t, ...stage9n, ...mastery11]),
   ...withExtras(stage10, [...stage10w, ...stage10q, ...stage10r, ...stage10s, ...stage10t, ...stage10n, ...stage10u]),
-  ...experiments,
-  ...withExtras(stage11, stage11w),
+  ...withExtras(experiments, mastery13),
+  ...withExtras(stage11, [...stage11w, ...mastery14]),
   ...withExtras(stage12, [...stage12w, ...stage12q, ...stage12t, ...stage12n]),
   ...withExtras(stage13, [...stage13w, ...stage13r, ...stage13s, ...cases]),
-  ...withExtras(stage8, [...stage8x, ...stage11y, ...stage14w, ...stage14q, ...stage14r, ...stage14s, ...stage14t, ...stage14n]),
-  ...stage18,
+  ...withExtras(stage8, [...stage8x, ...stage11y, ...stage14w, ...stage14q, ...stage14r, ...stage14s, ...stage14t, ...stage14n, ...mastery17]),
+  ...withExtras(stage18, mastery18),
   ...sheetsLab,
   ...sqlLab,
   ...pythonLab,
@@ -184,5 +186,5 @@ export const lessonById = (id: string) => LESSONS.find((l) => l.id === id);
 export const cardById = (id: string) => cardMap.get(id);
 export const lessonOfCard = (id: string) => cardLesson.get(id);
 export const lessonsInStage = (n: number) => LESSONS.filter((l) => l.stage === n);
-/** Lessons added in 1.3. They never send anyone back to a stage they have already finished (see nextLesson). */
-export const isAddedLesson = (l: Lesson) => /^(cl|ed|ab)\d+$|^s\d+u\d+$/.test(l.id);
+/** Lessons added in updates. They never send anyone back to a stage they have already finished (see nextLesson). */
+export const isAddedLesson = (l: Lesson) => /^(cl|ed|ab|da)\d+$|^s\d+u\d+$/.test(l.id);

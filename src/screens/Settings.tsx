@@ -203,6 +203,9 @@ function DaysOff() {
 }
 
 const WHATS_NEW = [
+  'Nekonalysis 1.8: Analyst Lab hub on Home & Learn with a live Spreadsheet Sandbox, SQL Playground, and 37 new hands-on Data Analyst mastery labs covering Excel Pivot Tables, XLOOKUP/INDEX-MATCH, SQL Window Functions & Interviews, Python/pandas/Polars, Power BI (Star Schema, Power Query & DAX), Tableau LODs, Statistics & A/B Testing, and Business Cases',
+  'New per-question animations: celebratory star/paw bursts and mascot hop on right answers, gentle shake on wrong choices, smooth step-to-step transitions, and reliable auto-scroll to Continue',
+  'New Settings choice under Learning → After a right answer: choose between Auto-scroll to Continue or Auto-advance to the next question',
   'Nekonalysis 1.7: 86 new lessons in four new stages. Sheets Lab, SQL Lab and Python Lab are all practice, and Analyst at Work gives you twenty real tasks',
   'The Playground: a spreadsheet of your own, every SQL dataset, and real Python with pandas. It all works offline',
   'Story Mode: Lakeshore is an extra map now, after Ian\'s House. It is a day out with Trisha and Ian, and Tori and Motmot join you there together',
@@ -495,11 +498,12 @@ function BackupPanel() {
   );
 }
 
-type Panel = 'name' | 'goal' | 'mastery' | 'reminders' | 'track' | 'volume' | 'voice' | 'pitch' | 'speed' | 'text' | 'graphics' | 'theme' | 'backup' | 'guides' | 'news';
+type Panel = 'name' | 'goal' | 'mastery' | 'afterRight' | 'reminders' | 'track' | 'volume' | 'voice' | 'pitch' | 'speed' | 'text' | 'graphics' | 'theme' | 'backup' | 'guides' | 'news';
 const PANEL_TITLES: Record<Panel, string> = {
   name: 'Your name',
   goal: 'Daily goal',
   mastery: 'Practice before moving on',
+  afterRight: 'After a right answer',
   reminders: 'Reminders',
   track: 'Music track',
   volume: 'Music volume',
@@ -560,7 +564,7 @@ export function SettingsScreen({ go }: { go: Go }) {
       <GroupTitle>Your cat</GroupTitle>
       <RowGroup>
         <NavRow icon="paw" title="Cats" value={`${currentCat(state).name}, ${unlockedCats(state).length} of ${CATS.length} unlocked`} onPress={() => go({ name: 'cats' })} />
-        {st.stories ?? true ? <NavRow icon="map" title="Story Mode" value="The Great Cat Rescue" onPress={() => go({ name: 'world' })} /> : null}
+        {st.stories ?? true ? <NavRow icon="map" title="Story Mode" value="The Great Date Chase" onPress={() => go({ name: 'world' })} /> : null}
         <ToggleRow title="Show Story Mode" sub="Turn off to keep Nekonalysis just for learning" value={st.stories ?? true} onChange={(v) => set('stories', v)} />
         {st.stories ?? true ? (
           <ToggleRow title="Story Mode map" sub={(st.storyView ?? (st.textScale >= 1.5 ? 'list' : 'map')) === 'map' ? 'Showing the map. Off shows a list' : 'Showing a list. On shows the map'} value={(st.storyView ?? (st.textScale >= 1.5 ? 'list' : 'map')) === 'map'} onChange={(v) => set('storyView', v ? 'map' : 'list')} />
@@ -572,6 +576,12 @@ export function SettingsScreen({ go }: { go: Go }) {
       <RowGroup>
         <NavRow icon="star" title="Daily goal" value={`${st.dailyGoal} new ${st.dailyGoal === 1 ? 'lesson' : 'lessons'} a day`} onPress={() => setPanel('goal')} />
         <NavRow icon="refresh" title="Practice before moving on" value={st.mastery === 'gentle' ? 'Gentle' : 'Standard'} onPress={() => setPanel('mastery')} />
+        <NavRow
+          icon="next"
+          title="After a right answer"
+          value={(st.afterRightAnswer ?? 'scroll') === 'advance' ? 'Auto-advance to next' : 'Auto-scroll to Continue'}
+          onPress={() => setPanel('afterRight')}
+        />
       </RowGroup>
 
       <GroupTitle>Notifications</GroupTitle>
@@ -690,6 +700,17 @@ export function SettingsScreen({ go }: { go: Go }) {
             options={[
               { label: 'Standard', value: 'standard', sub: 'Retry if more than 30% were missed' },
               { label: 'Gentle', value: 'gentle', sub: 'Retry if more than 45% were missed' },
+            ]}
+          />
+        ) : null}
+        {panel === 'afterRight' ? (
+          <Choice
+            title="What happens after you click the right answer"
+            icon="next"
+            k="afterRightAnswer"
+            options={[
+              { label: 'Auto-scroll to Continue', value: 'scroll', sub: 'Smoothly scrolls to the explanation so you can read and tap Continue' },
+              { label: 'Auto-advance to next', value: 'advance', sub: 'Plays the celebration and moves to the next question automatically (tap explanation anytime to pause)' },
             ]}
           />
         ) : null}

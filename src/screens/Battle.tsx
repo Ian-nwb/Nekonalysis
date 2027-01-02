@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon';
 import { Mascot, Mood } from '../components/Mascot';
 import { StepView } from '../components/questions';
 import { Hearts, HpPaws, PartySheet, PawStars, PowerState } from '../components/story';
-import { BigButton, Card, Kicker, ListenButton, Screen, TopBar, Txt } from '../components/ui';
+import { BigButton, Card, Kicker, ListenButton, Screen, StepTransition, TopBar, Txt } from '../components/ui';
 import { CatId, catById, unlockedCats } from '../cats';
 import type { Step } from '../content/types';
 import { LocationId, locationById } from '../content/storyWorld';
@@ -454,7 +454,9 @@ export function BattleScreen({ id, go }: { id: LocationId; go: Go }) {
               <Txt style={{ flex: 1 }}>Hint: {r.q.hint}</Txt>
             </Card>
           ) : null}
-          <StepView key={`${r.q.id}-${nonce}`} step={step} onAnswer={onAnswer} onContinue={() => advance(round)} />
+          <StepTransition key={`${r.q.id}-${nonce}`}>
+            <StepView step={step} onAnswer={onAnswer} onContinue={() => advance(round)} />
+          </StepTransition>
         </>
       )}
       <BigButton label="Party" sub={`${party.length} cats`} icon="paw" onPress={() => setSheet(true)} />

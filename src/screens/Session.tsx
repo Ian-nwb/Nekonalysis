@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ScrollViewInstance, View } from 'react-native';
 import { MascotSays } from '../components/Mascot';
 import { ChoiceQuestion, StepView } from '../components/questions';
-import { BigButton, Card, ProgressBar, Screen, TopBar, Txt } from '../components/ui';
+import { BigButton, Card, ProgressBar, Screen, StepTransition, TopBar, Txt } from '../components/ui';
 import { lessonById } from '../content';
 import { Step } from '../content/types';
 import { addCardBug, gradeCard, isQuestion, missRate, recordStat, resolveBug, ReviewItem, statLessonForCard, XP } from '../engine';
@@ -16,7 +16,7 @@ function useScrollHelpers() {
   return {
     ref,
     toTop: () => ref.current?.scrollTo({ y: 0, animated: false }),
-    toEnd: () => setTimeout(() => ref.current?.scrollToEnd({ animated: true }), 80),
+    toEnd: () => setTimeout(() => ref.current?.scrollToEnd({ animated: true }), 90),
   };
 }
 
@@ -27,6 +27,7 @@ const HINTS: Record<string, string> = {
   order: 'Tap the items in the right order. Made a slip? Use "Undo last".',
   chart: 'Every chart has its own Listen button that reads all the values. A ★ marks the bar that matters most.',
   code: 'Code cards show a little program. Read it line by line, top to bottom, like a recipe.',
+  table: 'Data tables work just like real analyst spreadsheets and query results. Swipe sideways if a table has lots of columns!',
 };
 function hintFor(step: Step): string | null {
   if (step.kind === 'sql') return 'sql';
@@ -35,6 +36,7 @@ function hintFor(step: Step): string | null {
   const ex = 'example' in step ? step.example : undefined;
   if (ex?.kind === 'chart') return 'chart';
   if (ex?.kind === 'code') return 'code';
+  if (ex?.kind === 'table') return 'table';
   return null;
 }
 function Hint({ id }: { id: string }) {
@@ -115,22 +117,23 @@ export function LessonScreen({ id, xpSoFar, go, finish }: { id: string; xpSoFar:
         onBack={() => go({ name: 'home' })}
         right={phase === 'retry' ? `Practice, ${queue.length} left` : `Step ${i + 1} of ${n}`}
       />
-      <ProgressBar value={phase === 'retry' ? 1 - queue.length / Math.max(1, missed.length + 1) : i / n} label="Lesson progress" />
+      <ProgressBar cat value={phase === 'retry' ? 1 - queue.length / Math.max(1, missed.length + 1) : i / n} label="Lesson progress" />
       <Txt v="small" bold color={undefined}>{lesson.title}</Txt>
       {hint ? <Hint id={hint} /> : null}
-      <StepView
-        key={`${phase}-${stepIndex}-${round}`}
-        step={step}
-        onAnswer={(ok) => {
-          setState((s) => recordStat(s, lesson.id, ok));
-          if (phase === 'main') {
-            if (ok) setXp((x) => x + XP.correct);
-            else setMissed((m) => (m.includes(i) ? m : [...m, i]));
-          } else lastOk.current = ok;
-          scroll.toEnd();
-        }}
-        onContinue={phase === 'retry' ? nextRetry : nextMain}
-      />
+      <StepTransition key={`${phase}-${stepIndex}-${round}`}>
+        <StepView
+          step={step}
+          onAnswer={(ok) => {
+            setState((s) => recordStat(s, lesson.id, ok));
+            if (phase === 'main') {
+              if (ok) setXp((x) => x + XP.correct);
+              else setMissed((m) => (m.includes(i) ? m : [...m, i]));
+            } else lastOk.current = ok;
+            scroll.toEnd();
+          }}
+          onContinue={phase === 'retry' ? nextRetry : nextMain}
+        />
+      </StepTransition>
     </Screen>
   );
 }
@@ -205,26 +208,27 @@ export function ReviewScreen({
   return (
     <Screen scrollRef={scroll.ref}>
       <TopBar onBack={() => go({ name: 'home' })} right={`${i + 1} of ${items.length}`} />
-      <ProgressBar value={i / items.length} label={`Question ${i + 1} of ${items.length}`} />
+      <ProgressBar cat value={i / items.length} label={`Question ${i + 1} of ${items.length}`} />
       <View style={{ gap: space.xs }}>
         <Txt v="small" bold color={colors.accent}>
           {item.kind === 'step' ? 'Game time' : item.kind === 'bug' || item.key.startsWith('card#') ? 'From your Bug Book' : text.title}
         </Txt>
       </View>
-      {item.kind === 'card' ? (
-        <ChoiceQuestion
-          key={item.key}
-          prompt={item.card.front}
-          options={item.card.options}
-          answer={item.card.answer}
-          onAnswer={answered}
-          onContinue={next}
-        />
-      ) : item.kind === 'step' ? (
-        <StepView key={item.key} step={item.step} onAnswer={answered} onContinue={next} />
-      ) : (
-        <StepView key={item.key} step={lessonById(item.lessonId)!.steps[item.step]} onAnswer={answered} onContinue={next} />
-      )}
+      <StepTransition key={item.key}>
+        {item.kind === 'card' ? (
+          <ChoiceQuestion
+            prompt={item.card.front}
+            options={item.card.options}
+            answer={item.card.answer}
+            onAnswer={answered}
+            onContinue={next}
+          />
+        ) : item.kind === 'step' ? (
+          <StepView step={item.step} onAnswer={answered} onContinue={next} />
+        ) : (
+          <StepView step={lessonById(item.lessonId)!.steps[item.step]} onAnswer={answered} onContinue={next} />
+        )}
+      </StepTransition>
       {items.length === 0 ? (
         <Card>
           <Txt>Nothing to review right now.</Txt>

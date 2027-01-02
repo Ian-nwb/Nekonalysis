@@ -10,7 +10,9 @@ export type Example =
   // A code snippet (Python etc.), optionally with its printed output
   | { kind: 'code'; code: string; output?: string }
   // A big, directly-labeled chart. `highlight` marks one label (shown with ★ too, not just color)
-  | { kind: 'chart'; type: 'bar' | 'line'; title: string; data: [string, number][]; unit?: string; highlight?: string };
+  | { kind: 'chart'; type: 'bar' | 'line'; title: string; data: [string, number][]; unit?: string; highlight?: string }
+  // A multi-row data table for inspecting real datasets, query results, or pivot outputs
+  | { kind: 'table'; title?: string; headers: string[]; rows: (string | number)[][]; highlightRow?: number; highlightCol?: number; note?: string };
 
 export type Step =
   | { kind: 'explain'; title?: string; text: string; example?: Example }

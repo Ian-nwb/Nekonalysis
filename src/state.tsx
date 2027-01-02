@@ -40,6 +40,8 @@ export type Settings = {
   floatingListen: boolean; // a round Listen button that floats on every screen
   listenPos?: { side: 'left' | 'right'; y: number }; // where she dragged it (y = fraction of screen height)
   sounds: boolean;
+  /** what happens after answering a question right: scroll to Continue or auto-advance */
+  afterRightAnswer: 'scroll' | 'advance';
 };
 
 /** A question she got wrong, kept in the Bug Book and resurfaced ~a week later. */
@@ -185,6 +187,7 @@ export const defaultState: AppState = {
     stories: true,
     storyMusic: true,
     sounds: true,
+    afterRightAnswer: 'scroll',
   },
 };
 

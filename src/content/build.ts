@@ -147,3 +147,15 @@ export const line = (title: string, data: [string, number][], unit?: string): Ex
   data,
   unit,
 });
+export const tbl = (
+  title: string,
+  headers: string[],
+  rows: (string | number)[][],
+  opts?: { highlightRow?: number; highlightCol?: number; note?: string },
+): Example => ({
+  kind: 'table',
+  title,
+  headers,
+  rows,
+  ...opts,
+});

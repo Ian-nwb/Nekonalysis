@@ -3,7 +3,7 @@ import { Animated, Easing, Image, ImageSourcePropType, PanResponder, PixelRatio,
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
 import { Example } from '../content/types';
-import { appearStyle, popStyle, useAppear, useReducedMotion } from '../motion';
+import { appearStyle, popStyle, slideInStyle, useAnswerMotion, useAppear, useReducedMotion } from '../motion';
 import type { CatId } from '../cats';
 import { RoomContext, useApp } from '../state';
 import { edge, fade, fonts, maxWidth, radius, space, type, radii } from '../theme';
@@ -102,6 +102,9 @@ export function Txt({
 /** True when the bottom tab bar is showing (it handles the bottom safe area itself). */
 export const TabsContext = createContext(false);
 
+const ScrollCtx = createContext<{ scrollToEnd: () => void; scrollToTop: () => void } | null>(null);
+export const useScreenScroll = () => useContext(ScrollCtx);
+
 export function Screen({
   children,
   scrollRef,
@@ -119,7 +122,16 @@ export function Screen({
   const { colors, state } = useApp();
   const tabs = useContext(TabsContext);
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
   const v = useAppear(240);
+  const innerRef = useRef<ScrollViewInstance | null>(null);
+  const scrollApi = React.useMemo(
+    () => ({
+      scrollToEnd: () => innerRef.current?.scrollToEnd({ animated: !reduced }),
+      scrollToTop: () => innerRef.current?.scrollTo({ y: 0, animated: false }),
+    }),
+    [reduced],
+  );
   // Every Listen button on the page registers its text here, so one floating button can read the page.
   const reg = useRef(new Map<string, string>());
   const [, bump] = useState(0);
@@ -137,26 +149,33 @@ export function Screen({
   const floating = (state.settings.floatingListen ?? true) && texts.length > 0;
   const room = usePageRoom();
   return (
-    <ListenCtx.Provider value={listen}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={[...(backdrop ? [] : ['top' as const]), ...(tabs ? [] : ['bottom' as const])]}>
-        <ScrollView
-          ref={scrollRef}
-          scrollEnabled={scrollEnabled}
-          contentContainerStyle={{ padding: 20, paddingTop: 20 + (backdrop ? insets.top : 0), paddingBottom: floating ? 96 : 56, alignItems: 'center' }}
-          keyboardShouldPersistTaps="handled"
-        >
-          {backdrop ? (
-            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0 }}>
-              {backdrop}
-            </View>
-          ) : null}
-          <Animated.View ref={contentRef} style={[{ width: '100%', maxWidth, gap: space.md }, appearStyle(v)]}>
-            <RoomContext.Provider value={room}>{children}</RoomContext.Provider>
-          </Animated.View>
-        </ScrollView>
-        {floating ? <FloatingListen text={texts.join('. ')} /> : null}
-      </SafeAreaView>
-    </ListenCtx.Provider>
+    <ScrollCtx.Provider value={scrollApi}>
+      <ListenCtx.Provider value={listen}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={[...(backdrop ? [] : ['top' as const]), ...(tabs ? [] : ['bottom' as const])]}>
+          <ScrollView
+            ref={(el) => {
+              innerRef.current = el;
+              if (scrollRef && 'current' in scrollRef) {
+                (scrollRef as { current: ScrollViewInstance | null }).current = el;
+              }
+            }}
+            scrollEnabled={scrollEnabled}
+            contentContainerStyle={{ padding: 20, paddingTop: 20 + (backdrop ? insets.top : 0), paddingBottom: floating ? 96 : 56, alignItems: 'center' }}
+            keyboardShouldPersistTaps="handled"
+          >
+            {backdrop ? (
+              <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0 }}>
+                {backdrop}
+              </View>
+            ) : null}
+            <Animated.View ref={contentRef} style={[{ width: '100%', maxWidth, gap: space.md }, appearStyle(v)]}>
+              <RoomContext.Provider value={room}>{children}</RoomContext.Provider>
+            </Animated.View>
+          </ScrollView>
+          {floating ? <FloatingListen text={texts.join('. ')} /> : null}
+        </SafeAreaView>
+      </ListenCtx.Provider>
+    </ScrollCtx.Provider>
   );
 }
 
@@ -330,6 +349,12 @@ export function Appear({ children, delay = 0 }: { children: React.ReactNode; del
   return <Animated.View style={appearStyle(v, 18)}>{children}</Animated.View>;
 }
 
+/** Smooth slide-in transition when advancing from one question step to the next. */
+export function StepTransition({ children }: { children: React.ReactNode }) {
+  const v = useAppear(240);
+  return <Animated.View style={slideInStyle(v, 22)}>{children}</Animated.View>;
+}
+
 // ---------- Buttons ----------
 export type BtnState = 'normal' | 'correct' | 'wrong' | 'selected' | 'dim';
 export function BigButton({
@@ -362,6 +387,7 @@ export function BigButton({
   const { colors, state: app } = useApp();
   const reduced = useReducedMotion();
   const scale = useRef(new Animated.Value(1)).current;
+  const { pop, shake } = useAnswerMotion(state);
   const press = (to: number) => {
     if (reduced) return;
     Animated.spring(scale, { toValue: to, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
@@ -393,7 +419,7 @@ export function BigButton({
   if (skin) {
     const deep = primary ? 6 : 5;
     const soft = state === 'selected' ? skin.hero : ghost ? [skin.chip, skin.chip] : skin.card;
-    return (
+    const btn = (
       <Pressable
         onPress={() => {
           if (primary) playSfx('tap');
@@ -452,9 +478,13 @@ export function BigButton({
         ) : null}
       </Pressable>
     );
+    if (state === 'correct' || state === 'wrong') {
+      return <Animated.View style={{ transform: [{ translateX: shake }, { scale: pop }] }}>{btn}</Animated.View>;
+    }
+    return btn;
   }
   return (
-    <Animated.View style={[{ transform: [{ scale }] }, style]}>
+    <Animated.View style={[{ transform: [{ translateX: shake }, { scale: Animated.multiply(scale, pop) }] }, style]}>
       <Pressable
         onPress={() => {
           if (primary) playSfx('tap');
@@ -710,40 +740,231 @@ export function useAutoRead(text: string) {
   }, [text]);
 }
 
-// ---------- Feedback (stays until Continue is tapped) ----------
+// ---------- Feedback (auto-scrolls into view; optional auto-advance on right answers) ----------
 const PRAISE = ['Nice one!', 'You got it!', 'Purr-fect!', 'Exactly right!', 'Nailed it!'];
 const NUDGE = ['Not quite', 'Almost!', 'Good try'];
+const BURST_PARTICLES: { icon: IconName; dx: number; dy: number; size: number }[] = [
+  { icon: 'sparkle', dx: -68, dy: -34, size: 22 },
+  { icon: 'paw', dx: -44, dy: -56, size: 20 },
+  { icon: 'star', dx: 0, dy: -66, size: 24 },
+  { icon: 'paw', dx: 46, dy: -54, size: 20 },
+  { icon: 'sparkle', dx: 70, dy: -32, size: 22 },
+  { icon: 'star', dx: -56, dy: 8, size: 18 },
+  { icon: 'star', dx: 58, dy: 10, size: 18 },
+];
 
 export function Feedback({ correct, detail, onContinue }: { correct: boolean; detail: string; onContinue: () => void }) {
-  const { colors } = useApp();
-  const v = useAppear(300);
+  const { colors, state } = useApp();
+  const reduced = useReducedMotion();
+  const screenScroll = useScreenScroll();
+  const v = useAppear(280);
+  const burst = useRef(new Animated.Value(0)).current;
+  const hop = useRef(new Animated.Value(0)).current;
+  const autoBar = useRef(new Animated.Value(0)).current;
+  const doneRef = useRef(false);
+  const [paused, setPaused] = useState(false);
+  const autoAdvance = correct && (state.settings.afterRightAnswer ?? 'scroll') === 'advance';
   const [title] = useState(() => (correct ? PRAISE : NUDGE)[Math.floor(Math.random() * (correct ? PRAISE : NUDGE).length)]);
+
+  const fireContinue = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onContinue();
+  };
+
   useEffect(() => {
     playSfx(correct ? 'correct' : 'wrong');
     buzz(correct ? 'success' : 'warning');
-  }, [correct]);
+    if (correct && !reduced) {
+      burst.setValue(0);
+      hop.setValue(0);
+      Animated.parallel([
+        Animated.timing(burst, { toValue: 1, duration: 720, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+        Animated.sequence([
+          Animated.timing(hop, { toValue: -16, duration: 170, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.spring(hop, { toValue: 0, speed: 18, bounciness: 12, useNativeDriver: true }),
+        ]),
+      ]).start();
+    }
+  }, [correct, reduced, burst, hop]);
+
+  useEffect(() => {
+    if (!autoAdvance || paused) {
+      autoBar.stopAnimation();
+      return;
+    }
+    autoBar.setValue(0);
+    Animated.timing(autoBar, { toValue: 1, duration: 1350, easing: Easing.linear, useNativeDriver: false }).start(({ finished }) => {
+      if (finished && !doneRef.current) fireContinue();
+    });
+    return () => autoBar.stopAnimation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAdvance, paused]);
+
+  const onFeedbackLayout = () => {
+    screenScroll?.scrollToEnd();
+    setTimeout(() => screenScroll?.scrollToEnd(), 70);
+  };
+
   return (
-    <Animated.View style={popStyle(v)}>
-      <Card style={{ borderWidth: 3, borderColor: correct ? colors.good : colors.bad, alignItems: 'stretch' }}>
-        <View style={{ alignItems: 'center' }}>
-          <Mascot mood={correct ? 'cheer' : 'encourage'} size={110} />
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
-          <Icon name={correct ? 'check' : 'refresh'} size={30} color={correct ? colors.good : colors.bad} />
-          <Txt v="h2" color={correct ? colors.good : colors.bad}>
-            {title}
-          </Txt>
-        </View>
-        <Txt>{detail}</Txt>
-        <BigButton label="Continue" variant="primary" onPress={onContinue} />
-      </Card>
+    <Animated.View style={popStyle(v)} onLayout={onFeedbackLayout}>
+      <Pressable
+        disabled={!autoAdvance || paused}
+        onPress={() => setPaused(true)}
+        accessibilityRole={autoAdvance && !paused ? 'button' : undefined}
+        accessibilityLabel={autoAdvance && !paused ? 'Pause automatic advance to read explanation' : undefined}
+      >
+        <Card style={{ borderWidth: 3, borderColor: correct ? colors.good : colors.bad, alignItems: 'stretch' }}>
+          <View style={{ alignItems: 'center', justifyContent: 'center', paddingTop: correct && !reduced ? 10 : 0 }}>
+            {correct && !reduced
+              ? BURST_PARTICLES.map((p, idx) => (
+                  <Animated.View
+                    key={idx}
+                    pointerEvents="none"
+                    style={{
+                      position: 'absolute',
+                      opacity: burst.interpolate({ inputRange: [0, 0.25, 0.8, 1], outputRange: [0, 1, 0.9, 0] }),
+                      transform: [
+                        { translateX: burst.interpolate({ inputRange: [0, 1], outputRange: [0, p.dx] }) },
+                        { translateY: burst.interpolate({ inputRange: [0, 1], outputRange: [8, p.dy] }) },
+                        { scale: burst.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0.4, 1.15, 0.75] }) },
+                      ],
+                    }}
+                  >
+                    <Icon name={p.icon} size={p.size} color={idx % 2 === 0 ? colors.good : colors.brand} />
+                  </Animated.View>
+                ))
+              : null}
+            <Animated.View style={{ transform: [{ translateY: hop }] }}>
+              <Mascot mood={correct ? 'cheer' : 'encourage'} size={110} />
+            </Animated.View>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
+            <Icon name={correct ? 'check' : 'refresh'} size={30} color={correct ? colors.good : colors.bad} />
+            <Txt v="h2" color={correct ? colors.good : colors.bad}>
+              {title}
+            </Txt>
+          </View>
+          <Txt>{detail}</Txt>
+          {autoAdvance && !paused ? (
+            <View style={{ gap: 6 }}>
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surfaceHi, overflow: 'hidden' }}>
+                <Animated.View
+                  style={{
+                    height: '100%',
+                    borderRadius: 3,
+                    backgroundColor: colors.good,
+                    width: autoBar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+                  }}
+                />
+              </View>
+              <Txt v="small" center color={colors.textMuted}>
+                Advancing to next… tap explanation to pause
+              </Txt>
+            </View>
+          ) : null}
+          <BigButton label="Continue" icon="next" variant="primary" onPress={fireContinue} />
+        </Card>
+      </Pressable>
     </Animated.View>
+  );
+}
+
+// ---------- Data Tables ----------
+type TableEx = Extract<Example, { kind: 'table' }>;
+
+export function tableSpeech(ex: TableEx) {
+  const head = ex.title ? `Table: ${ex.title}. ` : 'Data table. ';
+  const cols = `Columns: ${ex.headers.join(', ')}. `;
+  const rows = ex.rows
+    .map((r, ri) => `Row ${ri + 1}: ` + r.map((cell, ci) => `${ex.headers[ci] ?? `Col ${ci + 1}`} ${cell}`).join(', '))
+    .join('. ');
+  return `${head}${cols}${rows}.${ex.note ? ` Note: ${ex.note}` : ''}`;
+}
+
+function DataTableView({ ex }: { ex: TableEx }) {
+  const { colors, state } = useApp();
+  const cellWidth = Math.round(108 * Math.min(1.3, state.settings.textScale));
+  return (
+    <Card tone="inset">
+      <Kicker icon="sheet">{ex.title ?? 'Data table'}</Kicker>
+      <ScrollView horizontal showsHorizontalScrollIndicator style={{ alignSelf: 'stretch' }}>
+        <View style={{ borderRadius: 12, overflow: 'hidden', borderWidth: 1.5, borderColor: colors.border }}>
+          <View style={{ flexDirection: 'row', backgroundColor: colors.brandSoft, borderBottomWidth: 2, borderBottomColor: colors.brand }}>
+            {ex.headers.map((h, ci) => {
+              const hlCol = ex.highlightCol === ci;
+              return (
+                <View
+                  key={`${h}-${ci}`}
+                  style={{
+                    minWidth: cellWidth,
+                    paddingVertical: 8,
+                    paddingHorizontal: 10,
+                    borderRightWidth: ci + 1 < ex.headers.length ? 1 : 0,
+                    borderRightColor: colors.border,
+                    backgroundColor: hlCol ? colors.surfaceHi : 'transparent',
+                  }}
+                >
+                  <Txt v="small" bold color={hlCol ? colors.accent : colors.text}>
+                    {hlCol ? `★ ${h}` : h}
+                  </Txt>
+                </View>
+              );
+            })}
+          </View>
+          {ex.rows.map((row, ri) => {
+            const hlRow = ex.highlightRow === ri;
+            return (
+              <View
+                key={ri}
+                accessible
+                accessibilityLabel={`Row ${ri + 1}: ` + row.map((v, ci) => `${ex.headers[ci]}: ${v}`).join('. ')}
+                style={{
+                  flexDirection: 'row',
+                  backgroundColor: hlRow ? colors.brandSoft : ri % 2 === 1 ? colors.surfaceHi : colors.surface,
+                  borderBottomWidth: ri + 1 < ex.rows.length ? 1 : 0,
+                  borderBottomColor: colors.border,
+                }}
+              >
+                {row.map((val, ci) => {
+                  const isNum = typeof val === 'number';
+                  const hl = hlRow || ex.highlightCol === ci;
+                  return (
+                    <View
+                      key={ci}
+                      style={{
+                        minWidth: cellWidth,
+                        paddingVertical: 8,
+                        paddingHorizontal: 10,
+                        borderRightWidth: ci + 1 < row.length ? 1 : 0,
+                        borderRightColor: colors.border,
+                      }}
+                    >
+                      <Txt
+                        v="small"
+                        bold={hl}
+                        color={hl ? colors.accent : colors.text}
+                        style={isNum ? { fontFamily: 'monospace', textAlign: 'right' } : undefined}
+                      >
+                        {hlRow && ci === 0 ? `★ ${String(val)}` : String(val)}
+                      </Txt>
+                    </View>
+                  );
+                })}
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
+      {ex.note ? <Txt v="small" color={colors.textMuted}>{ex.note}</Txt> : null}
+    </Card>
   );
 }
 
 // ---------- Examples ----------
 export function ExampleView({ ex }: { ex: Example }) {
   const { colors } = useApp();
+  if (ex.kind === 'table') return <DataTableView ex={ex} />;
   if (ex.kind === 'record') {
     return (
       <Card tone="inset">
@@ -845,6 +1066,7 @@ export function speakCode(c: string) {
 
 export function exampleSpeech(ex?: Example) {
   if (!ex) return '';
+  if (ex.kind === 'table') return tableSpeech(ex);
   if (ex.kind === 'record') return `${ex.title}. ` + ex.fields.map(([k, v]) => `${k}: ${v}.`).join(' ');
   if (ex.kind === 'formula') return `Formula: ${speakFormula(ex.formula)}. Result: ${ex.result}. ${ex.note ?? ''}`;
   if (ex.kind === 'chart') return chartSpeech(ex);
