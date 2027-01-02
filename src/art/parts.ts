@@ -35,7 +35,7 @@ export const forkOf = (p: Pt[], ground: number): Pt[] => {
 };
 export const tailPts = (L: CatLook, P: Pose): Pt[] => (L.git ? [...P.tail, ...forkOf(P.tail, P.ground)] : P.tail);
 
-const UPRIGHT: PoseName[] = ['sit', 'reach', 'wave'];
+const UPRIGHT: PoseName[] = ['sit', 'reach', 'wave', 'back', 'wash'];
 /** how much wider this build is than the pose's own outline */
 export const widthOf = (g: Drawn, pose: PoseName, b: Build) => {
   const up = UPRIGHT.includes(pose);
@@ -173,11 +173,11 @@ export const shaggyBody = (g: Drawn, pose: PoseName): Pt[] => {
   const wide = UPRIGHT.includes(pose) ? 1.06 : 1.02;
   return P.torso.map(([x, y]) => [cx + (x - cx) * wide, y] as Pt);
 };
-const SEEDS: Record<PoseName, number> = { sit: 25, loaf: 32, walk: 32, walk2: 32, stretch: 53, curl: 32, reach: 39, perch: 39, wave: 25, belly: 39 };
+const SEEDS: Record<PoseName, number> = { sit: 25, loaf: 32, walk: 32, walk2: 32, stretch: 53, curl: 32, reach: 39, perch: 39, wave: 25, belly: 39, back: 25, wash: 25, step: 32, sniff: 32 };
 export const shaggyParts = (g: Drawn, pose: PoseName): { near: Coat; far: Coat | null; arm: Coat | null; tail: Coat } => {
   const P: Pose = POSES[g][pose];
   const body = shaggyBody(g, pose);
-  const grounded = pose === 'loaf' || pose === 'curl' || pose === 'sit' || pose === 'wave' || pose === 'belly';
+  const grounded = pose === 'loaf' || pose === 'curl' || pose === 'sit' || pose === 'back' || pose === 'wash' || pose === 'wave' || pose === 'belly';
   const tail = ribbonPts(P.tail, [10, 13, 16, 15, 9], 8);
   const end = P.tail[P.tail.length - 1];
   const before = P.tail[P.tail.length - 2];

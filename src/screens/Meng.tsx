@@ -309,6 +309,17 @@ export function MengScreen({ go }: { go: Go }) {
   /** turn around `turns` times; half a turn leaves her looking away for a moment */
   const whirl = (turns: number) => {
     if (reduced) return;
+    if (posed) {
+      // drawn from every side: left, front, right, back
+      const frames: [PoseName, boolean][] = turns % 1 ? [['step', false], ['back', false]] : Array.from({ length: turns }, () => [['walk', false], ['sit', false], ['step', true], ['back', false]] as [PoseName, boolean][]).flat();
+      frames.forEach(([to, side], i) =>
+        setTimeout(() => {
+          setFlip(side);
+          strike(to, turns % 1 && i ? 1100 : 260);
+        }, i * 170),
+      );
+      return void setTimeout(() => setFlip(false), frames.length * 170);
+    }
     spin.setValue(0);
     Animated.sequence([
       Animated.timing(spin, { toValue: turns, duration: 520 * turns, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),

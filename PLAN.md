@@ -1,5 +1,12 @@
 # Tori: Plan
 
+## Nekonalysis 2.2.0 (2027-01-02)
+- Four new poses in every drawing style (back, wash, step, sniff; `more` in `src/art/poses.ts`). Run `scripts/build-outlines.ts` after changing them.
+- Turning goes through real drawings (`useTurn`), never by mirroring the whole cat on screen. The head is turned back, so face marks stay on their own side.
+- The head glides between poses and nods, tilts, licks and sniffs on its own (`Nod` in `LiveCat.tsx`). Walking has four drawings.
+- Somersaults are rare, wobbles are small. 16 scenes in `skits.ts`.
+- Vision assisted mode (Settings, Display; `settings.visionAssist`, off by default): Listen in a bar of its own (`ListenBar`), unpicked answers keep their contrast, tab names grow with the text size, drifting paws stay in the page margins, Open World names never overlap and its speech box follows the theme, darker progress bars in the light theme. With it off, everything looks as before. Anything new made for reading goes behind this switch. Never say why somebody would need it.
+
 ## Nekonalysis 2.1.1 (2027-01-02)
 - Cats play little scenes by themselves (`src/components/skits.ts`): washing, yawning, tail chasing, sneezing, rolling, hunting, dozing, singing, boxing. They settle softly into each pose and waddle when they walk. Seven new body tricks.
 - Open World: cat parade, zoomies, a wave, and four new meetings.

@@ -16,7 +16,7 @@ const H = 38;
 const U = 6.2; // one square, in cat units
 type Put = (x: number, y: number, c: string) => void;
 
-type Rig = { head: [number, number]; body: [number, number, number, number]; kind: 'up' | 'flat' | 'stand'; arms?: number[]; legs?: number; belly?: boolean; low?: boolean };
+type Rig = { head: [number, number]; body: [number, number, number, number]; kind: 'up' | 'flat' | 'stand'; arms?: number[]; legs?: number; belly?: boolean; low?: boolean; lick?: boolean };
 const UP: Rig = { head: [18, 14], body: [18.5, 28, 8, 8.5], kind: 'up' };
 const RIGS: Record<PoseName, Rig> = {
   sit: UP,
@@ -29,6 +29,10 @@ const RIGS: Record<PoseName, Rig> = {
   walk: { head: [12, 16], body: [20, 26, 11, 5.5], kind: 'stand', legs: 0 },
   walk2: { head: [12, 15], body: [20, 25, 11, 5.5], kind: 'stand', legs: 1 },
   stretch: { head: [10, 24], body: [20, 28, 12, 5], kind: 'stand', legs: 0 },
+  back: UP,
+  wash: { ...UP, head: [18, 15], lick: true },
+  step: { head: [12, 15], body: [20, 25, 11, 5.5], kind: 'stand', legs: 2 },
+  sniff: { head: [10, 24], body: [20, 26, 11, 5.5], kind: 'stand', legs: 0 },
 };
 
 /** the coat of the head: (dx, dy) from its middle */
@@ -134,13 +138,15 @@ const lookKey = new WeakMap<CatLook, number>();
 let lookN = 0;
 
 /** Every square of one picture, gathered into one path per color. */
-function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [number, number], wear: Outfit | null, beat: boolean): [string, string][] {
+function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [number, number], wear: Outfit | null, beat: boolean, mirror: boolean): [string, string][] {
   if (!lookKey.has(L)) lookKey.set(L, ++lookN);
   const gx = gaze[0] > 1 ? 1 : gaze[0] < -1 ? -1 : 0;
-  const key = [lookKey.get(L), pose, eyes, mouth, gx, wear, beat].join();
+  const key = [lookKey.get(L), pose, eyes, mouth, gx, wear, beat, mirror].join();
   const hit = cache.get(key);
   if (hit) return hit;
   const R = RIGS[pose];
+  const behind = pose === 'back';
+  const side = mirror ? -1 : 1; // the marks on the face turn back when the picture is turned around
   const wide = L.chonk ? 1.18 : L.tom ? 1.1 : 1;
   const bob = beat ? 1 : 0;
   const hx = R.head[0];
@@ -181,7 +187,7 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
   // legs and arms behind
   if (R.kind === 'stand')
     [[-7, 1], [-3, 0], [5, 1], [9, 0]].forEach(([dx, on], i) => {
-      const up = (R.legs ? 1 - on : on) ? 1 : 0;
+      const up = R.legs === 2 ? 0 : (R.legs ? 1 - on : on) ? 1 : 0;
       for (let y = by + 2; y <= 35 - up; y++) for (let x = 0; x < 3; x++) put(bx + dx + x, y, shade(y > 32 - up ? L.feet : L.fur, i % 2 ? 0 : -1));
     });
   if (L.fluff || L.fringe) oval(bx, by, brx + 1.5, bry + 0.5, (dx, dy) => (Math.round(dx + dy * 2) % 3 ? L.fluff ?? L.fur : L.fur));
@@ -198,26 +204,26 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
   const rx = 10 * (wide > 1 ? 1.08 : 1);
   const tall = L.retro ? 9 : L.tallEars ? 8 : L.tom ? 5 : L.fluff && !L.plainEars ? 7.6 : 6.4;
   [-1, 1].forEach((m) => {
-    const c = m < 0 ? L.earL : L.earR;
+    const c = m * side < 0 !== behind ? L.earL : L.earR;
     for (let y = 0; y < tall + 3; y++) {
       const w = Math.min(5.4, (y + 1) * (5.4 / tall));
       for (let x = 0; x < w; x++) {
         const px = hx + m * (rx - 1.6 - x - (y < 3 ? 0 : 0)) + (m < 0 ? 0 : 0);
-        const inside = x > 0.6 && x < w - 1.2 && y > 2;
+        const inside = !behind && x > 0.6 && x < w - 1.2 && y > 2;
         put(px, hy - 5 - tall + y, inside ? mix(L.innerEar, '#FF9DB8', 0.4) : shade(c, m < 0 && x > w - 1.5 ? 1 : 0));
       }
     }
   });
   if (L.fluff || L.fringe) for (let a = -0.3; a <= 1.3; a += 0.14) dot(hx + Math.cos(a * Math.PI) * (rx + 0.8), hy + Math.sin(a * Math.PI) * 7.8, 1.7, L.fringe ? L.fur : L.fluff!);
-  oval(hx, hy, rx, 8, (dx, dy) => headCoat(L, dx, dy), 2.5);
+  oval(hx, hy, rx, 8, (dx, dy) => (behind ? (dy < 3 - Math.abs(dx) * 0.2 ? L.cap ?? (dx * side < 0 ? L.earR : L.earL) : L.fur) : headCoat(L, dx * side, dy)), 2.5);
   if (L.collar && wear !== 'scarf' && R.kind === 'up') {
     for (let x = -6; x <= 6; x++) put(hx + x, hy + 8 + (Math.abs(x) < 4 ? 1 : 0), L.collar);
-    [[0, 9], [1, 9], [0, 10], [1, 10]].forEach(([x, y]) => put(hx + x - 0.5, hy + y, x + y === 9 ? '#FFF3B0' : '#FFD65C'));
+    if (!behind) [[0, 9], [1, 9], [0, 10], [1, 10]].forEach(([x, y]) => put(hx + x - 0.5, hy + y, x + y === 9 ? '#FFF3B0' : '#FFD65C'));
   }
-  // the face
   const k = dark(L.fur);
+  const face = () => {
   const lit = k || L.patches === 'points';
-  if (L.eyePatch) for (let y = -4; y <= 3; y++) for (let x = 2; x <= 8; x++) if ((x === 2 || x === 8 ? 1 : 0) + (y === -4 || y === 3 ? 1 : 0) < 2) put(hx + x, hy + y, soft(L.eyePatch));
+  if (L.eyePatch) for (let y = -4; y <= 3; y++) for (let x = 2; x <= 8; x++) if ((x === 2 || x === 8 ? 1 : 0) + (y === -4 || y === 3 ? 1 : 0) < 2) put(hx + x * side, hy + y, soft(L.eyePatch));
   if (L.noseMask) for (let y = -4; y <= 3; y++) [0, 1].forEach((x) => put(hx + x - 0.5, hy + y, L.noseMask!));
   if (L.brow) [-1, 1].forEach((m) => [4, 5, 6].forEach((x) => put(hx + m * x, hy - 4, L.brow!)));
   const line = k ? '#F6EEFF' : INK;
@@ -230,7 +236,7 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
     else if (shut) [[-2, 0], [-1, eyes === 'smile' ? -1 : 1], [0, eyes === 'smile' ? -1 : 1], [1, eyes === 'smile' ? -1 : 1], [2, 0]].forEach(([a, b]) => s(a, b, line));
     else {
       const iris = mix(L.iris, '#FFFFFF', 0.22);
-      const glow = lit || (!!L.eyePatch && m > 0); // on dark fur the eye is the cat's color, with a dark middle
+      const glow = lit || (!!L.eyePatch && m * side > 0); // on dark fur the eye is the cat's color, with a dark middle
       for (let y = -2; y <= 1; y++) for (let x = -1; x <= 1; x++) s(x, y, glow ? (x === gx && y > -2 && y < 2 ? INK : iris) : y === 1 && x > -1 ? iris : INK);
       s(gx > 0 ? 0 : -1, -2, '#FFFFFF');
       if (eyes === 'half' || L.lids || L.tom) [-1, 0, 1].forEach((x) => s(x, -2, k ? '#8C7F99' : INK));
@@ -250,7 +256,13 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
   } else if (mouth === 'flat') [-1, 0, 1].forEach((x) => put(hx + x, hy + 4, ml));
   else [[-2, 3], [-1, 4], [0, 3], [1, 4], [2, 3]].forEach(([x, y]) => put(hx + x, hy + y, ml));
   if (L.fringe) for (let x = -8; x <= 8; x++) for (let y = -8; y < -2 + ((x + 20) % 3) - (Math.abs(x) > 6 ? 1 : 0); y++) if (grid[Math.round(hy + y) * W + Math.round(hx + x)]) put(hx + x, hy + y, (x + 20) % 3 === 0 ? '#FFD9A6' : (x + 20) % 3 === 1 ? '#FBB168' : '#E8924E');
-  if (L.git) [[0, -7, MINT], [0, -6, MINT], [0, -5, '#FFFFFF'], [0, -4, MINT], [2, -5, CORAL], [1, -6, CORAL]].forEach(([x, y, c]) => put(hx + (x as number), hy + (y as number), c as string));
+  };
+  if (!behind) face();
+  if (R.lick) {
+    for (let i = 0; i < 4; i++) dot(hx - 9 + i * 0.7, by - 1 - i * 1.5 - bob, 1.9, i > 1 ? L.feet : L.fur);
+    put(hx - 7, by - 6 - bob, '#FF9DB8');
+  }
+  if (L.git && !behind) [[0, -7, MINT], [0, -6, MINT], [0, -5, '#FFFFFF'], [0, -4, MINT], [2, -5, CORAL], [1, -6, CORAL]].forEach(([x, y, c]) => put(hx + (x as number), hy + (y as number), c as string));
   if (wear) OUTFIT[wear](put, hx, hy);
   // the line around it: every empty square that touches a full one
   const edge = k ? '#C9BBEA' : '#4A2D55';
@@ -276,11 +288,11 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
   return res;
 }
 
-const PixelFigure: React.FC<FigureProps> = ({ L, pose, eyes, mouth, gaze, wear, part, beat }) => {
+const PixelFigure: React.FC<FigureProps> = ({ L, pose, eyes, mouth, gaze, wear, part, beat, mirror }) => {
   if (part === 'tail') return null; // the tail is part of the one picture
   return (
     <G transform={`translate(${-18.5 * U} ${-37 * U}) scale(${U})`}>
-      {paint(L, pose, eyes, mouth, gaze, wear ?? null, !!beat).map(([c, d]) => (
+      {paint(L, pose, eyes, mouth, gaze, wear ?? null, !!beat, !!mirror).map(([c, d]) => (
         // a hair wider than a square, so no thin gaps show between them
         <Path key={c} d={d} fill={c} stroke={c} strokeWidth={0.06} />
       ))}

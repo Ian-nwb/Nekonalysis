@@ -315,7 +315,26 @@ const EAR_HAIR_OF = { normal: 'M36 -36 q2 -12 8 -19 M45 -34 q3 -9 6 -14', realis
 const EAR_HAIR = { ...EAR_HAIR_OF, storybook: EAR_HAIR_OF.normal };
 
 /** The head, facing us. (0, 0) is its middle; it is about 146 wide in Normal and 120 in Realistic. */
-export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L' | 'g' | 'id' | 'eyes' | 'mouth' | 'gaze' | 'rim' | 'flick'>) {
+/** The coat on the back of the head: the colors run down from the ears, and there is no white face. */
+export function BackMarks({ L, g }: { L: CatLook; g: Drawn }) {
+  const S = (c: string) => soften(g, c);
+  // seen from behind, left and right change places
+  const [l, r] = L.patches === 'calico' ? [TONE[g].orange, TONE[g].black] : [S(L.cap ?? L.earR), S(L.cap ?? L.earL)];
+  const plain = L.patches === 'points' || L.patches === 'tuxedo' || L.patches === 'orange' || L.patches === 'earpatch';
+  return (
+    <>
+      {plain ? null : (
+        <>
+          <Path d="M-100 -90 H0 Q-4 -20 -22 8 Q-50 34 -100 30Z" fill={l} />
+          <Path d="M100 -90 H0 Q4 -24 24 0 Q50 26 100 34Z" fill={r} />
+        </>
+      )}
+      {L.stripe && L.patches !== 'tortie' ? <Path d="M-16 -46 q3 14 0 28 M0 -48 q2 18 0 36 M16 -46 q-3 14 0 28" stroke={S(L.stripe)} strokeWidth={6} strokeLinecap="round" fill="none" /> : null}
+    </>
+  );
+}
+export function Head({ L, g, id, eyes, mouth, gaze, rim, flick, pose }: Pick<Draw, 'L' | 'g' | 'id' | 'eyes' | 'mouth' | 'gaze' | 'rim' | 'flick'> & { pose?: PoseName }) {
+  const behind = pose === 'back';
   const T = TONE[g];
   const N = g !== 'realistic';
   const B = g === 'storybook';
@@ -356,28 +375,32 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
         </RadialGradient>
       </Defs>
       {[-1, 1].map((s) => {
-        const c = s < 0 ? L.earL : L.earR;
+        const c = s < 0 !== behind ? L.earL : L.earR;
         const e = tuft ? outline(`${kind(g)}.tuftEar`) : shape(ear, 1);
         return (
           <G key={s} transform={`scale(${s} 1)${flick && s < 0 ? ' rotate(13 40 -20)' : ''}`}>
             <Path d={e} fill={soften(g, c)} stroke={edgeOf(g, c)} strokeWidth={T.edgeW} strokeLinejoin="round" />
             <Path d={e} fill={soften(g, c)} />
-            <Path d={shape(earIn, 1)} fill={inner} />
-            <Path d={EAR_HAIR[g]} stroke={mix(inner, '#FFFFFF', 0.58)} strokeWidth={3.2} strokeLinecap="round" fill="none" />
+            {behind ? null : (
+              <>
+                <Path d={shape(earIn, 1)} fill={inner} />
+                <Path d={EAR_HAIR[g]} stroke={mix(inner, '#FFFFFF', 0.58)} strokeWidth={3.2} strokeLinecap="round" fill="none" />
+              </>
+            )}
           </G>
         );
       })}
       <Path d={d} fill={fur} stroke={E} strokeWidth={T.edgeW} strokeLinejoin="round" />
       <Path d={d} fill={`url(#${id}f)`} />
       <G clipPath={`url(#${id}h)`}>
-        <HeadMarks L={L} g={g} />
-        {L.retro ? <Ellipse cx={N ? 27 : 22} cy={N ? 43 : 35} rx={N ? 13 : 11} ry={N ? 8 : 7} fill={T.orange} transform={N ? 'rotate(-14 27 43)' : 'rotate(-14 22 35)'} /> : null}
-        {L.eyePatch ? <Ellipse cx={ex} cy={ey - 6} rx={rx * 1.72} ry={ry * 1.3} fill={soften(g, L.eyePatch)} transform={`rotate(-12 ${ex} ${ey - 6})`} /> : null}
+        {behind ? <BackMarks L={L} g={g} /> : <HeadMarks L={L} g={g} />}
+        {behind ? null : L.retro ? <Ellipse cx={N ? 27 : 22} cy={N ? 43 : 35} rx={N ? 13 : 11} ry={N ? 8 : 7} fill={T.orange} transform={N ? 'rotate(-14 27 43)' : 'rotate(-14 22 35)'} /> : null}
+        {L.eyePatch && !behind ? <Ellipse cx={ex} cy={ey - 6} rx={rx * 1.72} ry={ry * 1.3} fill={soften(g, L.eyePatch)} transform={`rotate(-12 ${ex} ${ey - 6})`} /> : null}
         {/* soft shade under the cheeks, light from the upper left */}
         <Path d={CHEEK_SHADE[g]} fill={T.shade} opacity={dark ? 0.28 : 0.11} />
         {B ? <Crayon dark={dark} c={T.shade} /> : <Ellipse cx={N ? -26 : -22} cy={N ? -27 : -24} rx={N ? 48 : 40} ry={N ? 30 : 26} fill={`url(#${id}g)`} />}
         {rim ? <Path d={d} transform={`translate(${rim.dx} ${rim.dy})`} stroke={rim.color} strokeWidth={9} fill="none" opacity={rim.k ?? 0.75} /> : null}
-        {B ? (
+        {behind ? null : B ? (
           <>
             <Path d="M-54 25 a11.5 10.5 0 1 0 0.1 0Z M54 25 a11.5 10.5 0 1 0 0.1 0Z" fill="#F0787E" opacity={dark ? 0.5 : 0.42} />
             <Path d="M-60 40 l4 -8 M-54 41 l4 -8 M48 41 l4 -8 M54 40 l4 -8" stroke="#B9434F" strokeWidth={2.2} strokeLinecap="round" opacity={0.6} />
@@ -391,6 +414,8 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
       </G>
       <Path d={d} fill="none" stroke={E} strokeWidth={2.4} strokeLinejoin="round" />
       {B ? <Sketch d={d} E={E} /> : null}
+      {behind ? null : (
+      <>
       {open ? (
         <>
           <Eye g={g} x={-ex} id={id} gaze={gaze} narrow={L.retro} />
@@ -433,6 +458,8 @@ export function Head({ L, g, id, eyes, mouth, gaze, rim, flick }: Pick<Draw, 'L'
         <MouthArt g={g} mouth={mouth} ink={ink} />
       </G>
       <Path d={WHISKERS[g]} stroke={dark ? '#F4EEFA' : T.ink} strokeWidth={2.5} strokeLinecap="round" opacity={0.82} />
+      </>
+      )}
     </G>
   );
 }
@@ -730,7 +757,7 @@ export function CatHead(c: Draw) {
           <Wear what={wear} front />
         </G>
       ) : null}
-      {collar ? (
+      {collar && pose !== 'back' ? (
         <G transform={`translate(0 ${C.bell})`}>
           {L.retro ? (
             <Stone r={C.r} />
@@ -759,7 +786,7 @@ export function CatShadow({ g, pose, L }: Pick<Draw, 'g' | 'pose' | 'L'>) {
   return P.shadow[1] ? <Ellipse cx={P.shadow[0]} cy={P.ground + 2} rx={P.shadow[1] * widthOf(g, pose, buildOf(L))} ry={9} fill="#1A0E2A" opacity={0.3} /> : null;
 }
 /** The whole cat as one still drawing. */
-export function CatFigure({ shadow = true, ...c }: Draw & { shadow?: boolean }) {
+export function CatFigure({ shadow = true, mirror, ...c }: Draw & { shadow?: boolean; /** the picture is turned around: the head turns back, so her markings stay on their own side */ mirror?: boolean }) {
   const P = poseOf(c.g, c.pose, c.L);
   return (
     <G>
@@ -768,8 +795,8 @@ export function CatFigure({ shadow = true, ...c }: Draw & { shadow?: boolean }) 
       <CatArm {...c} />
       <CatBody {...c} />
       {P.tailFront ? <CatTail {...c} /> : null}
-      <G transform={headSpot(c.g, c.pose)}>
-        <CatHead {...c} />
+      <G transform={`${headSpot(c.g, c.pose)}${mirror ? ' scale(-1 1)' : ''}`}>
+        <CatHead {...c} rim={mirror && c.rim ? { ...c.rim, dx: -c.rim.dx } : c.rim} />
       </G>
     </G>
   );

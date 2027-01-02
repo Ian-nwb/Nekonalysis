@@ -90,7 +90,7 @@ function papers(L: CatLook) {
 }
 
 type Kind = 'up' | 'flat' | 'stand';
-const KIND: Record<PoseName, { k: Kind; head: P; tilt?: number; arms?: number[]; legs?: 1 | 2; belly?: boolean }> = {
+const KIND: Record<PoseName, { k: Kind; head: P; tilt?: number; arms?: number[]; /** the arm is at the mouth */ lick?: boolean; legs?: 1 | 2 | 3; belly?: boolean }> = {
   sit: { k: 'up', head: [0, -112] },
   wave: { k: 'up', head: [0, -112], arms: [-1], tilt: 3 },
   reach: { k: 'up', head: [0, -118], arms: [-1, 1] },
@@ -101,9 +101,13 @@ const KIND: Record<PoseName, { k: Kind; head: P; tilt?: number; arms?: number[];
   walk: { k: 'stand', head: [-42, -104], legs: 1, tilt: -2 },
   walk2: { k: 'stand', head: [-42, -108], legs: 2, tilt: 2 },
   stretch: { k: 'stand', head: [-52, -76], legs: 1, tilt: -7 },
+  back: { k: 'up', head: [0, -112] },
+  wash: { k: 'up', head: [-4, -106], lick: true, tilt: -4 },
+  step: { k: 'stand', head: [-42, -110], legs: 3 },
+  sniff: { k: 'stand', head: [-70, -52], legs: 1, tilt: -3 },
 };
 
-function bodyOf(L: CatLook, kind: Kind, legs: 1 | 2 | undefined, wide: number): Facet[] {
+function bodyOf(L: CatLook, kind: Kind, legs: 1 | 2 | 3 | undefined, wide: number): Facet[] {
   const { b } = papers(L);
   const w = (p: P[]): P[] => p.map(([x, y]) => [x * wide, y]);
   const foot = L.feet;
@@ -124,7 +128,7 @@ function bodyOf(L: CatLook, kind: Kind, legs: 1 | 2 | undefined, wide: number): 
       { p: w([[-70, 2], [-52, -16], [-34, 2]]), c: foot, k: 0.36 },
       { p: w([[-36, 2], [-18, -16], [0, 2]]), c: foot, k: 0.12 },
     ];
-  const s = legs === 2 ? 1 : -1;
+  const s = legs === 2 ? 1 : legs === 3 ? 0 : -1;
   const leg = (x: number, d: number, k: number): Facet => ({ p: w([[x - 13, -42], [x + 13, -42], [x + 7 + d * s, 2], [x - 9 + d * s, 2]]), c: foot, k });
   return [
     leg(-26, 9, -0.3),
@@ -163,16 +167,19 @@ function tailOf(L: CatLook, kind: Kind, wide: number): Facet[] {
   return base;
 }
 
-function HeadFold({ L }: { L: CatLook }) {
-  const { h } = papers(L);
+function HeadFold({ L, behind }: { L: CatLook; behind?: boolean }) {
+  const front = papers(L).h;
+  // from behind: the paper of the ears runs all the way down, and there is no muzzle
+  const [l, r] = [L.cap ?? L.earR, L.cap ?? L.earL];
+  const h = behind ? { foreL: l, foreR: r, sideL: l, sideR: r, cheekL: L.fur, cheekR: L.fur, mid: L.fur, muzzle: L.fur } : front;
   const tall = L.retro ? 1.42 : L.tallEars ? 1.36 : L.fluff && !L.plainEars ? 1.24 : L.tom ? 0.84 : 1;
   const ear = (m: number): Facet[] => {
-    const c = m < 0 ? L.earL : L.earR;
+    const c = m < 0 !== !!behind ? L.earL : L.earR;
     const E = (p: P[]): P[] => (m < 0 ? p : flip(p)).map(([x, y]) => [x, -34 + (y + 34) * tall]);
     return [
       { p: E([[-66, -20], [-58, -88], [-40, -46]]), c, k: m < 0 ? 0.26 : -0.2 },
       { p: E([[-58, -88], [-14, -48], [-40, -46]]), c, k: m < 0 ? 0 : 0.1 },
-      { p: E([[-54, -72], [-27, -47], [-52, -34]]), c: mix(L.innerEar, '#FF9DB8', 0.4), k: 0.05 },
+      { p: E([[-54, -72], [-27, -47], [-52, -34]]), c: behind ? c : mix(L.innerEar, '#FF9DB8', 0.4), k: 0.05 },
     ];
   };
   const spikes: P[] = [];
@@ -200,9 +207,9 @@ function HeadFold({ L }: { L: CatLook }) {
           { p: [[-26, 2], [26, 2], [0, 52]], c: h.muzzle, k: 0.34 },
         ]}
       />
-      {L.patches === 'tabby' && L.stripe ? <Path d="M-70 -14 l24 6 l-22 6Z M70 -14 l-24 6 l22 6Z" fill={L.stripe} /> : null}
-      {L.brow ? <Path d="M-50 -20 l26 -6 l-2 6Z M50 -20 l-26 -6 l2 6Z" fill={L.brow} /> : null}
-      {L.git ? (
+      {L.patches === 'tabby' && L.stripe && !behind ? <Path d="M-70 -14 l24 6 l-22 6Z M70 -14 l-24 6 l22 6Z" fill={L.stripe} /> : null}
+      {L.brow && !behind ? <Path d="M-50 -20 l26 -6 l-2 6Z M50 -20 l-26 -6 l2 6Z" fill={L.brow} /> : null}
+      {L.git && !behind ? (
         <G transform="translate(0 6) scale(0.8)">
           <BranchBrow />
         </G>
@@ -220,7 +227,8 @@ const arm = (m: number, c: string): Facet[] => {
   ];
 };
 
-export const OrigamiFigure: React.FC<FigureProps> = ({ L, pose, id, eyes, mouth, gaze, wear, part }) => {
+export const OrigamiFigure: React.FC<FigureProps> = ({ L, pose, id, eyes, mouth, gaze, wear, part, mirror }) => {
+  const behind = pose === 'back';
   const K = KIND[pose];
   const wide = L.chonk ? 1.16 : L.tom ? 1.1 : 1;
   const [hx, hy] = K.head;
@@ -231,7 +239,7 @@ export const OrigamiFigure: React.FC<FigureProps> = ({ L, pose, id, eyes, mouth,
       {(K.arms ?? []).map((m) => <Fold key={m} f={arm(m, L.feet === L.fur ? L.fur : L.feet)} />)}
       <Fold f={bodyOf(L, K.k, K.legs, wide)} />
       {K.belly ? <Fold f={[-1, 1].flatMap((m): Facet[] => [{ p: [[20 + m * 18, -40], [34 + m * 20, -44], [30 + m * 26, -84], [16 + m * 24, -80]], c: L.feet, k: 0.3 }])} /> : null}
-      <G transform={`translate(${hx} ${hy}) scale(${wide > 1 ? 1.08 : 1} 1)`}>
+      <G transform={`translate(${hx} ${hy}) scale(${(wide > 1 ? 1.08 : 1) * (mirror ? -1 : 1)} 1)`}>
         {L.collar && wear !== 'scarf' && K.k === 'up' ? (
           <>
             <Path d="M-40 34 L0 48 L40 34 L38 46 L0 62 L-38 46Z" fill={L.collar} />
@@ -239,17 +247,24 @@ export const OrigamiFigure: React.FC<FigureProps> = ({ L, pose, id, eyes, mouth,
           </>
         ) : null}
         {wear === 'scarf' ? <Wear what="scarf" /> : null}
-        <HeadFold L={L} />
-        <G transform="translate(0 -4) scale(0.82)">
-          <MochiFace L={L} id={id} eyes={eyes} mouth={mouth} gaze={gaze} />
-        </G>
-        {L.collar && wear !== 'scarf' && K.k === 'up' ? <G transform="translate(0 60)">{L.retro ? <Stone r={8} /> : L.git ? <DotTag /> : <><Path d="M0 -10 L9 0 L0 10 L-9 0Z" fill="#FFD65C" /><Path d="M0 -10 L9 0 L0 10Z" fill="#D99A2E" opacity={0.55} /></>}</G> : null}
+        <HeadFold L={L} behind={behind} />
+        {behind ? null : (
+          <G transform="translate(0 -4) scale(0.82)">
+            <MochiFace L={L} id={id} eyes={eyes} mouth={mouth} gaze={mirror ? [-gaze[0], gaze[1]] : gaze} />
+          </G>
+        )}
+        {L.collar && wear !== 'scarf' && K.k === 'up' && !behind ? <G transform="translate(0 60)">{L.retro ? <Stone r={8} /> : L.git ? <DotTag /> : <><Path d="M0 -10 L9 0 L0 10 L-9 0Z" fill="#FFD65C" /><Path d="M0 -10 L9 0 L0 10Z" fill="#D99A2E" opacity={0.55} /></>}</G> : null}
         {wear && wear !== 'scarf' ? (
           <G transform="translate(0 -2)">
             <Wear what={wear} front />
           </G>
         ) : null}
       </G>
+      {K.lick ? (
+        <G transform="translate(8 -12) scale(0.72 0.6)">
+          <Fold f={arm(-1, L.feet === L.fur ? L.fur : L.feet)} />
+        </G>
+      ) : null}
     </G>
   );
 };

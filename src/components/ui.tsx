@@ -150,13 +150,15 @@ export function Screen({
     },
   }).current;
   const texts = Array.from(new Set(reg.current.values()));
-  const floating = (state.settings.floatingListen ?? true) && texts.length > 0;
+  const reads = (state.settings.floatingListen ?? true) && texts.length > 0;
+  const assist = !!state.settings.visionAssist;
+  const floating = reads && !assist;
   const room = usePageRoom();
   return (
     <ScrollCtx.Provider value={scrollApi}>
       <ListenCtx.Provider value={listen}>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={[...(backdrop ? [] : ['top' as const]), ...(tabs ? [] : ['bottom' as const])]}>
-          {tabs ? <Drift color={colors.accent} /> : null}
+          {tabs ? <Drift color={colors.accent} edges={assist} /> : null}
           <ScrollView
             ref={(el) => {
               innerRef.current = el;
@@ -180,7 +182,7 @@ export function Screen({
             </Animated.View>
           </ScrollView>
           {overlay}
-          {floating ? <FloatingListen text={texts.join('. ')} /> : null}
+          {floating ? <FloatingListen text={texts.join('. ')} /> : reads ? <ListenBar text={texts.join('. ')} /> : null}
         </SafeAreaView>
       </ListenCtx.Provider>
     </ScrollCtx.Provider>
@@ -194,6 +196,41 @@ export function useSpeaking() {
   const [on, setOn] = useState(isSpeaking());
   useEffect(() => onSpeakingChange(setOn), []);
   return on;
+}
+
+/** Vision assisted mode: the same button in a bar of its own under the page, where it never covers a word. */
+function ListenBar({ text }: { text: string }) {
+  const { colors, state } = useApp();
+  const speaking = useSpeaking();
+  const [voices, setVoices] = useState(false);
+  const skin = colors.skin;
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'center', borderTopWidth: 2, borderTopColor: skin ? skin.tabLine : colors.border, backgroundColor: skin ? skin.tab : colors.surface, paddingHorizontal: 20, paddingVertical: 7 }}>
+      <View style={{ width: '100%', maxWidth, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Pressable
+          onPress={() => {
+            stopSpeaking();
+            setVoices(true);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={`Change the voice. Now ${voiceName(state.settings.voiceId)}`}
+          style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: pressed ? colors.brandSoft : colors.surface, borderWidth: 3, borderColor: colors.brand })}
+        >
+          <Mascot cat={(catVoice(state.settings.voiceId)?.cat ?? 'meng') as CatId} size={42} face tapToMeow={false} wear={null} />
+        </Pressable>
+        <Pressable
+          onPress={() => (speaking ? stopSpeaking() : speak(text, { rate: state.settings.speechRate }))}
+          accessibilityRole="button"
+          accessibilityLabel={speaking ? 'Stop reading' : 'Listen to this page'}
+          style={({ pressed }) => ({ flex: 1, minHeight: 56, borderRadius: 28, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: pressed ? 0.8 : 1, borderWidth: 3, borderColor: colors.brand, ...(speaking ? { backgroundColor: colors.surface } : skin ? fade(skin.button) : { backgroundColor: colors.brand }) })}
+        >
+          <Icon name={speaking ? 'stop' : 'speaker'} size={28} color={speaking ? colors.accent : colors.onBrand} />
+          <Txt bold cap={1.5} color={speaking ? colors.text : colors.onBrand}>{speaking ? 'Stop' : 'Read page'}</Txt>
+        </Pressable>
+      </View>
+      <VoiceSheet visible={voices} onClose={() => setVoices(false)} />
+    </View>
+  );
 }
 
 /**
@@ -419,6 +456,12 @@ export function BigButton({
   let bg = primary ? colors.brand : ghost ? 'transparent' : colors.surface;
   let fg = primary ? colors.onBrand : colors.text;
   let border = primary ? colors.brand : colors.border;
+  // Vision assisted mode: the answers she didn't pick get flat and quiet, but stay just as readable
+  const flat = state === 'dim' && !!app.settings.visionAssist;
+  if (flat) {
+    fg = colors.textMuted;
+    bg = colors.bg;
+  }
   if (state === 'correct') {
     border = colors.good;
     fg = colors.good;
@@ -440,7 +483,7 @@ export function BigButton({
   const fit = useContext(RoomContext) - (skin ? 46 : 42) - (picture ? iconSize * 2 + 12 : iconName ? iconSize + 12 : 0);
   if (skin) {
     const deep = primary ? 6 : 5;
-    const soft = state === 'selected' ? skin.hero : ghost ? [skin.chip, skin.chip] : skin.card;
+    const soft = flat ? [skin.chip, skin.chip] : state === 'selected' ? skin.hero : ghost ? [skin.chip, skin.chip] : skin.card;
     const btn = (
       <Pressable
         onPress={() => {
@@ -464,14 +507,14 @@ export function BigButton({
             ...fade(primary ? skin.button : soft),
             // she can feel it go down: the thick edge gets thin while she presses
             transform: [{ translateY: pressed ? deep - 2 : 0 }],
-            boxShadow: `0px ${pressed ? 2 : deep}px 0px 0px ${primary ? skin.buttonEdge : skin.edge}`,
+            boxShadow: flat ? undefined : `0px ${pressed ? 2 : deep}px 0px 0px ${primary ? skin.buttonEdge : skin.edge}`,
             paddingVertical: 14,
             paddingHorizontal: tight ? 8 : 20,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: primary || ghost || tight ? 'center' : 'flex-start',
             gap: 12,
-            opacity: state === 'dim' || (disabled && state === 'normal') ? 0.55 : 1,
+            opacity: (state === 'dim' && !flat) || (disabled && state === 'normal') ? 0.55 : 1,
           },
           style,
         ]}
@@ -484,7 +527,7 @@ export function BigButton({
           </View>
         ) : null}
         <View style={{ flexShrink: 1 }}>
-          <Txt bold color={fg} center={primary || ghost} fit={fit} style={primary && !sub ? { fontFamily: fonts.heading } : undefined}>
+          <Txt bold={!flat} color={fg} center={primary || ghost} fit={fit} style={primary && !sub ? { fontFamily: fonts.heading } : undefined}>
             {emoji ? `${emoji}  ` : ''}
             {label}
           </Txt>
@@ -531,7 +574,7 @@ export function BigButton({
           alignItems: 'center',
           justifyContent: primary || tight ? 'center' : 'flex-start',
           gap: 12,
-          opacity: state === 'dim' || (disabled && state === 'normal') ? 0.5 : 1,
+          opacity: (state === 'dim' && !flat) || (disabled && state === 'normal') ? 0.5 : 1,
           elevation: primary && !pressed ? 3 : 0,
           shadowColor: '#000',
           shadowOpacity: primary ? 0.25 : 0,
@@ -545,7 +588,7 @@ export function BigButton({
           <Icon name={iconName} size={iconSize} color={fg} />
         ) : null}
         <View style={{ flexShrink: 1 }}>
-          <Txt bold color={fg} center={primary} fit={fit}>
+          <Txt bold={!flat} color={fg} center={primary} fit={fit}>
             {emoji ? `${emoji}  ` : ''}
             {label}
           </Txt>
@@ -681,7 +724,7 @@ export function TopBar({ onBack, backLabel = 'Home', right }: { onBack: () => vo
 
 /** `cat`: her cat runs along with it (Normal and Realistic). */
 export function ProgressBar({ value, label, height = 16, cat }: { value: number; label?: string; height?: number; cat?: boolean }) {
-  const { colors } = useApp();
+  const { colors, state } = useApp();
   const reduced = useReducedMotion();
   const pct = Math.max(0, Math.min(1, value));
   const anim = useRef(new Animated.Value(0)).current;
@@ -741,7 +784,7 @@ export function ProgressBar({ value, label, height = 16, cat }: { value: number;
           width: anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
           height: '100%',
           borderRadius: height / 2,
-          backgroundColor: colors.brand,
+          backgroundColor: state.settings.visionAssist ? colors.accent : colors.brand,
         }}
       />
     </View>

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Nekonalysis",
     "slug": "tori",
-    "version": "2.1.1",
+    "version": "2.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -16,7 +16,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 37
+      "versionCode": 38
     },
     "plugins": [
       [

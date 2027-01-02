@@ -4,9 +4,9 @@ import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, RadialGradient, Stop } f
 import type { CatLook } from '../cats';
 import { useReducedMotion } from '../motion';
 import type { Eyes, Mouth, Outfit, Rim } from './Cat';
-import { HeadMarks, heart, MouthArt } from './Cat';
+import { BackMarks, HeadMarks, heart, MouthArt } from './Cat';
 import { blob, lum, mix, Pt, ribbon, sample, symmetric } from './geom';
-import { CatProps, Extras, faceOf, swing } from './LiveCat';
+import { CatProps, Extras, faceOf, swing, WALK } from './LiveCat';
 import type { PoseName } from './poses';
 import { BranchSide, CORAL, DotTag, MINT, Stone } from './Secret';
 import { Wear } from './Wear';
@@ -22,7 +22,7 @@ type Shape = {
   top: number; // half the width near the ears
   face: Spot; // the middle between the eyes
   paws: Spot[];
-  arms?: 'down' | 'one' | 'both' | 'belly';
+  arms?: 'down' | 'one' | 'both' | 'belly' | 'lick';
   tail: 'side' | 'front' | 'hang' | 'up';
   tilt?: number;
 };
@@ -38,6 +38,10 @@ const SHAPES: Record<PoseName, Shape> = {
   stretch: { w: 112, h: 98, top: 74, face: [-24, -50], paws: [[-78, -6], [-40, -4], [66, -6]], tail: 'up', tilt: -3 },
   perch: { w: 94, h: 118, top: 68, face: [0, -66], paws: [[-34, 2], [34, 2]], tail: 'hang' },
   belly: { w: 104, h: 104, top: 74, face: [0, -66], paws: [], arms: 'belly', tail: 'side', tilt: 7 },
+  back: { ...SIT, arms: undefined, paws: [[-52, -4], [52, -4]], tail: 'front' },
+  wash: { ...SIT, face: [-6, -92], arms: 'lick', tilt: -5 },
+  step: { ...SIT, w: 82, h: 154, face: [-16, -95], paws: [[-20, -12], [8, -5]], tail: 'up' },
+  sniff: { w: 100, h: 112, top: 72, face: [-26, -50], paws: [[-54, -5], [40, -5]], tail: 'up', tilt: -6 },
 };
 const shapeOf = (L: CatLook, pose: PoseName): Shape => {
   const s = SHAPES[pose];
@@ -81,12 +85,12 @@ const oval = (x: number, y: number, rx: number, ry: number) => `M${x - rx} ${y} 
 const EAR = 'M-25 20 C-23 -8 -16 -32 -3 -36 C10 -38 21 -10 26 20Z';
 const EAR_IN = 'M-13 14 C-12 -4 -8 -19 -2 -21 C5 -22 11 -4 14 14Z';
 
-function Ears({ L, id, s, flick }: { L: CatLook; id: string; s: Shape; flick?: boolean }) {
+function Ears({ L, id, s, flick, behind, mirror }: { L: CatLook; id: string; s: Shape; flick?: boolean; behind?: boolean; mirror?: boolean }) {
   const [kx, ky] = L.retro ? [0.86, 1.5] : L.tallEars ? [1.05, 1.42] : L.fluff && !L.plainEars ? [1.05, 1.25] : L.tom ? [0.95, 0.84] : [1, 1];
   return (
     <>
       {[-1, 1].map((m) => {
-        const c = m < 0 ? L.earL : L.earR;
+        const c = m < 0 === (!!behind === !!mirror) ? L.earL : L.earR;
         return (
           <G key={m} transform={`translate(${m * s.top * 0.64} ${-s.h * 0.89}) rotate(${m * (flick && m < 0 ? 34 : 20)}) scale(${m * kx} ${ky})`}>
             <Clay id={`${id}e${m}`} d={EAR} c={c} />
@@ -166,10 +170,10 @@ const armSpot = (s: Shape, m: number): Spot => [m * s.w * 0.84, -s.h * 0.45];
 
 // ---------- the face ----------
 const EX = 36;
-function Bead({ x, L, gaze }: { x: number; L: CatLook; gaze: Spot }) {
+function Bead({ x, L, gaze, mirror }: { x: number; L: CatLook; gaze: Spot; mirror?: boolean }) {
   const [gx, gy] = [gaze[0] * 0.55, gaze[1] * 0.55];
   // on dark fur the whole eye has the cat's color, or nobody would see it
-  const light = dark(L.fur) || !!(L.eyePatch && x > 0) || L.patches === 'points';
+  const light = dark(L.fur) || !!(L.eyePatch && x > 0 !== !!mirror) || L.patches === 'points';
   return (
     <G transform={`translate(${x + gx} ${gy})`}>
       {light ? <Ellipse cx={0} cy={0} rx={12} ry={13} fill={mix(L.iris, '#FFFFFF', 0.25)} /> : null}
@@ -180,7 +184,7 @@ function Bead({ x, L, gaze }: { x: number; L: CatLook; gaze: Spot }) {
     </G>
   );
 }
-export function MochiFace({ L, id, eyes, mouth, gaze }: { L: CatLook; id: string; eyes: Eyes; mouth: Mouth; gaze: Spot }) {
+export function MochiFace({ L, id, eyes, mouth, gaze, mirror }: { L: CatLook; id: string; eyes: Eyes; mouth: Mouth; gaze: Spot; mirror?: boolean }) {
   const k = dark(L.fur);
   const pale = L.patches === 'points' || (k && L.patches !== 'tuxedo');
   const ink = k ? '#F6EEFF' : '#4A2D4E';
@@ -201,8 +205,8 @@ export function MochiFace({ L, id, eyes, mouth, gaze }: { L: CatLook; id: string
       <Ellipse cx={55} cy={16} rx={17} ry={11} fill={`url(#${id}b)`} />
       {open ? (
         <>
-          <Bead x={-EX} L={L} gaze={gaze} />
-          <Bead x={EX} L={L} gaze={gaze} />
+          <Bead x={-EX} L={L} gaze={gaze} mirror={mirror} />
+          <Bead x={EX} L={L} gaze={gaze} mirror={mirror} />
         </>
       ) : null}
       {lids ? each((x) => (eyes === 'grumpy' ? `M${x - 13} ${x < 0 ? -15 : -7} L${x + 13} ${x < 0 ? -7 : -15}` : `M${x - 13} -6 Q${x} -13 ${x + 13} -6`)) : null}
@@ -222,7 +226,7 @@ export function MochiFace({ L, id, eyes, mouth, gaze }: { L: CatLook; id: string
 
 // ---------- the body ----------
 /** The coat, painted on the one big shape. */
-function Coat({ L, s }: { L: CatLook; s: Shape }) {
+function Coat({ L, s, behind, mirror }: { L: CatLook; s: Shape; behind?: boolean; mirror?: boolean }) {
   const [fx, fy] = s.face;
   const cap = soft(L.cap ?? L.earL);
   const O = '#FDB36C';
@@ -282,11 +286,11 @@ function Coat({ L, s }: { L: CatLook; s: Shape }) {
   return (
     <>
       {body()}
-      <G transform={`translate(${fx} ${fy - 13}) scale(${(s.top / 63) * 0.98} 1)`}>
-        <HeadMarks L={L} g="normal" />
+      <G transform={`translate(${fx} ${fy - 13}) scale(${(s.top / 63) * 0.98 * (mirror ? -1 : 1)} 1)`}>
+        {behind ? <BackMarks L={L} g="normal" /> : <HeadMarks L={L} g="normal" />}
       </G>
-      {L.retro ? spot(fx + 30, fy + 30, 15, 9, O, -14) : null}
-      {L.eyePatch ? spot(fx + EX, fy - 3, 25, 22, L.eyePatch, -12) : null}
+      {L.retro && !behind ? spot(fx + (mirror ? -30 : 30), fy + 30, 15, 9, O, mirror ? 14 : -14) : null}
+      {L.eyePatch && !behind ? spot(fx + (mirror ? -EX : EX), fy - 3, 25, 22, L.eyePatch, mirror ? 12 : -12) : null}
       {L.git ? (
         <G transform={`translate(${s.w * 0.5} ${low}) scale(1.2)`}>
           <BranchSide />
@@ -306,9 +310,10 @@ const Fringe = ({ L, s }: { L: CatLook; s: Shape }) => (
   </G>
 );
 
-type Art = { L: CatLook; pose: PoseName; id: string; eyes: Eyes; mouth: Mouth; gaze: Spot; wear?: Outfit | null; rim?: Rim; flick?: boolean };
+type Art = { L: CatLook; pose: PoseName; id: string; eyes: Eyes; mouth: Mouth; gaze: Spot; wear?: Outfit | null; rim?: Rim; flick?: boolean; /** the whole picture is turned around: the marks on the face turn back, so they stay on their own side */ mirror?: boolean };
 /** Everything but the tail behind and the arms that move. */
-function MochiBody({ L, pose, id, eyes, mouth, gaze, wear, rim, flick }: Art) {
+function MochiBody({ L, pose, id, eyes, mouth, gaze, wear, rim, flick, mirror }: Art) {
+  const behind = pose === 'back';
   const s = shapeOf(L, pose);
   const pts = useMemo(() => outlinePts(s), [s]);
   const d = useMemo(() => blob(pts), [pts]);
@@ -317,15 +322,15 @@ function MochiBody({ L, pose, id, eyes, mouth, gaze, wear, rim, flick }: Art) {
   const hair = useMemo(() => (long ? puffs([...pts, pts[0]], 24, L.fringe ? 17 : 15, L.fringe ? 0.32 : 0.04).filter(([x, y]) => y < -10 && (y > -s.h * 0.8 || L.fringe || Math.abs(x) > s.top * 0.8)) : []), [long, pts, L.fringe, s]);
   const ny = s.face[1] + 36;
   const neck = `M${-s.w - 6} ${ny - 6} Q0 ${ny + 26} ${s.w + 6} ${ny - 6}`;
-  const small = pose === 'curl' || pose === 'stretch';
+  const small = pose === 'curl' || pose === 'stretch' || pose === 'sniff';
   const kw = s.top / 66;
   return (
     <G>
-      <Ears L={L} id={id} s={s} flick={flick} />
+      <Ears L={L} id={id} s={s} flick={flick} behind={behind} mirror={mirror} />
       {long ? <Puffs at={hair} c={L.fringe ? L.fur : L.fluff ?? L.fur} /> : null}
       {L.eight ? [-s.w - 2, -s.w * 0.7, s.w * 0.7, s.w + 2].map((x, i) => <Paw key={x} id={`${id}x${i}`} x={x} y={-7} c={L.feet} rx={17} ry={14} />) : null}
       <Clay id={`${id}n`} d={d} c={L.fur} w={long ? 0 : 3.2}>
-        <Coat L={L} s={s} />
+        <Coat L={L} s={s} behind={behind} mirror={mirror} />
         {/* the turn of the big shape: shade on the right and near the ground, a soft light on the upper left */}
         <Path d={d} transform="translate(-9 -8)" fill="none" stroke={k ? '#140C24' : '#7A3F78'} strokeWidth={18} opacity={k ? 0.2 : 0.085} />
         <Ellipse cx={0} cy={4} rx={s.w * 1.05} ry={26} fill={k ? '#140C24' : '#7A3F78'} opacity={k ? 0.24 : 0.12} />
@@ -333,7 +338,7 @@ function MochiBody({ L, pose, id, eyes, mouth, gaze, wear, rim, flick }: Art) {
         {rim ? <Path d={d} transform={`translate(${rim.dx} ${rim.dy})`} stroke={rim.color} strokeWidth={9} fill="none" opacity={rim.k ?? 0.75} /> : null}
         {L.collar && wear !== 'scarf' && !small ? <Path d={neck} stroke={L.collar} strokeWidth={L.retro ? 15 : 11} fill="none" /> : null}
       </Clay>
-      {L.collar && wear !== 'scarf' && !small ? (
+      {L.collar && wear !== 'scarf' && !small && !behind ? (
         <G transform={`translate(0 ${ny + 14}) scale(0.95)`}>
           {L.retro ? <Stone r={9} /> : L.git ? <DotTag /> : (
             <>
@@ -364,10 +369,17 @@ function MochiBody({ L, pose, id, eyes, mouth, gaze, wear, rim, flick }: Art) {
           <Wear what="scarf" />
         </G>
       ) : null}
-      <G transform={`translate(${s.face[0]} ${s.face[1]})`}>
-        <MochiFace L={L} id={id} eyes={eyes} mouth={mouth} gaze={gaze} />
-      </G>
-      {L.fringe && eyes !== 'heart' ? <Fringe L={L} s={s} /> : null}
+      {behind ? null : (
+        <G transform={`translate(${s.face[0]} ${s.face[1]})`}>
+          <MochiFace L={L} id={id} eyes={eyes} mouth={mouth} gaze={gaze} mirror={mirror} />
+        </G>
+      )}
+      {s.arms === 'lick' ? (
+        <G transform={`translate(${-s.w * 0.62} ${-s.h * 0.26}) rotate(24) scale(0.92)`}>
+          <ArmUp id={`${id}l`} c={L.fur} foot={L.feet} />
+        </G>
+      ) : null}
+      {L.fringe && !behind && eyes !== 'heart' ? <Fringe L={L} s={s} /> : null}
       {wear && wear !== 'scarf' ? (
         <G transform={`translate(${s.face[0] * 0.4} ${-s.h + 47 * kw}) scale(${kw.toFixed(3)})`}>
           <Wear what={wear} />
@@ -434,7 +446,7 @@ export function MochiPicture(p: CatProps) {
   if (p.alive && !p.face) return <MochiAlive {...p} />;
   const pose = p.face ? 'sit' : p.pose ?? act.pose;
   const b = p.face ? mochiFaceBox(p.look, p.wear) : mochiBox(p.look, pose, p.wear);
-  const art = { L: p.look, pose, id, eyes, mouth, gaze, wear: p.wear, rim: p.rim };
+  const art = { L: p.look, pose, id, eyes, mouth, gaze, wear: p.wear, rim: p.rim, mirror: p.flip && !p.face };
   if (p.face) {
     const [w, h] = b.w > b.h ? [p.size, (p.size * b.h) / b.w] : [(p.size * b.w) / b.h, p.size];
     return (
@@ -463,9 +475,9 @@ function MochiAlive(p: CatProps) {
   const reduced = useReducedMotion();
   const [blinking, setBlinking] = useState(false);
   const [flick, setFlick] = useState(false);
-  const [leg, setLeg] = useState(false);
+  const [leg, setLeg] = useState(0);
   const { act, eyes, mouth, gaze } = faceOf(p, blinking);
-  const pose: PoseName = p.walking ? (leg ? 'walk2' : 'walk') : p.pose ?? act.pose;
+  const pose: PoseName = p.walking ? WALK[leg] : p.pose ?? act.pose;
   const s = shapeOf(L, pose);
   const k = size / 250;
   const asleep = mood === 'sleep';
@@ -487,8 +499,8 @@ function MochiAlive(p: CatProps) {
   // a new mood makes the whole cat wobble once
   useEffect(() => {
     if (reduced) return;
-    pop.setValue(0.86);
-    Animated.spring(pop, { toValue: 1, friction: 3.2, tension: 120, useNativeDriver: true }).start();
+    pop.setValue(0.93);
+    Animated.spring(pop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }).start();
   }, [mood, reduced, pop]);
   useEffect(() => {
     if (reduced || asleep) return;
@@ -506,7 +518,7 @@ function MochiAlive(p: CatProps) {
   }, [reduced, asleep]);
   useEffect(() => {
     if (!p.walking || reduced) return;
-    const t = setInterval(() => setLeg((v) => !v), 210);
+    const t = setInterval(() => setLeg((v) => (v + 1) % 4), 125);
     return () => clearInterval(t);
   }, [p.walking, reduced]);
 
@@ -557,7 +569,7 @@ function MochiAlive(p: CatProps) {
           );
         })}
         <Svg width={at.width} height={at.height} viewBox={box}>
-          <BodyArt L={L} pose={pose} id={id} eyes={eyes} mouth={mouth} gaze={gaze[0] || gaze[1] ? gaze : STILL} wear={p.wear} rim={p.rim} flick={flick} />
+          <BodyArt L={L} pose={pose} id={id} eyes={eyes} mouth={mouth} gaze={gaze[0] || gaze[1] ? gaze : STILL} wear={p.wear} rim={p.rim} flick={flick} mirror={p.flip} />
         </Svg>
         {s.tail === 'front' || s.tail === 'hang' ? Tail : null}
       </Animated.View>

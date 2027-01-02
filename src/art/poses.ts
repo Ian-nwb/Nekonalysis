@@ -10,7 +10,10 @@ export type Scene = 'normal' | 'realistic';
 export type Drawn = Scene | 'storybook';
 /** the letter the ready-made outlines are filed under */
 export const kind = (g: Drawn) => (g === 'realistic' ? 'r' : 'n');
-export type PoseName = 'sit' | 'loaf' | 'walk' | 'walk2' | 'stretch' | 'curl' | 'reach' | 'perch' | 'wave' | 'belly';
+export type PoseName = 'sit' | 'loaf' | 'walk' | 'walk2' | 'stretch' | 'curl' | 'reach' | 'perch' | 'wave' | 'belly' | Made;
+/** poses worked out from the drawn ones below (see `more`) */
+export type Made = 'back' | 'wash' | 'step' | 'sniff';
+type Base = Exclude<PoseName, Made>;
 
 /** A leg or an arm: a line with widths, and the paw at its end (x, y, size). */
 export type Limb = { p: Pt[]; w: number[]; paw: [number, number, number]; /** which way the paw points when seen from the side */ side?: 1 | -1; /** raised, toe beans showing */ up?: boolean };
@@ -36,7 +39,44 @@ export type Pose = {
   shadow: [number, number]; // x, half width
 };
 
-const NORMAL: Record<PoseName, Pose> = {
+const between = (a: number, b: number) => Math.round((a + b) * 5) / 10;
+const midPts = (a: Pt[], b: Pt[]): Pt[] => a.map((p, i) => [between(p[0], b[i][0]), between(p[1], b[i][1])] as Pt);
+const midLimbs = (a: Limb[], b: Limb[], lift: number): Limb[] =>
+  a.map((l, i) => {
+    // the feet pass each other: the far ones are in the air just then
+    const p = midPts(l.p, b[i].p).map(([x, y], k, all) => [x, y - (k === all.length - 1 ? lift : k ? lift / 2 : 0)] as Pt);
+    return { ...l, p, paw: [between(l.paw[0], b[i].paw[0]), l.paw[1] - lift, l.paw[2]] };
+  });
+/** Four more poses, made from the drawn ones: seen from behind, washing a paw, the middle of a step, nose to the floor. */
+function more(P: Record<Base, Pose>, k: 'normal' | 'realistic'): Record<PoseName, Pose> {
+  const N = k === 'normal';
+  const { sit, walk, walk2 } = P;
+  const G = sit.ground;
+  const away: Pt[] = [[108, G + 40], [112, G + 40], [112, G + 44], [108, G + 44]]; // from behind there is no chest to see
+  return {
+    ...P,
+    back: {
+      ...sit,
+      tail: [[108, G - 26], [112, G - 10], [140, G - 1], [176, G - 2], [200, G - 20], [200, G - 42]],
+      tailFront: true,
+      near: sit.near.slice(0, 2),
+      lines: N ? ['M70 192 Q50 208 58 232', 'M146 192 Q166 208 158 232', 'M108 168 v14'] : ['M68 180 Q48 200 56 230', 'M148 180 Q168 200 160 230', 'M108 148 v16'],
+      saddle: N ? [[84, 130], [132, 130], [146, 156], [140, 196], [108, 210], [76, 196], [70, 156]] : [[86, 108], [130, 108], [146, 142], [140, 188], [108, 204], [76, 188], [70, 142]],
+      shoulder: sit.shoulder,
+      bib: away,
+      spot: [126, N ? 168 : 150, 12, 9, 30],
+    },
+    wash: {
+      ...sit,
+      head: [sit.head[0] - 4, sit.head[1] + 7, -9, 1],
+      near: [sit.near[0], sit.near[1], { p: N ? [[92, 198], [64, 206], [44, 192], [45, 176]] : [[92, 180], [64, 190], [46, 172], [48, 156]], w: N ? [15, 14, 13, 13] : [14, 12.5, 12, 12], paw: N ? [50, 168, 1] : [53, 148, 1], up: true }, sit.near[3]],
+      lines: sit.lines.slice(-2),
+    },
+    step: { ...walk, head: [between(walk.head[0], walk2.head[0]), walk2.head[1] - 2, -3, 1], tail: midPts(walk.tail, walk2.tail), torso: midPts(walk.torso, walk2.torso).map(([x, y]) => [x, y - 1] as Pt), near: midLimbs(walk.near, walk2.near, 0), far: midLimbs(walk.far, walk2.far, 9) },
+    sniff: { ...walk, head: [walk.head[0] - 20, walk.head[1] + (N ? 52 : 62), 9, 1], tail: walk2.tail },
+  };
+}
+const NORMAL = more({
   sit: {
     box: [230, 250], ground: 238, head: [108, 104, 0, 1],
     tail: [[150, 224], [184, 229], [206, 214], [206, 190], [194, 176]],
@@ -231,9 +271,9 @@ const NORMAL: Record<PoseName, Pose> = {
     spot: [226, 164, 13, 9, -20],
     shadow: [170, 104],
   },
-};
+}, 'normal');
 
-const REALISTIC: Record<PoseName, Pose> = {
+const REALISTIC = more({
   sit: {
     box: [230, 250], ground: 238, head: [108, 90, 0, 1],
     tail: [[158, 224], [196, 230], [214, 204], [200, 176], [208, 148]],
@@ -427,7 +467,7 @@ const REALISTIC: Record<PoseName, Pose> = {
     spot: [226, 164, 13, 10, -20],
     shadow: [168, 106],
   },
-};
+}, 'realistic');
 
 export const POSES: Record<Drawn, Record<PoseName, Pose>> = { normal: NORMAL, realistic: REALISTIC, storybook: NORMAL };
 

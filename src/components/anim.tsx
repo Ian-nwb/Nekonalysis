@@ -170,7 +170,7 @@ export function Confetti({ colors, count = 26 }: { colors: string[]; count?: num
 }
 
 /** Paws and stars that drift slowly up behind a menu page. Lessons have none: nothing moves while she reads. */
-export function Drift({ color }: { color: string }) {
+export function Drift({ color, edges }: { color: string; /** only in the empty edges of the page, never behind words */ edges?: boolean }) {
   const reduced = useReducedMotion();
   const [h, setH] = useState(0);
   if (reduced) return null;
@@ -182,12 +182,13 @@ export function Drift({ color }: { color: string }) {
       onLayout={(e) => setH(e.nativeEvent.layout.height)}
       style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, overflow: 'hidden' }}
     >
-      {h ? Array.from({ length: 9 }, (_, i) => <Mote key={i} i={i} h={h} color={color} />) : null}
+      {h ? Array.from({ length: 9 }, (_, i) => <Mote key={i} i={i} h={h} color={color} edges={edges} />) : null}
     </View>
   );
 }
 
-function Mote({ i, h, color }: { i: number; h: number; color: string }) {
+function Mote({ i, h, color, edges }: { i: number; h: number; color: string; edges?: boolean }) {
+  const sway = edges ? 2 : 18;
   const v = useRef(new Animated.Value(0)).current;
   const start = ((i * 37) % 100) / 100;
   useEffect(() => {
@@ -209,24 +210,30 @@ function Mote({ i, h, color }: { i: number; h: number; color: string }) {
     <Animated.View
       style={{
         position: 'absolute',
-        left: `${(i * 29 + 6) % 94}%`,
+        ...(!edges ? { left: `${(i * 29 + 6) % 94}%` as const } : i % 2 ? { left: 1 } : { right: 1 }),
         bottom: -30,
         opacity: v.interpolate({ inputRange: [0, 0.15, 0.8, 1], outputRange: [0, 0.4, 0.3, 0] }),
         transform: [
           { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -(h + 40)] }) },
-          { translateX: v.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, 18, 0, -18, 0] }) },
+          { translateX: v.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, sway, 0, -sway, 0] }) },
           { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', i % 2 ? '200deg' : '-200deg'] }) },
         ],
       }}
     >
-      <Icon name={BITS[i % 3]} size={14 + (i % 3) * 7} color={color} />
+      <Icon name={BITS[i % 3]} size={edges ? 13 + (i % 3) * 2 : 14 + (i % 3) * 7} color={color} />
     </Animated.View>
   );
 }
 
-export type Trick = 'hop' | 'spin' | 'flip' | 'stretch' | 'wiggle' | 'pounce' | 'squash' | 'twirl' | 'roll' | 'shake' | 'sneeze' | 'sway' | 'bow' | 'boing';
-const TRICK_MS: Record<Trick, number> = { hop: 620, spin: 760, flip: 820, stretch: 1300, wiggle: 900, pounce: 780, squash: 700, twirl: 1400, roll: 1100, shake: 560, sneeze: 620, sway: 1250, bow: 850, boing: 950 };
+export type Trick = 'hop' | 'flip' | 'stretch' | 'wiggle' | 'pounce' | 'squash' | 'shake' | 'sneeze' | 'sway' | 'bow' | 'boing';
+const TRICK_MS: Record<Trick, number> = { hop: 620, flip: 820, stretch: 1300, wiggle: 1000, pounce: 780, squash: 700, shake: 560, sneeze: 620, sway: 2200, bow: 850, boing: 950 };
 export const TRICKS = Object.keys(TRICK_MS) as Trick[];
+
+/** What a cat does by itself: mostly quiet things. A somersault is rare, so it stays special. */
+export const quietTrick = (): Trick => {
+  const d = Math.random();
+  return d < 0.03 ? 'flip' : d < 0.35 ? 'hop' : d < 0.6 ? 'stretch' : d < 0.8 ? 'bow' : d < 0.92 ? 'squash' : 'boing';
+};
 
 /** Things a cat's whole body can do. `play` starts one; put `style` on a view around the cat. */
 export function useTricks(size: number) {
@@ -250,21 +257,18 @@ export function useTricks(size: number) {
   const up = (h: number) => ({ translateY: at([0, 0.5, 1], [0, -size * h, 0]) });
   const moves = {
     hop: [{ translateY: at([0, 0.3, 0.6, 0.8, 1], [0, -size * 0.22, 0, -size * 0.07, 0]) }],
-    spin: [up(0.2), { scaleX: at([0, 0.25, 0.5, 0.75, 1], [1, 0.05, -1, 0.05, 1]) }],
     flip: [up(0.34), { rotate: atDeg([0, 1], ['0deg', '360deg']) }],
     stretch: [{ scaleX: at([0, 0.35, 0.7, 1], [1, 1.24, 1.2, 1]) }, { scaleY: at([0, 0.35, 0.7, 1], [1, 0.78, 0.8, 1]) }],
-    wiggle: [{ rotate: atDeg([0, 0.15, 0.35, 0.55, 0.75, 0.9, 1], ['0deg', '-14deg', '13deg', '-10deg', '8deg', '-4deg', '0deg']) }],
+    wiggle: [{ rotate: atDeg([0, 0.15, 0.35, 0.55, 0.75, 0.9, 1], ['0deg', '-5deg', '5deg', '-4deg', '3deg', '-2deg', '0deg']) }],
     pounce: [{ translateY: at([0, 0.3, 0.65, 0.85, 1], [0, size * 0.07, -size * 0.32, 0, 0]) }, { scaleY: at([0, 0.3, 0.65, 0.85, 1], [1, 0.76, 1.12, 0.84, 1]) }, { scaleX: at([0, 0.3, 0.65, 0.85, 1], [1, 1.14, 0.9, 1.1, 1]) }],
-    twirl: [{ scaleX: at([0, 0.17, 0.34, 0.5, 0.67, 0.84, 1], [1, -1, 1, -1, 1, -1, 1]) }, { translateY: at([0, 0.17, 0.34, 0.5, 0.67, 0.84, 1], [0, -size * 0.05, 0, -size * 0.05, 0, -size * 0.05, 0]) }],
-    roll: [{ translateX: at([0, 0.5, 1], [0, size * 0.16, 0]) }, { rotate: atDeg([0, 0.5, 1], ['0deg', '180deg', '360deg']) }],
     shake: [{ translateX: at([0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.85, 1], [0, -size * 0.045, size * 0.045, -size * 0.04, size * 0.04, -size * 0.025, size * 0.02, 0]) }],
-    sneeze: [{ rotate: atDeg([0, 0.3, 0.45, 0.7, 1], ['0deg', '7deg', '-15deg', '4deg', '0deg']) }, { scaleY: at([0, 0.3, 0.45, 0.7, 1], [1, 1.1, 0.82, 1.05, 1]) }],
-    sway: [{ rotate: atDeg([0, 0.125, 0.375, 0.625, 0.875, 1], ['0deg', '-8deg', '8deg', '-8deg', '8deg', '0deg']) }, { translateY: at([0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1], [0, -size * 0.06, 0, -size * 0.06, 0, -size * 0.06, 0, -size * 0.06, 0]) }],
+    sneeze: [{ rotate: atDeg([0, 0.3, 0.45, 0.7, 1], ['0deg', '4deg', '-9deg', '2deg', '0deg']) }, { scaleY: at([0, 0.3, 0.45, 0.7, 1], [1, 1.1, 0.82, 1.05, 1]) }],
+    sway: [{ rotate: atDeg([0, 0.125, 0.375, 0.625, 0.875, 1], ['0deg', '-3deg', '3deg', '-3deg', '3deg', '0deg']) }],
     bow: [{ rotate: atDeg([0, 0.35, 0.75, 1], ['0deg', '-9deg', '-9deg', '0deg']) }, { scaleY: at([0, 0.35, 0.75, 1], [1, 0.86, 0.86, 1]) }],
     boing: [{ translateY: at([0, 0.1, 0.35, 0.55, 0.72, 0.85, 1], [0, size * 0.03, -size * 0.42, 0, -size * 0.14, 0, 0]) }, { scaleY: at([0, 0.1, 0.35, 0.55, 0.72, 0.85, 1], [1, 0.7, 1.16, 0.78, 1.05, 0.92, 1]) }, { scaleX: at([0, 0.1, 0.35, 0.55, 0.72, 0.85, 1], [1, 1.18, 0.9, 1.16, 0.97, 1.05, 1]) }],
     squash: [{ scaleY: at([0, 0.25, 0.5, 0.75, 1], [1, 0.72, 1.14, 0.94, 1]) }, { scaleX: at([0, 0.25, 0.5, 0.75, 1], [1, 1.2, 0.9, 1.04, 1]) }],
   }[kind];
-  return { play, style: { transform: moves, transformOrigin: kind === 'flip' ? '50% 55%' : kind === 'roll' ? '50% 72%' : '50% 90%' } };
+  return { play, style: { transform: moves, transformOrigin: kind === 'flip' ? '50% 55%' : '50% 90%' } };
 }
 
 /** Hearts, notes or stars that float up from a cat and fade. Give it a new `k` for a new puff. */

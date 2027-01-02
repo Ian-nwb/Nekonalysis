@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, Text, View } from 'react-native';
+import { Animated, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { buzz } from '../haptics';
@@ -8,7 +8,7 @@ import { currentCat } from '../cats';
 import { useApp } from '../state';
 import { fonts, Skin } from '../theme';
 import { Icon, IconName } from './Icon';
-import { phoneScale, realScale } from './ui';
+import { phoneScale, realScale, wordWidth } from './ui';
 
 export type Tab = 'home' | 'path' | 'library' | 'meng' | 'settings';
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -23,7 +23,11 @@ export function TabBar({ active, onTab }: { active: Tab; onTab: (t: Tab) => void
   const { colors, state } = useApp();
   const catName = currentCat(state).name;
   const insets = useSafeAreaInsets();
-  const scale = Math.min(realScale(state.settings.textScale), 1.2);
+  const assist = !!state.settings.visionAssist;
+  const scale = Math.min(realScale(state.settings.textScale), assist ? 1.6 : 1.2);
+  const room = useWindowDimensions().width / TABS.length - 18;
+  // Vision assisted mode: as big as her text size asks for, or as big as the word fits into its tab
+  const words = (label: string) => (assist ? Math.max(15, Math.min(16 * scale, room / wordWidth(label))) : Math.round(15 * scale)) / phoneScale();
   const skin = colors.skin;
   const tall = 74 + Math.round((scale - 1) * 45); // bigger words need a taller tab
   if (skin)
@@ -49,9 +53,9 @@ export function TabBar({ active, onTab }: { active: Tab; onTab: (t: Tab) => void
             >
               {on ? <TabShape skin={skin} h={tall - 3} /> : null}
               <TabIcon on={on}>
-                <Icon name={t.id === 'path' ? 'route' : t.icon} size={Math.round(27 * scale)} color={on ? colors.onBrand : colors.textMuted} />
+                <Icon name={t.id === 'path' ? 'route' : t.icon} size={Math.round(27 * Math.min(scale, 1.3))} color={on ? colors.onBrand : colors.textMuted} />
               </TabIcon>
-              <Text numberOfLines={1} style={{ fontSize: Math.round(15 * scale) / phoneScale(), fontFamily: fonts.bold, color: on ? colors.onBrand : colors.textMuted }}>
+              <Text numberOfLines={1} style={{ fontSize: words(label), fontFamily: fonts.bold, color: on ? colors.onBrand : colors.textMuted }}>
                 {label}
               </Text>
             </Pressable>
@@ -98,9 +102,9 @@ export function TabBar({ active, onTab }: { active: Tab; onTab: (t: Tab) => void
             }}
           >
             <TabIcon on={on}>
-              <Icon name={t.icon} size={Math.round(28 * scale)} color={on ? colors.accent : colors.textMuted} />
+              <Icon name={t.icon} size={Math.round(28 * Math.min(scale, 1.3))} color={on ? colors.accent : colors.textMuted} />
             </TabIcon>
-            <Text style={{ fontSize: Math.round(15 * scale) / phoneScale(), fontFamily: on ? fonts.bold : fonts.body, color: on ? colors.accent : colors.textMuted }}>
+            <Text style={{ fontSize: words(t.id === 'meng' ? catName : t.label), fontFamily: on ? fonts.bold : fonts.body, color: on ? colors.accent : colors.textMuted }}>
               {t.id === 'meng' ? catName : t.label}
             </Text>
           </Pressable>

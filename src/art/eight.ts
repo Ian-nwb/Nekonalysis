@@ -19,6 +19,8 @@ function eight(g: Drawn, name: PoseName): Pose {
   switch (name) {
     // two more on each side, knees out, all paws on the floor
     case 'sit':
+    case 'back':
+    case 'wash':
     case 'wave': {
       const y = N ? 0 : -8;
       const out = (s: 1 | -1, high: boolean): Limb => {
@@ -30,7 +32,7 @@ function eight(g: Drawn, name: PoseName): Pose {
       const tail: Pt[] = [[140, 206], [176, 186], [196, 158], [214, 138], [234, 144]];
       return {
         ...P,
-        tail,
+        tail: name === 'back' ? P.tail : tail,
         // waving, the arm is one of the eight
         far: name === 'wave' ? [out(1, true), out(-1, false), out(1, false), leg([[78, 186 + y], [36, 188 + y], [6, 198 + y], [-3, 222]], [13, 12.5, 12, 12], [-4, G - 1, 0.92])] : [out(-1, true), out(1, true), out(-1, false), out(1, false)],
         shadow: [108, 118],
@@ -44,11 +46,13 @@ function eight(g: Drawn, name: PoseName): Pose {
       return { ...P, near: [a, b, ...more], tail: [[232, 160], [258, 154], [272, 130], [266, 104], [250, 98]], tailFront: false, lines: P.lines.slice(0, 1) };
     }
     case 'walk':
+    case 'step':
+    case 'sniff':
     case 'walk2': {
       const back = longer(74, 130);
       const move = (p: Pt[]): Pt[] => p.map(([x, y]) => [back(x), y] as Pt);
       const top = N ? 178 : 158;
-      const s = name === 'walk' ? 1 : -1;
+      const s = name === 'step' ? 0 : name === 'walk2' ? -1 : 1;
       // four near legs, and the four far ones in the gaps between them; neighbors step in opposite ways
       const row = (xs: number[], dir: number, paw: number, dy: number) =>
         xs.map((x, i) => {

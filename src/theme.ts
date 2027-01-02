@@ -141,8 +141,14 @@ const housing = (cat: 'mochi' | 'pixel' | 'origami'): Record<ThemeName, Palette>
   return { dark: move(DRAWN.normal.dark), light: move(DRAWN.normal.light) };
 };
 const MODELS = { mochi: housing('mochi'), pixel: housing('pixel'), origami: housing('origami') };
+/** Progress bars that stand out on a light page (Vision assisted mode). */
+const STRONG = { normal: ['#C4317B', '#8F3BB0'], realistic: ['#A03FC0', '#7A2E9A'], storybook: ['#B8551C', '#A83A5E'] };
+const lookOf = (g: Graphics, t: ThemeName): Palette => (g === 'classic' ? palettes[t] : g === 'mochi' || g === 'pixel' || g === 'origami' ? MODELS[g][t] : DRAWN[g][t]);
 /** The colors for a look and a theme. */
-export const paletteFor = (g: Graphics, t: ThemeName): Palette => (g === 'classic' ? palettes[t] : g === 'mochi' || g === 'pixel' || g === 'origami' ? MODELS[g][t] : DRAWN[g][t]);
+export const paletteFor = (g: Graphics, t: ThemeName, assist = false): Palette => {
+  const p = lookOf(g, t);
+  return assist && t === 'light' && p.skin ? { ...p, skin: { ...p.skin, fill: STRONG[g === 'realistic' || g === 'storybook' ? g : 'normal'] } } : p;
+};
 /** A soft top-to-bottom fade, with a flat color behind it in case a phone can't draw it. */
 export const fade = (c: string[], angle = 180) => ({ backgroundColor: c[c.length >> 1], backgroundImage: `linear-gradient(${angle}deg, ${c.join(', ')})` });
 /** The thick bottom edge that makes a card or a button look like a real thing you can press. */

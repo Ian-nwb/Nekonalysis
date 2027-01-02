@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import type { CatLook } from '../cats';
@@ -55,6 +55,17 @@ export type CatProps = {
   shiny?: boolean;
   shadow?: boolean;
   extras?: boolean;
+  /** something her head does on its own */
+  nod?: Nod;
+};
+export type Nod = 'nod' | 'tilt' | 'lick' | 'sniff';
+/** four drawings make one walk: step, feet passing, other step, feet passing */
+export const WALK: PoseName[] = ['walk', 'step', 'walk2', 'step'];
+const NODS: Record<Nod, { ms: number; y: number; turn: number; x: number }> = {
+  nod: { ms: 620, y: 7, turn: 0, x: 0 },
+  tilt: { ms: 1500, y: 0, turn: 13, x: 0 },
+  lick: { ms: 440, y: 6, turn: 5, x: -3 },
+  sniff: { ms: 300, y: 4, turn: 2, x: -4 },
 };
 
 const step = (v: number, max: number) => Math.round(Math.max(-1, Math.min(1, v)) * 4) * (max / 4);
@@ -105,7 +116,7 @@ const place = (b: Box, size: number, cx: number, ground: number) => {
 
 const Still = React.memo(function Still(p: CatProps) {
   const id = useId();
-  const { act, eyes, mouth, gaze } = faceOf(p, false);
+  const { act, eyes, mouth, gaze } = faceOf({ ...p, flip: false }, false);
   const pose = p.pose ?? act.pose;
   const P = poseOf(p.g, pose, p.look);
   const b = catBox(p.look, p.g, pose, p.wear);
@@ -113,7 +124,7 @@ const Still = React.memo(function Still(p: CatProps) {
   return (
     <View style={{ width: p.size, height: p.size, transform: p.flip ? [{ scaleX: -1 }] : [] }}>
       <Svg style={at} width={at.width} height={at.height} viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <CatFigure L={p.look} g={p.g} pose={pose} id={id} eyes={eyes} mouth={mouth} gaze={gaze} wear={p.wear} rim={p.rim} shadow={p.shadow ?? true} />
+        <CatFigure L={p.look} g={p.g} pose={pose} id={id} eyes={eyes} mouth={mouth} gaze={gaze} wear={p.wear} rim={p.rim} shadow={p.shadow ?? true} mirror={p.flip} />
       </Svg>
       {p.extras === false ? null : <Extras look={p.look} mood={p.mood} pose={pose} g={p.g} size={p.size} flip={p.flip} shiny={p.shiny} />}
     </View>
@@ -159,9 +170,9 @@ function Alive(p: CatProps) {
   const reduced = useReducedMotion();
   const [blinking, setBlinking] = useState(false);
   const [flick, setFlick] = useState(false);
-  const [leg, setLeg] = useState(false);
-  const { act, eyes, mouth, gaze } = faceOf(p, blinking);
-  const pose: PoseName = p.walking ? (leg ? 'walk2' : 'walk') : p.pose ?? act.pose;
+  const [leg, setLeg] = useState(0);
+  const { act, eyes, mouth, gaze } = faceOf({ ...p, flip: false }, blinking);
+  const pose: PoseName = p.walking ? WALK[leg] : p.pose ?? act.pose;
   const P = poseOf(g, pose, L);
   const asleep = mood === 'sleep';
   const cx = P.shadow[0];
@@ -218,9 +229,38 @@ function Alive(p: CatProps) {
   }, [reduced, asleep]);
   useEffect(() => {
     if (!p.walking || reduced) return;
-    const t = setInterval(() => setLeg((v) => !v), 170);
+    const t = setInterval(() => setLeg((v) => (v + 1) % 4), 110);
     return () => clearInterval(t);
   }, [p.walking, reduced]);
+  // when she takes another pose her head glides there from where it was; only the body is a new drawing
+  const glideX = useRef(new Animated.Value(0)).current;
+  const glideY = useRef(new Animated.Value(0)).current;
+  const spot = { x: (P.head[0] - cx) * k * (p.flip ? -1 : 1), y: (P.head[1] - P.ground) * k };
+  const was = useRef(spot);
+  useLayoutEffect(() => {
+    const [dx, dy] = [was.current.x - spot.x, was.current.y - spot.y];
+    was.current = spot;
+    if (reduced || Math.hypot(dx, dy) < 9 * k) return;
+    glideX.setValue(dx * (p.flip ? -1 : 1));
+    glideY.setValue(dy);
+    const to0 = (v: Animated.Value) => Animated.timing(v, { toValue: 0, duration: 190, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    const a = Animated.parallel([to0(glideX), to0(glideY)]);
+    a.start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spot.x, spot.y]);
+  // nodding, tilting, licking, sniffing: small moves of the head alone
+  const nod = useRef(new Animated.Value(0)).current;
+  const N = p.nod ? NODS[p.nod] : null;
+  useEffect(() => {
+    if (!p.nod || reduced) return;
+    const a = swing(nod, NODS[p.nod].ms);
+    a.start();
+    return () => {
+      a.stop();
+      Animated.timing(nod, { toValue: 0, duration: 120, useNativeDriver: true }).start();
+    };
+  }, [p.nod, reduced, nod]);
+  const nodBy = (n: number) => nod.interpolate({ inputRange: [-1, 1], outputRange: [-n * k, n * k] });
   // her head follows what she looks at
   const gx = p.gaze?.x ?? 0;
   const gy = p.gaze?.y ?? 0;
@@ -278,9 +318,11 @@ function Alive(p: CatProps) {
         turn={[P.head[0], P.head[1] + 48]}
         style={{
           transform: [
-            { translateX: lookX.interpolate({ inputRange: [-1, 1], outputRange: [-5 * k, 5 * k] }) },
-            { translateY: Animated.add(lift, lookY.interpolate({ inputRange: [-1, 1], outputRange: [-4 * k, 4 * k] })) },
+            { translateX: Animated.add(Animated.add(glideX, nodBy(N?.x ?? 0)), lookX.interpolate({ inputRange: [-1, 1], outputRange: [-5 * k, 5 * k] })) },
+            { translateY: Animated.add(Animated.add(glideY, nodBy(N?.y ?? 0)), Animated.add(lift, lookY.interpolate({ inputRange: [-1, 1], outputRange: [-4 * k, 4 * k] }))) },
             { rotate: `${act.tilt ?? 0}deg` },
+            { rotate: nod.interpolate({ inputRange: [-1, 1], outputRange: [`${-(N?.turn ?? 0)}deg`, `${N?.turn ?? 0}deg`] }) },
+            { scaleX: p.flip ? -1 : 1 }, // turned back, so the marks on her face stay on their own side
           ],
         }}
       >

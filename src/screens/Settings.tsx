@@ -203,6 +203,8 @@ function DaysOff() {
 }
 
 const WHATS_NEW = [
+  '2.2: New in Settings, Display: Vision assisted mode. Listen never covers words, tab names grow with your text size, answers and progress bars stand out, and nothing floats behind words.',
+  '2.2: Cats turn around for real: you see their side, their front and their back. They wash, sniff the floor, tilt their heads, nod off and walk with smoother steps. Somersaults are rare now.',
   '2.1.1: Livelier cats. They wash, yawn, sneeze, roll over, chase their tails and sing by themselves. In the Open World they march in a parade, get the zoomies and do a wave.',
   '2.1.1: The Open World room is big again. Wand and Bubbles are small buttons at the top.',
   '2.1: Go Deeper, a new stage of 16 longer lessons on running totals, ranking, moving averages and the traps in a total.',
@@ -626,6 +628,7 @@ export function SettingsScreen({ go }: { go: Go }) {
 
       <GroupTitle>Display</GroupTitle>
       <RowGroup>
+        <ToggleRow title="Vision assisted mode" sub="Clearer pages: nothing covers the words, bigger tab names, stronger contrast" value={st.visionAssist ?? false} onChange={(v) => set('visionAssist', v)} />
         <NavRow icon="text" title="Text size" value={`Size ${sizeIdx + 1} of ${TEXT_SCALES.length}`} onPress={() => setPanel('text')} />
         <NavRow icon="sparkle" title="Graphics" value={lookName(st.graphics)} onPress={() => setPanel('graphics')} />
         <NavRow icon="palette" title="Theme" value={themeName} onPress={() => setPanel('theme')} />

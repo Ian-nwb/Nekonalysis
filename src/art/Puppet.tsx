@@ -4,7 +4,7 @@ import Svg, { Ellipse, G } from 'react-native-svg';
 import type { CatLook } from '../cats';
 import { useReducedMotion } from '../motion';
 import type { Eyes, Mouth, Outfit } from './Cat';
-import { CatProps, Extras, faceOf, swing } from './LiveCat';
+import { CatProps, Extras, faceOf, swing, WALK } from './LiveCat';
 import type { PoseName } from './poses';
 
 // What the Origami and Pixel cats share: where a cat stands in its square, the faces of each mood, blinking, breathing
@@ -12,7 +12,7 @@ import type { PoseName } from './poses';
 
 type Spot = [number, number];
 type Box = { x: number; y: number; w: number; h: number };
-export type FigureProps = { L: CatLook; pose: PoseName; id: string; eyes: Eyes; mouth: Mouth; gaze: Spot; wear?: Outfit | null; part: 'tail' | 'body'; /** a second drawing for small steps (Pixel) */ beat?: boolean };
+export type FigureProps = { L: CatLook; pose: PoseName; id: string; eyes: Eyes; mouth: Mouth; gaze: Spot; wear?: Outfit | null; part: 'tail' | 'body'; /** a second drawing for small steps (Pixel) */ beat?: boolean; /** turned around: the marks on the face turn back, so they stay on their own side */ mirror?: boolean };
 export type Figure = {
   Art: React.FC<FigureProps>;
   tilt: (pose: PoseName) => number;
@@ -32,6 +32,7 @@ export function PuppetPicture({ f, ...p }: CatProps & { f: Figure }) {
   const live = !!p.alive && !p.face && !reduced;
   const [blinking, setBlinking] = useState(false);
   const [beat, setBeat] = useState(false);
+  const [leg, setLeg] = useState(0);
   const { act, eyes, mouth, gaze } = faceOf(p, blinking);
   const v = useRef(new Animated.Value(0)).current;
   const asleep = p.mood === 'sleep';
@@ -43,8 +44,13 @@ export function PuppetPicture({ f, ...p }: CatProps & { f: Figure }) {
     return () => a.stop();
   }, [live, asleep, excited, f, v]);
   useEffect(() => {
-    if (!live || (f.tailAt && !p.walking)) return;
-    const t = setInterval(() => setBeat((x) => !x), p.walking ? 200 : asleep ? 1100 : excited ? 320 : 640);
+    if (!live || !p.walking) return;
+    const t = setInterval(() => setLeg((x) => (x + 1) % 4), 120);
+    return () => clearInterval(t);
+  }, [live, p.walking]);
+  useEffect(() => {
+    if (!live || f.tailAt || p.walking) return;
+    const t = setInterval(() => setBeat((x) => !x), asleep ? 1100 : excited ? 320 : 640);
     return () => clearInterval(t);
   }, [live, f, p.walking, asleep, excited]);
   useEffect(() => {
@@ -62,8 +68,8 @@ export function PuppetPicture({ f, ...p }: CatProps & { f: Figure }) {
   }, [live, asleep]);
 
   const Art = f.Art;
-  const pose: PoseName = p.face ? 'sit' : p.walking ? (beat ? 'walk2' : 'walk') : p.pose ?? act.pose;
-  const art = { L: p.look, pose, id, eyes, mouth, gaze, wear: p.wear, beat: beat && !p.walking };
+  const pose: PoseName = p.face ? 'sit' : p.walking ? WALK[leg] : p.pose ?? act.pose;
+  const art = { L: p.look, pose, id, eyes, mouth, gaze, wear: p.wear, beat: beat && !p.walking, mirror: p.flip && !p.face };
   if (p.face) {
     const b = f.faceBox(p.look, p.wear);
     const k = p.size / Math.max(b.w, b.h);

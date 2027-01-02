@@ -38,6 +38,8 @@ export type Settings = {
   storyMusic: boolean; // adventure and battle music in Story Mode
   storyView?: 'map' | 'list'; // Story Mode world: map or list (default: list at big text sizes)
   floatingListen: boolean; // a round Listen button that floats on every screen
+  /** Vision assisted mode: the same app, easier to read (see PLAN.md). Off unless somebody turns it on. */
+  visionAssist?: boolean;
   listenPos?: { side: 'left' | 'right'; y: number }; // where she dragged it (y = fraction of screen height)
   sounds: boolean;
   /** what happens after answering a question right: scroll to Continue or auto-advance */
@@ -230,7 +232,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setState = useCallback((fn: (s: AppState) => AppState) => set(fn), []);
 
   return (
-    <AppCtx.Provider value={{ state, ready, setState, colors: paletteFor(state.settings.graphics, resolveTheme(state.settings.theme, scheme)) }}>
+    <AppCtx.Provider value={{ state, ready, setState, colors: paletteFor(state.settings.graphics, resolveTheme(state.settings.theme, scheme), state.settings.visionAssist) }}>
       {children}
     </AppCtx.Provider>
   );

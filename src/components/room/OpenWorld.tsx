@@ -12,12 +12,12 @@ import { playSfx } from '../../sfx';
 import { useApp } from '../../state';
 import { radii, space } from '../../theme';
 import { Sticker, StickerName } from '../../art/Sticker';
-import { Puff, Trick, useLoop, TRICKS, useTricks } from '../anim';
+import { Puff, quietTrick, Trick, useLoop, useTricks } from '../anim';
 import { Icon, IconName } from '../Icon';
 import { Sheet } from '../kit';
 import { Mascot, Mood } from '../Mascot';
 import { anySkit, Skit, skitMs } from '../skits';
-import { Kicker, realScale, Txt } from '../ui';
+import { Kicker, realScale, Txt, wordWidth } from '../ui';
 import { RoundBtn, useDark } from './Frame';
 import { ActionTile, RoomArt, RoomPanel, StatPill } from './RoomParts';
 
@@ -45,7 +45,7 @@ const clampTo = (p: Spot, f: Floor): Spot => ({ x: Math.max(f.x0, Math.min(f.x1,
 /** What the world knows about a cat: where it is this very moment, and where it is going. */
 type Walker = { at: () => Spot; to: Spot; look: () => void; /** what the world asks of it; it does that first */ ask: (c: Ask) => void; /** until when it is busy */ busy: number };
 /** Go somewhere (if there is somewhere to go), then look like this for a while. */
-type Ask = { to?: Spot; fast?: boolean; mood?: Mood; bubble?: Bubble; /** look to the right */ right?: boolean; hop?: boolean; trick?: Trick; ms: number };
+type Ask = { to?: Spot; fast?: boolean; mood?: Mood; bubble?: Bubble; /** look to the right */ right?: boolean; hop?: boolean; trick?: Trick; /** play a whole scene instead of a mood */ skit?: Skit; ms: number };
 /** one soap bubble: where across the screen, when it starts and how long it takes to reach the top */
 type Soap = { x: number; late: number; ms: number; r: number; gone: boolean };
 const PACE = 17; // milliseconds for one step to the side
@@ -64,14 +64,16 @@ type RoamCatProps = {
   selected: boolean;
   react?: { mood: Mood; k: number };
   delay: number;
+  /** her name would lie on another cat right now */
+  hush: boolean;
   onPick: (id: CatId) => void;
 };
 
 const IDLE: Mood[] = ['happy', 'happy', 'purr', 'sleep', 'think'];
 
-const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, screen, walkers, view, selected, react, delay, onPick }: RoamCatProps) {
+const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, screen, walkers, view, selected, react, delay, hush, onPick }: RoamCatProps) {
   const reduced = useReducedMotion();
-  const { colors } = useApp();
+  const { colors, state } = useApp();
   const x = useRef(new Animated.Value(start.x)).current;
   const y = useRef(new Animated.Value(start.y)).current;
   const hop = useRef(new Animated.Value(0)).current;
@@ -155,7 +157,8 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
       me.to = pos.current;
       const show = () => {
         if (c.right !== undefined) setFlip(c.right);
-        setIdleMood(c.mood ?? 'happy');
+        setIdleMood(c.skit ? 'happy' : c.mood ?? 'happy');
+        if (c.skit) setSkit({ name: c.skit, k: Date.now() });
         setBubble(c.bubble ?? null);
         if (c.hop) jump();
         if (c.trick) play(c.trick);
@@ -163,6 +166,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
         timer = setTimeout(() => {
           if (!alive) return;
           setBubble(null);
+          setSkit(null);
           setIdleMood('happy');
           if (!reduced && !selected) rest(900 + Math.random() * 2200);
         }, c.ms);
@@ -190,7 +194,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
       }
       if (Math.random() < 0.15) {
         setIdleMood(IDLE[Math.floor(Math.random() * IDLE.length)]);
-        if (Math.random() < 0.65) play(TRICKS[Math.floor(Math.random() * TRICKS.length)]);
+        if (Math.random() < 0.3) play(quietTrick());
         return rest(3200 + Math.random() * 2600);
       }
       // of some places to go, the one with the most room (1 = nobody touches anybody, names included)
@@ -233,7 +237,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
   // a hop for every pet, game and snack
   useEffect(() => {
     if (!react) return;
-    if (react.mood === 'cheer') play('flip');
+    if (react.mood === 'cheer') play(Math.random() < 0.15 ? 'flip' : 'boing');
     else if (react.mood === 'love') play('squash');
     else if (react.mood === 'eat') play('wiggle');
     else jump();
@@ -260,8 +264,8 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
             <Mascot cat={id} mood={react?.mood ?? idleMood} size={size} walking={walking && !react && !selected} flip={flip} tapToMeow={false} alive={!reduced} acts={selected} skit={skit} />
           </Animated.View>
           {react && react.mood !== 'wave' ? <Puff k={react.k} icon={react.mood === 'love' ? 'heart' : react.mood === 'eat' ? 'fish' : 'star'} color="#E0508F" size={size} /> : null}
-          <View style={{ marginTop: -4, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 12, backgroundColor: selected ? colors.brand : 'rgba(27, 20, 32, 0.78)' }}>
-            <Txt v="small" bold color={selected ? colors.onBrand : '#FFFDF9'} cap={1.15} fit={size}>{cat.name}</Txt>
+          <View style={{ marginTop: -4, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 12, opacity: hush && !selected ? 0 : 1, backgroundColor: selected ? colors.brand : 'rgba(27, 20, 32, 0.78)' }}>
+            <Txt v="small" bold color={selected ? colors.onBrand : '#FFFDF9'} cap={state.settings.visionAssist ? 1.35 : 1.15} fit={size}>{cat.name}</Txt>
           </View>
           {bubble ? (
             <View style={{ position: 'absolute', top: -20, minHeight: 36, minWidth: 40, paddingHorizontal: 10, borderRadius: 18, borderWidth: 2.5, borderColor: '#C98BE8', backgroundColor: '#FFFDF9', alignItems: 'center', justifyContent: 'center' }}>
@@ -356,6 +360,30 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
   // friendship grows once per cat for each thing you do together in one visit
   const done = useRef(new Set<string>());
   const count = useRef(0);
+
+  // Vision assisted mode: names that would lie on top of each other: the cat further back hides hers until there is room again
+  const [hushed, setHushed] = useState<CatId[]>([]);
+  const assist = !!state.settings.visionAssist;
+  useEffect(() => {
+    if (!stage.w || !assist) return setHushed([]);
+    const t = setInterval(() => {
+      const big = Math.min(1.35, realScale(state.settings.textScale));
+      const all = [...walkers.current].map(([id, c]) => ({ id, ...c.at(), half: Math.min(size * 0.62, wordWidth(catById(id).name) * 9 * big + 10) })).sort((a, b) => b.y - a.y);
+      const shown: typeof all = [];
+      const quiet = all.filter((c) => {
+        const mid = c.x + size / 2;
+        const low = c.y + size + 12;
+        // on another name, or behind the cat in front
+        const hit = shown.some((o) => (Math.abs(mid - o.x - size / 2) < c.half + o.half && Math.abs(c.y - o.y) < 30) || (c.y < o.y - 4 && low > o.y + size * 0.16 && Math.abs(mid - o.x - size / 2) < c.half + size * 0.3));
+        shown.push(hit ? { ...c, half: -size } : c);
+        return hit;
+      });
+      const ids = quiet.map((c) => c.id).sort();
+      setHushed((was) => (was.join() === ids.join() ? was : ids));
+    }, 450);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage.w, stage.h, state.settings.textScale, assist]);
 
   const treats = state.pet.treats;
   const big = realScale(state.settings.textScale) > 1.05;
@@ -537,8 +565,8 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
     m.beats.forEach((x) => {
       wait(at, () => {
         // ask again who they are: a cat she taps in between starts over
-        walkers.current.get(a)?.ask({ mood: x.a, bubble: x.bubbleA, right: left, hop: x.hop === 'a' || x.hop === 'both', trick: x.trickA, ms: x.ms + 120 });
-        walkers.current.get(b)?.ask({ mood: x.b, bubble: x.bubbleB, right: !left, hop: x.hop === 'b' || x.hop === 'both', trick: x.trickB, ms: x.ms + 120 });
+        walkers.current.get(a)?.ask({ mood: x.a, bubble: x.bubbleA, right: left, hop: x.hop === 'a' || x.hop === 'both', trick: x.trickA, skit: x.skitA, ms: x.ms + 120 });
+        walkers.current.get(b)?.ask({ mood: x.b, bubble: x.bubbleB, right: !left, hop: x.hop === 'b' || x.hop === 'both', trick: x.trickB, skit: x.skitB, ms: x.ms + 120 });
       });
       at += x.ms;
     });
@@ -586,11 +614,11 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
     let at = 0;
     for (let i = 0; i < 4; i++) {
       const to = clampTo({ x: view.current + stage.w * (i % 2 ? 0.08 : 0.68), y: floor.y0 + Math.random() * (floor.y1 - floor.y0) }, floor);
-      wait(at, () => walkers.current.get(id)?.ask({ to, fast: true, mood: 'cheer', bubble: i === 3 ? { text: 'Whee!' } : undefined, trick: i === 3 ? 'twirl' : 'pounce', ms: i === 3 ? 1700 : 500 }));
+      wait(at, () => walkers.current.get(id)?.ask({ to, fast: true, mood: 'cheer', bubble: i === 3 ? { text: 'Whee!' } : undefined, trick: i === 3 ? undefined : 'pounce', skit: i === 3 ? 'tail' : undefined, ms: i === 3 ? 3800 : 500 }));
       at += Math.max(260, Math.hypot(to.x - p.x, to.y - p.y) * FAST) + 380;
       p = to;
     }
-    quiet.current = Date.now() + at + 1800;
+    quiet.current = Date.now() + at + 3900;
     setSay(`${catById(id).name} has the zoomies!`);
   };
   /** They jump one after the other, from left to right and back. */
@@ -764,7 +792,7 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
       all.forEach(([who], i) => {
         const c = { ask: (x: Ask) => walkers.current.get(who)?.ask(x) };
         if (what === 'nap') return wait(i * 220, () => c.ask({ mood: 'sleep', bubble: { icon: 'moon' }, ms: 6800 }));
-        for (let n = 0; n < 6; n++) wait(n * 1000 + (i % 3) * 180, () => c.ask({ mood: 'cheer', bubble: (n + i) % 3 === 0 ? { icon: 'music' } : undefined, right: (n + i) % 2 === 0, hop: n % 2 === 0, trick: n % 2 ? TRICKS[(n + i) % TRICKS.length] : undefined, ms: 1150 }));
+        for (let n = 0; n < 6; n++) wait(n * 1000 + (i % 3) * 180, () => c.ask({ mood: 'cheer', bubble: (n + i) % 3 === 0 ? { icon: 'music' } : undefined, right: (n + i) % 2 === 0, hop: n % 2 === 0, trick: n % 2 ? (['boing', 'squash', 'hop', 'bow'] as const)[(n + i) % 4] : undefined, ms: 1150 }));
       }),
     );
   };
@@ -792,7 +820,7 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
           >
             <Panels n={screens} w={stage.w} h={stage.h} time={time} dark={dark} decor={decor} />
             {cats.map((cid, i) => (
-              <RoamingCat key={cid} id={cid} start={startSpot(i, cats.length, wide, floor, size)} floor={floor} size={size} screen={stage.w} walkers={walkers} view={view} selected={picked === cid} react={react?.id === cid ? react : undefined} delay={900 + ((i * 7) % 11) * 420} onPick={tapCat} />
+              <RoamingCat key={cid} id={cid} start={startSpot(i, cats.length, wide, floor, size)} floor={floor} size={size} screen={stage.w} walkers={walkers} view={view} selected={picked === cid} react={react?.id === cid ? react : undefined} delay={900 + ((i * 7) % 11) * 420} hush={hushed.includes(cid)} onPick={tapCat} />
             ))}
             {yarn ? (
               <Animated.View
@@ -828,10 +856,10 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
             <PlayPill art="feather" icon="feather" text="Wand" a11y={wand ? 'Put the feather away' : 'Take out the feather wand'} on={!!wand} onPress={toggleWand} />
             <PlayPill art="star" icon="sparkle" text="Bubbles" a11y="Blow soap bubbles" onPress={blow} />
           </View>
-          <View style={{ backgroundColor: '#FFF8FD', borderRadius: 24, paddingVertical: 10, paddingLeft: 18, paddingRight: pickedCat ? 8 : 18, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ backgroundColor: assist ? colors.surface : '#FFF8FD', borderWidth: assist ? 2.5 : 0, borderColor: colors.border, borderRadius: 24, paddingVertical: 10, paddingLeft: 18, paddingRight: pickedCat ? 8 : 18, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
-              {pickedCat ? <Txt v="small" bold color="#5B3E86">{pickedCat.name} · {level}</Txt> : null}
-              <Txt v="small" color="#2B2140">{say || (screens > 1 ? 'Tap a cat to say hi! Drag to see everybody.' : 'Tap a cat to say hi!')}</Txt>
+              {pickedCat ? <Txt v="small" bold color={assist ? colors.accent : '#5B3E86'}>{pickedCat.name} · {level}</Txt> : null}
+              <Txt v="small" color={assist ? colors.text : '#2B2140'}>{say || (screens > 1 ? 'Tap a cat to say hi! Drag to see everybody.' : 'Tap a cat to say hi!')}</Txt>
             </View>
             {pickedCat ? <RoundBtn icon="x" size={44} variant="soft" onPress={() => { setPicked(null); setSay(''); }} a11y={`Say bye to ${pickedCat.name}`} /> : null}
           </View>

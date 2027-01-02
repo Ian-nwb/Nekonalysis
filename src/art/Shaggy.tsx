@@ -109,7 +109,8 @@ const HEAD = {
   up: locks(MOTMOT.fringeUp),
 };
 /** His head, in Normal's own space. */
-export function ShaggyHead({ L, g, id, eyes, mouth, gaze, up, rim }: Draw) {
+export function ShaggyHead({ L, g, id, eyes, mouth, gaze, up, rim, pose }: Draw) {
+  const behind = pose === 'back';
   const lifted = up ?? (eyes === 'heart' || mouth === 'wow');
   const open = eyes === 'open' || eyes === 'half' || eyes === 'grumpy';
   const ear = outline('motmot.ear');
@@ -127,8 +128,8 @@ export function ShaggyHead({ L, g, id, eyes, mouth, gaze, up, rim }: Draw) {
         <G key={s} transform={`scale(${s} 1)${s > 0 ? ' rotate(7)' : ''}`}>
           <Path d={ear} fill={FUR} stroke={EDGE} strokeWidth={6.4} strokeLinejoin="round" />
           <Path d={ear} fill={FUR} />
-          <Path d={HEAD.earIn} fill="#FF9DB8" />
-          {HEAD.earInHair.map((d, i) => (
+          {behind ? null : <Path d={HEAD.earIn} fill="#FF9DB8" />}
+          {(behind ? [] : HEAD.earInHair).map((d, i) => (
             <Path key={i} d={d} fill={T.light} stroke={T.dark} strokeWidth={1.2} />
           ))}
         </G>
@@ -139,6 +140,8 @@ export function ShaggyHead({ L, g, id, eyes, mouth, gaze, up, rim }: Draw) {
           <Path key={i} d={d} fill={i % 2 ? FUR : mix(FUR, T.light, 0.5)} stroke={T.dark} strokeWidth={1.8} />
         ))}
       </Hair>
+      {behind ? null : (
+      <>
       <Ellipse cx={-53} cy={36} rx={16} ry={10} fill={`url(#${id}b)`} />
       <Ellipse cx={53} cy={36} rx={16} ry={10} fill={`url(#${id}b)`} />
       {open ? (
@@ -161,6 +164,8 @@ export function ShaggyHead({ L, g, id, eyes, mouth, gaze, up, rim }: Draw) {
         <Path key={`f${i}`} d={d} fill={i % 2 ? mix(FUR, T.light, 0.62) : mix(FUR, T.light, 0.18)} stroke={LINE} strokeWidth={2.4} strokeLinejoin="round" />
       ))}
       <Path d="M-84 24 L-66 28 M-82 42 L-66 38 M84 24 L66 28 M82 42 L66 38" stroke={EDGE} strokeWidth={2.4} strokeLinecap="round" opacity={0.7} />
+      </>
+      )}
     </G>
   );
 }
