@@ -162,7 +162,7 @@ export const defaultState: AppState = {
   settings: {
     theme: 'dark',
     graphics: 'normal',
-    name: 'Tori',
+    name: '', // she is asked for it at the start; until then nobody is called anything
     dailyGoal: 2,
     mastery: 'standard',
     notifications: true,
@@ -267,6 +267,9 @@ function migrateStory(s: AppState): AppState {
   const { ['lakeshore-intro']: _a, ['lakeshore-outro']: _b, ...scenesSeen } = sm.scenesSeen ?? {};
   return { ...s, keptCats: [...kept], storyMode: { ...sm, v: 4, scenesSeen, locations: rest } };
 }
+
+/** "Good morning, Ana", or just "Good morning" when there is no name. */
+export const withName = (hello: string, name?: string) => (name?.trim() ? `${hello}, ${name.trim()}` : hello);
 
 export function resolveTheme(t: Settings['theme'], scheme?: string | null): ThemeName {
   if (t !== 'system') return t;

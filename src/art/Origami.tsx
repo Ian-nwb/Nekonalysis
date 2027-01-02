@@ -6,7 +6,7 @@ import { dark, MochiFace, soft } from './Mochi';
 import type { PoseName } from './poses';
 import { BranchBrow, CORAL, DotTag, MINT, Stone } from './Secret';
 import type { Figure, FigureProps } from './Puppet';
-import { Wear } from './Wear';
+import { FACE, NECK, Wear } from './Wear';
 
 // Origami: a cat folded from paper. Everything is made of flat facets with straight edges, and each one catches the
 // light a little differently. Stands on the ground at (0, 0).
@@ -240,23 +240,23 @@ export const OrigamiFigure: React.FC<FigureProps> = ({ L, pose, id, eyes, mouth,
       <Fold f={bodyOf(L, K.k, K.legs, wide)} />
       {K.belly ? <Fold f={[-1, 1].flatMap((m): Facet[] => [{ p: [[20 + m * 18, -40], [34 + m * 20, -44], [30 + m * 26, -84], [16 + m * 24, -80]], c: L.feet, k: 0.3 }])} /> : null}
       <G transform={`translate(${hx} ${hy}) scale(${(wide > 1 ? 1.08 : 1) * (mirror ? -1 : 1)} 1)`}>
-        {L.collar && wear !== 'scarf' && K.k === 'up' ? (
+        {L.collar && !(wear && NECK.includes(wear)) && K.k === 'up' ? (
           <>
             <Path d="M-40 34 L0 48 L40 34 L38 46 L0 62 L-38 46Z" fill={L.collar} />
             <Path d="M0 48 L40 34 L38 46 L0 62Z" fill="#3A2050" opacity={0.16} />
           </>
         ) : null}
-        {wear === 'scarf' ? <Wear what="scarf" /> : null}
+        {wear && NECK.includes(wear) ? <Wear what={wear} behind={behind} /> : null}
         <HeadFold L={L} behind={behind} />
         {behind ? null : (
           <G transform="translate(0 -4) scale(0.82)">
             <MochiFace L={L} id={id} eyes={eyes} mouth={mouth} gaze={mirror ? [-gaze[0], gaze[1]] : gaze} />
           </G>
         )}
-        {L.collar && wear !== 'scarf' && K.k === 'up' && !behind ? <G transform="translate(0 60)">{L.retro ? <Stone r={8} /> : L.git ? <DotTag /> : <><Path d="M0 -10 L9 0 L0 10 L-9 0Z" fill="#FFD65C" /><Path d="M0 -10 L9 0 L0 10Z" fill="#D99A2E" opacity={0.55} /></>}</G> : null}
-        {wear && wear !== 'scarf' ? (
-          <G transform="translate(0 -2)">
-            <Wear what={wear} front />
+        {L.collar && !(wear && NECK.includes(wear)) && K.k === 'up' && !behind ? <G transform="translate(0 60)">{L.retro ? <Stone r={8} /> : L.git ? <DotTag /> : <><Path d="M0 -10 L9 0 L0 10 L-9 0Z" fill="#FFD65C" /><Path d="M0 -10 L9 0 L0 10Z" fill="#D99A2E" opacity={0.55} /></>}</G> : null}
+        {wear && !NECK.includes(wear) ? (
+          <G transform={FACE.includes(wear) ? 'translate(0 -16) scale(0.9)' : 'translate(0 -2)'}>
+            <Wear what={wear} front behind={behind} />
           </G>
         ) : null}
       </G>

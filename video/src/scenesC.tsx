@@ -5,7 +5,7 @@ import { Yarn } from '../../src/art/bits';
 import { PLAIN, RoomId, RoomScene, TubFront } from '../../src/art/Rooms';
 import { Sticker } from '../../src/art/Sticker';
 import { MovieCat, MovieCatProps } from './MovieCat';
-import { Big, Burst, C, Chip, HEAD, Phone, pop, ramp, Sign, track, useT } from './kit';
+import { Big, Burst, C, Chip, HEAD, Paws, Phone, pop, ramp, Sign, track, useT } from './kit';
 
 // The third part: her home, the games and the wardrobe.
 
@@ -120,21 +120,21 @@ export function Games() {
 }
 
 // ---------- the wardrobe, on the beat ----------
-const WEAR: [Outfit, string, string, string][] = [
-  ['bow', 'Bow', '#FF9EC4', '#C2558F'],
-  ['strawberry', 'Strawberry', '#A6F2B8', '#4FA982'],
-  ['frog', 'Frog', '#FFD3A0', '#D98A4E'],
-  ['party', 'Party hat', '#A6E0FF', '#4E86C8'],
-  ['scarf', 'Scarf', '#C9B2F0', '#7A58C0'],
-  ['flowers', 'Flowers', '#FFB8D6', '#D2609E'],
-  ['headphones', 'Headset', '#B8F0E0', '#48A79A'],
-  ['crown', 'Crown', '#FFE08A', '#D79A3C'],
+export const WEAR: { wear: Outfit; name: string; cat: string; a: string; b: string }[] = [
+  { wear: 'bow', name: 'Bow', cat: 'meng', a: '#FF9EC4', b: '#C2558F' },
+  { wear: 'salakot', name: 'Salakot', cat: 'orangina', a: '#A6F2B8', b: '#4FA982' },
+  { wear: 'chef', name: 'Chef hat', cat: 'chubbs', a: '#FFD3A0', b: '#D98A4E' },
+  { wear: 'shades', name: 'Shades', cat: 'lily', a: '#A6E0FF', b: '#4E86C8' },
+  { wear: 'witch', name: 'Wizard', cat: 'bella', a: '#C9B2F0', b: '#7A58C0' },
+  { wear: 'bunny', name: 'Bunny', cat: 'whitey', a: '#FFB8D6', b: '#D2609E' },
+  { wear: 'cowboy', name: 'Cowboy', cat: 'pastilan', a: '#B8F0E0', b: '#48A79A' },
+  { wear: 'crown', name: 'Crown', cat: 'meng', a: '#FFE08A', b: '#D79A3C' },
 ];
 export function Dress({ beat }: { beat: number }) {
   const t = useT();
   const n = Math.max(0, Math.min(WEAR.length - 1, Math.floor(t / (beat / 2))));
   const d = t - Math.round(n * (beat / 2));
-  const [wear, name, a, b] = WEAR[n];
+  const { wear, name, cat, a, b } = WEAR[n];
   const hit = 1 - pop(d, 0, 9, 260);
   const last = n === WEAR.length - 1;
   return (
@@ -144,10 +144,10 @@ export function Dress({ beat }: { beat: number }) {
           {Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 0 L-150 -1500 L150 -1500Z" transform={`rotate(${i * 30})`} />)}
         </g>
       </svg>
-      <div style={{ position: 'absolute', left: 520, top: 196, transform: `scale(${1 + hit * 0.13}, ${1 - hit * 0.13})`, transformOrigin: '50% 95%' }}>
-        <MovieCat id="meng" size={880} wear={wear} pose={last ? 'reach' : n % 2 ? 'wave' : 'sit'} eyes={n % 3 === 2 || last ? 'smile' : 'open'} mouth={n % 2 || last ? 'laugh' : 'smile'} seed={n} />
+      <div style={{ position: 'absolute', left: 650, top: 196, transform: `scale(${1 + hit * 0.13}, ${1 - hit * 0.13})`, transformOrigin: '50% 95%' }}>
+        <MovieCat id={cat} size={880} wear={wear} pose={last ? 'reach' : n % 2 ? 'wave' : 'sit'} eyes={n % 3 === 2 || last ? 'smile' : 'open'} mouth={n % 2 || last ? 'laugh' : 'smile'} seed={n} />
       </div>
-      <div style={{ position: 'absolute', left: 90, top: 110 }}><Big at={0} size={190} edge={C.ink} style={{ lineHeight: 0.98 }}>Dress</Big><Big at={3} size={190} edge={C.ink} style={{ lineHeight: 0.98 }}>her up</Big></div>
+      <div style={{ position: 'absolute', left: 90, top: 110 }}><Big at={0} size={172} edge={C.ink} style={{ lineHeight: 0.98 }}>Dress</Big><Big at={3} size={172} edge={C.ink} style={{ lineHeight: 0.98 }}>them up</Big><div style={{ marginTop: 30 }}><Chip at={6} size={60} bg="#FFFFFF">22 things to wear</Chip></div></div>
       <div style={{ position: 'absolute', right: 96, bottom: 110, transform: `rotate(-4deg) scale(${1 + hit * 0.2})` }}>
         <div style={{ fontFamily: HEAD, fontWeight: 900, fontSize: 104, background: C.bg, color: C.text, borderRadius: 60, padding: '14px 58px 24px', boxShadow: '0 12px 0 rgba(26, 18, 56, .55)' }}>{name}</div>
       </div>
@@ -156,43 +156,61 @@ export function Dress({ beat }: { beat: number }) {
   );
 }
 
-// ---------- Cat Corner: Open World ----------
-const ROAMERS: { id: string; x0: number; x1: number; y: number; size: number; flip?: boolean }[] = [
-  { id: 'meng', x0: 180, x1: 420, y: 690, size: 290, flip: true },
-  { id: 'orangina', x0: 560, x1: 440, y: 740, size: 280 },
-  { id: 'siopao', x0: 820, x1: 990, y: 670, size: 300, flip: true },
-  { id: 'tori', x0: 1180, x1: 1110, y: 720, size: 285 },
-  { id: 'motmot', x0: 1410, x1: 1320, y: 700, size: 290 },
-  { id: 'tuxedo', x0: 1620, x1: 1500, y: 750, size: 270 },
+// ---------- the Open World: one cozy room for everybody ----------
+const ROAMERS: { id: string; x0: number; x1: number; y: number; size: number; flip?: boolean; wear?: Outfit }[] = [
+  { id: 'renji', x0: 360, x1: 520, y: 500, size: 260, flip: true },
+  { id: 'bella', x0: 1120, x1: 980, y: 490, size: 260, wear: 'pearls' },
+  { id: 'panda', x0: 1560, x1: 1700, y: 500, size: 260, flip: true },
+  { id: 'meng', x0: 60, x1: 270, y: 690, size: 340, flip: true },
+  { id: 'orangina', x0: 700, x1: 600, y: 740, size: 330, wear: 'salakot' },
+  { id: 'siopao', x0: 800, x1: 920, y: 650, size: 340, flip: true },
+  { id: 'tori', x0: 1320, x1: 1220, y: 740, size: 330, wear: 'glasses' },
+  { id: 'motmot', x0: 1620, x1: 1500, y: 670, size: 330 },
+  { id: 'tuxedo', x0: 1900, x1: 1770, y: 740, size: 330, wear: 'bowtie' },
 ];
-export function OpenWorldScene() {
+export function OpenWorldScene({ beat }: { beat: number }) {
   const t = useT();
-  const bgIdx = t > 44 ? 1 : 0;
+  const cut = Math.round(beat * 4);
+  if (t >= cut) return <RoomPhones from={cut} />;
   return (
     <AbsoluteFill>
-      {bgIdx === 0 ? (
-        <svg width={1920} height={1080} viewBox="0 120 412 480" preserveAspectRatio="xMidYMax slice" style={{ position: 'absolute', inset: 0 }}>
-          <RoomScene room="garden" id="owgarden" g="normal" time="sunset" decor={PLAIN} flowers={7} />
-        </svg>
-      ) : (
-        <svg width={1920} height={1080} viewBox="0 120 412 480" preserveAspectRatio="xMidYMax slice" style={{ position: 'absolute', inset: 0 }}>
-          <RoomScene room="living" id="owliving" g="normal" time="sunset" decor={{ wall: 'sky', rug: 'flower', corner: 'tank', lights: 'hearts' }} flowers={7} />
-        </svg>
-      )}
+      <svg width={1920} height={1080} viewBox="0 120 412 480" preserveAspectRatio="xMidYMax slice" style={{ position: 'absolute', inset: 0 }}>
+        <RoomScene room="living" id="owliving" g="normal" time="sunset" decor={PLAIN} flowers={7} />
+      </svg>
       <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(24, 12, 60, .48) 0%, rgba(24, 12, 60, 0) 34%)' }} />
       {ROAMERS.map((r, i) => {
-        const p = pop(t, i * 3, 12, 160);
+        const p = pop(t, i * 2, 12, 160);
         const x = ramp(t, 0, 82, r.x0, r.x1, Easing.inOut(Easing.quad));
-        const tapped = i === 2 && t > 34;
-        const hop = tapped ? Math.abs(Math.sin((t - 34) / 4)) * 36 : 0;
+        const petted = r.id === 'siopao' && t > 34;
         return (
-          <div key={r.id} style={{ position: 'absolute', left: x - r.size / 2, top: r.y - hop + (1 - p) * 260, zIndex: Math.round(r.y) }}>
-            <MovieCat id={r.id} size={r.size} walk={!tapped} flip={r.flip} eyes={tapped ? 'smile' : 'open'} mouth={tapped ? 'laugh' : 'smile'} seed={i * 2} />
+          <div key={r.id} style={{ position: 'absolute', left: x - r.size / 2, top: r.y + (1 - p) * 260, zIndex: Math.round(r.y) }}>
+            <MovieCat id={r.id} size={r.size} walk={!petted} pose={petted ? 'reach' : 'sit'} flip={r.flip} wear={r.wear} eyes={petted ? 'smile' : 'open'} mouth={petted ? 'laugh' : 'smile'} seed={i * 2} />
           </div>
         );
       })}
-      <Sign at={2} y={78} center size={92} sub="All unlocked cats roaming · customize rooms & backgrounds · tap to pet">Cat Corner: Open World</Sign>
-      <Burst at={36} x={920} y={660} n={10} kind="heart" k={1.3} colors={[C.pink, C.peach, C.mint]} />
+      <div style={{ position: 'absolute', inset: 0, zIndex: 2000 }}>
+        <Sign at={2} y={78} center size={92} sub="Every cat you unlock, in one cozy room">The Open World</Sign>
+        <Burst at={36} x={920} y={740} n={10} kind="heart" k={1.3} colors={[C.pink, C.peach, C.hot]} />
+      </div>
+    </AbsoluteFill>
+  );
+}
+/** the room in the app, at the speed of the app */
+const ROOM_CLIPS: [string, string, number, number, string][] = [['Ball game', 'v-toys', 0.2, 5.4, C.peach], ['Robot rides', 'v-world', 1.1, 6.8, C.sky], ['Cat closet', 'v-dress', 0, 2.4, C.mint]];
+function RoomPhones({ from }: { from: number }) {
+  const t = useT() - from;
+  return (
+    <AbsoluteFill>
+      <Paws from="#7A4FB6" to="#2B1758" />
+      {ROOM_CLIPS.map(([label, clip, start, end, color], i) => {
+        const p = pop(t, i * 6, 14, 140);
+        return (
+          <div key={clip} style={{ position: 'absolute', left: 116 + i * 584, top: 196 + (1 - p) * 1000 - ramp(t, 0, 164) * 40, transform: `rotate(${[-2.2, 0, 2.2][i]}deg)` }}>
+            <Phone clip={clip} w={488} time={Math.min(end, start + Math.max(0, t - (i === 2 ? 50 : 0)) / 30)} />
+            <div style={{ position: 'absolute', left: -60, right: -60, top: -146, textAlign: 'center' }}><Chip at={from + i * 6 + 2} size={78} bg={color}>{label}</Chip></div>
+          </div>
+        );
+      })}
     </AbsoluteFill>
   );
 }

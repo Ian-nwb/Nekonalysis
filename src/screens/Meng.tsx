@@ -13,6 +13,7 @@ import { DressUp } from '../components/room/DressUp';
 import { RoundBtn, useDark } from '../components/room/Frame';
 import { Played, RoomGame } from '../components/room/Games';
 import { OpenWorld } from '../components/room/OpenWorld';
+import { RoomLife, ToyTrain } from '../components/room/RoomLife';
 import { ActionTile, artFit, RoomArt, RoomPanel, Shower, StatPill, TubArt } from '../components/room/RoomParts';
 import { FriendSheet, Level, PlaySheet, PracticePaws, TrickSheet } from '../components/room/Sheets';
 import { catById, CatId, currentCat, unlockedCats } from '../cats';
@@ -26,7 +27,7 @@ import { Go } from '../nav';
 import { ITEM_ART } from '../itemArt';
 import { fullnessWord, happinessWord, PET_ITEMS, PetItem, playOf } from '../pet';
 import { playSfx } from '../sfx';
-import { useApp } from '../state';
+import { useApp, withName } from '../state';
 import { BRAND, space } from '../theme';
 
 // The cat's home: five cozy rooms. Feed, play, wash, dress up, teach tricks and invite friends. In Classic the status
@@ -115,7 +116,7 @@ export function MengScreen({ go }: { go: Go }) {
   const pet = state.pet;
   const inventory = pet.inventory ?? {};
   const toys = pet.toys ?? [];
-  const name = state.settings.name || 'Tori';
+  const name = state.settings.name.trim();
 
   const [room, setRoom] = useState<RoomId>('living');
   const [openWorld, setOpenWorld] = useState(false);
@@ -400,7 +401,7 @@ export function MengScreen({ go }: { go: Go }) {
     const t = setTimeout(() => {
       fns.current.doStretch();
       fns.current.feel('wave', 1900);
-      setLine(`Hi ${name}! 👋`);
+      setLine(`${withName('Hi', name)}! 👋`);
     }, 650);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1907,6 +1908,12 @@ export function MengScreen({ go }: { go: Go }) {
           }}
         >
           {stage.w > 0 ? <RoomArt room={room} w={stage.w} h={stage.h} time={time} dark={dark} lightsOff={lightsOff} decor={decor} lounger={room === 'living' ? lounger : undefined} flowers={flowers} /> : null}
+          {stage.w > 0 && room === 'living' && !lightsOff ? (
+            <>
+              <RoomLife w={stage.w} h={stage.h} time={time} decor={decor} />
+              {colors.skin ? <ToyTrain wide={stage.w} y={artFit(stage.w, stage.h).y(464)} k={artFit(stage.w, stage.h).k * 0.72} /> : null}
+            </>
+          ) : null}
           {playK === 'cuddle' ? (
             <Pressable
               onPress={hugTeddy}

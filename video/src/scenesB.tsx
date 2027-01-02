@@ -85,6 +85,51 @@ export function Tools() {
   );
 }
 
+// ---------- real Python ----------
+const CODE: [string, boolean][] = [['import', true], [' pandas ', false], ['as', true], [' pd\n\n', false], ['df.groupby(', false], ["'city'", true], [')\n  [', false], ["'amount'", true], ['].sum()', false]];
+export function Python() {
+  const t = useT();
+  let left = Math.floor(ramp(t, 2, 46, 0, 62, (x) => x));
+  return (
+    <AbsoluteFill>
+      <Paws from="#8C4F9E" to="#341440" />
+      <div style={{ position: 'absolute', left: 1230, top: track(t, [[-10, 1100], [9, 30], [100, -50]]), transform: `rotate(${ramp(t, 0, 100, 2.4, 1)}deg)` }}><Phone clip="v-python" w={545} time={0.9 + Math.max(0, t) / 30} /></div>
+      <div style={{ position: 'absolute', left: 110, top: 90, width: 1080 }}>
+        <Big at={2} size={164}>Run real Python</Big>
+        <div style={{ marginTop: 26, width: 800, background: '#130C30', border: `5px solid ${C.line}`, borderRadius: 40, padding: '30px 44px 34px', minHeight: 360, boxSizing: 'border-box', fontFamily: 'DejaVu Sans Mono, monospace', fontWeight: 700, fontSize: 54, lineHeight: 1.28, color: C.text, whiteSpace: 'pre', transform: `translateY(${(1 - pop(t, 1)) * 80}px)` }}>
+          {CODE.map(([w, key], i) => {
+            const show = w.slice(0, Math.max(0, left));
+            left -= w.length;
+            return <span key={i} style={{ color: key ? C.peach : undefined }}>{show}</span>;
+          })}
+        </div>
+        <div style={{ marginTop: 40 }}><Chip at={30} size={66} bg={C.mint}>With pandas, offline</Chip></div>
+      </div>
+      <div style={{ position: 'absolute', left: 850, top: 640 + (1 - pop(t, 6)) * 500 }}><MovieCat id="muning" size={420} pose={t > 60 ? 'reach' : 'sit'} eyes={t > 60 ? 'smile' : 'open'} mouth={t > 60 ? 'laugh' : 'smile'} gaze={[5, -3]} /></div>
+    </AbsoluteFill>
+  );
+}
+
+// ---------- the whole path ----------
+export const STAGES = ['Data Foundations', 'Thinking in Data', 'Google Sheets & Excel', 'Statistics', 'SQL', 'Charts & Stories', 'Python', 'Cleaning Data', 'Exploring Data', 'Modern Data Stack', 'Dashboards & BI', 'AI-Assisted Analytics', 'Business Analytics', 'A/B Tests', 'Industry Workflows', 'Industry Packs', 'Real-World Projects', 'Career', 'Advanced Analytics', 'Sheets Lab', 'SQL Lab', 'Python Lab', 'Analyst at Work', 'Real Data, Real Mess', 'Answer a Real Question', 'Build the Report', 'On the Job', 'Go Deeper'];
+export const TINTS = [C.peach, C.pink, C.mint, C.sky, '#FFFFFF'];
+export function Stages() {
+  const t = useT();
+  return (
+    <AbsoluteFill>
+      <Paws from="#54409E" to="#1F1642" />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 50, textAlign: 'center' }}><Big at={1} size={140}>28 stages on one path</Big></div>
+      <div style={{ position: 'absolute', left: 50, right: 50, top: 240, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '13px 14px' }}>
+        {STAGES.map((n, i) => {
+          const p = pop(t, 3 + i * 1.7, 13, 190);
+          return <span key={n} style={{ fontFamily: HEAD, fontWeight: 900, fontSize: 45, lineHeight: 1.2, background: TINTS[(i * 2) % 5], color: C.ink, borderRadius: 50, padding: '6px 26px 11px', whiteSpace: 'nowrap', transform: `scale(${p})`, opacity: Math.min(1, p * 2) }}>{n}</span>;
+        })}
+      </div>
+      <div style={{ position: 'absolute', left: -380 + Math.max(0, t) * 21, top: 815 }}><MovieCat id="meng" size={265} walk flip mouth="laugh" wear="grad" /></div>
+    </AbsoluteFill>
+  );
+}
+
 // ---------- 6. help: one phone, a new page on every beat ----------
 const HELP: { words: string; clip: string; time: (t: number) => number; wear: Outfit | null; bg: [string, string] }[] = [
   { words: 'Listen to it', clip: 'listen', time: (t) => 0.42 + t * 0.034, wear: 'headphones', bg: ['#45368C', '#1F1642'] },

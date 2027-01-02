@@ -1,8 +1,9 @@
 import React, { MutableRefObject, useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, Easing, GestureResponderEvent, Pressable, ScrollView, View } from 'react-native';
+import { Animated, BackHandler, Easing, GestureResponderEvent, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { timeOfDay } from '../../art/bits';
-import { addFriend, buyThing, DECOR, decorOf, DecorSlot, friendPoints, friendship, owns } from '../../catroom';
+import type { Outfit } from '../../art/Cat';
+import { addFriend, buyThing, DECOR, decorOf, DecorSlot, friendPoints, friendship, OUTFITS, owns, WEAR_LINES } from '../../catroom';
 import { catById, CatId, currentCat, unlockedCats } from '../../cats';
 import { foodLine, greetLine, petLine } from '../../catLines';
 import { Bubble, Meeting, meetingFor } from '../../catMeet';
@@ -11,15 +12,17 @@ import { useReducedMotion } from '../../motion';
 import { playSfx } from '../../sfx';
 import { useApp } from '../../state';
 import { radii, space } from '../../theme';
-import { Sticker, StickerName } from '../../art/Sticker';
+import { Sticker } from '../../art/Sticker';
 import { Puff, quietTrick, Trick, useLoop, useTricks } from '../anim';
-import { Icon, IconName } from '../Icon';
+import { Icon } from '../Icon';
 import { Sheet } from '../kit';
 import { Mascot, Mood } from '../Mascot';
 import { anySkit, Skit, skitMs } from '../skits';
 import { Kicker, realScale, Txt, wordWidth } from '../ui';
+import { Pick } from './DressUp';
 import { RoundBtn, useDark } from './Frame';
-import { ActionTile, RoomArt, RoomPanel, StatPill } from './RoomParts';
+import { BoxToy, RobotToy, RoomLife, ToyTrain } from './RoomLife';
+import { ActionTile, artFit, RoomArt, RoomPanel, StatPill } from './RoomParts';
 
 // Open World: the cozy living room, where every unlocked cat walks around at the same time. It is as wide as it has to
 // be, so the cats stay big: drag to look around. They have a life of their own there: they visit each other, chat, nap,
@@ -45,11 +48,14 @@ const clampTo = (p: Spot, f: Floor): Spot => ({ x: Math.max(f.x0, Math.min(f.x1,
 /** What the world knows about a cat: where it is this very moment, and where it is going. */
 type Walker = { at: () => Spot; to: Spot; look: () => void; /** what the world asks of it; it does that first */ ask: (c: Ask) => void; /** until when it is busy */ busy: number };
 /** Go somewhere (if there is somewhere to go), then look like this for a while. */
-type Ask = { to?: Spot; fast?: boolean; mood?: Mood; bubble?: Bubble; /** look to the right */ right?: boolean; hop?: boolean; trick?: Trick; /** play a whole scene instead of a mood */ skit?: Skit; ms: number };
+type Ask = { to?: Spot; fast?: boolean; mood?: Mood; bubble?: Bubble; /** look to the right */ right?: boolean; /** it is carried there, so it sits still and looks like `mood` */ ride?: boolean; hop?: boolean; trick?: Trick; /** play a whole scene instead of a mood */ skit?: Skit; ms: number };
 /** one soap bubble: where across the screen, when it starts and how long it takes to reach the top */
 type Soap = { x: number; late: number; ms: number; r: number; gone: boolean };
 const PACE = 17; // milliseconds for one step to the side
 const FAST = 7;
+const RIDE = 12;
+/** things that move through the room by themselves */
+type ToyKind = 'laser' | 'mouse' | 'ball' | 'box' | 'robot';
 
 type RoamCatProps = {
   id: CatId;
@@ -79,7 +85,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
   const hop = useRef(new Animated.Value(0)).current;
   const pos = useRef(start);
   const walk = useRef<{ from: Spot; to: Spot; at: number; ms: number } | null>(null);
-  const isNear = (px: number) => px + size > view.current - screen * 0.6 && px < view.current + screen * 1.6;
+  const isNear = (px: number) => px + size > view.current - screen * 0.7 && px < view.current + screen * 1.7;
   const [near, setNear] = useState(() => isNear(start.x)); // cats far off the screen are not drawn
   const [depth, setDepth] = useState(start.y);
   const [walking, setWalking] = useState(false);
@@ -113,23 +119,24 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
     setDepth(pos.current.y);
     let alive = true;
     let timer: ReturnType<typeof setTimeout>;
-    const me: Walker = { at: now, to: pos.current, look: () => setNear(isNear(now().x)), ask: () => {}, busy: walkers.current.get(id)?.busy ?? 0 };
+    const me: Walker = { at: now, to: pos.current, look: () => setNear(isNear(now().x) || (!!walk.current && isNear(walk.current.to.x))), ask: () => {}, busy: walkers.current.get(id)?.busy ?? 0 };
     walkers.current.set(id, me);
     me.look();
     const rest = (ms: number) => {
       timer = setTimeout(step, ms);
     };
-    const goTo = (to: Spot, pace: number, then: () => void) => {
+    const goTo = (to: Spot, pace: number, then: () => void, ride?: Mood) => {
       const from = pos.current;
       const far = Math.hypot(to.x - from.x, to.y - from.y);
       me.to = to;
       setSkit(null);
-      setIdleMood('happy');
+      setIdleMood(ride ?? 'happy');
       setFlip(to.x > from.x);
       setDepth(Math.max(from.y, to.y));
-      setWalking(true);
+      setWalking(!ride);
       const ms = Math.max(pace === FAST ? 260 : 900, Math.round(far * pace));
       walk.current = { from, to, at: Date.now(), ms };
+      me.look(); // it may walk into the picture
       const how = { duration: ms, easing: Easing.linear, useNativeDriver: true };
       Animated.parallel([Animated.timing(x, { toValue: to.x, ...how }), Animated.timing(y, { toValue: to.y, ...how })]).start(({ finished }) => {
         if (!alive || !finished) return;
@@ -172,7 +179,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
         }, c.ms);
       };
       setBubble(null);
-      if (c.to && !reduced && !selected) goTo(clampTo(c.to, floor), c.fast ? FAST : PACE, show);
+      if (c.to && !reduced && !selected) goTo(clampTo(c.to, floor), c.ride ? RIDE : c.fast ? FAST : PACE, show, c.ride ? c.mood ?? 'purr' : undefined);
       else show();
     };
     if (reduced || selected)
@@ -184,15 +191,16 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
     const step = () => {
       if (!alive) return;
       const from = pos.current;
-      if (!isNear(from.x)) return rest(2500 + Math.random() * 2500); // nobody is looking
-      if (Math.random() < 0.45) {
+      // somewhere off the screen: it lives on there, but only the walking matters, so somebody is always on the way
+      const seen = isNear(from.x);
+      if (seen && Math.random() < 0.4) {
         // a little scene of its own
         const name = anySkit();
         setIdleMood('happy');
         setSkit({ name, k: Date.now() });
         return rest(skitMs(name) + 700 + Math.random() * 900);
       }
-      if (Math.random() < 0.15) {
+      if (seen && Math.random() < 0.1) {
         setIdleMood(IDLE[Math.floor(Math.random() * IDLE.length)]);
         if (Math.random() < 0.3) play(quietTrick());
         return rest(3200 + Math.random() * 2600);
@@ -212,8 +220,8 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
         }
       }
       const far = Math.hypot(to.x - from.x, to.y - from.y);
-      if (best < 0.82 || far < size * 0.3) return rest(1500 + Math.random() * 1500);
-      goTo(to, PACE, () => rest(1600 + Math.random() * 2800));
+      if (best < 0.82 || far < size * 0.3) return rest(900 + Math.random() * 1200);
+      goTo(to, PACE, () => rest(seen ? 1100 + Math.random() * 2200 : 400 + Math.random() * 1400));
     };
     rest(delay);
     return () => {
@@ -286,6 +294,7 @@ const Panels = React.memo(function Panels({ n, w, h, time, dark, decor }: { n: n
         // one pixel wider than it has to be: no thin line between two of them
         <View key={i} pointerEvents="none" style={{ position: 'absolute', left: i * w - 0.5, top: 0, width: w + 1, height: h, overflow: 'hidden', transform: [{ scaleX: i % 2 ? -1 : 1 }] }}>
           <RoomArt room="living" w={w + 1} h={h} time={time} dark={dark} lightsOff={false} decor={decor} flowers={3} />
+          <RoomLife w={w + 1} h={h} time={time} decor={decor} seed={i} />
         </View>
       ))}
     </>
@@ -311,24 +320,6 @@ function SoapBubble({ b, h }: { b: Soap; h: number }) {
   );
 }
 
-/** A small button on the picture for a game. */
-function PlayPill({ art, icon, text, a11y, on, onPress }: { art: StickerName; icon: IconName; text: string; a11y: string; on?: boolean; onPress: () => void }) {
-  const { colors } = useApp();
-  const skin = colors.skin;
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      accessibilityState={{ selected: !!on }}
-      style={({ pressed }) => ({ minHeight: 50, borderRadius: 25, borderWidth: on ? 4 : 2.5, borderColor: on ? colors.brand : colors.border, backgroundColor: skin ? skin.tab : colors.surface, paddingLeft: 8, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.8 : 1 })}
-    >
-      {skin ? <Sticker name={art} size={32} face={skin.look === 'normal'} /> : <Icon name={icon} size={24} color={colors.accent} />}
-      <Txt v="small" bold cap={1}>{text}</Txt>
-    </Pressable>
-  );
-}
-
 type Doing = 'pet' | 'play' | 'snack';
 const SNACK = 1; // treats
 
@@ -344,7 +335,14 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
   const [say, setSay] = useState('');
   const [react, setReact] = useState<{ id: CatId; mood: Mood; k: number } | null>(null);
   const [shopOpen, setShopOpen] = useState(false);
-  const [more, setMore] = useState(false); // big words: the second half of the buttons
+  const [mirror, setMirror] = useState(''); // what it says about its clothes
+  const [closet, setCloset] = useState<CatId | null>(null); // who is getting dressed
+  const [toy, setToy] = useState<{ kind: ToyKind; k: number; /** how near it is to you, like a cat's own */ z: number } | null>(null);
+  const toyAt = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current; // where it touches the floor
+  const toyHop = useRef(new Animated.Value(0)).current;
+  const toyDir = useRef(new Animated.Value(1)).current;
+  const toyRun = useRef(0); // a new toy ends the one before it
+  const tall = useWindowDimensions().height;
   const [yarn, setYarn] = useState<{ x: number; y: number; k: number } | null>(null);
   const roll = useRef(new Animated.Value(0)).current;
   const [wand, setWand] = useState<{ x: number; y: number } | null>(null);
@@ -386,8 +384,6 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
   }, [stage.w, stage.h, state.settings.textScale, assist]);
 
   const treats = state.pet.treats;
-  const big = realScale(state.settings.textScale) > 1.05;
-
   // your own cat first, then everybody else
   const mine = currentCat(state).id;
   const unlocked = unlockedCats(state);
@@ -634,6 +630,14 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
   // every few seconds somebody has an idea
   const idea = useRef(() => {});
   idea.current = () => {
+    // off the screen they visit each other too, and nobody talks about it
+    const now = Date.now();
+    const away = [...walkers.current].filter(([id, c]) => id !== picked && now > c.busy && (c.at().x + size < view.current - size * 0.3 || c.at().x > view.current + stage.w + size * 0.3));
+    if (away.length > 1 && !reduced) {
+      const [who, W] = away[Math.floor(Math.random() * away.length)];
+      const [pal] = away.filter(([id]) => id !== who).sort((x, y) => Math.abs(x[1].at().x - W.at().x) - Math.abs(y[1].at().x - W.at().x))[0];
+      meet(who, pal, meetingFor(who, pal), true);
+    }
     const free = around().filter(([id]) => id !== picked);
     if (free.length < 2 || Date.now() < quiet.current) return;
     const dice = Math.random();
@@ -686,6 +690,7 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
   };
   /** A ball of yarn rolls through the room, and whoever is close runs after it. */
   const throwYarn = () => {
+    tidy();
     const spot = { x: view.current + stage.w * (0.25 + Math.random() * 0.5), y: floor.y0 + (floor.y1 - floor.y0) * (0.35 + Math.random() * 0.6) + size * 0.86 };
     setPicked(null);
     quiet.current = Date.now() + 6500;
@@ -733,8 +738,7 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
       setWand(null);
       return setSay('The feather is put away.');
     }
-    setPicked(null);
-    setBubbles(null);
+    tidy();
     const x = view.current + stage.w / 2;
     const y = floor.y0 + size * 0.4;
     wandAt.setValue({ x, y });
@@ -742,8 +746,7 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
     setSay('Tap anywhere on the floor. They will chase the feather!');
   };
   const blow = () => {
-    setPicked(null);
-    setWand(null);
+    tidy();
     born.current = Date.now();
     popped.current = 0;
     quiet.current = Date.now() + 9000;
@@ -781,6 +784,183 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
     setSay(popped.current === 12 ? 'Every single bubble. The cats are amazed!' : `Pop! ${popped.current} so far.`);
     return true;
   };
+  /** Puts every toy away. */
+  const tidy = () => {
+    toyRun.current++;
+    setPicked(null);
+    setWand(null);
+    setBubbles(null);
+    setYarn(null);
+    setToy(null);
+  };
+  /** A toy that moves by itself. The cats follow it, sit in it or ride on it. */
+  const bring = (kind: ToyKind) => {
+    tidy();
+    const run = toyRun.current;
+    const on = (ms: number, f: () => void) => wait(ms, () => void (toyRun.current === run && f()));
+    const ask = (id: CatId, c: Ask) => walkers.current.get(id)?.ask(c);
+    const left = Math.max(0, Math.min(wide - stage.w, view.current));
+    const mid = left + stage.w / 2;
+    const foot = size * 0.93; // from the top of a cat to its feet
+    const near = (n: number, x: number, y: number) =>
+      around(false)
+        .sort((a, b) => Math.hypot(a[1].at().x + size / 2 - x, a[1].at().y + foot - y) - Math.hypot(b[1].at().x + size / 2 - x, b[1].at().y + foot - y))
+        .slice(0, n)
+        .map(([id]) => id);
+    const move = (to: Spot, ms: number) => {
+      if (reduced) return toyAt.setValue(to);
+      Animated.timing(toyAt, { toValue: to, duration: ms, easing: Easing.linear, useNativeDriver: true }).start();
+    };
+    const name = (id: CatId) => catById(id).name;
+    const show = (at: Spot, z: number) => {
+      toyAt.setValue(at);
+      toyHop.setValue(0);
+      toyDir.setValue(1);
+      setToy({ kind, k: ++count.current, z });
+    };
+    buzz('light');
+    playSfx('boing');
+    const first = near(1, mid, floor.y1)[0];
+    if (!first) return setSay('Nobody is here to play. Drag the room to find the cats.');
+
+    if (kind === 'laser' || kind === 'mouse') {
+      let p: Spot = { x: mid, y: floor.y1 + foot };
+      show(p, kind === 'laser' ? 99998 : Math.round(floor.y1) + 2);
+      setSay(kind === 'laser' ? 'A red dot! Nobody can sit still.' : 'The wind-up mouse is off. After it!');
+      let at = 300;
+      let last: CatId = first;
+      for (let i = 0; i < 7; i++) {
+        const to: Spot = { x: left + stage.w * (i % 2 ? 0.14 + Math.random() * 0.2 : 0.66 + Math.random() * 0.2), y: floor.y0 + Math.random() * (floor.y1 - floor.y0) + foot };
+        const right = to.x > p.x;
+        const ms = kind === 'laser' ? 380 : 1100;
+        on(at, () => {
+          toyDir.setValue(right ? -1 : 1);
+          move(to, ms);
+          const pack = near(4, to.x, to.y);
+          last = pack[0] ?? last;
+          pack.forEach((id, n) => {
+            const side = (right ? -1 : 1) * (n % 2 ? -1 : 1);
+            ask(id, { to: { x: to.x - size / 2 + side * size * (0.5 + Math.floor(n / 2) * 0.72), y: to.y - foot + (n % 2 ? 6 : 0) }, fast: true, mood: 'cheer', right: side < 0, trick: n ? undefined : 'pounce', ms: 900 });
+          });
+        });
+        at += ms + (kind === 'laser' ? 1150 : 700);
+        p = to;
+      }
+      quiet.current = Date.now() + at + 3200;
+      on(at + 300, () => {
+        if (kind === 'laser') {
+          setToy(null);
+          setSay('The dot is gone. Everybody is still looking for it.');
+          return near(4, p.x, p.y).forEach((id, n) => ask(id, { mood: 'think', bubble: n ? undefined : { text: 'Huh?' }, right: n % 2 === 0, ms: 2400 }));
+        }
+        setSay(`${name(last)} caught the mouse!`);
+        ask(last, { to: { x: p.x - size / 2, y: p.y - foot - 2 }, fast: true, mood: 'love', bubble: { icon: 'heart' }, ms: 2200 });
+        on(1900, () => setToy(null));
+      });
+      return;
+    }
+
+    if (kind === 'ball') {
+      const team = near(stage.w / size > 4.5 ? 5 : 3, mid, floor.y1);
+      const spots = team.map((_, i) => clampTo({ x: left + stage.w * ((i + 0.5) / team.length) - size / 2, y: i % 2 ? floor.y0 : floor.y1 }, floor));
+      const ready = Math.max(...team.map((id, i) => Math.hypot(walkers.current.get(id)!.at().x - spots[i].x, walkers.current.get(id)!.at().y - spots[i].y) * FAST), 300) + 300;
+      const nose = (i: number): Spot => ({ x: spots[i].x + size / 2, y: spots[i].y + size * 0.2 });
+      show(nose(0), 99998);
+      setSay(team.length > 1 ? 'Ball game! Nobody wants to drop it.' : `${name(first)} plays ball alone. It still counts.`);
+      on(60, () => team.forEach((id, i) => ask(id, { to: spots[i], fast: true, mood: 'happy', right: i < team.length / 2, ms: 16000 })));
+      let who = 0;
+      const PASS = 850;
+      for (let n = 0; n < 9; n++) {
+        const from = who;
+        const to = team.length < 2 ? 0 : (from + 1 + Math.floor(Math.random() * (team.length - 1))) % team.length;
+        on(ready + n * (PASS + 120), () => {
+          ask(team[from], { mood: 'cheer', trick: 'boing', right: spots[to].x > spots[from].x, ms: 16000 });
+          playSfx('tap');
+          move(nose(to), PASS);
+          if (!reduced) Animated.sequence([Animated.timing(toyHop, { toValue: -size * 0.75, duration: PASS / 2, easing: Easing.out(Easing.quad), useNativeDriver: true }), Animated.timing(toyHop, { toValue: 0, duration: PASS / 2, easing: Easing.in(Easing.quad), useNativeDriver: true })]).start();
+        });
+        who = to;
+      }
+      const end = ready + 9 * (PASS + 120) + 200;
+      quiet.current = Date.now() + end + 2500;
+      on(end, () => {
+        setToy(null);
+        setSay(team.length > 1 ? 'Nine passes, and nobody dropped it!' : 'What a catch!');
+        team.forEach((id, i) => ask(id, { mood: i % 2 ? 'love' : 'cheer', trick: 'hop', ms: 1700 }));
+      });
+      return;
+    }
+
+    if (kind === 'box') {
+      const seat = clampTo({ x: mid - size / 2, y: floor.y0 + (floor.y1 - floor.y0) * 0.6 }, floor);
+      const at: Spot = { x: seat.x + size / 2, y: seat.y + size * 1.02 };
+      show(at, Math.round(seat.y));
+      if (!reduced) {
+        toyHop.setValue(-stage.h * 0.6);
+        on(60, () => Animated.timing(toyHop, { toValue: 0, duration: 750, easing: Easing.bounce, useNativeDriver: true }).start()); // once it is there
+      }
+      setSay('A box! An empty box! The best kind.');
+      const [cat, ...rest] = near(3, at.x, at.y);
+      on(950, () => {
+        ask(cat, { to: seat, fast: true, mood: 'purr', bubble: { text: 'Mine.' }, ms: 2600 });
+        rest.forEach((id, i) => ask(id, { to: { x: seat.x + (i ? 1 : -1) * size * 0.98, y: seat.y + 4 }, mood: 'think', right: !i, ms: 6500 }));
+      });
+      on(4200, () => setSay(`${name(cat)} fits in the box. It was made for this.`));
+      on(5400, () => ask(cat, { mood: 'sleep', ms: 4600 }));
+      on(10200, () => {
+        setToy(null);
+        setSay(`${name(cat)} is done with the box now.`);
+        ask(cat, { mood: 'cheer', trick: 'boing', ms: 1200 });
+      });
+      quiet.current = Date.now() + 12000;
+      return;
+    }
+
+    // the robot vacuum: one cat rides across the room and back
+    const y = floor.y1 - size * 0.06;
+    const from: Spot = clampTo({ x: left + 10, y }, floor);
+    const far = stage.w - size - 24;
+    const rider = near(1, from.x, y + foot)[0] ?? first;
+    const under = (x: number): Spot => ({ x: x + size / 2, y: y + size * 1.12 });
+    const c = walkers.current.get(rider)!.at();
+    const ready = Math.max(900, Math.hypot(c.x - from.x, c.y - from.y) * FAST) + 500;
+    const ms = Math.max(900, far * RIDE);
+    show({ x: left - size, y: under(0).y }, Math.round(y));
+    setSay(`Brrrr. The robot vacuum is here, and ${name(rider)} has a plan.`);
+    on(60, () => {
+      ask(rider, { to: from, fast: true, mood: 'happy', right: true, ms: 9000 });
+      move(under(from.x), 900);
+      around(false).forEach(([id], i) => id !== rider && i < 5 && ask(id, { to: { x: walkers.current.get(id)!.at().x, y: floor.y0 }, mood: 'think', bubble: i === 1 ? { text: '?!' } : undefined, ms: ready + ms }));
+    });
+    on(ready, () => {
+      setSay(`${name(rider)} rides the robot vacuum!`);
+      ask(rider, { to: { x: from.x + far, y }, ride: true, mood: 'purr', ms: 400 });
+      move(under(from.x + far), ms);
+    });
+    on(ready + ms + 400, () => {
+      ask(rider, { to: from, ride: true, mood: 'love', ms: 400 });
+      move(under(from.x), ms);
+    });
+    on(ready + 2 * ms + 900, () => {
+      ask(rider, { to: { x: from.x + size * 0.9, y }, mood: 'cheer', bubble: { text: 'Again!' }, trick: 'boing', ms: 1800 });
+      move({ x: left - size, y: under(0).y }, 1100);
+      setSay('The floor is clean, and somebody wants another ride.');
+    });
+    on(ready + 2 * ms + 2100, () => setToy(null));
+    quiet.current = Date.now() + ready + 2 * ms + 4200;
+  };
+  /** Clothes for whoever she picked. */
+  const dress = (id: CatId, what: Outfit, cost: number) => {
+    const off = state.pet.wear?.[id] === what;
+    if (!off && !owns(state, what, cost) && treats < cost) return setMirror('Not enough treats yet. Lessons bring treats!');
+    buzz('success');
+    playSfx(off ? 'tap' : 'meow');
+    setState((s) => {
+      const next = buyThing(s, what, cost);
+      return owns(next, what, cost) ? { ...next, pet: { ...next.pet, wear: { ...(next.pet.wear ?? {}), [id]: off ? null : what } } } : next;
+    });
+    setMirror(off ? `${catById(id).name} is back to just fur.` : `${catById(id).name}: "${WEAR_LINES[what]}"`);
+  };
   /** Everybody you can see does the same thing at once. */
   const everybody = (what: 'dance' | 'nap') => {
     setPicked(null);
@@ -797,9 +977,83 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
     );
   };
 
+  const fit = artFit(stage.w, stage.h);
+  const words = realScale(state.settings.textScale);
+  const lineH = Math.round(56 * Math.max(1, Math.min(1.75, words)) * (words > 1.2 ? 1.4 : 1)); // two lines, or three when the words are big
+  const cell = Math.floor((Math.min(stage.w, 620) - 40 - (words > 1.2 ? 10 : 20)) / (words > 1.2 ? 2 : 3)) - 2;
   const pickedCat = picked ? catById(picked) : null;
   const level = picked ? friendship(friendPoints(state, picked)).name : null;
   const treatsA11y = `${treats} treats. Change the room`;
+  const whom = pickedCat ? pickedCat.name : 'the cat in the middle';
+  const groups = [
+    {
+      title: 'Together',
+      tiles: (
+        <>
+          <ActionTile art="heart" icon="heart" label="Pet" a11y={`Pet ${whom}`} onPress={() => together('pet')} />
+          <ActionTile art="trick" icon="sparkle" label="Play" a11y={`Play with ${whom}`} onPress={() => together('play')} />
+          <ActionTile art="fish" icon="fish" label="Snack" a11y={`Give ${whom} a snack for ${SNACK} treat`} onPress={() => together('snack')} />
+          <ActionTile art="friends" icon="paw" label="Friend" a11y={`Call a friend for ${whom}`} onPress={friend} />
+        </>
+      ),
+    },
+    {
+      title: 'Toys',
+      tiles: (
+        <>
+          <ActionTile art="feather" icon="feather" label="Wand" a11y={wand ? 'Put the feather away' : 'Take out the feather wand'} on={!!wand} onPress={toggleWand} />
+          <ActionTile art="bubbles" icon="sparkle" label="Bubble" a11y="Blow soap bubbles" on={!!bubbles} onPress={blow} />
+          <ActionTile art="yarn" icon="yarn" label="Yarn" a11y="Throw a ball of yarn" onPress={throwYarn} />
+          <ActionTile art="laser" icon="eye" label="Laser" a11y="Laser dot" on={toy?.kind === 'laser'} onPress={() => bring('laser')} />
+          <ActionTile art="ball" icon="star" label="Ball" a11y="Ball game" on={toy?.kind === 'ball'} onPress={() => bring('ball')} />
+          <ActionTile art="mouse" icon="bolt" label="Mouse" a11y="Wind-up mouse" on={toy?.kind === 'mouse'} onPress={() => bring('mouse')} />
+          <ActionTile art="catbox" icon="box" label="Box" a11y="Put down a cardboard box" on={toy?.kind === 'box'} onPress={() => bring('box')} />
+          <ActionTile art="robot" icon="refresh" label="Robot" a11y="Robot vacuum" on={toy?.kind === 'robot'} onPress={() => bring('robot')} />
+        </>
+      ),
+    },
+    {
+      title: 'Everybody',
+      tiles: (
+        <>
+          <ActionTile art="star" icon="music" label="Dance" a11y="Start a dance party" onPress={() => everybody('dance')} />
+          <ActionTile art="moon" icon="moon" label="Nap" a11y="Nap time for everybody" onPress={() => everybody('nap')} />
+          <ActionTile
+            art="flag"
+            icon="crown"
+            label="Parade"
+            a11y="Start a cat parade"
+            onPress={() => {
+              tidy();
+              const who = around(false).map(([id]) => id);
+              if (who.length < 2 || reduced) return setSay('A parade needs more cats. Drag the room to find them.');
+              wait(60, () => parade(who));
+            }}
+          />
+          <ActionTile
+            art="bolt"
+            icon="bolt"
+            label="Zoom"
+            a11y="Somebody gets the zoomies"
+            onPress={() => {
+              const id = picked ?? middleCat();
+              tidy();
+              wait(60, () => zoomies(id));
+            }}
+          />
+        </>
+      ),
+    },
+    {
+      title: 'Make it yours',
+      tiles: (
+        <>
+          <ActionTile art="bow" icon="bow" label="Clothes" a11y={`Clothes for ${whom}`} onPress={() => { setMirror(''); setCloset(picked ?? middleCat()); }} />
+          <ActionTile art="paint" icon="palette" label="Room" a11y="Change the colors of the room" onPress={() => setShopOpen(true)} />
+        </>
+      ),
+    },
+  ];
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View
@@ -819,9 +1073,37 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
             contentContainerStyle={{ width: wide, height: stage.h }}
           >
             <Panels n={screens} w={stage.w} h={stage.h} time={time} dark={dark} decor={decor} />
+            {skin ? <ToyTrain wide={wide} y={fit.y(464)} k={fit.k * 0.72} /> : null}
             {cats.map((cid, i) => (
               <RoamingCat key={cid} id={cid} start={startSpot(i, cats.length, wide, floor, size)} floor={floor} size={size} screen={stage.w} walkers={walkers} view={view} selected={picked === cid} react={react?.id === cid ? react : undefined} delay={900 + ((i * 7) % 11) * 420} hush={hushed.includes(cid)} onPick={tapCat} />
             ))}
+            {toy
+              ? (toy.kind === 'box' ? [false, true] : [false]).map((front) => (
+                  <Animated.View key={`${toy.k}${front}`} pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, zIndex: toy.z + (front ? 2 : 0), transform: [...toyAt.getTranslateTransform(), { translateY: toyHop }] }}>
+                    {toy.kind === 'laser' ? (
+                      <View style={{ marginLeft: -15, marginTop: -20, width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255, 70, 110, 0.35)', alignItems: 'center', justifyContent: 'center' }}>
+                        <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: '#FF3D68', borderWidth: 2.5, borderColor: '#FFFFFF' }} />
+                      </View>
+                    ) : toy.kind === 'mouse' ? (
+                      <Animated.View style={{ marginLeft: -24, marginTop: -44, transform: [{ scaleX: toyDir }] }}>
+                        <Sticker name="mouse" size={48} />
+                      </Animated.View>
+                    ) : toy.kind === 'ball' ? (
+                      <View style={{ marginLeft: -24, marginTop: -48 }}>
+                        <Sticker name="ball" size={48} face={false} />
+                      </View>
+                    ) : toy.kind === 'box' ? (
+                      <View style={{ marginLeft: -size * 0.56, marginTop: -size * 0.69 }}>
+                        <BoxToy size={size * 1.12} front={front} />
+                      </View>
+                    ) : (
+                      <View style={{ marginLeft: -size * 0.64, marginTop: -size * 0.42 }}>
+                        <RobotToy size={size * 1.28} />
+                      </View>
+                    )}
+                  </Animated.View>
+                ))
+              : null}
             {yarn ? (
               <Animated.View
                 key={yarn.k}
@@ -841,60 +1123,69 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
           </ScrollView>
         ) : null}
 
-        {/* treats, and what the chosen cat says */}
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 10, gap: 10 }}>
-          <View pointerEvents="box-none" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {skin ? (
-              <StatPill art="fish" label={treatsA11y} text={`${treats}`} onPress={() => setShopOpen(true)} />
-            ) : (
-              <Pressable onPress={() => setShopOpen(true)} accessibilityRole="button" accessibilityLabel={treatsA11y} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 24, borderWidth: 2, borderColor: colors.brand, backgroundColor: colors.surface }}>
-                <Icon name="fish" size={24} color={colors.accent} />
-                <Txt bold>{treats}</Txt>
-              </Pressable>
-            )}
-            <View pointerEvents="none" style={{ flex: 1 }} />
-            <PlayPill art="feather" icon="feather" text="Wand" a11y={wand ? 'Put the feather away' : 'Take out the feather wand'} on={!!wand} onPress={toggleWand} />
-            <PlayPill art="star" icon="sparkle" text="Bubbles" a11y="Blow soap bubbles" onPress={blow} />
-          </View>
-          <View style={{ backgroundColor: assist ? colors.surface : '#FFF8FD', borderWidth: assist ? 2.5 : 0, borderColor: colors.border, borderRadius: 24, paddingVertical: 10, paddingLeft: 18, paddingRight: pickedCat ? 8 : 18, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
-              {pickedCat ? <Txt v="small" bold color={assist ? colors.accent : '#5B3E86'}>{pickedCat.name} · {level}</Txt> : null}
-              <Txt v="small" color={assist ? colors.text : '#2B2140'}>{say || (screens > 1 ? 'Tap a cat to say hi! Drag to see everybody.' : 'Tap a cat to say hi!')}</Txt>
-            </View>
-            {pickedCat ? <RoundBtn icon="x" size={44} variant="soft" onPress={() => { setPicked(null); setSay(''); }} a11y={`Say bye to ${pickedCat.name}`} /> : null}
-          </View>
+        {/* the top of the picture stays small, so nothing covers the cats: what they say is under it */}
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <RoundBtn icon="back" onPress={() => onLeave(-1)} size={50} a11y={`Go to ${prev}`} variant="soft" />
+          {skin ? (
+            <StatPill art="fish" label={treatsA11y} text={`${treats}`} onPress={() => setShopOpen(true)} />
+          ) : (
+            <Pressable onPress={() => setShopOpen(true)} accessibilityRole="button" accessibilityLabel={treatsA11y} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 24, borderWidth: 2, borderColor: colors.brand, backgroundColor: colors.surface }}>
+              <Icon name="fish" size={24} color={colors.accent} />
+              <Txt bold>{treats}</Txt>
+            </Pressable>
+          )}
+          <View pointerEvents="none" style={{ flex: 1 }} />
+          <RoundBtn icon="next" onPress={() => onLeave(1)} size={50} a11y={`Go to ${next}`} variant="soft" />
         </View>
       </View>
 
       <RoomPanel>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <RoundBtn icon="back" onPress={() => onLeave(-1)} size={54} a11y={`Go to ${prev}`} variant="soft" />
-          <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
-            <Txt v="h2" center>Open World</Txt>
-            <Txt v="small" center color={colors.textMuted}>Cozy living room, {cats.length} {cats.length === 1 ? 'cat' : 'cats'}</Txt>
-          </View>
-          <RoundBtn icon="next" onPress={() => onLeave(1)} size={54} a11y={`Go to ${next}`} variant="soft" />
+        {/* always the same height, so the room never jumps; a long line can be scrolled */}
+        <View style={{ height: lineH, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} persistentScrollbar>
+            <View accessibilityLiveRegion="polite">
+              <Txt v="small" center={!pickedCat}>{pickedCat ? <Txt v="small" bold color={colors.accent}>{`${pickedCat.name}, ${level}. `}</Txt> : null}{say || `${cats.length} ${cats.length === 1 ? 'cat lives' : 'cats live'} here. Tap one to say hi${screens > 1 ? ', or drag the room to see everybody' : ''}!`}</Txt>
+            </View>
+          </ScrollView>
+          {pickedCat ? <RoundBtn icon="x" size={48} variant="soft" onPress={() => { setPicked(null); setSay(''); }} a11y={`Say bye to ${pickedCat.name}`} /> : null}
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {!big || !more ? (
-            <>
-              <ActionTile art="heart" icon="heart" label="Pet" a11y={pickedCat ? `Pet ${pickedCat.name}` : 'Pet the cat in the middle'} onPress={() => together('pet')} />
-              <ActionTile art="feather" icon="feather" label="Play" a11y={pickedCat ? `Play with ${pickedCat.name}` : 'Play with the cat in the middle'} onPress={() => together('play')} />
-              <ActionTile art="fish" icon="fish" label="Snack" a11y={pickedCat ? `Give ${pickedCat.name} a snack for ${SNACK} treat` : `Give the cat in the middle a snack for ${SNACK} treat`} onPress={() => together('snack')} />
-            </>
-          ) : null}
-          {!big || more ? (
-            <>
-              <ActionTile art="friends" icon="paw" label="Friend" a11y={pickedCat ? `Call a friend for ${pickedCat.name}` : 'Call a friend for the cat in the middle'} onPress={friend} />
-              <ActionTile art="yarn" icon="yarn" label="Yarn" a11y="Throw a ball of yarn" onPress={throwYarn} />
-              <ActionTile art="trick" icon="music" label="Dance" a11y="Start a dance party" onPress={() => everybody('dance')} />
-              <ActionTile art="moon" icon="moon" label="Nap" a11y="Nap time for everybody" onPress={() => everybody('nap')} />
-              <ActionTile art="paint" icon="palette" label="Room" a11y="Change the colors of the room" onPress={() => setShopOpen(true)} />
-            </>
-          ) : null}
-          {big ? <ActionTile art="map" icon={more ? 'back' : 'plus'} label={more ? 'Back' : 'More'} a11y={more ? 'Back to pet, play and snack' : 'More things to do'} onPress={() => setMore(!more)} /> : null}
-        </View>
+        <ScrollView style={{ height: Math.round(Math.max(150, Math.min(270, tall * 0.245))) }} contentContainerStyle={{ gap: 8, paddingBottom: 8 }} persistentScrollbar>
+          {groups.map((g) => (
+            <View key={g.title} style={{ gap: 6 }}>
+              <Txt v="small" bold color={colors.accent}>{g.title}</Txt>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{g.tiles}</View>
+            </View>
+          ))}
+        </ScrollView>
       </RoomPanel>
+
+      <Sheet visible={!!closet} onClose={() => setCloset(null)} title={closet ? `Dress up ${catById(closet).name}` : ''}>
+        {closet ? (
+          <>
+            <View style={{ alignItems: 'center' }}>
+              <Mascot cat={closet} size={130} tapToMeow={false} alive={!reduced} />
+            </View>
+            <View accessibilityLiveRegion="polite">
+              <Txt center>{mirror || 'What should it be today?'}</Txt>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+              <Icon name="fish" size={24} color={colors.accent} />
+              <Txt bold>{treats} {treats === 1 ? 'treat' : 'treats'}</Txt>
+            </View>
+            <Txt v="small" center color={colors.textMuted}>Buy something once, and every cat can wear it.</Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+              {OUTFITS.map((o) => {
+                const on = state.pet.wear?.[closet] === o.id;
+                return (
+                  <Pick key={o.id} w={cell} name={o.name} status={on ? 'on' : owns(state, o.id, o.cost) ? 'mine' : o.cost} selected={on} onPress={() => dress(closet, o.id, o.cost)}>
+                    <Mascot cat={closet} size={76} face wear={o.id} tapToMeow={false} paws={false} acts={false} alive={false} />
+                  </Pick>
+                );
+              })}
+            </View>
+          </>
+        ) : null}
+      </Sheet>
 
       <Sheet visible={shopOpen} onClose={() => setShopOpen(false)} title="Change the room">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

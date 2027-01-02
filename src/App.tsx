@@ -283,7 +283,7 @@ function Boot({ fontsReady }: { fontsReady: boolean }) {
   const done = fontsReady && ready && minDone && (progress === 1 || forced);
 
   if (!show)
-    return <LoadingScreen progress={progress} done={done} name={ready ? state.settings.name || 'Tori' : 'Tori'} fontsReady={fontsReady} onFinish={() => setShow(true)} />;
+    return <LoadingScreen progress={progress} done={done} name={ready ? state.settings.name : ''} fontsReady={fontsReady} onFinish={() => setShow(true)} />;
   return (
     <ErrorBoundary onReset={() => setResetKey((k) => k + 1)}>
       <Root key={resetKey} />

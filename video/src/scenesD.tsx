@@ -5,10 +5,9 @@ import type { LocationId } from '../../src/content/storyWorld';
 import { MovieCat } from './MovieCat';
 import { Big, Burst, C, Chip, HEAD, Phone, pop, ramp, Sign, track, useT } from './kit';
 
-// The fourth part: Story Mode ("The Great Date Chase").
-// Trisha and Ian went on a date; Meng and Orangina chase them across 24 Metro Manila date spots.
+// The fourth part: Story Mode, 24 places in Metro Manila with a cat to win in each.
 
-// ---------- the date chase begins ----------
+// ---------- the story begins ----------
 export function Villain() {
   const t = useT();
   const near = 1 + ramp(t, -10, 72, 0, 0.12, Easing.linear);
@@ -24,10 +23,10 @@ export function Villain() {
           <MovieCat id="orangina" size={500} pose="wave" eyes="smile" mouth="laugh" gaze={[-4, 0]} seed={2} />
         </div>
       </AbsoluteFill>
-      <div style={{ position: 'absolute', left: 110, top: 180, width: 920 }}>
-        <Big at={1} size={126} edge={C.night} gap={2}>Trisha &amp; Ian went on a date…</Big>
+      <div style={{ position: 'absolute', left: 110, top: 180, width: 940 }}>
+        <Big at={1} size={190} edge={C.night} gap={2}>Story Mode</Big>
         <div style={{ height: 26 }} />
-        <Big at={34} size={146} edge={C.night} color={C.peach} gap={3}>Meng is tracking them down!</Big>
+        <Big at={34} size={146} edge={C.night} color={C.peach} gap={3}>Meng has a city to explore!</Big>
       </div>
     </AbsoluteFill>
   );
@@ -38,7 +37,7 @@ export function Map() {
   const t = useT();
   const W = 1500;
   const H = 2300;
-  const full = (W * 11862) / 1059;
+  const full = (W * 12726) / 1059;
   const y = ramp(t, -8, 70, 60, full - H - 30, Easing.bezier(0.5, 0, 0.25, 1));
   return (
     <AbsoluteFill style={{ background: 'linear-gradient(180deg, #6CC0F8 0%, #CDEBFF 40%, #A5DDAF 41%, #A5DDAF 100%)' }}>
@@ -48,7 +47,7 @@ export function Map() {
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(205, 235, 255, .98) 0%, rgba(205, 235, 255, .55) 15%, rgba(205, 235, 255, 0) 34%)' }} />
-      <Sign at={0} y={104} center size={98} sub="Trisha's House · Lakeshore · SM Bicutan · One Ayala…">24 date spots in Metro Manila</Sign>
+      <Sign at={0} y={104} center size={98} sub="Win the quiz in each one, and its cat joins you">24 places in Metro Manila</Sign>
       <div style={{ position: 'absolute', left: 60, top: 650 }}>
         <MovieCat id="meng" size={400} walk flip mouth="laugh" />
       </div>
@@ -56,14 +55,14 @@ export function Map() {
   );
 }
 
-// ---------- the walk: the date spot changes, the party grows ----------
+// ---------- the walk: the place changes, the party grows ----------
 const STOPS: { id: LocationId; name: string; len: number; joins: string[] }[] = [
-  { id: 'lakeshore', name: 'Lakeshore', len: 36, joins: ['meng', 'orangina'] },
-  { id: 'bicutan', name: 'SM Bicutan', len: 24, joins: ['tori'] },
-  { id: 'oneayala', name: 'One Ayala', len: 24, joins: ['muning'] },
-  { id: 'cubao', name: 'Gateway Mall Cubao', len: 20, joins: ['whitey'] },
-  { id: 'museum', name: 'National Museum', len: 22, joins: ['siopao', 'motmot'] },
-  { id: 'ian', name: "Ian's House", len: 18, joins: ['chubbs'] },
+  { id: 'bicutan', name: 'SM Bicutan', len: 36, joins: ['meng', 'muning'] },
+  { id: 'oneayala', name: 'One Ayala', len: 24, joins: ['whitey'] },
+  { id: 'cubao', name: 'Gateway Mall Cubao', len: 24, joins: ['renji'] },
+  { id: 'museum', name: 'National Museum', len: 20, joins: ['siopao'] },
+  { id: 'ian', name: "Ian's House", len: 20, joins: ['chubbs'] },
+  { id: 'lakeshore', name: 'Lakeshore', len: 20, joins: ['tori', 'motmot'] },
 ];
 export function Walk() {
   const t = useT();

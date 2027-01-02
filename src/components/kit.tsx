@@ -283,10 +283,11 @@ function PerchCard({ mood, children, bubble }: { mood: Mood; children: React.Rea
   const above = 154 * k; // from the top of her ears to the card
   const { state } = useApp();
   // the end of a scarf hangs down over the card, so the words start a little lower
-  const scarf = state.pet.wear?.[currentCat(state).id] === 'scarf';
+  const scarf = state.pet.wear?.[currentCat(state).id];
+  const hangs = scarf === 'scarf' || scarf === 'tie' || scarf === 'bandana';
   return (
     <View style={{ paddingTop: above }}>
-      <Card tone="hero" style={{ paddingTop: scarf ? 66 : 46 }}>
+      <Card tone="hero" style={{ paddingTop: hangs ? 66 : 46 }}>
         {children}
       </Card>
       {/* the pose stands on y = 150, with 10 units of air under it */}

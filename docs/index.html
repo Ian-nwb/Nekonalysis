@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://ian-nwb.github.io/Nekonalysis/promo-poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#33277A">
-<link rel="icon" href="favicon.png">
+<link rel="icon" href="favicon.png?v=2">
 <link rel="preload" href="fonts/nunito-900.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(fonts/nunito-900.woff2) format("woff2"); }
@@ -145,7 +145,7 @@
   .pick label:has(input:checked) { background: var(--card); border-color: var(--pop); box-shadow: inset 0 0 0 2px var(--pop); }
   .pick label:has(input:checked) span { display: block; }
   .pick label:has(input:focus-visible) { outline: 4px solid var(--focus); outline-offset: 4px; }
-  .pick.chips { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 14px; }
+  .pick.chips { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .pick.chips label { padding: 13px 16px 15px; text-align: center; border-radius: 40px; }
   .pick.chips b { font-size: 1.3rem; }
 
@@ -207,6 +207,17 @@
   .shelves b { margin-top: 12px; font: 900 1.3rem/1.2 Nunito, sans-serif; }
   .shelves span { padding-inline: 10px; font-size: 1.05rem; line-height: 1.3; color: var(--soft); }
 
+  /* the wallpapers: a screen for the desk and one for the hand */
+  .walls { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); gap: 50px 56px; align-items: end; margin-top: 52px; }
+  .walls img { display: block; width: 100%; height: auto; }
+  .desk { padding: clamp(8px, 1.1vw, 14px); border-radius: clamp(18px, 2.2vw, 28px); background: #0B0720; box-shadow: 0 0 0 4px var(--line), 0 34px 80px rgba(8, 3, 26, .42); }
+  .desk img { border-radius: clamp(11px, 1.4vw, 16px); }
+  .hand { padding: 9px; border-radius: 40px; background: #0B0720; box-shadow: 0 0 0 4px var(--line), 0 34px 80px rgba(8, 3, 26, .42); max-width: 290px; margin-inline: auto; }
+  .hand img { border-radius: 32px; }
+  .walls figcaption { display: grid; justify-items: center; gap: 18px; margin-top: 34px; color: var(--soft); text-align: center; }
+  .walls .btn { font-size: 1.25rem; padding-inline: 28px; }
+  @media (max-width: 900px) { .walls { grid-template-columns: minmax(0, 1fr); } }
+
   /* install */
   .steps { counter-reset: n; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 44px 50px; margin-top: 56px; }
   .steps li { counter-increment: n; }
@@ -241,11 +252,12 @@
 
 <nav class="bar" aria-label="Page">
   <div class="wrap">
-    <a class="home" href="#top"><img src="icon.png" alt="" width="46" height="46">Nekonalysis</a>
+    <a class="home" href="#top"><img src="icon.png?v=2" alt="" width="46" height="46">Nekonalysis</a>
     <a href="#lessons">Lessons</a>
     <a href="#home">Meng's home</a>
     <a href="#story">Story Mode</a>
     <a href="#cats">Cats</a>
+    <a href="#wallpapers">Wallpapers</a>
     <a class="btn get" href="https://github.com/Ian-nwb/Nekonalysis/releases/latest/download/Nekonalysis.apk">Download</a>
   </div>
 </nav>
@@ -269,12 +281,12 @@
   <section id="trailer" aria-label="Trailer">
     <div class="wrap" id="video">
       <div class="screen eared">
-        <video controls playsinline preload="none" width="1920" height="1080" poster="promo-poster.jpg" aria-label="The Nekonalysis trailer, 81 seconds, with music">
-          <source src="nekonalysis-trailer.mp4" type="video/mp4">
-          Your browser can't play this video. <a href="nekonalysis-trailer.mp4">Download it instead</a>.
+        <video controls playsinline preload="none" width="1920" height="1080" poster="promo-poster.jpg" aria-label="The Nekonalysis trailer, 96 seconds, with music">
+          <source src="nekonalysis-trailer.mp4?v=3" type="video/mp4">
+          Your browser can't play this video. <a href="nekonalysis-trailer.mp4?v=3">Download it instead</a>.
         </video>
       </div>
-      <p class="under">81 seconds. Every phone in it shows the real app, and so does every phone on this page.</p>
+      <p class="under">96 seconds. Every phone in it shows the real app, and so does every phone on this page.</p>
     </div>
   </section>
 
@@ -333,7 +345,7 @@
   <section id="home" style="background: var(--bg2); padding-inline: 0">
     <div class="wrap">
       <h2>Cat Corner: rooms &amp; Open World</h2>
-      <p>Learning earns treats. Spend them on snacks, toys, wallpaper, very small hats—or visit the <b>Open World</b>, the big living room where all your unlocked cats live together. They visit each other, chat, nap, chase and dance. Tap one to pet it, call a friend for it, or throw a ball of yarn and see who gets there first.</p>
+      <p>Learning earns treats. Spend them on snacks, toys, wallpaper, very small hats—or visit the <b>Open World</b>, the big living room where all your unlocked cats live together. They visit each other, chat, nap, chase and dance. Tap one to pet it, call a friend for it, or open the toy box: yarn, bubbles, a laser dot, a cardboard box, and a robot vacuum that somebody will ride.</p>
     </div>
     <div class="house eared">
       <div class="rooms" tabindex="0" role="region" aria-label="The five rooms of Meng's home"><figure><img src="rooms/living.webp" alt="" width="824" height="1120" loading="lazy"><figcaption><b>Living room</b>Orangina is not allowed to keep the yarn.</figcaption></figure><figure><img src="rooms/kitchen.webp" alt="" width="824" height="1120" loading="lazy"><figcaption><b>Kitchen</b>Chubbs hasn&#x27;t eaten in nine whole minutes.</figcaption></figure><figure><img src="rooms/bedroom.webp" alt="" width="824" height="1120" loading="lazy"><figcaption><b>Bedroom</b>Motmot, hour fourteen.</figcaption></figure><figure><img src="rooms/bath.webp" alt="" width="824" height="1120" loading="lazy"><figcaption><b>Bathroom</b>Tuxedo did not ask for this.</figcaption></figure><figure><img src="rooms/garden.webp" alt="" width="824" height="1120" loading="lazy"><figcaption><b>Garden</b>One flower for every day you learned this week.</figcaption></figure></div>
@@ -342,15 +354,15 @@
       <h3>Four games, six tricks &amp; Open World</h3>
       <p>None of them has a clock, and none can be lost. Invite another cat over—or watch every unlocked cat wander together in Open World, growing friendship heart by heart.</p>
     </div>
-    <div class="games" tabindex="0" role="region" aria-label="Games and tricks"><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/laser.webp" aria-label="Laser dot in the app"><source src="clips/laser.mp4" type="video/mp4"></video></div><figcaption><b>Laser dot</b>Move it and watch the chase.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/catch.webp" aria-label="Treat catch in the app"><source src="clips/catch.mp4" type="video/mp4"></video></div><figcaption><b>Treat catch</b>Work out where the wind drops it.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/hide.webp" aria-label="Hide and seek in the app"><source src="clips/hide.mp4" type="video/mp4"></video></div><figcaption><b>Hide and seek</b>Read the clue, then look.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/paws.webp" aria-label="Copy the paws in the app"><source src="clips/paws.mp4" type="video/mp4"></video></div><figcaption><b>Copy the paws</b>Remember the pattern.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/tricks.webp" aria-label="Six tricks in the app"><source src="clips/tricks.mp4" type="video/mp4"></video></div><figcaption><b>Six tricks</b>Three tries each, then she knows it forever.</figcaption></figure></div>
+    <div class="games" tabindex="0" role="region" aria-label="Games and tricks"><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/robot.webp" aria-label="Robot vacuum in the app"><source src="clips/robot.mp4" type="video/mp4"></video></div><figcaption><b>Robot vacuum</b>Open World: Meng had a plan.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/ball.webp" aria-label="Ball game in the app"><source src="clips/ball.mp4" type="video/mp4"></video></div><figcaption><b>Ball game</b>Open World: nobody wants to drop it.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/laser.webp" aria-label="Laser dot in the app"><source src="clips/laser.mp4" type="video/mp4"></video></div><figcaption><b>Laser dot</b>Move it and watch the chase.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/catch.webp" aria-label="Treat catch in the app"><source src="clips/catch.mp4" type="video/mp4"></video></div><figcaption><b>Treat catch</b>Work out where the wind drops it.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/hide.webp" aria-label="Hide and seek in the app"><source src="clips/hide.mp4" type="video/mp4"></video></div><figcaption><b>Hide and seek</b>Read the clue, then look.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/paws.webp" aria-label="Copy the paws in the app"><source src="clips/paws.mp4" type="video/mp4"></video></div><figcaption><b>Copy the paws</b>Remember the pattern.</figcaption></figure><figure><div class="phone"><video data-film muted loop playsinline controls preload="none" width="540" height="1170" poster="clips/tricks.webp" aria-label="Six tricks in the app"><source src="clips/tricks.mp4" type="video/mp4"></video></div><figcaption><b>Six tricks</b>Three tries each, then she knows it forever.</figcaption></figure></div>
     <div class="wrap two dress show">
-      <div class="mirror"><img id="wear" src="wear/strawberry.svg" alt="Meng wearing: Strawberry" width="400" height="400" loading="lazy"></div>
+      <div class="mirror"><img id="wear" src="wear/salakot.webp" alt="Meng wearing: Salakot" width="400" height="400" loading="lazy"></div>
       <div>
         <h3>Dress Meng</h3>
         <p>Every cat can wear these. Trying them on is free, here and in the app.</p>
         <fieldset class="pick chips" id="wear-pick">
           <legend class="sr">What should Meng wear?</legend>
-          <label><input type="radio" name="wear" value="bow"><b>Bow</b></label><label><input type="radio" name="wear" value="flowers"><b>Flowers</b></label><label><input type="radio" name="wear" value="strawberry" checked><b>Strawberry</b></label><label><input type="radio" name="wear" value="frog"><b>Frog</b></label><label><input type="radio" name="wear" value="scarf"><b>Scarf</b></label><label><input type="radio" name="wear" value="party"><b>Party hat</b></label><label><input type="radio" name="wear" value="star"><b>Stars</b></label><label><input type="radio" name="wear" value="beanie"><b>Beanie</b></label><label><input type="radio" name="wear" value="headphones"><b>Headset</b></label><label><input type="radio" name="wear" value="crown"><b>Crown</b></label>
+          <label><input type="radio" name="wear" value="bow"><b>Bow</b></label><label><input type="radio" name="wear" value="flowers"><b>Flowers</b></label><label><input type="radio" name="wear" value="strawberry"><b>Strawberry</b></label><label><input type="radio" name="wear" value="frog"><b>Frog</b></label><label><input type="radio" name="wear" value="scarf"><b>Scarf</b></label><label><input type="radio" name="wear" value="party"><b>Party hat</b></label><label><input type="radio" name="wear" value="star"><b>Stars</b></label><label><input type="radio" name="wear" value="beanie"><b>Beanie</b></label><label><input type="radio" name="wear" value="headphones"><b>Headset</b></label><label><input type="radio" name="wear" value="glasses"><b>Glasses</b></label><label><input type="radio" name="wear" value="shades"><b>Shades</b></label><label><input type="radio" name="wear" value="bowtie"><b>Bow tie</b></label><label><input type="radio" name="wear" value="tie"><b>Work tie</b></label><label><input type="radio" name="wear" value="bandana"><b>Bandana</b></label><label><input type="radio" name="wear" value="pearls"><b>Pearls</b></label><label><input type="radio" name="wear" value="bunny"><b>Bunny</b></label><label><input type="radio" name="wear" value="chef"><b>Chef hat</b></label><label><input type="radio" name="wear" value="salakot" checked><b>Salakot</b></label><label><input type="radio" name="wear" value="cowboy"><b>Cowboy</b></label><label><input type="radio" name="wear" value="witch"><b>Wizard</b></label><label><input type="radio" name="wear" value="grad"><b>Grad cap</b></label><label><input type="radio" name="wear" value="crown"><b>Crown</b></label>
         </fieldset>
       </div>
     </div>
@@ -416,7 +428,28 @@
     </div>
   </section>
 
-  <section id="install">
+  <section id="wallpapers">
+    <div class="wrap">
+      <h2>Take them all with you</h2>
+      <p>A wallpaper with all 30 cats, for your computer and for your phone. Yes, the three secret ones are in it. Pick a look, then download.</p>
+      <fieldset class="pick chips" id="wall-pick">
+        <legend class="sr">Wallpaper look</legend>
+        <label><input type="radio" name="wall" value="normal" checked><b>Normal</b></label><label><input type="radio" name="wall" value="realistic"><b>Realistic</b></label><label><input type="radio" name="wall" value="mochi"><b>Mochi</b></label><label><input type="radio" name="wall" value="pixel"><b>Pixel</b></label><label><input type="radio" name="wall" value="origami"><b>Origami</b></label><label><input type="radio" name="wall" value="storybook"><b>Storybook</b></label><label><input type="radio" name="wall" value="classic"><b>Classic</b></label>
+      </fieldset>
+      <div class="walls">
+        <figure>
+          <div class="desk"><img id="wall-pc" src="wallpapers/small/nekonalysis-normal-pc.webp" alt="Computer wallpaper: all 30 cats pose on a hill, in the Normal look" width="1100" height="619" loading="lazy"></div>
+          <figcaption><a class="btn" id="get-pc" href="wallpapers/nekonalysis-normal-pc.jpg" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>Download for PC</a><span>3840 × 2160</span></figcaption>
+        </figure>
+        <figure>
+          <div class="hand"><img id="wall-phone" src="wallpapers/small/nekonalysis-normal-phone.webp" alt="Phone wallpaper: all 30 cats pose on a hill, in the Normal look" width="440" height="978" loading="lazy"></div>
+          <figcaption><a class="btn" id="get-phone" href="wallpapers/nekonalysis-normal-phone.jpg" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>Download for phone</a><span>1440 × 3200</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" style="background: var(--bg2)">
     <div class="wrap" id="how-to-install">
       <h2>Two minutes to install</h2>
       <p>Nekonalysis isn't on the Play Store yet, so Android asks you to allow it once.</p>
@@ -496,7 +529,15 @@
 
   onPick('wear', (v, name) => {
     const img = $('#wear');
-    img.classList.remove('new'); img.src = `wear/${v}.svg`; img.alt = `Meng wearing: ${name}`; void img.offsetWidth; img.classList.add('new');
+    img.classList.remove('new'); img.src = `wear/${v}.webp`; img.alt = `Meng wearing: ${name}`; void img.offsetWidth; img.classList.add('new');
+  });
+
+  onPick('wall', (v, name) => {
+    for (const [size, what] of [['pc', 'Computer'], ['phone', 'Phone']]) {
+      const img = $(`#wall-${size}`);
+      img.src = `wallpapers/small/nekonalysis-${v}-${size}.webp`; img.alt = `${what} wallpaper: all 30 cats pose on a hill, in the ${name} look`;
+      $(`#get-${size}`).href = `wallpapers/nekonalysis-${v}-${size}.jpg`;
+    }
   });
 
   const picked = (n) => $(`input[name="${n}"]:checked`).value;

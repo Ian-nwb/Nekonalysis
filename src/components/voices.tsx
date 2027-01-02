@@ -2,7 +2,7 @@ import type { Voice } from 'expo-speech';
 import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import type { CatId } from '../cats';
-import { useApp } from '../state';
+import { useApp, withName } from '../state';
 import { fade, space } from '../theme';
 import { accentOf, CAT_VOICES, needsInternet, setVoiceSetting, speak, stopSpeaking, voicesByKind } from '../voice';
 import { Icon } from './Icon';
@@ -36,7 +36,7 @@ export function VoiceList() {
   const pick = (id: string) => {
     setState((s) => ({ ...s, settings: { ...s.settings, voiceId: id } }));
     setVoiceSetting(id);
-    speak(HELLO[id] ?? `Hi ${state.settings.name || 'Tori'}! Ready to learn some data today?`, { rate: state.settings.speechRate });
+    speak(HELLO[id] ?? `${withName('Hi', state.settings.name)}! Ready to learn some data today?`, { rate: state.settings.speechRate });
   };
   const option = (id: string, label: string, sub: string) => (
     <BigButton key={id} label={label} sub={sub} icon={cur === id ? 'check' : 'speaker'} state={cur === id ? 'selected' : 'normal'} onPress={() => pick(id)} />

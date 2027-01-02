@@ -140,7 +140,7 @@ export async function syncReminders(s: AppState) {
 
 export async function testNotification(name: string) {
   if (!(await ready())) return false;
-  await at(new Date(Date.now() + 4000), `Hi ${name}! This is how my notes will look 🐾`, 'meng');
+  await at(new Date(Date.now() + 4000), `${name.trim() ? `Hi ${name.trim()}` : 'Hi'}! This is how my notes will look 🐾`, 'meng');
   return true;
 }
 

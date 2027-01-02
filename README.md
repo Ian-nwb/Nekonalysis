@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://ian-nwb.github.io/Nekonalysis/#trailer"><img src="docs/promo-poster.jpg" alt="Watch the trailer: Meng and her friends sit on the name Nekonalysis, above the city at sunset" width="720" /></a><br/>
-  <a href="https://ian-nwb.github.io/Nekonalysis/#trailer"><b>▶ Watch the trailer</b></a>
+  <a href="https://ian-nwb.github.io/Nekonalysis/#trailer"><b>▶ Watch the trailer</b></a> · <a href="https://ian-nwb.github.io/Nekonalysis/#wallpapers"><b>Get the wallpapers</b></a>
 </p>
 
 <p align="center">
@@ -74,7 +74,7 @@ There is a lot to play: a laser dot to chase, treats to catch by reading small c
   <img src="docs/cats/lily.svg" alt="Lily" width="90" />
 </p>
 
-**Twenty-nine cats** join as you learn, each with a personality and a story of their own: sleepy Marble who bites paper, loud little Renji and his calm big brother Daro, Muning who sees everything at the food court, and three secret ones to find.
+**Thirty cats** join as you learn, each with a personality and a story of their own: sleepy Marble who bites paper, loud little Renji and his calm big brother Daro, Muning who sees everything at the food court, and three secret ones to find.
 
 ## What you'll learn
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { G, Path } from 'react-native-svg';
 import type { CatLook } from '../cats';
 import type { Eyes, Mouth, Outfit } from './Cat';
+import { FACE, HATS, NECK } from './Wear';
 import { mix } from './geom';
 import { dark, soft } from './Mochi';
 import type { PoseName } from './poses';
@@ -12,7 +13,8 @@ import { CORAL, MINT } from './Secret';
 // then the coat, two steps of shade, the face, and a dark line around everything. It moves in steps, like a game does.
 
 const W = 38;
-const H = 38;
+const TOP = 7; // rows above the picture, for tall hats
+const H = 38 + TOP;
 const U = 6.2; // one square, in cat units
 type Put = (x: number, y: number, c: string) => void;
 
@@ -126,6 +128,50 @@ const OUTFIT: Record<Outfit, (p: Put, x: number, y: number) => void> = {
     for (let b = 0; b < 5; b++) for (let a = -7 + Math.max(0, 2 - b); a <= 7 - Math.max(0, 2 - b); a++) p(x + a, y - 11 + b, b > 2 ? '#FFC2DA' : a % 3 === 0 ? '#FF9EC4' : '#F27BA8');
     [[0, -13], [-1, -12], [0, -12], [1, -12]].forEach(([a, b]) => p(x + a, y + b, '#FFFFFF'));
   },
+  witch: (p, x, y) => {
+    for (let b = 0; b < 6; b++) for (let a = -Math.floor(b / 1.6) - 1; a <= Math.floor(b / 1.6) + 1; a++) p(x + a + (b < 2 ? 1 : 0), y - 15 + b, b === 5 ? '#FFB3CF' : '#8E6CD8');
+    for (let a = -8; a <= 8; a++) p(x + a, y - 9, '#A585EA');
+  },
+  chef: (p, x, y) => {
+    for (let b = 0; b < 4; b++) for (let a = -6 + (b === 0 ? 2 : 0); a <= 6 - (b === 0 ? 2 : 0); a++) p(x + a, y - 15 + b, '#FFFFFF');
+    for (let b = 0; b < 3; b++) for (let a = -4; a <= 4; a++) p(x + a, y - 11 + b, a % 2 ? '#FFF6FB' : '#DCCBE8');
+  },
+  salakot: (p, x, y) => {
+    for (let b = 0; b < 6; b++) for (let a = -b * 2; a <= b * 2; a++) p(x + a, y - 14 + b, a % 4 === 0 ? '#C99A52' : '#F2CF8A');
+  },
+  cowboy: (p, x, y) => {
+    for (let b = 0; b < 4; b++) for (let a = -4; a <= 4; a++) if (b || Math.abs(a) > 1) p(x + a, y - 14 + b, b === 3 ? '#7CC7F2' : '#C98A5C');
+    for (let a = -9; a <= 9; a++) p(x + a, y - 10 - (Math.abs(a) > 7 ? 1 : 0), '#D9A070');
+  },
+  bunny: (p, x, y) => {
+    [-4, 2].forEach((e) => { for (let b = 0; b < 8; b++) for (let a = 0; a < 3; a++) p(x + e + a, y - 16 + b, a === 1 && b > 1 ? '#FFB3CF' : '#FFFFFF'); });
+  },
+  grad: (p, x, y) => {
+    for (let a = -8; a <= 8; a++) for (let b = 0; b < 2; b++) p(x + a, y - 12 + b, '#665AA6');
+    for (let a = -5; a <= 5; a++) for (let b = 0; b < 2; b++) p(x + a, y - 10 + b, '#4E4480');
+    [0, 1, 2, 3].forEach((b) => p(x + 7, y - 10 + b, '#FFDA6E'));
+  },
+  glasses: (p, x, y) => {
+    [-5, 5].forEach((e) => { for (let b = -3; b <= 2; b++) for (let a = -3; a <= 3; a++) if ((Math.abs(a) === 3) !== (b === -3 || b === 2)) p(x + e + a, y + b, '#FF9EC4'); });
+    [-1, 0, 1].forEach((a) => p(x + a, y - 1, '#FF9EC4'));
+  },
+  shades: (p, x, y) => {
+    [-5, 5].forEach((e) => { for (let b = -2; b <= 1; b++) for (let a = -3; a <= 3; a++) if (b < 1 || Math.abs(a) < 3) p(x + e + a, y + b, a === -2 && b === -1 ? '#FFFFFF' : '#3B2B52'); });
+    [-1, 0, 1].forEach((a) => p(x + a, y - 2, '#3B2B52'));
+  },
+  bowtie: (p, x, y) => {
+    for (let a = -4; a <= 4; a++) for (let b = -Math.ceil(Math.abs(a) / 2); b <= Math.ceil(Math.abs(a) / 2); b++) p(x + a, y + 10 + b, a === 0 ? '#FF9DB4' : '#FF6F8F');
+  },
+  tie: (p, x, y) => {
+    for (let a = -6; a <= 6; a++) p(x + a, y + 8 + (Math.abs(a) < 4 ? 1 : 0), '#FFFFFF');
+    for (let b = 0; b < 6; b++) for (let a = b > 2 ? -1 : 0; a <= (b > 2 ? 1 : 0); a++) p(x + a, y + 9 + b, b % 3 === 1 ? '#DCEBFF' : '#6FA8F0');
+  },
+  bandana: (p, x, y) => {
+    for (let b = 0; b < 6; b++) for (let a = -7 + b; a <= 7 - b; a++) p(x + a, y + 8 + b, (a + b * 2 + 20) % 4 === 0 ? '#FFFFFF' : '#FF8A7A');
+  },
+  pearls: (p, x, y) => {
+    for (let a = -6; a <= 6; a += 2) p(x + a, y + 8 + (Math.abs(a) < 4 ? 1 : 0), a === 0 ? '#FFB3CF' : '#FFF9F2');
+  },
   headphones: (p, x, y) => {
     for (let a = -8; a <= 8; a++) p(x + a, y - 9 + Math.round((a * a) / 24), '#C9A2FF');
     [-10, 9].forEach((a) => [0, 1].forEach((u) => [-3, -2, -1, 0, 1].forEach((b) => p(x + a + u, y + b, '#FF9EC4'))));
@@ -156,7 +202,7 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
   const brx = brx0 * wide;
   const grid: (string | null)[] = Array(W * H).fill(null);
   const put: Put = (x, y, c) => {
-    const [i, j] = [Math.round(x), Math.round(y)];
+    const [i, j] = [Math.round(x), Math.round(y) + TOP];
     if (i >= 0 && i < W && j >= 0 && j < H) grid[j * W + i] = c;
   };
   const shade = (c: string, k: number) => {
@@ -216,7 +262,7 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
   });
   if (L.fluff || L.fringe) for (let a = -0.3; a <= 1.3; a += 0.14) dot(hx + Math.cos(a * Math.PI) * (rx + 0.8), hy + Math.sin(a * Math.PI) * 7.8, 1.7, L.fringe ? L.fur : L.fluff!);
   oval(hx, hy, rx, 8, (dx, dy) => (behind ? (dy < 3 - Math.abs(dx) * 0.2 ? L.cap ?? (dx * side < 0 ? L.earR : L.earL) : L.fur) : headCoat(L, dx * side, dy)), 2.5);
-  if (L.collar && wear !== 'scarf' && R.kind === 'up') {
+  if (L.collar && !(wear && NECK.includes(wear)) && R.kind === 'up') {
     for (let x = -6; x <= 6; x++) put(hx + x, hy + 8 + (Math.abs(x) < 4 ? 1 : 0), L.collar);
     if (!behind) [[0, 9], [1, 9], [0, 10], [1, 10]].forEach(([x, y]) => put(hx + x - 0.5, hy + y, x + y === 9 ? '#FFF3B0' : '#FFD65C'));
   }
@@ -255,7 +301,7 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
     for (let y = 0; y <= big; y++) for (let x = -1 - (mouth === 'wow' ? -1 : 0); x <= 1; x++) put(hx + x, hy + 4 + y, y === big ? '#FFA9BF' : '#B23F66');
   } else if (mouth === 'flat') [-1, 0, 1].forEach((x) => put(hx + x, hy + 4, ml));
   else [[-2, 3], [-1, 4], [0, 3], [1, 4], [2, 3]].forEach(([x, y]) => put(hx + x, hy + y, ml));
-  if (L.fringe) for (let x = -8; x <= 8; x++) for (let y = -8; y < -2 + ((x + 20) % 3) - (Math.abs(x) > 6 ? 1 : 0); y++) if (grid[Math.round(hy + y) * W + Math.round(hx + x)]) put(hx + x, hy + y, (x + 20) % 3 === 0 ? '#FFD9A6' : (x + 20) % 3 === 1 ? '#FBB168' : '#E8924E');
+  if (L.fringe) for (let x = -8; x <= 8; x++) for (let y = -8; y < -2 + ((x + 20) % 3) - (Math.abs(x) > 6 ? 1 : 0); y++) if (grid[(Math.round(hy + y) + TOP) * W + Math.round(hx + x)]) put(hx + x, hy + y, (x + 20) % 3 === 0 ? '#FFD9A6' : (x + 20) % 3 === 1 ? '#FBB168' : '#E8924E');
   };
   if (!behind) face();
   if (R.lick) {
@@ -263,7 +309,8 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
     put(hx - 7, by - 6 - bob, '#FF9DB8');
   }
   if (L.git && !behind) [[0, -7, MINT], [0, -6, MINT], [0, -5, '#FFFFFF'], [0, -4, MINT], [2, -5, CORAL], [1, -6, CORAL]].forEach(([x, y, c]) => put(hx + (x as number), hy + (y as number), c as string));
-  if (wear) OUTFIT[wear](put, hx, hy);
+  // from behind, glasses and ties are on the other side
+  if (wear && !(behind && (FACE.includes(wear) || wear === 'tie' || wear === 'bowtie'))) OUTFIT[wear](put, hx, hy);
   // the line around it: every empty square that touches a full one
   const edge = k ? '#C9BBEA' : '#4A2D55';
   const full = grid.map((c) => c !== null);
@@ -291,7 +338,7 @@ function paint(L: CatLook, pose: PoseName, eyes: Eyes, mouth: Mouth, gaze: [numb
 const PixelFigure: React.FC<FigureProps> = ({ L, pose, eyes, mouth, gaze, wear, part, beat, mirror }) => {
   if (part === 'tail') return null; // the tail is part of the one picture
   return (
-    <G transform={`translate(${-18.5 * U} ${-37 * U}) scale(${U})`}>
+    <G transform={`translate(${-18.5 * U} ${-(37 + TOP) * U}) scale(${U})`}>
       {paint(L, pose, eyes, mouth, gaze, wear ?? null, !!beat, !!mirror).map(([c, d]) => (
         // a hair wider than a square, so no thin gaps show between them
         <Path key={c} d={d} fill={c} stroke={c} strokeWidth={0.06} />
@@ -305,7 +352,7 @@ export const pixel: Figure = {
   face: (pose) => [(RIGS[pose].head[0] - 18.5) * U, (RIGS[pose].head[1] - 37) * U],
   tailAt: null,
   tailFront: () => false,
-  box: { x: -19 * U, y: -38 * U, w: 39 * U, h: 39 * U },
-  faceBox: () => ({ x: -14 * U, y: -37 * U, w: 27 * U, h: 25 * U }),
+  box: { x: -19 * U, y: -(38 + TOP) * U, w: 39 * U, h: (39 + TOP) * U },
+  faceBox: (_L, wear) => (wear && HATS.includes(wear) ? { x: -16 * U, y: -42 * U, w: 31 * U, h: 30 * U } : { x: -14 * U, y: -37 * U, w: 27 * U, h: 25 * U }),
   shadow: 64,
 };

@@ -31,7 +31,7 @@ import { CATS, currentCat, unlockedCats } from '../cats';
 import { ACHIEVEMENTS, earnedIds } from '../achievements';
 import { Sticker, StickerName } from '../art/Sticker';
 import { Go } from '../nav';
-import { useApp } from '../state';
+import { useApp, withName } from '../state';
 import { RESCUE_TOTAL, rescuedCount, storiesOn, story } from '../storyMode';
 import { edge, fade, radii, space } from '../theme';
 
@@ -161,7 +161,7 @@ export function HomeScreen({ go }: { go: Go }) {
           <View style={{ gap: 2, maxWidth: 292 }} onLayout={(e) => setHeadH(e.nativeEvent.layout.height)}>
             <Txt v="small" color={sky.ink}>{dateLabel}</Txt>
             <Txt v="h1" color={sky.ink}>
-              {greeting()}, {state.settings.name || 'Tori'}!
+              {withName(greeting(), state.settings.name)}!
             </Txt>
             {roomy && hangs ? null : <Txt color={sky.ink}>{message}</Txt>}
           </View>
@@ -169,7 +169,7 @@ export function HomeScreen({ go }: { go: Go }) {
           <View style={{ gap: 4 }}>
             <Txt v="small" color={colors.textMuted}>{dateLabel}</Txt>
             <Txt v="h1">
-              {greeting()}, {state.settings.name || 'Tori'}!
+              {withName(greeting(), state.settings.name)}!
             </Txt>
             <Txt color={colors.textMuted}>{message}</Txt>
           </View>

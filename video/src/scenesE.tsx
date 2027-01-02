@@ -4,18 +4,19 @@ import type { Eyes, Mouth, Outfit } from '../../src/art/Cat';
 import type { PoseName } from '../../src/art/poses';
 import { MovieCat } from './MovieCat';
 import { BigSky, Name } from './scenesA';
+import { STYLES, StyleCat } from './StyleCat';
 import { Big, BODY, C, Chip, HEAD, Paws, Phone, pop, ramp, Sign, track, useT } from './kit';
 
-// The last part: the whole family, the three looks, the numbers and good night.
+// The last part: the whole family, the seven looks, the numbers and good night.
 
 // ---------- the family photo ----------
 type Guest = { id: string; pose?: PoseName; eyes?: Eyes; mouth?: Mouth; wear?: Outfit; size?: number };
 const BACK: Guest[] = [{ id: 'renji' }, { id: 'dost', eyes: 'half' }, { id: 'whitey' }, { id: 'expen' }, { id: 'secret' }, { id: 'secret2' }, { id: 'secret3' }, { id: 'bella' }, { id: 'yellow' }, { id: 'intra' }, { id: 'pastilan' }];
-const MIDDLE: Guest[] = [{ id: 'lori' }, { id: 'muning' }, { id: 'tilapia' }, { id: 'sushi' }, { id: 'dyno' }, { id: 'lily', eyes: 'half' }, { id: 'daro' }, { id: 'bridge' }, { id: 'scout' }, { id: 'mendiola' }];
+const MIDDLE: Guest[] = [{ id: 'lori' }, { id: 'muning' }, { id: 'tilapia' }, { id: 'sushi' }, { id: 'dyno' }, { id: 'lily', eyes: 'half' }, { id: 'daro' }, { id: 'bridge' }, { id: 'scout' }, { id: 'mendiola' }, { id: 'siopao', mouth: 'laugh' }];
 const FRONT: Guest[] = [{ id: 'panda' }, { id: 'tuxedo' }, { id: 'motmot' }, { id: 'meng', pose: 'wave', mouth: 'laugh', size: 330 }, { id: 'tori' }, { id: 'orangina', mouth: 'laugh' }, { id: 'chubbs', size: 330, eyes: 'half', mouth: 'flat' }, { id: 'marble' }];
 const ROWS = [
   { cats: BACK, y: 508, size: 226, spread: 164, from: 6, step: 6.4 },
-  { cats: MIDDLE, y: 762, size: 250, spread: 184, from: 24, step: 6.4 },
+  { cats: MIDDLE, y: 762, size: 250, spread: 168, from: 24, step: 6.4 },
   { cats: FRONT, y: 1052, size: 282, spread: 232, from: 46, step: 7 },
 ];
 /** a secret cat stays a shape with a question mark */
@@ -73,7 +74,7 @@ export function Family({ beat }: { beat: number }) {
         </div>
       </div>
       {shot ? (
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 892, textAlign: 'center', transform: `rotate(-2.4deg)`, fontFamily: HEAD, fontWeight: 900, fontSize: 104, color: C.ink, opacity: Math.min(1, ramp(t, snap + 16, snap + 24)) }}>29 cats. 3 are a secret.</div>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 892, textAlign: 'center', transform: `rotate(-2.4deg)`, fontFamily: HEAD, fontWeight: 900, fontSize: 104, color: C.ink, opacity: Math.min(1, ramp(t, snap + 16, snap + 24)) }}>30 cats. 3 are a secret.</div>
       ) : (
         <Sign at={4} y={56} center size={92}><span style={{ display: 'inline-block', minWidth: 118, textAlign: 'right', color: C.peach }}>{count}</span> cats to meet</Sign>
       )}
@@ -82,36 +83,55 @@ export function Family({ beat }: { beat: number }) {
   );
 }
 
-// ---------- three looks, dark or light ----------
+// ---------- seven looks, dark or light ----------
+/** one look on every beat, then all seven side by side, then the lights go on */
 export function Looks({ beat }: { beat: number }) {
   const t = useT();
-  const flip = Math.round(beat * 4.5);
-  // the clips change to light 1.45 s in
-  const time = t < flip ? Math.min(1.4, Math.max(0, t / 30) * 0.45) : Math.min(2.8, 1.5 + (t - flip) / 30);
+  const all = Math.round(beat * 7);
+  const flip = Math.round(beat * 9.5);
+  if (t >= all) {
+    const day = t >= flip;
+    const hit = day ? 1 - pop(t, flip, 9, 220) : 0;
+    return (
+      <AbsoluteFill>
+        <Paws from={day ? '#FFFFFF' : '#5A3A9E'} to={day ? '#F3CDEB' : '#1F1642'} paw={day ? '#A45CB8' : '#FFFFFF'} k={day ? 0.16 : 0.07} />
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 62, textAlign: 'center' }}>
+          <Big key={day ? 'd' : 'n'} at={day ? flip : all} size={150} color={day ? C.ink : undefined} edge={day ? '#FFFFFF' : undefined}>{day ? 'Dark or light' : 'Seven looks'}</Big>
+        </div>
+        {STYLES.map((X, i) => {
+          const p = pop(t, all + i * 2, 14, 170);
+          return (
+            <div key={X.g} style={{ position: 'absolute', left: 24 + i * 269, top: 330 + (i % 2) * 34 + (1 - p) * 900, transform: `scale(${1 - hit * 0.06})` }}>
+              <Phone clip={`v-${day ? 'day' : 'home'}-${X.g}`} w={242} time={0.9} />
+              <div style={{ position: 'absolute', left: -30, right: -30, bottom: -44, textAlign: 'center' }}><Chip at={all + i * 2 + 2} size={42} bg={X.a}>{X.name}</Chip></div>
+            </div>
+          );
+        })}
+      </AbsoluteFill>
+    );
+  }
+  const i = Math.max(0, Math.min(6, Math.floor(t / beat)));
+  const at = Math.round(i * beat);
+  const X = STYLES[i];
+  const hit = 1 - pop(t - at, 0, 11, 220);
   return (
-    <AbsoluteFill>
-      <Paws from={t < flip ? '#5A3A9E' : '#FFFFFF'} to={t < flip ? '#1F1642' : '#F3CDEB'} paw={t < flip ? '#FFFFFF' : '#A45CB8'} k={t < flip ? 0.07 : 0.16} />
-      {(['normal', 'realistic', 'classic'] as const).map((g, i) => {
-        const at = Math.round(i * beat);
-        const p = pop(t, at, 14, 140);
-        const hit = t >= flip ? 1 - pop(t, flip, 9, 220) : 0;
-        return (
-          <div key={g} style={{ position: 'absolute', left: 130 + i * 572, top: 204 + (1 - p) * 1000 - ramp(t, 60, 164) * 40, transform: `rotate(${[-2.4, 0, 2.4][i]}deg) scale(${1 - hit * 0.05})` }}>
-            <Phone clip={`look-${g}`} w={486} time={time} />
-            <div style={{ position: 'absolute', left: -60, right: -60, top: -152, textAlign: 'center' }}><Chip at={at + 2} size={80} bg={[C.pink, C.peach, C.mint][i]}>{['Normal', 'Realistic', 'Classic'][i]}</Chip></div>
-          </div>
-        );
-      })}
-      <Sign at={Math.round(beat * 2.6)} out={flip - 8} y={800} center size={112}>Three looks</Sign>
-      <Sign at={flip + 2} y={800} center size={112}>Dark or light</Sign>
+    <AbsoluteFill style={{ background: `radial-gradient(90% 100% at 40% 45%, ${X.a}, ${X.b})` }}>
+      <div style={{ position: 'absolute', left: 110, top: 76 }}>
+        <div style={{ fontFamily: HEAD, fontWeight: 900, fontSize: 64, color: X.ink, opacity: 0.85 }}>{i + 1} of 7 looks</div>
+        <Big key={X.g} at={at} size={180} color={X.ink} edge="transparent">{X.name}</Big>
+      </div>
+      <div style={{ position: 'absolute', left: 1290, top: 36, transform: `translateX(${hit * 160}px) rotate(${2.4 + hit * 4}deg)` }}><Phone clip={`v-home-${X.g}`} w={470} time={Math.max(0, t - at) / 30} /></div>
+      {[['siopao', 60, 560], ['meng', 400, 660], ['motmot', 815, 540]].map(([id, x, size], k) => (
+        <div key={id} style={{ position: 'absolute', left: (x as number) - (k === 2 ? 60 : 0), top: 1050 - (size as number), zIndex: k === 1 ? 1 : 0, transform: `scale(${1 + hit * 0.12}, ${1 - hit * 0.12})`, transformOrigin: '50% 95%' }}><StyleCat g={X.g} id={id as string} size={size as number} pose={k === 1 ? 'wave' : 'sit'} mouth={k === 2 ? 'smile' : 'laugh'} seed={i + k} /></div>
+      ))}
     </AbsoluteFill>
   );
 }
 
 // ---------- the numbers ----------
 const FACTS: { n: string; words: string; a: string; b: string; ink: string; cat: string; pose: PoseName; mouth: Mouth; wear?: Outfit; size?: number }[] = [
-  { n: '600', words: 'lessons', a: '#F8CCFF', b: '#D98BEA', ink: C.ink, cat: 'lori', pose: 'wave', mouth: 'laugh' },
-  { n: '251', words: 'SQL challenges', a: '#A6F2B8', b: '#5FBE86', ink: '#0E3222', cat: 'tuxedo', pose: 'reach', mouth: 'laugh', size: 540 },
+  { n: '809', words: 'lessons', a: '#F8CCFF', b: '#D98BEA', ink: C.ink, cat: 'lori', pose: 'wave', mouth: 'laugh' },
+  { n: '417', words: 'SQL challenges', a: '#A6F2B8', b: '#5FBE86', ink: '#0E3222', cat: 'tuxedo', pose: 'reach', mouth: 'laugh', size: 540 },
   { n: '45', words: 'badges', a: '#FFE08A', b: '#F2A94E', ink: '#3E1E08', cat: 'expen', pose: 'wave', mouth: 'laugh', wear: 'crown' },
   { n: '0', words: 'ads', a: '#4A3A92', b: '#1B1240', ink: C.text, cat: 'chubbs', pose: 'sit', mouth: 'flat' },
 ];

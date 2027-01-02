@@ -203,6 +203,11 @@ function DaysOff() {
 }
 
 const WHATS_NEW = [
+  '2.3: The Open World has a toy box you can scroll: laser dot, ball, wind-up mouse, cardboard box and a robot vacuum the cats ride on. What the cats say is under the room now, so nothing covers them.',
+  '2.3: Twelve new things to wear, from glasses to a salakot, and you can dress up any cat in the Open World.',
+  '2.3: The living room moves: a toy train, a butterfly, twinkling lights and a busy window. Cats you cannot see keep walking and visiting each other.',
+  '2.3: Your path scrolls to the lesson you tap, and the tour asks for your name.',
+  '2.3: A new app icon, and wallpapers with all 30 cats on the download page.',
   '2.2: New in Settings, Display: Vision assisted mode. Listen never covers words, tab names grow with your text size, answers and progress bars stand out, and nothing floats behind words.',
   '2.2: Cats turn around for real: you see their side, their front and their back. They wash, sniff the floor, tilt their heads, nod off and walk with smoother steps. Somersaults are rare now.',
   '2.1.1: Livelier cats. They wash, yawn, sneeze, roll over, chase their tails and sing by themselves. In the Open World they march in a parade, get the zoomies and do a wave.',
@@ -331,7 +336,7 @@ function ProfileHeader({ onEdit }: { onEdit: () => void }) {
       <View style={{ alignItems: 'center' }}>
         <Mascot mood="wave" size={120} />
       </View>
-      <Txt v="h1" center>{state.settings.name || 'Tori'}</Txt>
+      <Txt v="h1" center>{state.settings.name.trim() || 'My profile'}</Txt>
       <Txt center color={colors.textMuted}>{lvl.title}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {stats.map(([icon, v, l]) => (
@@ -347,7 +352,7 @@ function ProfileHeader({ onEdit }: { onEdit: () => void }) {
           </View>
         ))}
       </View>
-      <BigButton label="Edit my name" icon="pencil" variant="ghost" onPress={onEdit} />
+      <BigButton label={state.settings.name.trim() ? 'Edit my name' : 'Add my name'} icon="pencil" variant="ghost" onPress={onEdit} />
     </Card>
   );
 }
@@ -390,7 +395,7 @@ function RemindersPanel() {
       <BigButton
         label={sent ? 'Sent! It arrives in a few seconds' : 'Send a test notification'}
         icon="bell"
-        onPress={() => testNotification(st.name || 'Tori').then((ok) => setSent(ok))}
+        onPress={() => testNotification(st.name).then((ok) => setSent(ok))}
       />
       {sent ? <Txt v="small" color={colors.textMuted}>Check your notification shade.</Txt> : null}
     </>
@@ -490,7 +495,7 @@ function BackupPanel() {
   return (
     <>
       <Txt color={colors.textMuted}>Save a backup code somewhere safe (Google Drive, or an email to yourself). On a new phone, paste it below.</Txt>
-      <BigButton label="Save a backup" icon="save" variant="primary" onPress={() => Share.share({ message: PREFIX + JSON.stringify(state), title: 'Tori backup' }).catch(() => {})} />
+      <BigButton label="Save a backup" icon="save" variant="primary" onPress={() => Share.share({ message: PREFIX + JSON.stringify(state), title: 'Nekonalysis backup' }).catch(() => {})} />
       <TextInput
         value={code}
         onChangeText={setCode}

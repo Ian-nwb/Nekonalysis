@@ -22,7 +22,7 @@ const TIPS = [
 
 function greeting(name: string) {
   const h = new Date().getHours();
-  return `${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}, ${name}!`;
+  return `${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'}${name.trim() ? `, ${name.trim()}` : ''}!`;
 }
 
 export function LoadingScreen({

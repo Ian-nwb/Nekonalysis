@@ -173,7 +173,7 @@ export function Lessons() {
       <Paws />
       <div style={{ position: 'absolute', left: 120, top: 104, width: 1130 }}>
         <Big at={2} out={96} size={156}>5 calm minutes a day</Big>
-        <Big at={104} size={156}>600 little lessons</Big>
+        <Big at={104} size={156}>809 little lessons</Big>
         <Big at={126} size={78} color={C.pink} style={{ marginTop: 22, lineHeight: 1.14 }}>from your first cell to your first job interview</Big>
       </div>
       <div style={{ position: 'absolute', left: 716, top: 588 - jump }}>

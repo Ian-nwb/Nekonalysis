@@ -10,7 +10,6 @@ import correct from '../../assets/sfx/correct.wav';
 import levelup from '../../assets/sfx/levelup.wav';
 import meow from '../../assets/sfx/meow.wav';
 import tap from '../../assets/sfx/tap.wav';
-import type { Outfit } from '../../src/art/Cat';
 import { pawAt } from '../../src/art/bits';
 import { PlaceScene, rimOf } from '../../src/art/Places';
 import { PLAIN, RoomScene } from '../../src/art/Rooms';
@@ -18,9 +17,11 @@ import { Sticker } from '../../src/art/Sticker';
 import { CATS } from '../../src/cats';
 import type { LocationId } from '../../src/content/storyWorld';
 import { MovieCat } from './MovieCat';
-import { Style, StyleCat } from './StyleCat';
+import { Style, StyleCat, STYLES } from './StyleCat';
 import { Big, BODY, Burst, C, Chip, Fonts, HEAD, Phone, pop, PRE, ramp, Sign, track, useT } from './kit';
 import { BigSky, Name } from './scenesA';
+import { STAGES, TINTS } from './scenesB';
+import { WEAR } from './scenesC';
 
 // The vertical trailer for an Instagram story: 1080 x 1920 and under 60 seconds. It is cut shorter than the long
 // trailer, not played faster: every recording of the app runs at the speed of the app.
@@ -141,7 +142,7 @@ function Lessons() {
   return (
     <AbsoluteFill>
       <Page from="#54409E" to="#1F1642" />
-      <Head size={164}>793 lessons</Head>
+      <Head size={164}>809 lessons</Head>
       <PhoneUp clip="v-lesson" top={560} end={470} w={690} len={102} tilt={-1.6} />
       <Burst at={right} x={540} y={1130} n={14} kind="star" k={1.7} colors={[C.peach, C.pink, C.mint]} />
       <div style={{ position: 'absolute', left: 640, top: 1400 + (1 - pop(t, 10)) * 700 - (t > right && t < right + 34 ? Math.abs(Math.sin((t - right) / 5.4)) * 90 : 0) }}>
@@ -167,18 +168,16 @@ const Tool = ({ words, clip, from, to, cat, start = 0, len, chip, right }: { wor
 };
 
 // ---------- 8. everything she learns ----------
-const STAGES = ['Data Foundations', 'Thinking in Data', 'Google Sheets & Excel', 'Statistics', 'SQL', 'Charts & Stories', 'Python', 'Cleaning Data', 'Exploring Data', 'Modern Data Stack', 'Dashboards & BI', 'AI-Assisted Analytics', 'Business Analytics', 'A/B Tests', 'Industry Workflows', 'Industry Packs', 'Real-World Projects', 'Career', 'Advanced Analytics', 'Sheets Lab', 'SQL Lab', 'Python Lab', 'Analyst at Work'];
-const TINTS = [C.peach, C.pink, C.mint, C.sky, '#FFFFFF'];
 function Topics() {
   const t = useT();
   return (
     <AbsoluteFill>
       <Page from="#54409E" to="#1F1642" />
-      <Head size={164}>23 stages</Head>
-      <div style={{ position: 'absolute', left: 24, right: 24, top: 480, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '15px 14px' }}>
+      <Head size={164}>28 stages</Head>
+      <div style={{ position: 'absolute', left: 24, right: 24, top: 480, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '13px 12px' }}>
         {STAGES.map((n, i) => {
           const p = pop(t, 3 + i * 1.7, 13, 190);
-          return <span key={n} style={{ fontFamily: HEAD, fontWeight: 900, fontSize: 47, lineHeight: 1.2, background: TINTS[(i * 2) % 5], color: C.ink, borderRadius: 50, padding: '8px 26px 13px', whiteSpace: 'nowrap', transform: `scale(${p})`, opacity: Math.min(1, p * 2) }}>{n}</span>;
+          return <span key={n} style={{ fontFamily: HEAD, fontWeight: 900, fontSize: 43, lineHeight: 1.2, background: TINTS[(i * 2) % 5], color: C.ink, borderRadius: 50, padding: '8px 26px 13px', whiteSpace: 'nowrap', transform: `scale(${p})`, opacity: Math.min(1, p * 2) }}>{n}</span>;
         })}
       </div>
       <div style={{ position: 'absolute', left: 390, top: 1615 + (1 - pop(t, 6)) * 600 }}><MovieCat id="meng" size={300} pose="reach" eyes="smile" mouth="laugh" /></div>
@@ -276,19 +275,18 @@ function Games() {
 }
 
 // ---------- 13. the wardrobe ----------
-const WEAR: [Outfit, string, string, string][] = [['bow', 'Bow', '#FF9EC4', '#C2558F'], ['strawberry', 'Strawberry', '#A6F2B8', '#4FA982'], ['frog', 'Frog', '#FFD3A0', '#D98A4E'], ['party', 'Party hat', '#A6E0FF', '#4E86C8'], ['scarf', 'Scarf', '#C9B2F0', '#7A58C0'], ['flowers', 'Flowers', '#FFB8D6', '#D2609E'], ['headphones', 'Headset', '#B8F0E0', '#48A79A'], ['crown', 'Crown', '#FFE08A', '#D79A3C']];
 function Dress() {
   const t = useT();
   const n = Math.max(0, Math.min(7, Math.floor(t / (S / 2))));
   const hit = 1 - pop(t - Math.round(n * (S / 2)), 0, 9, 260);
-  const [wear, name, a, b] = WEAR[n];
+  const { wear, name, cat, a, b } = WEAR[n];
   return (
     <AbsoluteFill style={{ background: `radial-gradient(90% 60% at 50% 60%, ${a}, ${b})` }}>
       <svg width={W} height={H} viewBox="-540 -1150 1080 1920" style={{ position: 'absolute' }}>
         <g fill="#FFFFFF" opacity={0.2} transform={`rotate(${t * 0.9})`}>{Array.from({ length: 12 }, (_, i) => <path key={i} d="M0 0 L-190 -1900 L190 -1900Z" transform={`rotate(${i * 30})`} />)}</g>
       </svg>
-      <Head size={148} edge={C.ink}>Dress her up</Head>
-      <div style={{ position: 'absolute', left: 60, top: 600, transform: `scale(${1 + hit * 0.12}, ${1 - hit * 0.12})`, transformOrigin: '50% 95%' }}><MovieCat id="meng" size={960} wear={wear} pose={n === 7 ? 'reach' : n % 2 ? 'wave' : 'sit'} eyes={n % 3 === 2 || n === 7 ? 'smile' : 'open'} mouth={n % 2 || n === 7 ? 'laugh' : 'smile'} seed={n} /></div>
+      <Head size={128} edge={C.ink}>Dress them up</Head>
+      <div style={{ position: 'absolute', left: 60, top: 600, transform: `scale(${1 + hit * 0.12}, ${1 - hit * 0.12})`, transformOrigin: '50% 95%' }}><MovieCat id={cat} size={960} wear={wear} pose={n === 7 ? 'reach' : n % 2 ? 'wave' : 'sit'} eyes={n % 3 === 2 || n === 7 ? 'smile' : 'open'} mouth={n % 2 || n === 7 ? 'laugh' : 'smile'} seed={n} /></div>
       <div style={{ ...under, top: 1580 - 80 }}><span style={{ display: 'inline-block', transform: `rotate(-3deg) scale(${1 + hit * 0.2})`, fontFamily: HEAD, fontWeight: 900, fontSize: 96, background: C.bg, color: C.text, borderRadius: 60, padding: '10px 54px 20px' }}>{name}</span></div>
     </AbsoluteFill>
   );
@@ -297,13 +295,13 @@ function Dress() {
 // ---------- 14. the Open World ----------
 function World() {
   const t = useT();
-  const half = 80;
+  const half = 48;
   return (
     <AbsoluteFill>
       <Page from="#7A4FB6" to="#2B1758" />
       <div style={{ position: 'absolute', left: 40, right: 40, top: TOP, textAlign: 'center' }}>
         <Big at={1} out={half} size={114}>They all live here</Big>
-        {t >= half + 7 ? <Big at={half + 7} size={150} color={C.peach}>Dance party!</Big> : null}
+        {t >= half + 7 ? <Big at={half + 7} size={150} color={C.peach}>Robot rides!</Big> : null}
       </div>
       <PhoneUp clip="v-world" start={0.6} w={800} top={600} len={164} />
     </AbsoluteFill>
@@ -311,15 +309,6 @@ function World() {
 }
 
 // ---------- 15. seven looks ----------
-const LOOKS: { g: Style; name: string; a: string; b: string; ink: string }[] = [
-  { g: 'normal', name: 'Normal', a: '#F8CCFF', b: '#C77FDD', ink: '#2A1840' },
-  { g: 'realistic', name: 'Realistic', a: '#C9B2F0', b: '#7A58C0', ink: '#1B1430' },
-  { g: 'mochi', name: 'Mochi', a: '#FFC6DA', b: '#E57DA6', ink: '#4A1330' },
-  { g: 'pixel', name: 'Pixel', a: '#A8EFD2', b: '#45A98C', ink: '#0E3226' },
-  { g: 'origami', name: 'Origami', a: '#B9CCFA', b: '#5F7FD6', ink: '#131D4A' },
-  { g: 'storybook', name: 'Storybook', a: '#F8E3BC', b: '#D9A863', ink: '#3A2212' },
-  { g: 'classic', name: 'Classic', a: '#FFE3A8', b: '#F0A95C', ink: '#3E1E08' },
-];
 function Looks() {
   const t = useT();
   const step = S * 1.5;
@@ -327,7 +316,7 @@ function Looks() {
   if (t >= all) return <Everyone from={all} />;
   const i = Math.max(0, Math.min(6, Math.floor(t / step)));
   const at = Math.round(i * step);
-  const X = LOOKS[i];
+  const X = STYLES[i];
   const hit = 1 - pop(t - at, 0, 11, 220);
   return (
     <AbsoluteFill style={{ background: `radial-gradient(110% 70% at 50% 45%, ${X.a}, ${X.b})` }}>
@@ -424,7 +413,7 @@ const FX: [string, number, number][] = [
   ...[18, 36, 54, 72].map((f): [string, number, number] => ['meow', at('places') + f, 0.3]),
   ...[3, 10, 17, 24, 30, 37].map((f): [string, number, number] => ['tap', at('topics') + f, 0.6]),
   ...[0, 1, 2, 3, 4, 5, 6].map((i): [string, number, number] => ['tap', Math.round(at('dress') + (i * S) / 2), 0.6]), ['levelup', Math.round(at('dress') + S * 3.5), 0.6],
-  ['boing', at('world') + 18, 0.6], ['levelup', at('world') + 88, 0.5],
+  ['boing', at('world') + 18, 0.6], ['levelup', at('world') + 56, 0.5],
   ...[0, 1, 2, 3, 4, 5, 6, 7].map((i): [string, number, number] => ['boing', Math.round(at('looks') + i * S * 1.5), 0.35]),
   ['complete', at('outro') + 11, 0.6], ['meow', at('outro') + 34, 0.5],
   ...STORY_SCENES.filter((s) => s.wipe).map((s): [string, number, number] => ['whoosh', s.from - 9, 0.5]),

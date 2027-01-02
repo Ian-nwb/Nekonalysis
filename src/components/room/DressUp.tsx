@@ -221,7 +221,7 @@ function ActionButton({ label, sub, icon, disabled, quiet, onPress }: { label: s
 }
 
 /** One thing to pick: its picture, its name, and in words whether it is hers. */
-function Pick({ w, name, status, selected, onPress, children }: { w: number; name: string; status: 'on' | 'mine' | number; selected: boolean; onPress: () => void; children: React.ReactNode }) {
+export function Pick({ w, name, status, selected, onPress, children }: { w: number; name: string; status: 'on' | 'mine' | number; selected: boolean; onPress: () => void; children: React.ReactNode }) {
   const { colors } = useApp();
   const skin = colors.skin;
   const words = status === 'on' ? 'In use' : status === 'mine' ? 'Yours' : `${status} treats`;

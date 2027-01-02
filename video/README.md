@@ -13,6 +13,17 @@ npm run render   # makes out/nekonalysis-trailer.mp4
 The pictures of the rooms and places on the download page come from here, too:
 
 ```bash
-npx remotion sequence src/index.ts Places out/places
-npx remotion sequence src/index.ts Rooms out/rooms
+npx remotion render src/index.ts Places out/places --sequence
+npx remotion render src/index.ts Rooms out/rooms --sequence
+npx remotion render src/index.ts Wardrobe out/wear --sequence --image-format=png
+```
+
+`src/Story.tsx` is the vertical trailer for an Instagram story, under 60 seconds.
+
+The app icon and the wallpapers are in `src/Wall.tsx`:
+
+```bash
+npx remotion still src/index.ts Icon out/icon.png --props='{"part":"full"}'   # also front, back, mono and splash
+npx remotion still src/index.ts WallWide out/pc.jpg --scale=2 --props='{"g":"mochi"}'
+npx remotion still src/index.ts WallTall out/phone.jpg --scale=1.3334 --props='{"g":"mochi","tall":true}'
 ```

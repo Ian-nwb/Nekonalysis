@@ -1,5 +1,14 @@
 # Tori: Plan
 
+## Nekonalysis 2.3.0 (2027-01-02)
+- Open World: nothing lies on the picture but the treats and the two doors. What the cats say has a line of its own, always the same height, on top of the panel. The buttons scroll (Together, Toys, Everybody, Make it yours), so new things go in there and never make the room smaller.
+- New toys (`bring` in `OpenWorld.tsx`): laser, ball, wind-up mouse, box, robot vacuum. One toy at a time; `tidy` puts it away.
+- Cats off the screen keep walking and meeting each other. They are only drawn when they are near.
+- Living room life (`RoomLife.tsx`): lights, lamp, window, fish tank, butterfly, toy train. Also in the cat's own living room.
+- 12 new clothes (`Wear.tsx`; HATS, NECK and FACE say where a thing sits). Any cat can be dressed in the Open World.
+- New app icon from today's Meng, drawn by `video/src/Wall.tsx` (the old `make-icon.py` is gone). Wallpapers with all 30 cats in seven looks on the download page. Both trailers show the whole app again: 28 stages, Python, the toys, seven looks, 30 cats.
+- Path: a tapped stop scrolls to its card. No default name any more: the tour asks, and every greeting works without one (`withName`).
+
 ## Nekonalysis 2.2.0 (2027-01-02)
 - Four new poses in every drawing style (back, wash, step, sniff; `more` in `src/art/poses.ts`). Run `scripts/build-outlines.ts` after changing them.
 - Turning goes through real drawings (`useTurn`), never by mirroring the whole cat on screen. The head is turned back, so face marks stay on their own side.

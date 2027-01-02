@@ -16,6 +16,18 @@ export const OUTFITS: { id: Outfit; name: string; cost: number }[] = [
   { id: 'star', name: 'Stars', cost: 4 },
   { id: 'beanie', name: 'Beanie', cost: 4 },
   { id: 'headphones', name: 'Headset', cost: 5 },
+  { id: 'glasses', name: 'Glasses', cost: 3 },
+  { id: 'shades', name: 'Shades', cost: 5 },
+  { id: 'bowtie', name: 'Bow tie', cost: 3 },
+  { id: 'tie', name: 'Work tie', cost: 4 },
+  { id: 'bandana', name: 'Bandana', cost: 3 },
+  { id: 'pearls', name: 'Pearls', cost: 5 },
+  { id: 'bunny', name: 'Bunny', cost: 4 },
+  { id: 'chef', name: 'Chef hat', cost: 4 },
+  { id: 'salakot', name: 'Salakot', cost: 5 },
+  { id: 'cowboy', name: 'Cowboy', cost: 5 },
+  { id: 'witch', name: 'Wizard', cost: 6 },
+  { id: 'grad', name: 'Grad cap', cost: 7 },
   { id: 'crown', name: 'Crown', cost: 8 },
 ];
 /** What the current cat says in the mirror. */
@@ -30,6 +42,18 @@ export const WEAR_LINES: Record<Outfit, string> = {
   beanie: 'Warm ears. Very serious cat.',
   headphones: "What? I can't hear you over the purring.",
   crown: 'Finally. Somebody understood.',
+  glasses: 'Now I can read the small print. It says: more tuna.',
+  shades: 'Too cool for this couch.',
+  bowtie: 'I am ready for the gala. Or dinner.',
+  tie: 'I have a meeting at nap o’clock.',
+  bandana: 'Howdy. Wait, that is the other hat.',
+  pearls: 'These are not toys? We will see.',
+  bunny: 'I can hear the fridge from here.',
+  chef: 'Today’s special is fish. Every day is fish.',
+  salakot: 'Shade everywhere I go. Very smart.',
+  cowboy: 'This room is big enough for both of us.',
+  witch: 'Abracatabra!',
+  grad: 'Top of my class. I was the only cat.',
 };
 
 // ---------- the rooms ----------

@@ -289,6 +289,58 @@ const ART = {
       {f ? <Face x1={16} x2={24} y={16} /> : <Path d="M12.5 15q1-5 5.5-6" stroke="#FFFFFF" strokeWidth={2.6} strokeLinecap="round" fill="none" />}
     </>
   ),
+  bubbles: (f: boolean) => (
+    <>
+      <Circle cx={16} cy={23} r={12} fill="#CDEBFF" {...st} />
+      <Circle cx={31} cy={12} r={6.5} fill="#FFD3E6" {...st} />
+      <Circle cx={32} cy={31} r={4.6} fill="#DCCBFF" {...st} />
+      <Path d="M8.500 20q1.500-5 6-6" stroke="#FFFFFF" strokeWidth={2.8} strokeLinecap="round" fill="none" />
+      {f ? <Face x1={12.5} x2={20.5} y={23} /> : null}
+    </>
+  ),
+  ball: (f: boolean) => (
+    <>
+      <Circle cx={20} cy={20} r={15.5} fill="#FFFFFF" {...st} />
+      <Path d="M20 4.500Q10 12 12 20T20 35.500A15.5 15.5 0 0 1 20 4.500z" fill="#FF9EC4" />
+      <Path d="M20 4.500Q30 12 28 20T20 35.500A15.5 15.5 0 0 0 20 4.500z" fill="#8FD3F8" />
+      <Circle cx={20} cy={20} r={15.5} fill="none" {...st} />
+      {f ? <Face x1={16} x2={24} y={20} /> : null}
+    </>
+  ),
+  mouse: () => (
+    <>
+      <Path d="M32 29q8-2 5-10q-2-5-6-3" fill="none" stroke="#FF9EC4" strokeWidth={3} strokeLinecap="round" />
+      <Path d="M3 29Q6 14 20 14T34 29Q34 32 30 32H7Q3 32 3 29z" fill="#C9BEDD" {...st} />
+      <Circle cx={16} cy={14} r={5.6} fill="#FFC2DA" {...st} />
+      <Circle cx={10.5} cy={23} r={2} fill={INK} />
+      <Circle cx={3.8} cy={28} r={2.4} fill="#FF7BA6" />
+      <Path d="M23 20h7M26.500 16.500v7" stroke="#FFE08A" strokeWidth={3} strokeLinecap="round" />
+    </>
+  ),
+  robot: (f: boolean) => (
+    <>
+      <Path d="M3 19v6q1 7 17 7t17-7v-6z" fill="#B9A3F8" {...st} />
+      <Ellipse cx={20} cy={18} rx={17} ry={7} fill="#EDE4FF" {...st} />
+      <Circle cx={20} cy={17} r={3.4} fill="#8EDB9A" {...st} strokeWidth={2} />
+      {f ? <Face x1={16.5} x2={23.5} y={26} m={1.6} r={1.5} /> : null}
+    </>
+  ),
+  catbox: () => (
+    <>
+      <Path d={catHead(20, 15, 1.15)} fill="#FDB36C" {...st} />
+      <Circle cx={16.4} cy={14} r={1.9} fill={INK} />
+      <Circle cx={23.6} cy={14} r={1.9} fill={INK} />
+      <Path d="M5 21h30l-2.500 14q-.4 2-2.500 2h-20q-2 0-2.500-2z" fill="#E0AE74" {...st} />
+      <Path d={heart(20, 29, 0.5)} fill="#FF8FB4" />
+    </>
+  ),
+  flag: () => (
+    <>
+      <Path d="M9 37V5" stroke="#C9A2F2" strokeWidth={4} strokeLinecap="round" />
+      <Path d="M10 6h23l-6 7.500 6 7.500H10z" fill="#FF9EC4" {...st} />
+      <Path d={heart(18, 13.5, 0.42)} fill="#FFFFFF" />
+    </>
+  ),
   camera: (f: boolean) => (
     <>
       <Path d="M13 11l2-5h10l2 5" fill="#C9A2F2" {...st} />

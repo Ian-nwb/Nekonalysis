@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollViewInstance, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollViewInstance, useWindowDimensions, View } from 'react-native';
 import Svg, { Path as SvgPath } from 'react-native-svg';
 import { Icon, IconName } from '../components/Icon';
 import { Float, Twinkles, useEnter, Wiggle } from '../components/anim';
@@ -80,6 +80,28 @@ export function PathScreen({ go }: { go: Go }) {
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const contentRef = useRef<React.ComponentRef<typeof View> | null>(null);
   const currentRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const cardRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const win = useWindowDimensions();
+  // a tapped stop opens its card: bring the whole card into view, with its button
+  useEffect(() => {
+    if (!sel) return;
+    const t = setTimeout(() => {
+      const [card, content] = [cardRef.current, contentRef.current];
+      if (!card || !content) return;
+      card.measureLayout(
+        content,
+        (_x, y, _w, h) => {
+          const page = win.height - 150; // without the clock and the tabs
+          // the stop stays above its card if there is room; a tall card starts at the top
+          const to = Math.min(y - 10, Math.max(y - 210, y + h + 44 - page));
+          scrollRef.current?.scrollTo({ y: Math.max(0, to), animated: !reduced });
+        },
+        () => {},
+      );
+    }, 90);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sel]);
 
   const jump = () => {
     if (!next) return;
@@ -218,9 +240,15 @@ export function PathScreen({ go }: { go: Go }) {
                   <View style={{ alignItems: 'center', marginBottom: 4 }}>
                     <Float by={10} ms={1600} on={status !== 'Unlocks tomorrow'}>
                     <Mascot mood={status === 'Unlocks tomorrow' ? 'sleep' : 'wave'} size={skin ? 104 : 80} />
-                    <View style={{ backgroundColor: colors.brand, borderRadius: skin ? 18 : 14, paddingHorizontal: skin ? 18 : 14, paddingVertical: 4 }}>
+                    <Pressable
+                      onPress={() => setSel(n.key)}
+                      hitSlop={14}
+                      accessibilityRole="button"
+                      accessibilityLabel={status === 'Unlocks tomorrow' ? `${label} opens tomorrow` : `Start ${label}`}
+                      style={{ backgroundColor: colors.brand, borderRadius: skin ? 18 : 14, paddingHorizontal: skin ? 18 : 14, paddingVertical: 4 }}
+                    >
                       <Txt v="small" bold color={colors.onBrand}>{status === 'Unlocks tomorrow' ? 'Tomorrow' : 'Start'}</Txt>
-                    </View>
+                    </Pressable>
                     </Float>
                   </View>
                 ) : null}
@@ -262,6 +290,7 @@ export function PathScreen({ go }: { go: Go }) {
                 </View>
               </View>
               {selected ? (
+                <View ref={cardRef} collapsable={false} style={{ alignSelf: 'stretch' }}>
                 <Card style={{ alignSelf: 'stretch', marginTop: space.sm }}>
                   <Kicker icon={icon}>{status}</Kicker>
                   <Txt v="h2">{label}</Txt>
@@ -295,6 +324,7 @@ export function PathScreen({ go }: { go: Go }) {
                   )}
                   <BigButton label="Close" icon="x" variant="ghost" onPress={() => setSel(null)} />
                 </Card>
+                </View>
               ) : null}
             </Stop>
           );

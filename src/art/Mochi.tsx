@@ -9,7 +9,7 @@ import { blob, lum, mix, Pt, ribbon, sample, symmetric } from './geom';
 import { CatProps, Extras, faceOf, swing, WALK } from './LiveCat';
 import type { PoseName } from './poses';
 import { BranchSide, CORAL, DotTag, MINT, Stone } from './Secret';
-import { Wear } from './Wear';
+import { FACE, HATS, NECK, Wear } from './Wear';
 
 // Mochi: a model of its own, not a new coat of paint. Head and body are one soft, squishy shape that stands on the
 // ground at (0, 0), with small paws, a low, wide face and no hard outline. It is lit like a little clay figure, and it
@@ -336,9 +336,9 @@ function MochiBody({ L, pose, id, eyes, mouth, gaze, wear, rim, flick, mirror }:
         <Ellipse cx={0} cy={4} rx={s.w * 1.05} ry={26} fill={k ? '#140C24' : '#7A3F78'} opacity={k ? 0.24 : 0.12} />
         <Ellipse cx={-s.top * 0.5} cy={-s.h * 0.87} rx={24} ry={8.5} fill="#FFFFFF" opacity={k ? 0.2 : 0.55} transform={`rotate(-24 ${-s.top * 0.5} ${-s.h * 0.87})`} />
         {rim ? <Path d={d} transform={`translate(${rim.dx} ${rim.dy})`} stroke={rim.color} strokeWidth={9} fill="none" opacity={rim.k ?? 0.75} /> : null}
-        {L.collar && wear !== 'scarf' && !small ? <Path d={neck} stroke={L.collar} strokeWidth={L.retro ? 15 : 11} fill="none" /> : null}
+        {L.collar && !(wear && NECK.includes(wear)) && !small ? <Path d={neck} stroke={L.collar} strokeWidth={L.retro ? 15 : 11} fill="none" /> : null}
       </Clay>
-      {L.collar && wear !== 'scarf' && !small && !behind ? (
+      {L.collar && !(wear && NECK.includes(wear)) && !small && !behind ? (
         <G transform={`translate(0 ${ny + 14}) scale(0.95)`}>
           {L.retro ? <Stone r={9} /> : L.git ? <DotTag /> : (
             <>
@@ -364,9 +364,9 @@ function MochiBody({ L, pose, id, eyes, mouth, gaze, wear, rim, flick, mirror }:
           ))
         : null}
       {s.paws.map(([x, y], i) => <Paw key={i} id={`${id}w${i}`} x={x} y={y} c={L.pawSpot && i ? L.pawSpot : L.patches === 'tuxedo' ? '#FFFFFF' : L.feet} />)}
-      {wear === 'scarf' ? (
+      {wear && NECK.includes(wear) ? (
         <G transform={`translate(${s.face[0]} ${s.face[1] - 22}) scale(${(s.w / 66).toFixed(3)} 1)`}>
-          <Wear what="scarf" />
+          <Wear what={wear} behind={behind} />
         </G>
       ) : null}
       {behind ? null : (
@@ -380,7 +380,11 @@ function MochiBody({ L, pose, id, eyes, mouth, gaze, wear, rim, flick, mirror }:
         </G>
       ) : null}
       {L.fringe && !behind && eyes !== 'heart' ? <Fringe L={L} s={s} /> : null}
-      {wear && wear !== 'scarf' ? (
+      {wear && FACE.includes(wear) ? (
+        <G transform={`translate(${s.face[0]} ${s.face[1] - 15}) scale(1.09)`}>
+          <Wear what={wear} front behind={behind} />
+        </G>
+      ) : wear && !NECK.includes(wear) ? (
         <G transform={`translate(${s.face[0] * 0.4} ${-s.h + 47 * kw}) scale(${kw.toFixed(3)})`}>
           <Wear what={wear} />
           <Wear what={wear} front />
@@ -417,7 +421,7 @@ export function MochiFigure(c: Art & { shadow?: boolean }) {
 
 // ---------- in the app ----------
 type Box = { x: number; y: number; w: number; h: number };
-const hat = (wear?: Outfit | null) => (wear && ['strawberry', 'frog', 'party', 'crown', 'beanie', 'star'].includes(wear) ? 74 : 0);
+const hat = (wear?: Outfit | null) => (wear && HATS.includes(wear) ? 74 : 0);
 export const mochiBox = (L: CatLook, pose: PoseName, wear?: Outfit | null): Box => {
   const s = shapeOf(L, pose);
   const ears = L.retro || L.tallEars ? 50 : 34;

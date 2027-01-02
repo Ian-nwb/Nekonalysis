@@ -8,7 +8,7 @@ import { buildOf, isShaggy, tailPts, widthOf } from './parts';
 import { Drawn, HEADS, Limb, pawShape, kind, Pose, PoseName, POSES, toesOf } from './poses';
 import { BranchBrow, BranchSide, DotTag, ForkedTail, Muzzle, POINTY, Stone } from './Secret';
 import { ShaggyArm, ShaggyBody, ShaggyHead, ShaggyTail } from './Shaggy';
-import { Wear } from './Wear';
+import { HATS, NECK, Wear } from './Wear';
 
 // Every cat in the drawn looks: Normal, Realistic and Storybook. A cat is four parts (tail, arm, body, head), so the same
 // drawing works as one still picture and as layers that move on their own. Outline first, fur on top, markings
@@ -16,7 +16,7 @@ import { Wear } from './Wear';
 
 export type Eyes = 'open' | 'smile' | 'sleep' | 'half' | 'grumpy' | 'heart' | 'dizzy';
 export type Mouth = 'smile' | 'laugh' | 'meow' | 'wow' | 'yawn' | 'flat';
-export type Outfit = 'bow' | 'flowers' | 'strawberry' | 'frog' | 'scarf' | 'party' | 'crown' | 'star' | 'beanie' | 'headphones';
+export type Outfit = 'bow' | 'flowers' | 'strawberry' | 'frog' | 'scarf' | 'party' | 'crown' | 'star' | 'beanie' | 'headphones' | 'witch' | 'chef' | 'salakot' | 'cowboy' | 'bunny' | 'grad' | 'glasses' | 'shades' | 'bowtie' | 'tie' | 'bandana' | 'pearls';
 /** light that catches one side of the cat: where it comes from, and its color */
 export type Rim = { color: string; dx: number; dy: number; k?: number };
 export type Draw = {
@@ -712,7 +712,7 @@ export function CatHead(c: Draw) {
   const N = g !== 'realistic';
   const C = COLLAR[g];
   const neck = pose !== 'curl';
-  const collar = !!L.collar && neck && wear !== 'scarf';
+  const collar = !!L.collar && neck && !(wear && NECK.includes(wear));
   const band = C.w + (L.retro ? 5 : 0); // MengV1's collar is a size too big
   const dress = N ? undefined : 'scale(0.84)';
   const shaggy = isShaggy(L);
@@ -736,16 +736,16 @@ export function CatHead(c: Draw) {
       ) : null}
       {wear && !shaggy ? (
         <G transform={dress}>
-          <Wear what={wear} />
+          <Wear what={wear} behind={pose === 'back'} />
         </G>
       ) : null}
       {shaggy ? (
         <G transform={dress}>
           <ShaggyHead {...c} />
           {/* his scarf goes over the long hair, or nobody would see it */}
-          {wear === 'scarf' ? (
+          {wear && NECK.includes(wear) ? (
             <G transform="translate(0 14)">
-              <Wear what="scarf" />
+              <Wear what={wear} behind={pose === 'back'} />
             </G>
           ) : null}
         </G>
@@ -754,7 +754,7 @@ export function CatHead(c: Draw) {
       )}
       {wear ? (
         <G transform={dress}>
-          <Wear what={wear} front />
+          <Wear what={wear} front behind={pose === 'back'} />
         </G>
       ) : null}
       {collar && pose !== 'back' ? (
@@ -804,14 +804,13 @@ export function CatFigure({ shadow = true, mirror, ...c }: Draw & { shadow?: boo
 
 // ---------- how much room a drawing needs ----------
 export type Box = { x: number; y: number; w: number; h: number };
-const HATS: Outfit[] = ['strawberry', 'frog', 'party', 'crown', 'beanie', 'star'];
 /** the head alone: ears, whiskers and a hat */
 export const headBox = (L: CatLook, g: Drawn, wear?: Outfit | null): Box => {
   const N = g !== 'realistic';
   const k = N ? 1 : 0.86;
   const wide = isShaggy(L) || L.fluff ? 108 : wear === 'headphones' ? 98 : L.tom || L.chonk ? 94 : 88;
   const top = wear && HATS.includes(wear) ? 124 : isShaggy(L) || (wear === 'headphones' && N) ? 104 : L.retro ? 111 : L.tallEars || (L.fluff && !L.plainEars) ? 98 : 82;
-  const bottom = L.fluff && !isShaggy(L) ? 122 : isShaggy(L) ? 104 : wear === 'scarf' ? 114 : 84;
+  const bottom = L.fluff && !isShaggy(L) ? 122 : isShaggy(L) ? 104 : wear && NECK.includes(wear) ? 120 : 84;
   return { x: -wide * k, y: -top * (N ? 1 : 0.91), w: wide * 2 * k, h: top * (N ? 1 : 0.91) + bottom * k };
 };
 /** the whole cat in one pose */
