@@ -78,9 +78,9 @@ There is a lot to play: a laser dot to chase, treats to catch by reading small c
 
 ## What you'll learn
 
-**793 bite-size lessons in 27 stages**, each ending with a boss level and an "Explain it like I'm your boss" summary:
+**809 lessons in 28 stages**, each ending with a boss level and an "Explain it like I'm your boss" summary:
 
-Data foundations · Thinking in data · Google Sheets and Excel · Statistics · SQL · Charts and storytelling · Python and pandas · Cleaning data · Exploring data · The modern data stack · Dashboards and BI · AI-assisted analytics · Business analytics · Experiments and A/B tests · Industry workflows · Industry packs · Real-world projects · Career and interviews · Advanced analytics · Sheets, SQL and Python labs · Analyst at work · Real data, real mess · Answering a real question · Building a report · On the job
+Data foundations · Thinking in data · Google Sheets and Excel · Statistics · SQL · Charts and storytelling · Python and pandas · Cleaning data · Exploring data · The modern data stack · Dashboards and BI · AI-assisted analytics · Business analytics · Experiments and A/B tests · Industry workflows · Industry packs · Real-world projects · Career and interviews · Advanced analytics · Sheets, SQL and Python labs · Analyst at work · Real data, real mess · Answering a real question · Building a report · On the job · Go deeper
 
 The data grows with you: from a coffee shop with 16 sales to a grocery with 450 receipts, a bike share with two months of trips and weather, a messy sign-up list for a cat fair, and two A/B tests. Twenty case files take you from "we are out of small bills again" to a recommendation.
 

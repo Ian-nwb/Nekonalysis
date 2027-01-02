@@ -264,4 +264,13 @@ export const SHEETS: Sheet[] = [
       { heading: 'Handover', lines: ['Definitions, sources, open items'] },
     ],
   },
+  {
+    stage: 27,
+    title: 'Go Deeper',
+    sections: [
+      { heading: 'Windows', lines: ['SUM(x) OVER (ORDER BY day): running total', 'OVER (PARTITION BY g): per group', 'ROWS BETWEEN 6 PRECEDING AND CURRENT ROW: 7-day average', 'LAG(x): the row before', 'NTILE(10): ten equal groups'] },
+      { heading: 'Shapes', lines: ['WITH steps, one job each', 'SUM(condition) to pivot', 'Self join for pairs', 'Calendar LEFT JOIN for gaps'] },
+      { heading: 'Traps', lines: ['100.0, not 100, when dividing', 'Check the split before an A/B result', 'Absent is not zero'] },
+    ],
+  },
 ];

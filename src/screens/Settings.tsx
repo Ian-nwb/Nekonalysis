@@ -203,6 +203,8 @@ function DaysOff() {
 }
 
 const WHATS_NEW = [
+  '2.1: Go Deeper, a new stage of 16 longer lessons on running totals, ranking, moving averages and the traps in a total.',
+  '2.1: New play in the Open World: a feather wand the cats chase and bubbles to pop. The cats flip, spin, stretch and pounce.',
   '2.0: 62 new lessons in four new Path stages. Clean a messy library export, find out why delivery orders fell, build a grocery dashboard and live through a work week.',
   '2.0: Everything moves. Cats breathe, bounce and hop when you tap them, cards and buttons spring in, the Path sparkles and a finished lesson rains stars.',
   'Nekonalysis 1.8: Analyst Lab hub on Home & Learn with a live Spreadsheet Sandbox, SQL Playground, and 37 new hands-on Data Analyst mastery labs covering Excel Pivot Tables, XLOOKUP/INDEX-MATCH, SQL Window Functions & Interviews, Python/pandas/Polars, Power BI (Star Schema, Power Query & DAX), Tableau LODs, Statistics & A/B Testing, and Business Cases',

@@ -223,3 +223,69 @@ function Mote({ i, h, color }: { i: number; h: number; color: string }) {
     </Animated.View>
   );
 }
+
+export type Trick = 'hop' | 'spin' | 'flip' | 'stretch' | 'wiggle' | 'pounce' | 'squash';
+const TRICK_MS: Record<Trick, number> = { hop: 620, spin: 760, flip: 820, stretch: 1300, wiggle: 900, pounce: 780, squash: 700 };
+export const TRICKS = Object.keys(TRICK_MS) as Trick[];
+
+/** Things a cat's whole body can do. `play` starts one; put `style` on a view around the cat. */
+export function useTricks(size: number) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(0)).current;
+  const [kind, setKind] = useState<Trick>('hop');
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (!k || reduced) return;
+    v.setValue(0);
+    const a = Animated.timing(v, { toValue: 1, duration: TRICK_MS[kind], easing: Easing.inOut(Easing.quad), useNativeDriver: true });
+    a.start(({ finished }) => finished && v.setValue(0));
+    return () => a.stop();
+  }, [k, kind, reduced, v]);
+  const play = useRef((t: Trick) => {
+    setKind(t);
+    setK((n) => n + 1);
+  }).current;
+  const at = (inputRange: number[], outputRange: number[]) => v.interpolate({ inputRange, outputRange });
+  const atDeg = (inputRange: number[], outputRange: string[]) => v.interpolate({ inputRange, outputRange });
+  const up = (h: number) => ({ translateY: at([0, 0.5, 1], [0, -size * h, 0]) });
+  const moves = {
+    hop: [{ translateY: at([0, 0.3, 0.6, 0.8, 1], [0, -size * 0.22, 0, -size * 0.07, 0]) }],
+    spin: [up(0.2), { scaleX: at([0, 0.25, 0.5, 0.75, 1], [1, 0.05, -1, 0.05, 1]) }],
+    flip: [up(0.34), { rotate: atDeg([0, 1], ['0deg', '360deg']) }],
+    stretch: [{ scaleX: at([0, 0.35, 0.7, 1], [1, 1.24, 1.2, 1]) }, { scaleY: at([0, 0.35, 0.7, 1], [1, 0.78, 0.8, 1]) }],
+    wiggle: [{ rotate: atDeg([0, 0.15, 0.35, 0.55, 0.75, 0.9, 1], ['0deg', '-14deg', '13deg', '-10deg', '8deg', '-4deg', '0deg']) }],
+    pounce: [{ translateY: at([0, 0.3, 0.65, 0.85, 1], [0, size * 0.07, -size * 0.32, 0, 0]) }, { scaleY: at([0, 0.3, 0.65, 0.85, 1], [1, 0.76, 1.12, 0.84, 1]) }, { scaleX: at([0, 0.3, 0.65, 0.85, 1], [1, 1.14, 0.9, 1.1, 1]) }],
+    squash: [{ scaleY: at([0, 0.25, 0.5, 0.75, 1], [1, 0.72, 1.14, 0.94, 1]) }, { scaleX: at([0, 0.25, 0.5, 0.75, 1], [1, 1.2, 0.9, 1.04, 1]) }],
+  }[kind];
+  return { play, style: { transform: moves, transformOrigin: kind === 'flip' ? '50% 55%' : '50% 90%' } };
+}
+
+/** Hearts, notes or stars that float up from a cat and fade. Give it a new `k` for a new puff. */
+export function Puff({ k, icon, color, size }: { k: number; icon: IconName; color: string; size: number }) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    v.setValue(0);
+    const a = Animated.timing(v, { toValue: 1, duration: 1300, easing: Easing.out(Easing.quad), useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+  }, [k, v]);
+  if (reduced) return null;
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', left: 0, right: 0, top: size * 0.15 }}>
+      {[-0.28, 0.02, 0.3].map((dx, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: 'absolute',
+            left: size * (0.42 + dx),
+            opacity: v.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+            transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -size * (0.45 + (i % 2) * 0.22)] }) }, { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, dx * size * 0.5] }) }],
+          }}
+        >
+          <Icon name={icon} size={Math.round(size * (0.16 + (i % 2) * 0.05))} color={color} filled />
+        </Animated.View>
+      ))}
+    </View>
+  );
+}

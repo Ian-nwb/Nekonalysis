@@ -308,4 +308,13 @@ export const STUDY_GUIDES: Guide[] = [
     ],
     takeaways: ['Ask before you build', 'Bring evidence and an option', 'Answer first', 'Leave notes others can follow'],
   },
+  {
+    stage: 27,
+    title: 'Go Deeper',
+    intro: 'Longer lessons on the cases you already know. You will use window functions, build queries in steps, and learn where a total can mislead.',
+    sections: [
+      { heading: 'How to work through it', body: ['Take one lesson at a time. Run each step before you build the next on top of it, and read the rows that come back.'] },
+    ],
+    takeaways: ['Windows keep rows and add columns', 'Build long queries in steps', 'Compare shares and spreads, not only totals', 'Check your own numbers twice'],
+  },
 ];

@@ -1,5 +1,10 @@
 # Tori: Plan
 
+## Nekonalysis 2.1.0 (2027-01-02)
+- **Stage 27, Go Deeper** (`gd`, 16 longer lessons): windows, steps, shares, spreads and traps on the existing datasets. 809 lessons, 28 stages.
+- **Cat tricks** (`useTricks` in `src/components/anim.tsx`): hop, spin, flip, stretch, wiggle, pounce, squash. A tap cycles them and a resting cat thinks of one by itself.
+- **Open World play**: a feather wand (tap the floor, the closest cats pounce) and soap bubbles (tap to pop). The world still catches the taps and works out from the clock which bubble was touched.
+
 ## Nekonalysis 2.0.0 (2027-01-02)
 - **Four new Path stages, 62 lessons** (793 in all, 27 stages): 23 Real Data, Real Mess (`rd`), 24 Answer a Real Question (`rq`), 25 Build the Report (`br`), 26 On the Job (`oj`), in `src/content/extra/`. Two new practice datasets, `library` and `delivery`, with CSV files for Python.
 - **Much more motion** (`src/components/anim.tsx`): cards and buttons cascade in with a spring, question steps bounce in, every cat of 56 px or more breathes, bounces or sways and hops when tapped, paws and stars drift behind the menu pages, Path stops swing in, the current one twinkles, progress bars shine, tab pictures jump and the reward page rains confetti. All of it stands still with Remove animations.

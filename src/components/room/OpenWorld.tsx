@@ -12,6 +12,7 @@ import { playSfx } from '../../sfx';
 import { useApp } from '../../state';
 import { radii, space } from '../../theme';
 import { Sticker } from '../../art/Sticker';
+import { Puff, Trick, useLoop, TRICKS, useTricks } from '../anim';
 import { Icon } from '../Icon';
 import { Sheet } from '../kit';
 import { Mascot, Mood } from '../Mascot';
@@ -43,7 +44,9 @@ const clampTo = (p: Spot, f: Floor): Spot => ({ x: Math.max(f.x0, Math.min(f.x1,
 /** What the world knows about a cat: where it is this very moment, and where it is going. */
 type Walker = { at: () => Spot; to: Spot; look: () => void; /** what the world asks of it; it does that first */ ask: (c: Ask) => void; /** until when it is busy */ busy: number };
 /** Go somewhere (if there is somewhere to go), then look like this for a while. */
-type Ask = { to?: Spot; fast?: boolean; mood?: Mood; bubble?: Bubble; /** look to the right */ right?: boolean; hop?: boolean; ms: number };
+type Ask = { to?: Spot; fast?: boolean; mood?: Mood; bubble?: Bubble; /** look to the right */ right?: boolean; hop?: boolean; trick?: Trick; ms: number };
+/** one soap bubble: where across the screen, when it starts and how long it takes to reach the top */
+type Soap = { x: number; late: number; ms: number; r: number; gone: boolean };
 const PACE = 17; // milliseconds for one step to the side
 const FAST = 7;
 
@@ -80,6 +83,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
   const [flip, setFlip] = useState(false); // cats look left; flipped they look right
   const [idleMood, setIdleMood] = useState<Mood>('happy');
   const [bubble, setBubble] = useState<Bubble | null>(null);
+  const { play, style: trickStyle } = useTricks(size);
   const jump = () => {
     if (reduced) return;
     Animated.sequence([
@@ -150,6 +154,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
         setIdleMood(c.mood ?? 'happy');
         setBubble(c.bubble ?? null);
         if (c.hop) jump();
+        if (c.trick) play(c.trick);
         me.busy = Date.now() + c.ms + 300;
         timer = setTimeout(() => {
           if (!alive) return;
@@ -174,6 +179,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
       if (!isNear(from.x)) return rest(2500 + Math.random() * 2500); // nobody is looking
       if (Math.random() < 0.3) {
         setIdleMood(IDLE[Math.floor(Math.random() * IDLE.length)]);
+        if (Math.random() < 0.65) play(TRICKS[Math.floor(Math.random() * TRICKS.length)]);
         return rest(3200 + Math.random() * 2600);
       }
       // of some places to go, the one with the most room (1 = nobody touches anybody, names included)
@@ -215,7 +221,11 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
 
   // a hop for every pet, game and snack
   useEffect(() => {
-    if (react) jump();
+    if (!react) return;
+    if (react.mood === 'cheer') play('flip');
+    else if (react.mood === 'love') play('squash');
+    else if (react.mood === 'eat') play('wiggle');
+    else jump();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [react]);
 
@@ -235,7 +245,10 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
     >
       {near ? (
         <>
-          <Mascot cat={id} mood={react?.mood ?? idleMood} size={size} walking={walking && !react && !selected} flip={flip} tapToMeow={false} alive={!reduced} />
+          <Animated.View style={trickStyle}>
+            <Mascot cat={id} mood={react?.mood ?? idleMood} size={size} walking={walking && !react && !selected} flip={flip} tapToMeow={false} alive={!reduced} />
+          </Animated.View>
+          {react && react.mood !== 'wave' ? <Puff k={react.k} icon={react.mood === 'love' ? 'heart' : react.mood === 'eat' ? 'fish' : 'star'} color="#E0508F" size={size} /> : null}
           <View style={{ marginTop: -4, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 12, backgroundColor: selected ? colors.brand : 'rgba(27, 20, 32, 0.78)' }}>
             <Txt v="small" bold color={selected ? colors.onBrand : '#FFFDF9'} cap={1.15}>{cat.name}</Txt>
           </View>
@@ -264,6 +277,25 @@ const Panels = React.memo(function Panels({ n, w, h, time, dark, decor }: { n: n
   );
 });
 
+/** A bubble that floats from the floor to the ceiling, wobbling. */
+function SoapBubble({ b, h }: { b: Soap; h: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const a = Animated.timing(v, { toValue: 1, duration: b.ms, delay: b.late, easing: Easing.linear, useNativeDriver: true });
+    a.start();
+    return () => a.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{ position: 'absolute', left: b.x - b.r, top: h - b.r, width: b.r * 2, height: b.r * 2, borderRadius: b.r, borderWidth: 3, borderColor: '#FFFFFF', backgroundColor: 'rgba(190, 225, 255, 0.38)', zIndex: 99998, opacity: v.interpolate({ inputRange: [0, 0.02, 1], outputRange: [0, 1, 1] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -(h + b.r * 2)] }) }, { translateX: v.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, 10, 0, -10, 0] }) }] }}
+    >
+      <View style={{ position: 'absolute', left: b.r * 0.4, top: b.r * 0.3, width: b.r * 0.4, height: b.r * 0.4, borderRadius: b.r * 0.2, backgroundColor: '#FFFFFF' }} />
+    </Animated.View>
+  );
+}
+
 type Doing = 'pet' | 'play' | 'snack';
 const SNACK = 1; // treats
 
@@ -282,6 +314,12 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
   const [more, setMore] = useState(false); // big words: the second half of the buttons
   const [yarn, setYarn] = useState<{ x: number; y: number; k: number } | null>(null);
   const roll = useRef(new Animated.Value(0)).current;
+  const [wand, setWand] = useState<{ x: number; y: number } | null>(null);
+  const wandAt = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+  const sway = useLoop(700, !!wand);
+  const [bubbles, setBubbles] = useState<{ k: number; list: Soap[] } | null>(null);
+  const born = useRef(0);
+  const popped = useRef(0);
   const reduced = useReducedMotion();
   const later = useRef(new Set<ReturnType<typeof setTimeout>>());
   const walkers = useRef(new Map<CatId, Walker>());
@@ -335,6 +373,15 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
     const at = e.nativeEvent as GestureResponderEvent['nativeEvent'] & { offsetX?: number; offsetY?: number };
     const tx = at.locationX ?? at.offsetX ?? 0; // a browser calls it offset
     const ty = at.locationY ?? at.offsetY ?? 0;
+    if (pop(tx, ty)) return;
+    if (wand) {
+      // a tap on a cat still says hi; anywhere else the feather goes there
+      const onCat = [...walkers.current.values()].some((c) => {
+        const p = c.at();
+        return Math.abs(tx - (p.x + size / 2)) < size * 0.3 && Math.abs(ty - (p.y + size / 2)) < size * 0.3;
+      });
+      if (!onCat) return flick(tx, ty);
+    }
     let hit: { id: CatId; y: number } | null = null;
     let close: { id: CatId; d: number } | null = null;
     for (const [id, c] of walkers.current) {
@@ -541,6 +588,78 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
     setSay(`${catById(run[0][0]).name} gets the yarn first!`);
     wait(6200, () => setYarn(null));
   };
+  /** The feather flies to where she tapped, and the closest cats pounce on it. */
+  const flick = (x: number, y: number) => {
+    setWand({ x, y });
+    Animated.spring(wandAt, { toValue: { x, y }, speed: 16, bounciness: 14, useNativeDriver: true }).start();
+    quiet.current = Date.now() + 6000;
+    buzz('light');
+    playSfx('boing');
+    const run = around(false)
+      .filter(([who]) => who !== picked)
+      .sort((a, b) => Math.hypot(a[1].at().x + size / 2 - x, a[1].at().y + size / 2 - y) - Math.hypot(b[1].at().x + size / 2 - x, b[1].at().y + size / 2 - y))
+      .slice(0, 3);
+    run.forEach(([who], i) => {
+      const c = walkers.current.get(who);
+      if (!c) return;
+      const side = i === 1 ? -1 : 1;
+      c.ask({ to: { x: x - size / 2 + (i ? side * size * 0.75 : 0), y: y - size * 0.7 + (i ? 10 : 0) }, fast: true, mood: 'cheer', bubble: i ? undefined : { text: 'Got it!' }, right: i === 1, trick: i ? 'hop' : 'pounce', ms: 1700 });
+    });
+    if (run.length) setSay(`${catById(run[0][0]).name} pounces on the feather!`);
+  };
+  const toggleWand = () => {
+    if (wand) {
+      setWand(null);
+      return setSay('The feather is put away.');
+    }
+    setPicked(null);
+    setBubbles(null);
+    const x = view.current + stage.w / 2;
+    const y = floor.y0 + size * 0.4;
+    wandAt.setValue({ x, y });
+    setWand({ x, y });
+    setSay('Tap anywhere on the floor. They will chase the feather!');
+  };
+  const blow = () => {
+    setPicked(null);
+    setWand(null);
+    born.current = Date.now();
+    popped.current = 0;
+    quiet.current = Date.now() + 9000;
+    playSfx('boing');
+    const left = view.current;
+    setBubbles({ k: ++count.current, list: Array.from({ length: 12 }, (_, i) => ({ x: left + stage.w * (0.08 + ((i * 37) % 84) / 100), late: i * 380, ms: 4200 + (i % 4) * 600, r: 24 + (i % 3) * 7, gone: false })) });
+    setSay('Bubbles! Pop them before they float away.');
+    // the cats look up and jump after them
+    wait(700, () => around(false).forEach(([who], i) => wait(i * 260, () => walkers.current.get(who)?.ask({ mood: 'cheer', trick: i % 2 ? 'pounce' : 'hop', ms: 1600 }))));
+    wait(4200, () => around(false).forEach(([who], i) => wait(i * 200, () => walkers.current.get(who)?.ask({ mood: 'happy', trick: i % 2 ? 'hop' : 'pounce', ms: 1400 }))));
+  };
+  useEffect(() => {
+    if (!bubbles) return;
+    const t = setTimeout(() => {
+      setBubbles(null);
+      setSay(popped.current ? `You popped ${popped.current} of 12 bubbles!` : 'All the bubbles floated away.');
+    }, 12 * 380 + 6200);
+    return () => clearTimeout(t);
+  }, [bubbles?.k]);
+  /** Bubbles move on their own, so the world works out from the clock which one was touched. */
+  const pop = (tx: number, ty: number) => {
+    if (!bubbles) return false;
+    const t = Date.now() - born.current;
+    const i = bubbles.list.findIndex((b) => {
+      const k = (t - b.late) / b.ms;
+      if (b.gone || k < 0 || k > 1) return false;
+      const y = stage.h - k * (stage.h + b.r * 2);
+      return Math.hypot(tx - b.x, ty - y) < b.r + 14;
+    });
+    if (i < 0) return false;
+    popped.current++;
+    buzz('light');
+    playSfx('tap');
+    setBubbles({ k: bubbles.k, list: bubbles.list.map((b, n) => (n === i ? { ...b, gone: true } : b)) });
+    setSay(popped.current === 12 ? 'Every single bubble. The cats are amazed!' : `Pop! ${popped.current} so far.`);
+    return true;
+  };
   /** Everybody you can see does the same thing at once. */
   const everybody = (what: 'dance' | 'nap') => {
     setPicked(null);
@@ -552,7 +671,7 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
       all.forEach(([who], i) => {
         const c = { ask: (x: Ask) => walkers.current.get(who)?.ask(x) };
         if (what === 'nap') return wait(i * 220, () => c.ask({ mood: 'sleep', bubble: { icon: 'moon' }, ms: 6800 }));
-        for (let n = 0; n < 6; n++) wait(n * 1000 + (i % 3) * 180, () => c.ask({ mood: 'cheer', bubble: (n + i) % 3 === 0 ? { icon: 'music' } : undefined, right: (n + i) % 2 === 0, hop: true, ms: 1150 }));
+        for (let n = 0; n < 6; n++) wait(n * 1000 + (i % 3) * 180, () => c.ask({ mood: 'cheer', bubble: (n + i) % 3 === 0 ? { icon: 'music' } : undefined, right: (n + i) % 2 === 0, hop: n % 2 === 0, trick: n % 2 ? TRICKS[(n + i) % TRICKS.length] : undefined, ms: 1150 }));
       }),
     );
   };
@@ -589,6 +708,12 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
                 style={{ position: 'absolute', left: yarn.x - 26, top: yarn.y - 26, zIndex: Math.round(yarn.y), transform: [{ translateX: roll.interpolate({ inputRange: [0, 1], outputRange: [-stage.w * 0.5, 0] }) }, { rotate: roll.interpolate({ inputRange: [0, 1], outputRange: ['-900deg', '0deg'] }) }] }}
               >
                 <Sticker name="yarn" size={52} face={false} />
+              </Animated.View>
+            ) : null}
+            {bubbles ? bubbles.list.map((b, i) => (b.gone ? null : <SoapBubble key={`${bubbles.k}-${i}`} b={b} h={stage.h} />)) : null}
+            {wand ? (
+              <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -28, top: -28, zIndex: 99999, transform: [...wandAt.getTranslateTransform(), { rotate: sway.interpolate({ inputRange: [0, 1], outputRange: ['-24deg', '24deg'] }) }] }}>
+                <Sticker name="feather" size={56} face={false} />
               </Animated.View>
             ) : null}
             <Pressable onPress={tapAt} accessible={false} importantForAccessibility="no" style={{ position: 'absolute', left: 0, top: 0, width: wide, height: stage.h, zIndex: 100000 }} />
@@ -638,6 +763,8 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
             <>
               <ActionTile art="friends" icon="paw" label="Friend" a11y={pickedCat ? `Call a friend for ${pickedCat.name}` : 'Call a friend for the cat in the middle'} onPress={friend} />
               <ActionTile art="yarn" icon="yarn" label="Yarn" a11y="Throw a ball of yarn" onPress={throwYarn} />
+              <ActionTile art="feather" icon="feather" label="Wand" a11y={wand ? 'Put the feather away' : 'Take out the feather wand'} on={!!wand} onPress={toggleWand} />
+              <ActionTile art="star" icon="sparkle" label="Bubbles" a11y="Blow soap bubbles" onPress={blow} />
               <ActionTile art="trick" icon="music" label="Dance" a11y="Start a dance party" onPress={() => everybody('dance')} />
               <ActionTile art="moon" icon="moon" label="Nap" a11y="Nap time for everybody" onPress={() => everybody('nap')} />
               <ActionTile art="paint" icon="palette" label="Room" a11y="Change the colors of the room" onPress={() => setShopOpen(true)} />

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useId, useRef } from 'reac
 import { Animated, Easing, Pressable, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Polygon, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { popStyle, useAppear, useReducedMotion } from '../motion';
-import { useLoop } from './anim';
+import { TRICKS, useLoop, useTricks } from './anim';
 import { V1Body, V1EarLeft, V1EarRight, V1Foot, V1Head, V1Tail } from './MascotV1';
 import { playSfx } from '../sfx';
 import { CatId, catById, CatLook, CATS, currentCat } from '../cats';
@@ -977,18 +977,28 @@ export function Mascot({
   // every cat big enough to see breathes; a happy one bounces, a waving one sways, and a tap makes it hop
   const lively = size >= 56 && !walking;
   const breath = useLoop(mood === 'sleep' ? 3800 : mood === 'cheer' || mood === 'love' ? 700 : 1900, lively);
-  const hop = useRef(new Animated.Value(0)).current;
   const still = useReducedMotion();
-  const jump = () => {
-    if (still) return;
-    hop.setValue(0);
-    Animated.timing(hop, { toValue: 1, duration: 620, useNativeDriver: true }).start();
-  };
+  // a tap makes it do the next trick; left alone, it thinks of one by itself now and then
+  const trick = useTricks(size);
+  const taps = useRef(0);
+  const jump = () => trick.play(TRICKS[taps.current++ % TRICKS.length]);
+  const restless = lively && !still && mood !== 'sleep';
+  useEffect(() => {
+    if (!restless) return;
+    let t: ReturnType<typeof setTimeout>;
+    const next = () => {
+      t = setTimeout(() => {
+        trick.play(TRICKS[Math.floor(Math.random() * TRICKS.length)]);
+        next();
+      }, 4500 + Math.random() * 6000);
+    };
+    next();
+    return () => clearTimeout(t);
+  }, [restless, trick.play]);
   const bouncy = mood === 'cheer' || mood === 'love';
   const move = {
     transformOrigin: '50% 90%',
     transform: [
-      { translateY: hop.interpolate({ inputRange: [0, 0.3, 0.6, 0.8, 1], outputRange: [0, -size * 0.2, 0, -size * 0.06, 0] }) },
       { translateY: breath.interpolate({ inputRange: [0, 1], outputRange: [0, bouncy ? -size * 0.09 : 0] }) },
       { rotate: breath.interpolate({ inputRange: [0, 1], outputRange: mood === 'wave' ? ['-4deg', '4deg'] : ['0deg', '0deg'] }) },
       { scaleY: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.045] }) },
@@ -1008,6 +1018,7 @@ export function Mascot({
     <LookCtx.Provider value={lookOverride ?? c.look}>
     <Animated.View style={popStyle(v)}>
       <Animated.View style={move}>
+      <Animated.View style={trick.style}>
       <Pressable
         disabled={!tapToMeow}
         onPress={() => {
@@ -1052,6 +1063,7 @@ export function Mascot({
           </Svg>
         )}
       </Pressable>
+      </Animated.View>
       </Animated.View>
     </Animated.View>
     </LookCtx.Provider>

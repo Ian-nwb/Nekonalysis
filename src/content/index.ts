@@ -27,6 +27,7 @@ import { stage10r, stage13r, stage14r, stage1r, stage2r, stage3r, stage4r, stage
 import { stage0s, stage10s, stage13s, stage14s, stage1s, stage2s, stage3s, stage4s, stage5s, stage6s } from './extra/s19';
 import { stage10t, stage12t, stage14t, stage1t, stage2t, stage3t, stage4t, stage5t, stage6t, stage9t } from './extra/s20';
 import { stage2a } from './extra/s22';
+import { goDeeper } from './extra/goDeeper';
 import { onTheJob } from './extra/onTheJob';
 import { realData } from './extra/realData';
 import { realQuestion } from './extra/realQuestion';
@@ -76,6 +77,7 @@ export const STAGES: Stage[] = [
   { n: 24, title: 'Answer a Real Question', blurb: 'From "orders feel down" to a one-page memo' },
   { n: 25, title: 'Build the Report', blurb: 'Model, chart and refresh a dashboard' },
   { n: 26, title: 'On the Job', blurb: 'A work week of tickets, people and mistakes' },
+  { n: 27, title: 'Go Deeper', blurb: 'Windows, steps, shares and traps, in longer lessons' },
 ];
 
 /** Puts extra lessons right before the stage's boss level. */
@@ -183,6 +185,7 @@ export const LESSONS: Lesson[] = addSteps(addSteps(addReflections([
   ...realQuestion,
   ...report,
   ...onTheJob,
+  ...goDeeper,
 ]), GAMES), MORE);
 
 const cardMap = new Map<string, ReviewCard>();
