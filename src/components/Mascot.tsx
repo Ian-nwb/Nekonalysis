@@ -2,7 +2,8 @@ import React, { createContext, useContext, useEffect, useId, useRef } from 'reac
 import { Animated, Easing, Pressable, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Polygon, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { popStyle, useAppear, useReducedMotion } from '../motion';
-import { TRICKS, useLoop, useTricks } from './anim';
+import { Puff, TRICKS, useLoop, useTricks } from './anim';
+import { anySkit, Skit, SKITS, skitMs, useSkit } from './skits';
 import { V1Body, V1EarLeft, V1EarRight, V1Foot, V1Head, V1Tail } from './MascotV1';
 import { playSfx } from '../sfx';
 import { CatId, catById, CatLook, CATS, currentCat } from '../cats';
@@ -920,20 +921,24 @@ const ClassicWear = ({ look, what, front }: { look: CatLook; what: Outfit; front
   </G>
 );
 
+const STRAIGHT = { x: 0, y: 0 };
+
 export function Mascot({
-  mood = 'happy',
+  mood: asked = 'happy',
   size = 140,
-  blink = false,
+  blink: blinkNow = false,
   chewOpen = false,
   tapToMeow = true,
-  look = { x: 0, y: 0 },
-  yawn = false,
+  look: lookAt = STRAIGHT,
+  yawn: yawnNow = false,
   alive = false,
   paws = true,
   cat,
   lookOverride,
   name,
-  pose,
+  pose: posed,
+  acts = true,
+  skit,
   flip,
   walking,
   face: faceOnly,
@@ -945,6 +950,10 @@ export function Mascot({
   pose?: PoseName;
   flip?: boolean;
   walking?: boolean;
+  /** plays little scenes by itself when it has nothing else to do */
+  acts?: boolean;
+  /** play this scene now (a new `k` for a new one) */
+  skit?: { name: Skit; k: number } | null;
   face?: boolean;
   rim?: Rim;
   /** clothes; by default what this cat is wearing at home (null = nothing) */
@@ -976,25 +985,64 @@ export function Mascot({
   const raw = useId().replace(/[^a-zA-Z0-9]/g, '');
   // every cat big enough to see breathes; a happy one bounces, a waving one sways, and a tap makes it hop
   const lively = size >= 56 && !walking;
-  const breath = useLoop(mood === 'sleep' ? 3800 : mood === 'cheer' || mood === 'love' ? 700 : 1900, lively);
-  const still = useReducedMotion();
-  // a tap makes it do the next trick; left alone, it thinks of one by itself now and then
   const trick = useTricks(size);
+  const still = useReducedMotion();
+  // scenes only for a cat with nothing else to do: the whole cat, standing there, looking at nobody
+  const free = lively && !still && size >= 78 && !faceOnly && paws && !posed && !yawnNow && !chewOpen && (asked === 'happy' || asked === 'wave') && Math.abs(lookAt.x) + Math.abs(lookAt.y) < 0.1;
+  const scene = useSkit(free, trick.play, skit);
+  const now = scene.now;
+  const mood = now?.mood ?? (now ? 'happy' : asked);
+  const pose = now ? now.pose : posed;
+  const look = now?.look ?? lookAt;
+  const blink = now?.blink ?? blinkNow;
+  const yawn = now?.yawn ?? yawnNow;
+  // a small soft landing whenever it sits down another way, so one drawing does not just jump to the next
+  const settle = useRef(new Animated.Value(1)).current;
+  const shape = `${mood}${pose ?? ''}`;
+  const before = useRef(shape);
+  useEffect(() => {
+    if (before.current === shape) return;
+    before.current = shape;
+    if (!lively || still) return;
+    settle.setValue(0);
+    const a = Animated.spring(settle, { toValue: 1, speed: 18, bounciness: 14, useNativeDriver: true });
+    a.start();
+    return () => {
+      a.stop();
+      settle.setValue(1);
+    };
+  }, [shape, lively, still, settle]);
+  // walking cats waddle
+  const waddle = useLoop(190, !!walking && !still);
+  const breath = useLoop(mood === 'sleep' ? 3800 : mood === 'cheer' || mood === 'love' ? 700 : 1900, lively);
+  // a tap makes it do the next trick or scene; left alone, it thinks of one by itself now and then
   const taps = useRef(0);
-  const jump = () => trick.play(TRICKS[taps.current++ % TRICKS.length]);
-  const restless = lively && !still && mood !== 'sleep';
+  const jump = () => {
+    const n = taps.current++;
+    if (free && n % 2) scene.start(SKITS[(n >> 1) % SKITS.length]);
+    else trick.play(TRICKS[(n >> 1) % TRICKS.length]);
+  };
+  const restless = acts && lively && !still && asked !== 'sleep';
   useEffect(() => {
     if (!restless) return;
     let t: ReturnType<typeof setTimeout>;
     const next = () => {
       t = setTimeout(() => {
-        trick.play(TRICKS[Math.floor(Math.random() * TRICKS.length)]);
+        const s = anySkit();
+        if (free && Math.random() < 0.7) {
+          scene.start(s);
+          wait = skitMs(s);
+        } else {
+          trick.play(TRICKS[Math.floor(Math.random() * TRICKS.length)]);
+          wait = 1000;
+        }
         next();
-      }, 4500 + Math.random() * 6000);
+      }, wait + 2600 + Math.random() * 4200);
     };
+    let wait = 0;
     next();
     return () => clearTimeout(t);
-  }, [restless, trick.play]);
+  }, [restless, free, trick.play, scene.start]);
   const bouncy = mood === 'cheer' || mood === 'love';
   const move = {
     transformOrigin: '50% 90%',
@@ -1003,6 +1051,9 @@ export function Mascot({
       { rotate: breath.interpolate({ inputRange: [0, 1], outputRange: mood === 'wave' ? ['-4deg', '4deg'] : ['0deg', '0deg'] }) },
       { scaleY: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.045] }) },
       { scaleX: breath.interpolate({ inputRange: [0, 1], outputRange: [1, 0.98] }) },
+      { scaleY: settle.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1] }) },
+      { scaleX: settle.interpolate({ inputRange: [0, 1], outputRange: [1.07, 1] }) },
+      { rotate: waddle.interpolate({ inputRange: [0, 1], outputRange: walking ? ['-3deg', '3deg'] : ['0deg', '0deg'] }) },
     ],
   };
   const face: Face = { mood, blink, chewOpen, look, yawn, clip: `head${raw}` };
@@ -1065,6 +1116,7 @@ export function Mascot({
       </Pressable>
       </Animated.View>
       </Animated.View>
+      {now?.puff ? <Puff k={scene.n} icon={now.puff} color="#E0508F" size={size} /> : null}
     </Animated.View>
     </LookCtx.Provider>
   );

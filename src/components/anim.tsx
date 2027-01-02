@@ -224,8 +224,8 @@ function Mote({ i, h, color }: { i: number; h: number; color: string }) {
   );
 }
 
-export type Trick = 'hop' | 'spin' | 'flip' | 'stretch' | 'wiggle' | 'pounce' | 'squash';
-const TRICK_MS: Record<Trick, number> = { hop: 620, spin: 760, flip: 820, stretch: 1300, wiggle: 900, pounce: 780, squash: 700 };
+export type Trick = 'hop' | 'spin' | 'flip' | 'stretch' | 'wiggle' | 'pounce' | 'squash' | 'twirl' | 'roll' | 'shake' | 'sneeze' | 'sway' | 'bow' | 'boing';
+const TRICK_MS: Record<Trick, number> = { hop: 620, spin: 760, flip: 820, stretch: 1300, wiggle: 900, pounce: 780, squash: 700, twirl: 1400, roll: 1100, shake: 560, sneeze: 620, sway: 1250, bow: 850, boing: 950 };
 export const TRICKS = Object.keys(TRICK_MS) as Trick[];
 
 /** Things a cat's whole body can do. `play` starts one; put `style` on a view around the cat. */
@@ -255,9 +255,16 @@ export function useTricks(size: number) {
     stretch: [{ scaleX: at([0, 0.35, 0.7, 1], [1, 1.24, 1.2, 1]) }, { scaleY: at([0, 0.35, 0.7, 1], [1, 0.78, 0.8, 1]) }],
     wiggle: [{ rotate: atDeg([0, 0.15, 0.35, 0.55, 0.75, 0.9, 1], ['0deg', '-14deg', '13deg', '-10deg', '8deg', '-4deg', '0deg']) }],
     pounce: [{ translateY: at([0, 0.3, 0.65, 0.85, 1], [0, size * 0.07, -size * 0.32, 0, 0]) }, { scaleY: at([0, 0.3, 0.65, 0.85, 1], [1, 0.76, 1.12, 0.84, 1]) }, { scaleX: at([0, 0.3, 0.65, 0.85, 1], [1, 1.14, 0.9, 1.1, 1]) }],
+    twirl: [{ scaleX: at([0, 0.17, 0.34, 0.5, 0.67, 0.84, 1], [1, -1, 1, -1, 1, -1, 1]) }, { translateY: at([0, 0.17, 0.34, 0.5, 0.67, 0.84, 1], [0, -size * 0.05, 0, -size * 0.05, 0, -size * 0.05, 0]) }],
+    roll: [{ translateX: at([0, 0.5, 1], [0, size * 0.16, 0]) }, { rotate: atDeg([0, 0.5, 1], ['0deg', '180deg', '360deg']) }],
+    shake: [{ translateX: at([0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.85, 1], [0, -size * 0.045, size * 0.045, -size * 0.04, size * 0.04, -size * 0.025, size * 0.02, 0]) }],
+    sneeze: [{ rotate: atDeg([0, 0.3, 0.45, 0.7, 1], ['0deg', '7deg', '-15deg', '4deg', '0deg']) }, { scaleY: at([0, 0.3, 0.45, 0.7, 1], [1, 1.1, 0.82, 1.05, 1]) }],
+    sway: [{ rotate: atDeg([0, 0.125, 0.375, 0.625, 0.875, 1], ['0deg', '-8deg', '8deg', '-8deg', '8deg', '0deg']) }, { translateY: at([0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1], [0, -size * 0.06, 0, -size * 0.06, 0, -size * 0.06, 0, -size * 0.06, 0]) }],
+    bow: [{ rotate: atDeg([0, 0.35, 0.75, 1], ['0deg', '-9deg', '-9deg', '0deg']) }, { scaleY: at([0, 0.35, 0.75, 1], [1, 0.86, 0.86, 1]) }],
+    boing: [{ translateY: at([0, 0.1, 0.35, 0.55, 0.72, 0.85, 1], [0, size * 0.03, -size * 0.42, 0, -size * 0.14, 0, 0]) }, { scaleY: at([0, 0.1, 0.35, 0.55, 0.72, 0.85, 1], [1, 0.7, 1.16, 0.78, 1.05, 0.92, 1]) }, { scaleX: at([0, 0.1, 0.35, 0.55, 0.72, 0.85, 1], [1, 1.18, 0.9, 1.16, 0.97, 1.05, 1]) }],
     squash: [{ scaleY: at([0, 0.25, 0.5, 0.75, 1], [1, 0.72, 1.14, 0.94, 1]) }, { scaleX: at([0, 0.25, 0.5, 0.75, 1], [1, 1.2, 0.9, 1.04, 1]) }],
   }[kind];
-  return { play, style: { transform: moves, transformOrigin: kind === 'flip' ? '50% 55%' : '50% 90%' } };
+  return { play, style: { transform: moves, transformOrigin: kind === 'flip' ? '50% 55%' : kind === 'roll' ? '50% 72%' : '50% 90%' } };
 }
 
 /** Hearts, notes or stars that float up from a cat and fade. Give it a new `k` for a new puff. */

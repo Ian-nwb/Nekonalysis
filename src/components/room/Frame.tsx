@@ -196,7 +196,7 @@ export function Actor({ run, box, floor, size, mood, pose, gaze, cat, wear, chew
       pointerEvents="none"
       style={{ position: 'absolute', left: box.w / 2 - size / 2, top: floor - size, transform: [{ translateX: run.x }, { translateY: run.up.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.34] }) }] }}
     >
-      <Mascot cat={cat} mood={mood} pose={pose} size={size} flip={run.flip} walking={run.walking} look={gaze} wear={wear} chewOpen={chewOpen} tapToMeow={false} alive />
+      <Mascot cat={cat} mood={mood} pose={pose} size={size} flip={run.flip} walking={run.walking} look={gaze} wear={wear} chewOpen={chewOpen} tapToMeow={false} alive acts={false} />
     </Animated.View>
   );
 }

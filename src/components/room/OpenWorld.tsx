@@ -11,11 +11,12 @@ import { useReducedMotion } from '../../motion';
 import { playSfx } from '../../sfx';
 import { useApp } from '../../state';
 import { radii, space } from '../../theme';
-import { Sticker } from '../../art/Sticker';
+import { Sticker, StickerName } from '../../art/Sticker';
 import { Puff, Trick, useLoop, TRICKS, useTricks } from '../anim';
-import { Icon } from '../Icon';
+import { Icon, IconName } from '../Icon';
 import { Sheet } from '../kit';
 import { Mascot, Mood } from '../Mascot';
+import { anySkit, Skit, skitMs } from '../skits';
 import { Kicker, realScale, Txt } from '../ui';
 import { RoundBtn, useDark } from './Frame';
 import { ActionTile, RoomArt, RoomPanel, StatPill } from './RoomParts';
@@ -82,6 +83,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
   const [walking, setWalking] = useState(false);
   const [flip, setFlip] = useState(false); // cats look left; flipped they look right
   const [idleMood, setIdleMood] = useState<Mood>('happy');
+  const [skit, setSkit] = useState<{ name: Skit; k: number } | null>(null);
   const [bubble, setBubble] = useState<Bubble | null>(null);
   const { play, style: trickStyle } = useTricks(size);
   const jump = () => {
@@ -119,6 +121,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
       const from = pos.current;
       const far = Math.hypot(to.x - from.x, to.y - from.y);
       me.to = to;
+      setSkit(null);
       setIdleMood('happy');
       setFlip(to.x > from.x);
       setDepth(Math.max(from.y, to.y));
@@ -139,6 +142,7 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
     me.ask = (c) => {
       if (!alive) return;
       clearTimeout(timer);
+      setSkit(null);
       if (walk.current) {
         pos.current = now();
         walk.current = null;
@@ -177,7 +181,14 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
       if (!alive) return;
       const from = pos.current;
       if (!isNear(from.x)) return rest(2500 + Math.random() * 2500); // nobody is looking
-      if (Math.random() < 0.3) {
+      if (Math.random() < 0.45) {
+        // a little scene of its own
+        const name = anySkit();
+        setIdleMood('happy');
+        setSkit({ name, k: Date.now() });
+        return rest(skitMs(name) + 700 + Math.random() * 900);
+      }
+      if (Math.random() < 0.15) {
         setIdleMood(IDLE[Math.floor(Math.random() * IDLE.length)]);
         if (Math.random() < 0.65) play(TRICKS[Math.floor(Math.random() * TRICKS.length)]);
         return rest(3200 + Math.random() * 2600);
@@ -246,11 +257,11 @@ const RoamingCat = React.memo(function RoamingCat({ id, start, floor, size, scre
       {near ? (
         <>
           <Animated.View style={trickStyle}>
-            <Mascot cat={id} mood={react?.mood ?? idleMood} size={size} walking={walking && !react && !selected} flip={flip} tapToMeow={false} alive={!reduced} />
+            <Mascot cat={id} mood={react?.mood ?? idleMood} size={size} walking={walking && !react && !selected} flip={flip} tapToMeow={false} alive={!reduced} acts={selected} skit={skit} />
           </Animated.View>
           {react && react.mood !== 'wave' ? <Puff k={react.k} icon={react.mood === 'love' ? 'heart' : react.mood === 'eat' ? 'fish' : 'star'} color="#E0508F" size={size} /> : null}
           <View style={{ marginTop: -4, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 12, backgroundColor: selected ? colors.brand : 'rgba(27, 20, 32, 0.78)' }}>
-            <Txt v="small" bold color={selected ? colors.onBrand : '#FFFDF9'} cap={1.15}>{cat.name}</Txt>
+            <Txt v="small" bold color={selected ? colors.onBrand : '#FFFDF9'} cap={1.15} fit={size}>{cat.name}</Txt>
           </View>
           {bubble ? (
             <View style={{ position: 'absolute', top: -20, minHeight: 36, minWidth: 40, paddingHorizontal: 10, borderRadius: 18, borderWidth: 2.5, borderColor: '#C98BE8', backgroundColor: '#FFFDF9', alignItems: 'center', justifyContent: 'center' }}>
@@ -293,6 +304,24 @@ function SoapBubble({ b, h }: { b: Soap; h: number }) {
     >
       <View style={{ position: 'absolute', left: b.r * 0.4, top: b.r * 0.3, width: b.r * 0.4, height: b.r * 0.4, borderRadius: b.r * 0.2, backgroundColor: '#FFFFFF' }} />
     </Animated.View>
+  );
+}
+
+/** A small button on the picture for a game. */
+function PlayPill({ art, icon, text, a11y, on, onPress }: { art: StickerName; icon: IconName; text: string; a11y: string; on?: boolean; onPress: () => void }) {
+  const { colors } = useApp();
+  const skin = colors.skin;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      accessibilityState={{ selected: !!on }}
+      style={({ pressed }) => ({ minHeight: 50, borderRadius: 25, borderWidth: on ? 4 : 2.5, borderColor: on ? colors.brand : colors.border, backgroundColor: skin ? skin.tab : colors.surface, paddingLeft: 8, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.8 : 1 })}
+    >
+      {skin ? <Sticker name={art} size={32} face={skin.look === 'normal'} /> : <Icon name={icon} size={24} color={colors.accent} />}
+      <Txt v="small" bold cap={1}>{text}</Txt>
+    </Pressable>
   );
 }
 
@@ -508,23 +537,87 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
     m.beats.forEach((x) => {
       wait(at, () => {
         // ask again who they are: a cat she taps in between starts over
-        walkers.current.get(a)?.ask({ mood: x.a, bubble: x.bubbleA, right: left, hop: x.hop === 'a' || x.hop === 'both', ms: x.ms + 120 });
-        walkers.current.get(b)?.ask({ mood: x.b, bubble: x.bubbleB, right: !left, hop: x.hop === 'b' || x.hop === 'both', ms: x.ms + 120 });
+        walkers.current.get(a)?.ask({ mood: x.a, bubble: x.bubbleA, right: left, hop: x.hop === 'a' || x.hop === 'both', trick: x.trickA, ms: x.ms + 120 });
+        walkers.current.get(b)?.ask({ mood: x.b, bubble: x.bubbleB, right: !left, hop: x.hop === 'b' || x.hop === 'both', trick: x.trickB, ms: x.ms + 120 });
       });
       at += x.ms;
     });
     return m.say.replace('{a}', catById(a).name).replace('{b}', catById(b).name);
   };
+  /** One cat leads, the others fall in behind, and they march across the room in step. */
+  const parade = (who: CatId[]) => {
+    const first = Math.floor(Math.random() * who.length);
+    const way = view.current + stage.w / 2 < wide / 2 ? 1 : -1;
+    const gap = size * 0.84;
+    // as many as she can see at once
+    const line = [who[first], ...who.filter((_, i) => i !== first)].slice(0, Math.max(3, Math.min(6, Math.floor((stage.w * 0.72 - size) / gap) + 1)));
+    const y = floor.y1;
+    const far = stage.w * 0.28;
+    const long = gap * (line.length - 1);
+    // the whole line fits into the room, before and after the march
+    const lead = Math.max(floor.x0 + (way > 0 ? long : far), Math.min(floor.x1 - (way > 0 ? far : long), view.current + stage.w / 2 + (way * (long - far)) / 2 - size / 2));
+    let ready = 900;
+    line.forEach((id, i) => {
+      const c = walkers.current.get(id);
+      if (!c) return;
+      const p = c.at();
+      const to = { x: lead - way * i * gap, y };
+      ready = Math.max(ready, Math.hypot(to.x - p.x, to.y - p.y) * PACE);
+      c.ask({ to, mood: 'happy', right: way > 0, ms: 9000 });
+    });
+    // everybody else makes room and watches from the back
+    around(false).forEach(([id, c]) => {
+      if (!line.includes(id)) c.ask({ to: { x: c.at().x, y: floor.y0 }, mood: 'happy', ms: ready + far * PACE + 3200 });
+    });
+    quiet.current = Date.now() + ready + far * PACE + 5200;
+    setSay(`Make way! ${catById(line[0]).name} leads the cat parade.`);
+    wait(ready + 250, () =>
+      line.forEach((id, i) => {
+        walkers.current.get(id)?.ask({ to: { x: lead + way * (far - i * gap), y }, mood: 'cheer', bubble: i === 0 ? { icon: 'music' } : undefined, right: way > 0, trick: 'sway', ms: 1900 });
+      }),
+    );
+    wait(ready + 250 + Math.max(900, far * PACE) + 1700, () => line.forEach((id, i) => wait(i * 170, () => walkers.current.get(id)?.ask({ mood: 'cheer', trick: 'boing', ms: 1300 }))));
+  };
+  /** One cat races up and down for no reason at all. */
+  const zoomies = (id: CatId) => {
+    const c = walkers.current.get(id);
+    if (!c) return;
+    let p = c.at();
+    let at = 0;
+    for (let i = 0; i < 4; i++) {
+      const to = clampTo({ x: view.current + stage.w * (i % 2 ? 0.08 : 0.68), y: floor.y0 + Math.random() * (floor.y1 - floor.y0) }, floor);
+      wait(at, () => walkers.current.get(id)?.ask({ to, fast: true, mood: 'cheer', bubble: i === 3 ? { text: 'Whee!' } : undefined, trick: i === 3 ? 'twirl' : 'pounce', ms: i === 3 ? 1700 : 500 }));
+      at += Math.max(260, Math.hypot(to.x - p.x, to.y - p.y) * FAST) + 380;
+      p = to;
+    }
+    quiet.current = Date.now() + at + 1800;
+    setSay(`${catById(id).name} has the zoomies!`);
+  };
+  /** They jump one after the other, from left to right and back. */
+  const ripple = (who: CatId[]) => {
+    const row = [...who].sort((a, b) => (walkers.current.get(a)?.at().x ?? 0) - (walkers.current.get(b)?.at().x ?? 0));
+    quiet.current = Date.now() + 5000;
+    setSay('The cats do a wave, one after the other.');
+    row.forEach((id, i) => {
+      wait(i * 190, () => walkers.current.get(id)?.ask({ mood: 'cheer', trick: 'boing', ms: 3600 }));
+      wait(2000 + (row.length - i) * 190, () => walkers.current.get(id)?.ask({ mood: 'cheer', trick: 'boing', ms: 1200 }));
+    });
+  };
   // every few seconds somebody has an idea
   const idea = useRef(() => {});
   idea.current = () => {
     const free = around().filter(([id]) => id !== picked);
-    if (free.length < 2) return;
+    if (free.length < 2 || Date.now() < quiet.current) return;
+    const dice = Math.random();
+    if (!picked && !reduced) {
+      if (dice < 0.14 && free.length > 3) return parade(free.map(([id]) => id));
+      if (dice < 0.26) return zoomies(free[Math.floor(Math.random() * free.length)][0]);
+      if (dice < 0.38 && free.length > 3) return ripple(free.map(([id]) => id));
+    }
     const [a, A] = free[Math.floor(Math.random() * free.length)];
     const p = A.at();
     const near = free.filter(([id]) => id !== a).sort((x, y) => Math.hypot(x[1].at().x - p.x, x[1].at().y - p.y) - Math.hypot(y[1].at().x - p.x, y[1].at().y - p.y));
     const [b] = near[Math.floor(Math.random() * Math.min(3, near.length))];
-    if (Date.now() < quiet.current) return;
     const text = meet(a, b, meetingFor(a, b), true);
     if (text && !picked) setSay(text);
   };
@@ -722,7 +815,7 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
 
         {/* treats, and what the chosen cat says */}
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 10, gap: 10 }}>
-          <View style={{ flexDirection: 'row' }}>
+          <View pointerEvents="box-none" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {skin ? (
               <StatPill art="fish" label={treatsA11y} text={`${treats}`} onPress={() => setShopOpen(true)} />
             ) : (
@@ -731,6 +824,9 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
                 <Txt bold>{treats}</Txt>
               </Pressable>
             )}
+            <View pointerEvents="none" style={{ flex: 1 }} />
+            <PlayPill art="feather" icon="feather" text="Wand" a11y={wand ? 'Put the feather away' : 'Take out the feather wand'} on={!!wand} onPress={toggleWand} />
+            <PlayPill art="star" icon="sparkle" text="Bubbles" a11y="Blow soap bubbles" onPress={blow} />
           </View>
           <View style={{ backgroundColor: '#FFF8FD', borderRadius: 24, paddingVertical: 10, paddingLeft: 18, paddingRight: pickedCat ? 8 : 18, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
@@ -763,8 +859,6 @@ export function OpenWorld({ prev, next, onLeave }: { /** names of the rooms next
             <>
               <ActionTile art="friends" icon="paw" label="Friend" a11y={pickedCat ? `Call a friend for ${pickedCat.name}` : 'Call a friend for the cat in the middle'} onPress={friend} />
               <ActionTile art="yarn" icon="yarn" label="Yarn" a11y="Throw a ball of yarn" onPress={throwYarn} />
-              <ActionTile art="feather" icon="feather" label="Wand" a11y={wand ? 'Put the feather away' : 'Take out the feather wand'} on={!!wand} onPress={toggleWand} />
-              <ActionTile art="star" icon="sparkle" label="Bubbles" a11y="Blow soap bubbles" onPress={blow} />
               <ActionTile art="trick" icon="music" label="Dance" a11y="Start a dance party" onPress={() => everybody('dance')} />
               <ActionTile art="moon" icon="moon" label="Nap" a11y="Nap time for everybody" onPress={() => everybody('nap')} />
               <ActionTile art="paint" icon="palette" label="Room" a11y="Change the colors of the room" onPress={() => setShopOpen(true)} />

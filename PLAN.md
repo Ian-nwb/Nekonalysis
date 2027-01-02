@@ -1,5 +1,10 @@
 # Tori: Plan
 
+## Nekonalysis 2.1.1 (2027-01-02)
+- Cats play little scenes by themselves (`src/components/skits.ts`): washing, yawning, tail chasing, sneezing, rolling, hunting, dozing, singing, boxing. They settle softly into each pose and waddle when they walk. Seven new body tricks.
+- Open World: cat parade, zoomies, a wave, and four new meetings.
+- Open World buttons are back to two rows at their old size. Wand and Bubbles are small buttons on the picture, beside the treats. Do not add tiles to the panel: it takes height from the room and shrinks the cats.
+
 ## Nekonalysis 2.1.0 (2027-01-02)
 - **Stage 27, Go Deeper** (`gd`, 16 longer lessons): windows, steps, shares, spreads and traps on the existing datasets. 809 lessons, 28 stages.
 - **Cat tricks** (`useTricks` in `src/components/anim.tsx`): hop, spin, flip, stretch, wiggle, pounce, squash. A tap cycles them and a resting cat thinks of one by itself.

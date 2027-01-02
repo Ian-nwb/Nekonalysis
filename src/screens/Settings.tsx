@@ -203,6 +203,8 @@ function DaysOff() {
 }
 
 const WHATS_NEW = [
+  '2.1.1: Livelier cats. They wash, yawn, sneeze, roll over, chase their tails and sing by themselves. In the Open World they march in a parade, get the zoomies and do a wave.',
+  '2.1.1: The Open World room is big again. Wand and Bubbles are small buttons at the top.',
   '2.1: Go Deeper, a new stage of 16 longer lessons on running totals, ranking, moving averages and the traps in a total.',
   '2.1: New play in the Open World: a feather wand the cats chase and bubbles to pop. The cats flip, spin, stretch and pounce.',
   '2.0: 62 new lessons in four new Path stages. Clean a messy library export, find out why delivery orders fell, build a grocery dashboard and live through a work week.',
